@@ -22,3 +22,13 @@
 
 **Annotations**
 - Pre-existing warning: unused import `MessagePayload` in `src/lib.rs` tests.
+
+## 2026-12-12 — decisions on the two open TODOs
+
+**Claims**
+- TODO 3 (move `Placement`/`ObjectType`): **left as is.** Brian hasn't worked here in ~8 months
+  and had no context for the question; leaving them breaks nothing in realmer or bitparty-ts.
+- TODO 5 (Rust transports): **not yet** (Brian). The crate stays free of networking deps.
+
+**Annotations**
+- Lesson saved to memory: in dormant projects, decide safe defaults or re-orient before asking.
