@@ -20,6 +20,9 @@ pub mod actor;
 #[cfg(feature = "serde")]
 pub mod bridge;
 
+#[cfg(feature = "serde")]
+pub mod persistence;
+
 /// Prelude module for convenient imports.
 pub mod prelude {
     pub use crate::actor::{

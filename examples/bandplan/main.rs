@@ -1,9 +1,9 @@
 //! A durable two-song session driven by the ordinary Bitparty registry tick.
 mod plan;
-mod store;
 #[cfg(test)]
 mod tests;
 
+use bitparty::persistence::SnapshotStore;
 use bitparty::prelude::*;
 use plan::{Action, Event, Plan};
 use std::{
@@ -14,7 +14,6 @@ use std::{
     path::{Path, PathBuf},
     sync::Arc,
 };
-use store::Database;
 use uuid::Uuid;
 
 #[derive(Debug)]
@@ -26,7 +25,7 @@ enum Work {
 struct Endpoint {
     id: ActorId,
     stable: Uuid,
-    db: Arc<Database<Plan>>,
+    db: Arc<SnapshotStore<Plan>>,
 }
 
 impl Actor for Endpoint {
@@ -56,14 +55,14 @@ impl Actor for Endpoint {
 }
 
 struct Session {
-    db: Arc<Database<Plan>>,
+    db: Arc<SnapshotStore<Plan>>,
     registry: ActorRegistry,
     routes: HashMap<Uuid, ActorId>,
 }
 
 impl Session {
     fn open(dir: &Path) -> Result<Self> {
-        let db = Arc::new(Database::open(dir, Plan::new)?);
+        let db = Arc::new(SnapshotStore::open(&dir.join("plan.json"), Plan::new)?);
         let state = db.read()?;
         let mut registry = ActorRegistry::new();
         let mut routes = HashMap::new();

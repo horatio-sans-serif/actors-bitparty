@@ -12,7 +12,7 @@ fn reopen_replays_one_effect_for_two_attempts() -> Result<()> {
 #[test]
 fn failed_transaction_discards_state_queue_and_receipt() -> Result<()> {
     let dir = Scratch::new()?;
-    let db = Database::open(&dir.0, Plan::new)?;
+    let db = SnapshotStore::open(&dir.0.join("plan.json"), Plan::new)?;
     let before = db.read()?;
     let result = db.update(|state| {
         state.submit(
@@ -27,7 +27,10 @@ fn failed_transaction_discards_state_queue_and_receipt() -> Result<()> {
     });
     assert!(result.is_err());
     drop(db);
-    assert_eq!(Database::open(&dir.0, Plan::new)?.read()?, before);
+    assert_eq!(
+        SnapshotStore::open(&dir.0.join("plan.json"), Plan::new)?.read()?,
+        before
+    );
     Ok(())
 }
 
@@ -162,12 +165,30 @@ mod crash {
         Ok(())
     }
 
+    // Install only in the staged-crash child, after opening its existing snapshot.
+    struct StagedBarrier(PathBuf);
+    impl log::Log for StagedBarrier {
+        fn enabled(&self, meta: &log::Metadata<'_>) -> bool {
+            meta.target() == "bitparty::persistence::staged"
+        }
+        fn log(&self, record: &log::Record<'_>) {
+            if self.enabled(record.metadata()) {
+                checkpoint(&self.0, "staged").expect("staged checkpoint");
+            }
+        }
+        fn flush(&self) {}
+    }
+
     #[test]
     fn abrupt_recovery() -> Result<()> {
         if let Some(dir) = env::var_os("BITPARTY_CRASH_DIR") {
             let dir = Path::new(&dir);
             let mut app = Session::open(dir)?;
             let boundary = env::var("BITPARTY_CRASH_BOUNDARY").unwrap();
+            if boundary == "staged" {
+                log::set_boxed_logger(Box::new(StagedBarrier(dir.into()))).unwrap();
+                log::set_max_level(log::LevelFilter::Trace);
+            }
             match boundary.as_str() {
                 "staged" | "command_committed" => app.command_tick()?,
                 "receiver_committed" => {
@@ -231,6 +252,3 @@ mod crash {
         Ok(())
     }
 }
-
-#[cfg(unix)]
-pub(crate) use crash::checkpoint;

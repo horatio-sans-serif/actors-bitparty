@@ -32,3 +32,11 @@ Inside a handler, reply with `ctx.send(msg.source, Reply)`.
 
 See `AGENTS.md`: `cargo` on PATH is a dead symlink, so the toolchain must be put on
 PATH first.
+
+## Local snapshot persistence
+
+With the `serde` feature, `bitparty::persistence::SnapshotStore<T>` opens a JSON snapshot in an existing dedicated directory. Keep the store handle open while using it. A directory lock excludes other cooperating writers, and concurrent updates on one handle are serialized. Each successful update syncs a staged file, replaces the snapshot, then syncs the directory. A process killed before replacement leaves the previous snapshot authoritative on reopen.
+
+Applications choose stable IDs and put state, consumed-command receipts and outgoing events in the same value to commit them together. Applications also implement retries, acknowledgement and receiver deduplication. Keep external effects outside update closures. A failure syncing the directory after replacement has an uncertain commit outcome; check the persisted command receipt before retrying. The tests cover local process termination on macOS. Power-loss durability and network filesystems remain unverified.
+
+Run the two-song consumer with `cargo run --locked --offline --features serde --example bandplan`. A separate counter consumer exercises the public API in `tests/persistence.rs`.
