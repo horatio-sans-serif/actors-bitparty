@@ -109,3 +109,128 @@ fn outbox_recovers_fifo_and_requires_committed_receiver_effect() -> Result<()> {
     assert_eq!(state.received_tempo[&state.songs[1].id], 92);
     Ok(())
 }
+
+#[cfg(unix)]
+mod crash {
+    use super::*;
+    use std::os::unix::process::ExitStatusExt;
+    use std::{
+        env,
+        process::{Command, Stdio},
+        thread,
+        time::{Duration, Instant},
+    };
+
+    // Only the child has both variables. The parent owns the unique scratch directory.
+    pub(crate) fn checkpoint(dir: &Path, boundary: &str) -> Result<()> {
+        if env::var_os("BITPARTY_CRASH_DIR").as_deref() == Some(dir.as_os_str())
+            && env::var("BITPARTY_CRASH_BOUNDARY").as_deref() == Ok(boundary)
+        {
+            fs::write(dir.join(boundary), b"ready")?;
+            // Parent holds stdin open until it kills us. EOF also ends an orphaned child.
+            let mut byte = [0u8];
+            std::io::Read::read_exact(&mut std::io::stdin(), &mut byte)?;
+            return Err(Error::other("unexpected release from crash boundary"));
+        }
+        Ok(())
+    }
+
+    fn kill_at(dir: &Path, boundary: &str) -> Result<()> {
+        let mut child = Command::new(env::current_exe()?)
+            .args(["--exact", "tests::crash::abrupt_recovery"])
+            .env("BITPARTY_CRASH_DIR", dir)
+            .env("BITPARTY_CRASH_BOUNDARY", boundary)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()?;
+        let deadline = Instant::now() + Duration::from_secs(15);
+        while !dir.join(boundary).is_file() {
+            if let Some(status) = child.try_wait()? {
+                return Err(Error::other(format!(
+                    "child exited at {boundary}: {status}"
+                )));
+            }
+            if Instant::now() >= deadline {
+                child.kill()?;
+                child.wait()?;
+                return Err(Error::other(format!("child missed {boundary}")));
+            }
+            thread::sleep(Duration::from_millis(5));
+        }
+        child.kill()?;
+        assert_eq!(child.wait()?.signal(), Some(9));
+        Ok(())
+    }
+
+    #[test]
+    fn abrupt_recovery() -> Result<()> {
+        if let Some(dir) = env::var_os("BITPARTY_CRASH_DIR") {
+            let dir = Path::new(&dir);
+            let mut app = Session::open(dir)?;
+            let boundary = env::var("BITPARTY_CRASH_BOUNDARY").unwrap();
+            match boundary.as_str() {
+                "staged" | "command_committed" => app.command_tick()?,
+                "receiver_committed" => {
+                    assert!(app.deliver_head()?.is_some());
+                }
+                _ => panic!("unknown crash boundary"),
+            }
+            if boundary != "staged" {
+                checkpoint(dir, &boundary)?;
+            }
+            panic!("child passed crash boundary");
+        }
+
+        let dir = Scratch::new()?;
+        let app = Session::open(&dir.0)?;
+        let command = Uuid::new_v4();
+        app.submit(
+            command,
+            Action::Edit {
+                bpm: 92,
+                leader: true,
+            },
+        )?;
+        let queued = app.db.read()?;
+        drop(app);
+
+        kill_at(&dir.0, "staged")?;
+        let staged: Plan = serde_json::from_reader(fs::File::open(dir.0.join("plan.staging"))?)?;
+        assert_eq!(staged.songs[1].bpm, 92);
+        assert_eq!(staged.pending.len(), 1);
+        assert_eq!(Session::open(&dir.0)?.db.read()?, queued);
+
+        kill_at(&dir.0, "command_committed")?;
+        let committed = Session::open(&dir.0)?.db.read()?;
+        assert_eq!(committed.songs[1].bpm, 92);
+        assert!(committed.commands.is_empty());
+        assert!(committed.receipts[&command].1);
+        assert_eq!(committed.pending.len(), 1);
+        let event = committed.pending[0].clone();
+        assert_eq!(event.command, command);
+        assert!(committed.trace.is_empty());
+        assert!(committed.received_tempo.is_empty());
+
+        kill_at(&dir.0, "receiver_committed")?;
+        let mut app = Session::open(&dir.0)?;
+        let recovered = app.db.read()?;
+        assert_eq!(recovered.pending, committed.pending);
+        assert_eq!(recovered.trace.len(), 1);
+        assert!(recovered.trace[0].applied);
+        assert_eq!(recovered.received_tempo[&event.target], 92);
+        assert_eq!(app.deliver_head()?, Some(event.id));
+        app.acknowledge(event.id)?;
+        drop(app);
+        let final_state = Session::open(&dir.0)?.db.read()?;
+        assert!(final_state.pending.is_empty());
+        assert_eq!(final_state.received_tempo, recovered.received_tempo);
+        assert_eq!(final_state.trace.len(), 2);
+        assert!(final_state.trace[0].applied);
+        assert!(!final_state.trace[1].applied);
+        assert!(final_state.trace.iter().all(|a| a.event == event));
+        Ok(())
+    }
+}
+
+#[cfg(unix)]
+pub(crate) use crash::checkpoint;

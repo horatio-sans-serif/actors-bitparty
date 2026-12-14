@@ -53,6 +53,8 @@ impl<T: Serialize + DeserializeOwned> Database<T> {
         let mut file = File::create(&stage)?;
         file.write_all(&serde_json::to_vec(state)?)?;
         file.sync_all()?;
+        #[cfg(all(test, unix))]
+        super::tests::checkpoint(&self.dir, "staged")?;
         fs::rename(stage, self.dir.join("plan.json"))?;
         File::open(&self.dir)?.sync_all()
     }
