@@ -1,4 +1,5 @@
 //! A durable two-song session driven by the ordinary Bitparty registry tick.
+mod editor;
 mod plan;
 #[cfg(test)]
 mod tests;
@@ -198,6 +199,15 @@ fn demonstrate(dir: &Path) -> Result<Report> {
 }
 
 fn main() -> Result<()> {
+    let args: Vec<_> = std::env::args_os().skip(1).collect();
+    if let [mode, dir] = args.as_slice() {
+        if mode == "editor-worker" {
+            return editor::worker(Path::new(dir));
+        }
+    }
+    if !args.is_empty() {
+        return Err(Error::other("unexpected arguments"));
+    }
     let dir = Scratch::new()?;
     let report = demonstrate(&dir.0)?;
     println!(

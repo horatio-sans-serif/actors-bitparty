@@ -40,3 +40,24 @@ With the `serde` feature, `bitparty::persistence::SnapshotStore<T>` opens a JSON
 Applications choose stable IDs and put state, consumed-command receipts and outgoing events in the same value to commit them together. Applications also implement retries, acknowledgement and receiver deduplication. Keep external effects outside update closures. A failure syncing the directory after replacement has an uncertain commit outcome; check the persisted command receipt before retrying. The tests cover local process termination on macOS. Power-loss durability and network filesystems remain unverified.
 
 Run the two-song consumer with `cargo run --locked --offline --features serde --example bandplan`. A separate counter consumer exercises the public API in `tests/persistence.rs`.
+
+## BANDPLAN local editor
+
+From this worktree on kids-imac, launch a two-song practice fixture with:
+
+```sh
+export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"
+cargo build --locked --offline --features serde --example bandplan
+python3 examples/bandplan/editor.py --store target/bandplan-practice
+```
+
+Open the printed loopback address (default `http://127.0.0.1:8731`). Stop with Ctrl-C. Run the same command and store path to resume. Choose a fresh directory for a separate fixture. If Cargo uses a custom target directory, pass its `debug/examples/bandplan` executable with `--binary`.
+
+Save a Next tempo between 20 and 400 BPM. Preview next captures the current revision. Saving another edit makes that preview stale. Advance checks the captured revision in the actor transaction. The trace lists command receipts, pending deliveries, and correlated delivery attempts. The local fixture trusts the editor as the leader. The Python standard library serves the page and forwards commands to one Rust worker that owns the store.
+
+The macOS browser test uses a temporary store and a nonpersistent WebKit view. Its adapter withholds one acknowledgement, then it restarts the public editor against the same directory.
+
+```sh
+swiftc -parse-as-library examples/bandplan/test_editor.swift -o target/webkit-check
+python3 -B examples/bandplan/test_editor.py target/debug/examples/bandplan target/webkit-check
+```

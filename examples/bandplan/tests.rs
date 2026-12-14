@@ -252,3 +252,25 @@ mod crash {
         Ok(())
     }
 }
+
+#[test]
+fn editor_command_limits_and_recovery() -> Result<()> {
+    let dir = Scratch::new()?;
+    let mut session = Session::open(&dir.0)?;
+    let id = Uuid::new_v4();
+    let request =
+        |bpm| serde_json::to_vec(&serde_json::json!({"kind":"edit","id":id,"bpm":bpm})).unwrap();
+    assert!(editor::command(&mut session, &request(0)).is_err());
+    editor::command(&mut session, &request(92))?;
+    editor::command(&mut session, &request(92))?;
+    assert_eq!(session.db.read()?.pending.len(), 1);
+    session.deliver_head()?;
+    drop(session);
+    let mut session = Session::open(&dir.0)?;
+    editor::recover(&mut session)?;
+    let state = session.db.read()?;
+    assert_eq!(state.trace.len(), 2);
+    assert_eq!(state.trace.iter().filter(|a| a.applied).count(), 1);
+    assert_eq!(state.playing, 0);
+    Ok(())
+}
