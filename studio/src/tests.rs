@@ -752,3 +752,107 @@ fn history() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn scenes() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let copy = cmd("Duplicate", json!({"slot":"slot-glass"}), 0);
+    let id = copy.operation_id.to_string();
+    assert_eq!(send(&mut h, &copy)?["status"], "committed");
+    let def = |field: &str, value: Value| json!({"layer":"show","line":"brunch.guitar","field":field,"value":value});
+    let patch = |field: &str, value: Value| json!({"layer":"slot","slot":id,"line":"brunch.guitar","field":field,"value":value});
+    let save = |payload: Value, rev| cmd("SaveScene", payload, rev);
+    for (i, payload) in [
+        def("gainTenthsDb", json!(-180)),
+        def("mute", json!(true)),
+        patch("gainTenthsDb", json!(0)),
+        patch("mute", json!(false)),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let c = save(payload, i as i64 + 1);
+        let expected = h.predict("brunch", "set", &c)?;
+        assert_eq!(send(&mut h, &c)?["digest"], expected["digest"]);
+    }
+    let mut no_value = def("mute", Value::Null);
+    no_value.as_object_mut().unwrap().remove("value");
+    for invalid in [
+        no_value,
+        def("gainTenthsDb", json!(1)),
+        def("gainTenthsDb", json!(-605)),
+        def("gainTenthsDb", json!(-21)),
+        def("gainTenthsDb", json!(false)),
+        def("mute", json!(0)),
+        def("masterMuted", json!(false)),
+        def("route", json!("B")),
+        json!({"layer":"show","slot":id,"line":"brunch.guitar","field":"mute","value":false}),
+        json!({"layer":"slot","line":"brunch.guitar","field":"mute","value":false}),
+        json!({"layer":"slot","slot":"gone","line":"brunch.guitar","field":"mute","value":false}),
+        json!({"layer":"show","line":"master","field":"mute","value":false}),
+    ] {
+        assert_eq!(send(&mut h, &save(invalid, 5))?["status"], "rejected");
+    }
+    assert_eq!(
+        send(&mut h, &cmd("Publish", json!({}), 5))?["error"],
+        "UnknownProfile"
+    );
+    let publish = cmd("Publish", json!({"profile":"brunch.synthetic/1"}), 5);
+    assert_eq!(send(&mut h, &publish)?["status"], "committed");
+    let view = h.view("brunch", "set", 0)?;
+    let pinned = &view["state"]["published"];
+    let body = &pinned["body"];
+    assert_eq!(body["schema"], "bandplan.show/2");
+    assert_eq!(pinned["manifest"], hash(body));
+    assert_eq!(
+        body["mix"],
+        json!({"defaults":{"brunch.guitar":{"gainTenthsDb":-180,"mute":true}},
+        "slots":{(id.clone()):{"brunch.guitar":{"gainTenthsDb":0,"mute":false}}}})
+    );
+    assert_eq!(
+        send(&mut h, &save(patch("gainTenthsDb", Value::Null), 6))?["status"],
+        "committed"
+    );
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let state = h.view("brunch", "set", 0)?["state"].clone();
+    assert_eq!(
+        state["slots"][2]["mix"],
+        json!({"brunch.guitar":{"mute":false}})
+    );
+    assert_eq!(state["published"], *pinned);
+    assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], state);
+    assert_eq!(
+        send(&mut h, &save(patch("mute", Value::Null), 7))?["status"],
+        "committed"
+    );
+    assert!(
+        h.view("brunch", "set", 0)?["state"]["slots"][2]
+            .get("mix")
+            .is_none()
+    );
+    assert_eq!(
+        send(&mut h, &save(def("mute", Value::Null), 8))?["status"],
+        "committed"
+    );
+    assert_eq!(
+        send(&mut h, &save(def("gainTenthsDb", Value::Null), 9))?["status"],
+        "committed"
+    );
+    assert_eq!(
+        send(&mut h, &cmd("Publish", json!({}), 10))?["status"],
+        "committed"
+    );
+    let fresh = h.view("brunch", "set", 0)?;
+    assert_eq!(
+        fresh["state"]["published"]["body"]["schema"],
+        "bandplan.show/1"
+    );
+    assert!(fresh["state"].get("mix").is_none());
+    assert_eq!(
+        h.replay("brunch", "set", i64::MAX)?["state"],
+        fresh["state"]
+    );
+    Ok(())
+}

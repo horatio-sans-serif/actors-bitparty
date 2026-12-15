@@ -127,7 +127,9 @@ struct LocalRehearsal: View {
             Spacer()
             Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
           }
-          if role == .mixer {
+          if role == .mixer && desk.scene != p.selectedScene {
+            ProgressView("Recalling mixer scene")
+          } else if role == .mixer {
             MixerPanel(
               desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch,
               studio: p.session?.signal, drill: reviewDrill, recorder: reviewRecorder
@@ -175,6 +177,7 @@ struct LocalRehearsal: View {
       .tint(accent)
       .environment(\.colorScheme, .dark)
       .task { if player == nil { load() } }
+      .onChange(of: player?.selectedScene, initial: true) { _, scene in desk.bind(scene) }
       .task(id: studioEffects.request) {
         guard let id = studioEffects.request, let source = joining?.review.source else { return }
         let worker = Task.detached(priority: .userInitiated) { try StudioEffects(source) }
@@ -346,7 +349,9 @@ struct LocalRehearsal: View {
       _localChoice = State(
         initialValue: snapshot.mode == .practice
           ? snapshot.show.rows[(i + 1) % snapshot.show.rows.count].id : selected)
-      _desk = State(initialValue: desk)
+      var initialDesk = desk
+      initialDesk.bind(snapshot.selectedScene)
+      _desk = State(initialValue: initialDesk)
     }
   #endif
   private func load() {
@@ -649,6 +654,12 @@ private struct MixerPanel: View {
         ).accessibilityLabel(
           name + " mute")
       }
+      if let scene = desk.scene {
+        let line = scene.lines[i]
+        let gain = desk.saved.level[i] == line.gain ? line.gainSource : "Local"
+        let mute = desk.saved.mute[i] == line.mute ? line.muteSource : "Local"
+        Text("Gain · \(gain)      Mute · \(mute)").font(.system(size: 14)).foregroundStyle(.mint)
+      }
       HStack(spacing: 12) {
         if absent {
           Text(name + " missing").foregroundStyle(.orange)
@@ -725,6 +736,9 @@ private struct MixerPanel: View {
           } catch { problem = true }
         }.disabled(desk.pending)
         Spacer()
+        if desk.scene != nil {
+          Button("Recall scene") { desk.stageRecall() }.disabled(!desk.hasLocalLevels)
+        }
         Button("Undo changes") { desk.undo() }.disabled(!desk.pending)
         Button("Apply levels") { desk.apply() }.buttonStyle(PrimaryAction()).disabled(!desk.pending)
       }

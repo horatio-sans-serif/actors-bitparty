@@ -138,8 +138,7 @@ async function verify(record) {
   )
     throw Error('Invalid show signature.');
   const body = JSON.parse(record.body);
-  if (body.schema !== 'bandplan.show/1' || body.scope !== 'brunch')
-    throw Error('Invalid show format.');
+  if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
   return { ...body, manifest: record.manifest };
 }
 async function pin() {
@@ -176,7 +175,7 @@ async function refresh() {
       const old = await verify(load('activeShow'));
       const row = old.rows.find((r) => r.id === saved.slot);
       if (row && old.manifest === saved.manifest)
-        active = { slot: row, revision: old.revision, manifest: old.manifest };
+        active = { slot: row, revision: old.revision, manifest: old.manifest, mix: old.mix };
     }
     snapshot = {
       revision: saved?.revision ?? bundle.revision,
@@ -245,6 +244,29 @@ function envelope(action, payload) {
 function detail(c) {
   const p = c.payload;
   switch (c.action) {
+    case 'SaveScene': {
+      const index = snapshot.state.rows.findIndex((item) => item.id === p.slot);
+      const where =
+        p.layer === 'show'
+          ? 'Show default'
+          : 'Occurrence ' + (index + 1) + ' · ' + snapshot.state.rows[index].chart.title;
+      const change =
+        p.value === null
+          ? 'inherit ' + (p.field === 'mute' ? 'mute' : 'gain')
+          : p.field === 'mute'
+            ? p.value
+              ? 'mute'
+              : 'unmute'
+            : (p.value / 10).toFixed(1) + ' dB';
+      return (
+        where +
+        ' · ' +
+        lines.get(p.line) +
+        ' · ' +
+        change +
+        (p.layer === 'show' ? '. Occurrence overrides stay in place.' : '. Only this copy changes.')
+      );
+    }
     case 'SetReverb':
       return 'Guitar reverb to ' + p.wet + '% on this occurrence only. Vocal stays at 8%.';
     case 'Duplicate':
@@ -569,6 +591,152 @@ function render() {
   }
   inspect();
 }
+const lines = new Map([
+  ['brunch.guitar', 'Guitar'],
+  ['brunch.vocal', 'Vocal'],
+]);
+function validScenes(body) {
+  if (body.schema === 'bandplan.show/1') return !Object.hasOwn(body, 'mix');
+  const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const mix = body.mix;
+  if (
+    body.schema !== 'bandplan.show/2' ||
+    body.inputs?.profile !== 'brunch.synthetic/1' ||
+    body.inputs.mixer !== 'desk' ||
+    body.inputs.format !== 'pcm24' ||
+    body.inputs.rate !== 48000 ||
+    body.inputs.frames !== 96 ||
+    !Array.isArray(body.inputs.lines) ||
+    body.inputs.lines.length !== lines.size ||
+    ![...lines].every(([id, role], i) => {
+      const route = body.inputs.lines[i];
+      return (
+        route?.id === id &&
+        route.role === role &&
+        route.strip === i + 1 &&
+        route.source === (i === 0 ? 'A' : 'B') &&
+        route.channel === 1
+      );
+    }) ||
+    !Array.isArray(body.rows) ||
+    !body.rows.length ||
+    body.rows.length > 128 ||
+    new Set(body.rows.map((r) => r.id)).size !== body.rows.length ||
+    !record(mix) ||
+    Object.keys(mix).length !== 2 ||
+    !record(mix.defaults) ||
+    !record(mix.slots)
+  )
+    return false;
+  const patches = Object.entries(mix.slots);
+  const valid = (scene) =>
+    record(scene) &&
+    Object.entries(scene).every(
+      ([id, patch]) =>
+        lines.has(id) &&
+        record(patch) &&
+        Object.keys(patch).length &&
+        Object.entries(patch).every(([field, v]) =>
+          field === 'mute'
+            ? typeof v === 'boolean'
+            : field === 'gainTenthsDb' && Number.isInteger(v) && v >= -600 && v <= 0 && v % 5 === 0,
+        ),
+    );
+  return (
+    valid(mix.defaults) &&
+    (patches.length || Object.keys(mix.defaults).length) &&
+    patches.every(
+      ([id, scene]) =>
+        body.rows.some((r) => r.id === id) && valid(scene) && Object.keys(scene).length,
+    )
+  );
+}
+function resolveMix(base, patch, line) {
+  const value = (key, fallback) => {
+    if (patch?.[line]?.[key] !== undefined) return [patch[line][key], 'Occurrence'];
+    if (base?.[line]?.[key] !== undefined) return [base[line][key], 'Show'];
+    return [fallback, 'Safe default'];
+  };
+  const [db, gainSource] = value('gainTenthsDb', -120),
+    [mute, muteSource] = value('mute', false);
+  return { db: db / 10, mute, gainSource, muteSource };
+}
+let mixerSlot,
+  mixLayer = 'slot',
+  mixLine = 'brunch.guitar';
+function mixerInspector(s, r) {
+  const slot = s.slots.find((item) => item.id === r.id);
+  const forSlot = mixLayer === 'slot';
+  const patch = (forSlot ? slot.mix : s.mix)?.[mixLine];
+  const current = resolveMix(s.mix, slot.mix, mixLine);
+  const editing = forSlot ? current : resolveMix(s.mix, null, mixLine);
+  const layer = select(
+    'mix-layer',
+    [
+      ['slot', 'This occurrence'],
+      ['show', 'Show default'],
+    ],
+    mixLayer,
+  );
+  const line = select('mix-line', lines, mixLine);
+  layer.onchange = () => {
+    mixLayer = layer.value;
+    inspect();
+  };
+  line.onchange = () => {
+    mixLine = line.value;
+    inspect();
+  };
+  const gain = input('mix-gain', editing.db, 'number');
+  const mute = select(
+    'mix-mute',
+    [
+      ['false', 'Unmuted'],
+      ['true', 'Muted'],
+    ],
+    String(editing.mute),
+  );
+  gain.min = -60;
+  gain.max = 0;
+  gain.step = 0.5;
+  gain.required = true;
+  const save = (field, value) =>
+    propose('SaveScene', {
+      layer: mixLayer,
+      ...(forSlot ? { slot: r.id } : {}),
+      line: mixLine,
+      field,
+      value,
+    });
+  inspector.append(
+    row(
+      el('h2', 'Mixer scene'),
+      action('Back to song', () => {
+        mixerSlot = null;
+        inspect();
+      }),
+    ),
+    stat(r.chart.title, 'Occurrence ' + (s.rows.indexOf(r) + 1)),
+    field('Line', line),
+    stat('Gain · ' + current.gainSource, current.db.toFixed(1) + ' dB'),
+    stat('Mute · ' + current.muteSource, current.mute ? 'Muted' : 'Unmuted'),
+    field('Edit', layer),
+    field('Gain (dB)', gain),
+    row(
+      action(
+        'Review gain',
+        () => gain.reportValidity() && save('gainTenthsDb', gain.valueAsNumber * 10),
+        'solid',
+      ),
+      action('Reset gain', () => save('gainTenthsDb', null), '', patch?.gainTenthsDb === undefined),
+    ),
+    field('Mute setting', mute),
+    row(
+      action('Review mute', () => save('mute', mute.value === 'true'), 'solid'),
+      action('Reset mute', () => save('mute', null), '', patch?.mute === undefined),
+    ),
+  );
+}
 function inspect() {
   inspector.replaceChildren();
   if (tab === 'Trace') return tracePanel();
@@ -591,6 +759,7 @@ function inspect() {
     return;
   }
   const index = s.rows.indexOf(r);
+  if (!child && mixerSlot === r.id) return mixerInspector(s, r);
   inspector.append(
     el('h2', r.chart.title),
     stat('Occurrence', index + 1 + ' of ' + s.rows.length),
@@ -639,6 +808,14 @@ function inspect() {
       ),
     ),
   );
+  if (!child)
+    inspector.append(
+      action('Mixer scene', () => {
+        mixerSlot = r.id;
+        mixLayer = 'slot';
+        inspect();
+      }),
+    );
   if (child) {
     const anchors = select(
       'anchor',
@@ -838,7 +1015,7 @@ function tracePanel() {
   const choices =
     scope === 'home'
       ? ['SetTarget', 'ReadSensor']
-      : ['SetReverb', 'Duplicate', 'Move', 'Publish', 'Cue', 'SetTempo'];
+      : ['SetReverb', 'Duplicate', 'Move', 'Publish', 'Cue', 'SetTempo', 'SaveScene'];
   const [armedAction, armedValue] = (snapshot.breakpoint || '').split('=');
   const predicate = select(
     'breakpoint',
@@ -1072,6 +1249,14 @@ function rehearsal() {
     );
     if (role === 'Mixer') {
       surface.append(el('p', 'Guitar ' + shown.guitar + '%   /   Vocal ' + shown.vocal + '%'));
+      const mix = activeSlot ? active.mix : bundle.mix;
+      if (mix)
+        for (const [line, label] of lines) {
+          const m = resolveMix(mix.defaults, mix.slots[shown.id], line);
+          surface.append(
+            el('p', label + ' · ' + m.db.toFixed(1) + ' dB · ' + (m.mute ? 'Muted' : 'Unmuted')),
+          );
+        }
     } else if (role === 'Guitar') surface.append(words(shown.chart));
     else surface.append(el('p', shown.chart.words.map((w) => w.text).join(' ')));
     if (preview)

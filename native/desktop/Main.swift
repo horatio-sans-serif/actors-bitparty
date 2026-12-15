@@ -323,5 +323,24 @@ import Vision
     guard player.mode == .studio, player.active == nil, player.session?.applied == next else {
       throw Fault.identity
     }
+    player = try LocalRehearsal.loadResources().0
+    let sceneKey = try JSONDecoder().decode(
+      [UInt8].self, from: Data(contentsOf: input.appendingPathComponent("scene-publisher.json")))
+    let scenes = try StudioReview.readFile(
+      input.appendingPathComponent("scene-show.json"), publisher: Data(sceneKey), current: player)
+    try player.loadPractice(scenes)
+    let songs = player.show.rows
+    guard songs.count == 3, songs[1].pin == songs[2].pin, songs[1].id != songs[2].id else {
+      throw Fault.slot
+    }
+    var sceneDesk = RehearsalDesk()
+    for (index, screen) in [(1, "34-scene-show"), (2, "35-scene-copy"), (1, "36-scene-return")] {
+      try player.choose(slot: songs[index].id, inManifest: player.manifest)
+      sceneDesk.bind(player.selectedScene)
+      guard sceneDesk.masterMuted, sceneDesk.saved.mute == [index == 1, false],
+        sceneDesk.saved.level == [index == 1 ? -18 : 0, -12]
+      else { throw Fault.identity }
+      try capture(screen, .mixer, desk: sceneDesk)
+    }
   }
 }

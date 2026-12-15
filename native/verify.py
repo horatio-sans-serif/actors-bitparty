@@ -342,6 +342,8 @@ def main():
             "deskLoss",
             "deskMute",
             "deskClip",
+            "sceneGuard",
+            "sceneLevels",
         ]:
             raise RuntimeError("Missing or unexpected measurements")
         if source() != report["fingerprint"] or native_source() != report["native"]:
@@ -394,6 +396,7 @@ def main():
             previewScreen=1,
             recorderScreen=1,
             studioEffectDisplay=1,
+            sceneDisplay=1,
         )
         report["completed"] = True
         print(report["follow"])

@@ -108,6 +108,7 @@ def main():
         "replay",
         "lanes",
         "domain",
+        "scenes",
         "condition",
         "assertions",
     ]

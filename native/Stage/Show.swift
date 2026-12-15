@@ -19,11 +19,41 @@ struct Occurrence: Codable, Identifiable {
   let chart: Chart
   let bpm, guitar, vocal: Int
 }
+struct MixerScenes: Codable {
+  struct Patch: Codable {
+    let gainTenthsDb: Int?
+    let mute: Bool?
+  }
+  typealias Scene = [String: Patch]
+  let defaults: Scene
+  let slots: [String: Scene]
+
+  func validate(_ ids: Set<String>, raw: Any?) throws {
+    let lines = Set(InputPlan.duo.lines.map(\.id))
+    func valid(_ scene: Scene) -> Bool {
+      scene.allSatisfy { id, patch in
+        lines.contains(id) && (patch.gainTenthsDb != nil || patch.mute != nil)
+          && (patch.gainTenthsDb.map { (-600...0).contains($0) && $0 % 5 == 0 } ?? true)
+      }
+    }
+    // Codable ignores unknown keys. Compare only this closed part of the wire format
+    // to reject extra controls and nulls, while allowing chart metadata to evolve.
+    guard let raw, !defaults.isEmpty || !slots.isEmpty, valid(defaults),
+      slots.allSatisfy({ ids.contains($0.key) && !$0.value.isEmpty && valid($0.value) })
+    else { throw Fault.manifest }
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+    let canonical = try JSONSerialization.data(
+      withJSONObject: raw, options: [.sortedKeys, .withoutEscapingSlashes])
+    guard try encoder.encode(self) == canonical else { throw Fault.manifest }
+  }
+}
 struct Show: Codable {
   let scope, schema, set: String
   let epoch, revision: Int
   let rows: [Occurrence]
   let inputs: InputPlan?
+  let mix: MixerScenes?
 }
 struct SignedDocument: Codable {
   let body, manifest: String
@@ -40,14 +70,24 @@ struct SignedDocument: Codable {
   }
 
   func verified(trust: Data) throws -> Show {
-    let show = try JSONDecoder().decode(Show.self, from: authenticate(trust: trust))
-    guard show.schema == "bandplan.show/1", show.scope == "brunch", show.epoch > 0,
+    let bytes = try authenticate(trust: trust)
+    let show = try JSONDecoder().decode(Show.self, from: bytes)
+    guard show.scope == "brunch", show.epoch > 0,
       !show.rows.isEmpty, Set(show.rows.map(\.id)).count == show.rows.count,
       show.rows.allSatisfy({
         (20...400).contains($0.bpm) && (0...100).contains($0.guitar)
           && (0...100).contains($0.vocal) && $0.pin.count == 64
       })
     else { throw Fault.manifest }
+    let raw = try JSONSerialization.jsonObject(with: bytes) as? [String: Any]
+    switch show.schema {
+    case "bandplan.show/1":
+      guard raw?["mix"] == nil else { throw Fault.manifest }
+    case "bandplan.show/2":
+      guard show.inputs == .duo, let mix = show.mix else { throw Fault.manifest }
+      try mix.validate(Set(show.rows.map(\.id)), raw: raw?["mix"])
+    default: throw Fault.manifest
+    }
     return show
   }
 }

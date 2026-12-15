@@ -78,7 +78,37 @@ struct Soundcheck: Equatable, Sendable {
   }
 }
 
+struct SceneSelection: Equatable {
+  struct Setting: Equatable {
+    let gain: Double
+    let mute: Bool
+    let gainSource, muteSource: String
+  }
+  let manifest: String
+  let epoch: Int
+  let slot: String
+  let lines: [Setting]
+}
+
+extension Player {
+  var selectedScene: SceneSelection? {
+    guard let slot = active?.id, let mix = show.mix else { return nil }
+    let lines = InputPlan.duo.lines.map { line in
+      let patch = mix.slots[slot]?[line.id]
+      let base = mix.defaults[line.id]
+      return SceneSelection.Setting(
+        gain: Double(patch?.gainTenthsDb ?? base?.gainTenthsDb ?? -120) / 10,
+        mute: patch?.mute ?? base?.mute ?? false,
+        gainSource: patch?.gainTenthsDb != nil
+          ? "Occurrence" : base?.gainTenthsDb != nil ? "Show" : "Safe",
+        muteSource: patch?.mute != nil ? "Occurrence" : base?.mute != nil ? "Show" : "Safe")
+    }
+    return SceneSelection(manifest: manifest, epoch: epoch, slot: slot, lines: lines)
+  }
+}
+
 struct RehearsalDesk {
+  private(set) var scene: SceneSelection?
   var draft = TestControls()
   private(set) var saved = TestControls()
   private(set) var prepared: PresetSignal?
@@ -86,6 +116,30 @@ struct RehearsalDesk {
   private(set) var clip = [false, false]
   var clearClip = false
   var pending: Bool { draft != saved || clearClip }
+
+  // A cue changes only the line controls. Do not clear clip holds, change the
+  // operator's master switch, or apply pending test-feed changes on a cue.
+  mutating func bind(_ selection: SceneSelection?) {
+    guard selection != scene else { return }
+    scene = selection
+    undo()
+    if selection != nil {
+      stageRecall()
+    } else {
+      draft.level = TestControls().level
+      draft.mute = TestControls().mute
+    }
+    apply()
+  }
+  mutating func stageRecall() {
+    guard let scene else { return }
+    draft.level = scene.lines.map(\.gain)
+    draft.mute = scene.lines.map(\.mute)
+  }
+  var hasLocalLevels: Bool {
+    guard let scene else { return false }
+    return draft.level != scene.lines.map(\.gain) || draft.mute != scene.lines.map(\.mute)
+  }
 
   mutating func apply() {
     saved = draft

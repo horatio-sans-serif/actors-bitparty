@@ -598,6 +598,91 @@ def run(browser, store, out, report):
                     "quarantine": after["quarantine"],
                 },
             )
+        # A separate key, database and browser origin keep the original show unchanged.
+        with tempfile.TemporaryDirectory() as temp, service(temp) as url:
+            page.goto(url)
+            text("#inspect", "Sea Glass")
+            page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            assert state()["revision"] == 0
+            publisher = page.request.get(url + "/v1/key", headers={"X-Studio": "1"})
+            assert publisher.ok and len(publisher.json()) == 32
+            (out / "scene-publisher.json").write_text(json.dumps(publisher.json()))
+            apply("Duplicate")
+            copy = state()["state"]["rows"][2]["id"]
+            click("Mixer scene")
+            text("#inspect", "Safe default")
+            page.select_option("#mix-layer", "show")
+            page.fill("#mix-gain", "-18")
+            click("Review gain")
+            text("#diff", "Show default · Guitar · -18.0 dB")
+            assert state()["revision"] == 1
+            click("Cancel")
+            apply("Review gain")
+            page.select_option("#mix-mute", "true")
+            apply("Review mute")
+            page.select_option("#mix-layer", "slot")
+            text("#inspect", "Show-18.0 dB")
+            text("#inspect", "ShowMuted")
+            page.fill("#mix-gain", "0")
+            click("Review gain")
+            text("#diff", "Occurrence 3 · Sea Glass · Guitar · 0.0 dB")
+            click("Cancel")
+            apply("Review gain")
+            page.select_option("#mix-mute", "false")
+            apply("Review mute")
+            text("#inspect", "OccurrenceUnmuted")
+            text("#inspect", "Occurrence0.0 dB")
+            shot("18-override")
+            apply("Reset gain")
+            text("#inspect", "Show-18.0 dB")
+            text("#inspect", "OccurrenceUnmuted")
+            shot("19-inherit")
+            apply("Reset mute")
+            text("#inspect", "ShowMuted")
+            assert "mix" not in state()["state"]["slots"][2]
+            page.fill("#mix-gain", "0")
+            apply("Review gain")
+            page.select_option("#mix-mute", "false")
+            apply("Review mute")
+            page.select_option("#mix-line", "brunch.vocal")
+            text("#inspect", "Safe default-12.0 dB")
+            text("#inspect", "Safe defaultUnmuted")
+            page.reload()
+            page.locator(f'[data-node="{copy}"]').click()
+            click("Mixer scene")
+            text("#inspect", "Occurrence0.0 dB")
+            text("#inspect", "OccurrenceUnmuted")
+            click("Back to song")
+            apply("Publish show")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            text("#surface", "Guitar · -18.0 dB · Muted")
+            click("Preview 3 / Sea Glass")
+            click("Advance")
+            text("#surface", "Guitar · 0.0 dB · Unmuted")
+            with page.expect_download() as download:
+                click("Export show")
+            download.value.save_as(out / "scene-show.json")
+            signed = json.loads((out / "scene-show.json").read_text())
+            assert signed["publicKey"] == publisher.json()
+            body = json.loads(signed["body"])
+            assert body["schema"] == "bandplan.show/2"
+            assert body["mix"] == {
+                "defaults": {"brunch.guitar": {"gainTenthsDb": -180, "mute": True}},
+                "slots": {copy: {"brunch.guitar": {"gainTenthsDb": 0, "mute": False}}},
+            }
+            context.set_offline(True)
+            page.reload()
+            text("#surface", "Guitar · 0.0 dB · Unmuted")
+            text("#surface", "Vocal · -12.0 dB · Unmuted")
+            shot("20-scene-offline")
+            assert not stack, stack
+            passed(
+                "sceneEditor",
+                {"manifest": signed["manifest"], "copy": copy, "mix": body["mix"]},
+            )
     except Exception:
         shot("failed")
         print(page.locator("body").inner_text()[:900], stack, flush=True)
@@ -655,6 +740,7 @@ def main():
                 "breakDisplay",
                 "recoverTests",
                 "faultDisplay",
+                "sceneEditor",
             )
         ]
         report.update(

@@ -1,0 +1,66 @@
+{
+  "dimension": "scenes",
+  "title": "Can the mixer recall the right settings for each copy of Sea Glass?",
+  "criteria": [
+    {
+      "id": "scenes",
+      "claim": "Bitparty stores sparse defaults and independent occurrences. Replay and reset preserve explicit zero and false. Invalid writes leave revision unchanged.",
+      "metric": "proof.scenes",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+      "weight": 1
+    },
+    {
+      "id": "sceneEditor",
+      "claim": "The browser reviews each field and scope, displays inheritance after reset and reload, then exports the two different signed settings.",
+      "metric": "proof.sceneEditor",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+      "weight": 1
+    },
+    {
+      "id": "sceneGuard",
+      "claim": "Signed show v2 requires the duo inputs and only known slots, lines and fields. Legacy shows stay readable. Malformed scenes fail before use.",
+      "metric": "proof.sceneGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+      "weight": 1
+    },
+    {
+      "id": "sceneLevels",
+      "claim": "Returning to the original restores the signed levels, drops temporary edits and keeps master mute and routes. The synthetic post-fader peaks match recall.",
+      "metric": "proof.sceneLevels",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+      "weight": 1
+    },
+    {
+      "id": "sceneDisplay",
+      "claim": "The native Mixer imports the browser-signed show, displays source, mute and level for the two versions of Sea Glass and repeats the original on return.",
+      "metric": "proof.sceneDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+      "weight": 1
+    }
+  ]
+}

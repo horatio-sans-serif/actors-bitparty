@@ -20,8 +20,48 @@ struct Chart {
     words: Vec<Word>,
     chords: BTreeMap<String, String>,
 }
+// Missing fields inherit independently. A zero gain or false mute is a stored value.
+#[derive(Clone, Default, Serialize, Deserialize)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
+struct LineMix {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    gain_tenths_db: Option<i16>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mute: Option<bool>,
+}
+type Scene = BTreeMap<String, LineMix>;
+
+fn set_field(
+    scene: &mut Scene,
+    line: String,
+    field: &str,
+    value: Value,
+) -> Result<(), &'static str> {
+    if !matches!(line.as_str(), "brunch.guitar" | "brunch.vocal") {
+        return Err("MissingLine");
+    }
+    let patch = scene.entry(line.clone()).or_default();
+    match field {
+        "gainTenthsDb" => {
+            let gain: Option<i16> = serde_json::from_value(value).map_err(|_| "BadSchema")?;
+            if gain.is_some_and(|g| !(-600..=0).contains(&g) || g % 5 != 0) {
+                return Err("BadSchema");
+            }
+            patch.gain_tenths_db = gain;
+        }
+        "mute" => patch.mute = serde_json::from_value(value).map_err(|_| "BadSchema")?,
+        _ => return Err("BadSchema"),
+    }
+    if patch.gain_tenths_db.is_none() && patch.mute.is_none() {
+        scene.remove(&line);
+    }
+    Ok(())
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 struct Slot {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    mix: Scene,
     id: String,
     song: String,
     guitar: Option<u8>,
@@ -29,6 +69,8 @@ struct Slot {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Draft {
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    mix: Scene,
     slots: Vec<Slot>,
     charts: BTreeMap<String, Chart>,
     published: Option<Value>,
@@ -55,6 +97,7 @@ fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
 }
 fn slot(id: &str, song: &str) -> Slot {
     Slot {
+        mix: Scene::new(),
         id: id.into(),
         song: song.into(),
         guitar: None,
@@ -63,6 +106,7 @@ fn slot(id: &str, song: &str) -> Slot {
 }
 pub fn initial() -> Value {
     let draft = Draft {
+        mix: Scene::new(),
         slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
         charts: BTreeMap::from([
             (
@@ -109,6 +153,13 @@ fn project(d: &Draft) -> Value {
 #[derive(Deserialize)]
 #[serde(tag = "action", content = "payload", deny_unknown_fields)]
 enum Edit {
+    SaveScene {
+        layer: String,
+        slot: Option<String>,
+        line: String,
+        field: String,
+        value: Value,
+    },
     Add {
         song: String,
     },
@@ -167,6 +218,26 @@ pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
         .map_err(|_| "BadSchema")?;
     let new_id = c.operation_id.to_string();
     match action {
+        Edit::SaveScene {
+            layer,
+            slot,
+            line,
+            field,
+            value,
+        } => {
+            if c.payload.get("value").is_none() {
+                return Err("BadSchema");
+            }
+            let scene = match (layer.as_str(), slot) {
+                ("show", None) => &mut d.mix,
+                ("slot", Some(id)) => {
+                    let i = index(&d, &id)?;
+                    &mut d.slots[i].mix
+                }
+                _ => return Err("BadSchema"),
+            };
+            set_field(scene, line, &field, value)?;
+        }
         Edit::Add { song } => {
             if !d.charts.contains_key(&song) {
                 return Err("MissingChart");
@@ -280,6 +351,20 @@ pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
                     ]
                 });
             }
+            let patches: BTreeMap<_, _> = d
+                .slots
+                .iter()
+                .filter(|s| !s.mix.is_empty())
+                .map(|s| (&s.id, &s.mix))
+                .collect();
+            if !d.mix.is_empty() || !patches.is_empty() {
+                if body.get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                // Older players must refuse a show containing mixer instructions.
+                body["schema"] = json!("bandplan.show/2");
+                body["mix"] = json!({"defaults":d.mix, "slots":patches});
+            }
             d.published = Some(json!({"manifest":hash(&body),"body":body}));
         }
         Edit::Cue {
@@ -305,6 +390,9 @@ pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
             d.active = Some(
                 json!({"slot":row,"revision":preview,"manifest":manifest,"sequence":d.show_seq}),
             );
+            if let Some(mix) = published["body"].get("mix") {
+                d.active.as_mut().unwrap()["mix"] = mix.clone();
+            }
         }
     }
     if d.slots.len() > 128 {

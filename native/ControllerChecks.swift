@@ -320,3 +320,104 @@ private func verifyStudioEffects(_ source: Player, _ replacements: [Player]) thr
       "lateIgnored": true, "canceledIgnored": true,
     ])
 }
+
+func checkScenes(_ bundle: SignedDocument, trust: Data) throws {
+  let legacy = try Player(bundle: bundle, trust: trust)
+  let rows = legacy.show.rows
+  try check(legacy.show.mix == nil && legacy.selectedScene == nil)
+  let key = TestKey()
+  let publisher = key.publicKey.rawRepresentation
+  var doc = try JSONSerialization.jsonObject(with: Data(bundle.body.utf8)) as! [String: Any]
+  doc["schema"] = "bandplan.show/2"
+  typealias Object = [String: Any]
+  let guitar = "brunch.guitar"
+  let vocal = "brunch.vocal"
+  let base: Object = [guitar: ["gainTenthsDb": -180, "mute": true] as Object]
+  let copy: Object = [guitar: ["gainTenthsDb": 0, "mute": false] as Object]
+  let slots: Object = [
+    rows[1].id: copy,
+    rows[0].id: [guitar: ["mute": false], vocal: ["gainTenthsDb": -125]] as Object,
+  ]
+  let valid: Object = ["defaults": base, "slots": slots]
+  doc["mix"] = valid
+  var refused = 0
+  func refuse(_ field: String, _ value: Any?) throws {
+    var bad = doc
+    bad[field] = value
+    let signed = try sign(bad, key)
+    _ = try signed.authenticate(trust: publisher)
+    try reject { try Player(bundle: signed, trust: publisher) }
+    refused += 1
+  }
+  try refuse("schema", "bandplan.show/1")
+  try refuse("schema", "bandplan.show/3")
+  try refuse("inputs", nil)
+  try refuse("mix", nil)
+  try refuse("mix", ["defaults": base, "slots": ["missing": copy]])
+  try refuse("mix", ["defaults": ["other": ["mute": true]], "slots": slots] as Object)
+  try refuse("mix", ["defaults": base, "slots": slots, "masterMuted": false] as Object)
+  try refuse("mix", ["defaults": Object(), "slots": Object()])
+  for patch: Object in [
+    [:], ["gainTenthsDb": 5], ["gainTenthsDb": -605], ["gainTenthsDb": -127],
+    ["gainTenthsDb": false], ["gainTenthsDb": 0, "mute": NSNull()], ["mute": 0],
+    ["mute": false, "route": "B"], ["mute": true, "label": "vocal"],
+  ] {
+    try refuse("mix", ["defaults": [guitar: patch], "slots": slots] as Object)
+  }
+  try result("sceneGuard", ["signedInvalid": refused, "legacy": legacy.show.schema])
+  let signed = try sign(doc, key)
+  let review = try StudioReview(JSONEncoder().encode(signed), publisher: publisher, current: legacy)
+  var player = legacy
+  try player.loadPractice(review)
+  var desk = RehearsalDesk()
+  func recall(_ index: Int) throws -> TestMeters {
+    let row = rows[index]
+    try player.choose(slot: row.id, inManifest: player.manifest)
+    desk.bind(player.selectedScene)
+    try check(player.show.inputs == .duo && player.active?.id == row.id)
+    try check(!desk.pending && desk.masterMuted && desk.scene?.slot == row.id)
+    let plan = desk.request(row, manifest: player.manifest, epoch: player.epoch)
+    try check(plan.wet == [row.guitar, row.vocal])
+    let meters = try plan.render()
+    try check(meters.program == 0 && meters.input.allSatisfy { $0 > 0 })
+    return meters
+  }
+  let partial = try recall(0)
+  try check(desk.saved.level == [-18, -12.5] && desk.saved.mute == [false, false])
+  try check(
+    desk.scene?.lines[0].gainSource == "Show" && desk.scene?.lines[0].muteSource == "Occurrence")
+  for i in 0...1 {
+    try check(
+      abs(20 * log10(Double(partial.post[i] / partial.input[i])) - desk.saved.level[i]) < 0.001)
+  }
+  let first = try recall(2)
+  try check(desk.saved.level == [-18, -12] && desk.saved.mute == [true, false])
+  try check(first.post[0] == 0 && first.post[1] > 0 && desk.scene?.lines[1].gainSource == "Safe")
+  desk.draft.level[1] = -24
+  desk.apply()
+  desk.bind(player.selectedScene)
+  try check(desk.saved.level[1] == -24 && desk.hasLocalLevels)
+  desk.stageRecall()
+  try check(desk.pending && desk.draft.level[1] == -12 && desk.saved.level[1] == -24)
+  desk.undo()
+  desk.draft.feed = .overload
+  desk.draft.mute[1] = true
+  let other = try recall(1)
+  try check(
+    desk.saved.level == [0, -12] && desk.saved.mute == [false, false] && desk.saved.feed == .both)
+  try check(other.post[0] == other.input[0] && other.post[1] > 0)
+  let back = try recall(2)
+  try check(
+    back.post == first.post && desk.saved.level == [-18, -12] && desk.saved.mute == [true, false])
+  desk.masterMuted = false
+  try player.choose(slot: rows[1].id, inManifest: player.manifest)
+  desk.bind(player.selectedScene)
+  try check(!desk.masterMuted)
+  try result(
+    "sceneLevels",
+    [
+      "guitarPost": [first.post[0], other.post[0], back.post[0]],
+      "partialDb": [-18, -12.5], "masterPeak": [first.program, other.program, back.program],
+      "lineIDs": InputPlan.duo.lines.map(\.id), "operatorSwitchPreserved": true,
+    ])
+}

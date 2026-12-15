@@ -38,7 +38,12 @@ def review(run, work, app, dest, browser):
     (product / "Contents/Info.plist").write_bytes(plistlib.dumps(props))
     export = dest / "browser"
     export.mkdir()
-    for name in ["publisher.json", "show.json"]:
+    for name in [
+        "publisher.json",
+        "show.json",
+        "scene-publisher.json",
+        "scene-show.json",
+    ]:
         shutil.copy(browser / name, export)
     binary = mac / "Brunch"
     run(
@@ -105,6 +110,9 @@ def review(run, work, app, dest, browser):
         ["19-swapped", "Mixer", "Soundcheck", "0"],
         ["20-checked", "Guitar", "Soundcheck", "0"],
         ["21-stale", "Vocal", "Prepared", "0"],
+        ["34-scene-show", "Mixer", "Studio • local practice", "96"],
+        ["35-scene-copy", "Mixer", "Studio • local practice", "96"],
+        ["36-scene-return", "Mixer", "Studio • local practice", "96"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -320,6 +328,17 @@ def review(run, work, app, dest, browser):
         "Checked cue 2",
         "Master muted",
     ]
+    for name in ("34-scene-show", "35-scene-copy", "36-scene-return"):
+        copy = name == "35-scene-copy"
+        expected[name] = [
+            "Sea Glass",
+            "Master muted",
+            "Recall scene",
+            "Safe",
+            "Occurrence" if copy else "Show",
+            "0.0 dB" if copy else "-18.0 dB",
+            "After fader" if copy else "Line muted",
+        ]
     recorder = [
         "Recorder test",
         "generated audio",
@@ -385,6 +404,8 @@ def review(run, work, app, dest, browser):
             "Effects ready" in text or "Checked cue" in text
         ):
             raise ValueError("Refused preview reported as ready")
+        if name == "35-scene-copy" and ("Line muted" in text or "-18.0 dB" in text):
+            raise ValueError("The copy retained the original mute or gain")
         if name == "28-effect-applied" and "Reverb 15%" in text:
             raise ValueError("Previous guitar preset still shown after application")
         if name in ("08-connect", "20-checked") and text.count("Signal verified") != 2:

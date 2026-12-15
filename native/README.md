@@ -8,6 +8,16 @@
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
 
+## Save different levels for two copies of a song
+
+1. In [Studio](http://127.0.0.1:31908/), select the song. Choose **Duplicate**, then **Apply**. Open **Mixer scene** on the copy.
+2. Pick Guitar and **Show default**. Enter −18 dB and choose **Review gain**, then **Apply**. Choose Muted and use **Review mute**, then **Apply**.
+3. Switch to **This occurrence**. Save 0 dB and Unmuted the same way. **Reset gain** removes only the gain override. The source for each value appears beside Gain or Mute.
+4. Choose **Publish show**, then **Apply**. In Rehearsal, export the signed show. Load it for local practice on the paired Mac. Select Mixer and advance through both copies. The first guitar strip is muted. The second is at 0 dB and unmuted. The simulated master stays muted.
+5. In Mixer, **Apply levels** makes a temporary change. **Recall scene** stages the signed settings again. Choose **Apply levels** to use them. Changing occurrence discards temporary levels on shows with scenes.
+
+Studio stores each change in the local draft. Publishing pins the scene to the signed show. A later draft change takes effect only after publishing and loading the new show. A show with scenes requires a player that reads `bandplan.show/2`. Earlier shows keep their existing manual controls. Only the local Studio editor can save scenes here. Stage windows read them.
+
 ## Verify the inputs for one show
 
 1. In **Start soundcheck** or **Follow Studio**, check the show revision. The signed test plan sends Guitar from A to strip 1 and Vocal from B to strip 2.
@@ -75,7 +85,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 33 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 36 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
