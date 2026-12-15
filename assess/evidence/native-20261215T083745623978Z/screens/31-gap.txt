@@ -1,0 +1,43 @@
+•|I|' BRUNCH
+Guitar | Vocal
+Mixer
+Slot 2 Following controller
+Sea Glass
+Recorder test 15 seconds of generated audio
+• Connection loss
+Buffer
+During outage
+Reconnected
+Final check
+Queued
+5 s
+5 s
+Os
+Missing 5 to 10 seconds
+Full buffer
+Free
+Os
+Os
+5 s
+• 20 min offline
+Confirmed
+Os
+5 s
+10 s
+Space
+Full
+Full
+Ready
+Local song
+Sea Glass • 92 BPM
+Use locally
+Preview next
+Advance
+\ Silent rehearsal
+Cue 2 of 100 / r5
+Master active
+92 BPM / G
+Back to levels
+Run test
+10 seconds verified Peak -24.4 dBFS
+End

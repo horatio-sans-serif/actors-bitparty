@@ -1,0 +1,189 @@
+warning: struct `RegisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: `bitparty` (lib) generated 8 warnings
+    Finished `release` profile [optimized] target(s) in 0.12s
+     Running unittests src/main.rs (target/release/deps/goatwand_studio-e585a9ec1cf576ff)
+
+running 64 tests
+test tests::assertions ... ok
+test tests::assignment_guard ... ok
+test tests::assignment_replay ... ok
+test tests::assignment_routes ... ok
+test tests::atomic ... crash outbox signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+crash edge.inbox signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+crash edge.outbox signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+crash target.inbox signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+crash before-commit signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+crash committed signal=9 revision=1 intents=1 restored_digest=40a4a0c1b94eb4d485cefd005ed7266ffbddc86cc5c71b7e70fcee50a4ee507b
+ok
+test tests::authority ... ok
+test tests::checkpoint_abba ... Background=false elapsed_ns=1423851959 checkpoints=0 pauses=0
+Background=true elapsed_ns=1350770792 checkpoints=178 pauses=44
+Background=true elapsed_ns=1347770584 checkpoints=178 pauses=44
+Background=false elapsed_ns=1494334500 checkpoints=0 pauses=0
+ok
+test tests::checkpoint_kill ... SIGKILL with pinned reader. Main file r0, recovered 48 exact receipts from WAL. One new position after restart.
+ok
+test tests::checkpoint_reader ... Blocked at 48 edits, 8322432 WAL bytes across 16 refusals. Released and resumed once.
+ok
+test tests::condition ... ok
+test tests::directory_history ... ok
+test tests::directory_roles ... ok
+test tests::directory_scope ... ok
+test tests::directory_venue ... ok
+test tests::domain ... ok
+test tests::expiry_boundary ... ok
+test tests::expiry_restart ... ok
+test tests::expiry_wait ... ok
+test tests::fault ... 
+thread 'tests::fault' (4983420) panicked at src/tests.rs:922:27:
+injected dispatch hook fault
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tests::fault' (4983420) panicked at src/tests.rs:922:27:
+injected dispatch hook fault
+
+thread 'tests::fault' (4983420) panicked at src/tests.rs:932:13:
+injected reducer fault
+
+thread 'tests::fault' (4983420) panicked at src/tests.rs:932:13:
+injected reducer fault
+Explicit deny, unavailable policy, unwinding policy and handler isolated in sandbox and journal.
+ok
+test tests::feed_commit ... Rollback kept the final hop. One change, two field names, one independent increment and receipt 6d62c39b-9517-4ec5-8e19-1230336c4a48.
+ok
+test tests::feed_crash ... before-commit sender=absent receiver=0 redrive=false attempts=1 total=1 receipt=99ce8cc3-47b0-4f66-ae0b-d4d7b1d6a955
+feed-source sender=queued receiver=0 redrive=false attempts=1 total=1 receipt=5911befb-40e2-4ad9-92f2-d1f4ba3dd10e
+feed-claimed sender=unknown receiver=0 redrive=true attempts=2 total=1 receipt=ea942310-6110-4618-9d5e-a68d2c745846
+feed-receiving sender=unknown receiver=0 redrive=true attempts=2 total=1 receipt=b174c179-ab57-4d71-81d9-bbc41c0ae5d9
+feed-received sender=unknown receiver=1 redrive=false attempts=1 total=1 receipt=552dc032-32e0-47f0-ab9c-d97152434409
+feed-confirmed sender=confirmed receiver=1 redrive=false attempts=1 total=1 receipt=d90c5278-074a-4a0e-9e70-028e5cd48f92
+ok
+test tests::feed_guard ... Refused ten source faults, a foreign pair, a changed acknowledgement and a missing receipt or destination.
+ok
+test tests::feed_order ... Two scopes reused one operation ID. Pause and held head preserved order. Restored sender recovered receipt 2 with no new call.
+ok
+test tests::feed_replay ... Skipped an old commit and an old pending admission. r3 was delivery 1. Pins stable during acknowledgement and replay.
+ok
+test tests::gig_guard ... ok
+test tests::gig_plan ... ok
+test tests::gig_replay ... ok
+test tests::history ... One damaged command remains visible after 120 new trace rows. Replay refused substituted command identity.
+ok
+test tests::lanes ... Accepted=1000 reserved stage and emergency verified. Rejected invalid value. WaitCycle=2 WorkflowStalled=1 cleared=3.
+ok
+test tests::load ... mixed commands=10000 actors=100 duplicates=1000 batch<=8 p50_us=4347 p95_us=9678 max_us=12269 losses=0
+ok
+test tests::metadata_guard ... ok
+test tests::metadata_history ... ok
+test tests::metadata_patch ... ok
+test tests::mixed_controls ... ok
+test tests::notes_fields ... ok
+test tests::notes_guard ... ok
+test tests::notes_pin ... ok
+test tests::paired_load ... Reopened 100 routes and checked 10000 paired notices, 1000 duplicate receipts, 0 waits and 0 extra calls.
+ok
+test tests::paired_wait ... Another 100 routes delivered two changes each before the blocked route resumed, including reused IDs in a second scope.
+ok
+test tests::pinned_change ... Exact revision 0 to 1 after restart, 120 newer rows, zero writes.
+ok
+test tests::poison ... Truncated and changed inputs isolated at all four pending phases. Good queue successor committed once.
+ok
+test tests::quota_bytes ... One notice of 236 bytes and 65 pending envelopes. Exact boundaries 15728640, 16711680, 16777216. {"ordinaryBytes":15728640,"ordinaryFull":true,"ordinaryMessages":1000,"reservedBytes":16777216,"unconfirmed":1}
+ok
+test tests::quota_count ... 999 waiting plus 1 admitted. Snapshot, replay and restart held all 1000. One confirmation admitted revision 1001. {"ordinaryBytes":15728640,"ordinaryFull":true,"ordinaryMessages":1000,"reservedBytes":242575,"unconfirmed":1000}
+ok
+test tests::quota_notice ... 16384-byte field name. Whole-state notification 230 bytes within 1278.
+ok
+test tests::quota_reserve ... Held one unknown across restart. Ceilings 1000 / 1016 / 1024. Two other confirmations across two scopes. Recovered 64b9d0ab-76ae-48f6-8148-ba0a84788f59 once. {"ordinaryBytes":15728640,"ordinaryFull":true,"ordinaryMessages":1000,"reservedBytes":1307636,"unconfirmed":1}
+ok
+test tests::quota_stage ... 1000 waiting edits. One pinned slot-glass cue advanced. Rejected malformed and stale cues. Duplicate matched.
+ok
+test tests::receipt_binding ... ok
+test tests::reject_change ... Six invalid references and eight journal changes produced no state or writes.
+ok
+test tests::replay ... ok
+test tests::retry_budget ... Retry {"dueMs":1000378,"observedMs":1000000,"operation":"13181cd0-fa7b-4ba5-898c-48970bd65d28","reason":"Busy","retry":1}
+Retry {"dueMs":1001126,"observedMs":1000378,"operation":"13181cd0-fa7b-4ba5-898c-48970bd65d28","reason":"Busy","retry":2}
+Retry {"dueMs":1002674,"observedMs":1001126,"operation":"13181cd0-fa7b-4ba5-898c-48970bd65d28","reason":"Busy","retry":3}
+Retry {"dueMs":1005608,"observedMs":1002674,"operation":"13181cd0-fa7b-4ba5-898c-48970bd65d28","reason":"Busy","retry":4}
+Retry {"dueMs":1011421,"observedMs":1005608,"operation":"13181cd0-fa7b-4ba5-898c-48970bd65d28","reason":"Busy","retry":5}
+Stopped at five retries, two queued. Operator released position one, two then followed.
+ok
+test tests::retry_busy ... Persisted retry {"dueMs":1000360,"observedMs":1000000,"operation":"c248e5b3-3c5c-4acd-a764-1ec2d2d2a99f","reason":"Busy","retry":1} through restart and pause. One recipient call.
+ok
+test tests::retry_expiry ... Expired at 1600000 after last millisecond wait. No effect, original receipt retained past trace window.
+ClockInvalid at 1599998 after last millisecond wait. No effect, original receipt retained past trace window.
+ok
+test tests::revision_apply ... ok
+test tests::revision_hold ... ok
+test tests::scenes ... ok
+test tests::snapshot_age ... Restart preserved dirty time. Absent at 899999 ms, r2 at 900000 ms, no writes on clean idle or dispatch while paused.
+ok
+test tests::snapshot_atomic ... Killed before-commit at r999, resumed r1000, exactly 1000 intents.
+Killed committed at r1000, resumed r1000, exactly 1000 intents.
+ok
+test tests::snapshot_count ... Snapshot r1000 at cursor 5010. r999 and r1000 match the pinned comparison. 1001 events across two actors.
+ok
+test tests::snapshot_refusal ... Previous schema upgraded. Rejected 13 journal or metadata changes and 6 rehashed content changes. Corrupt startup refused.
+ok
+test tests::snapshot_tail ... Repaired the live and undo projections from r1000 plus two events. Pending Undo resumed once at r1003 with digest 71aa8367edecae033e8d56717cf4250959461b2c98141f749ecfe4af42cfe4c4
+ok
+test tests::undo_draft ... Draft reversal committed once at r4. Signed publication, active cue and original receipts unchanged.
+ok
+test tests::undo_fields ... Original slot, position, zero gain, false mute and G anchor restored. Chart advanced to r3.
+ok
+test tests::undo_guard ... Forged, competing, corrupted and non-draft reversals rejected.
+ok
+test tests::writer_profile ... ok
+
+test result: ok. 64 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.55s
+
