@@ -245,6 +245,7 @@ def main():
             HERE / "Checks.swift",
             HERE / "StreamChecks.swift",
             HERE / "ClockChecks.swift",
+            HERE / "RecoveryChecks.swift",
             HERE / "ControllerChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
@@ -272,6 +273,10 @@ def main():
             "clockAlign",
             "clockBuffer",
             "clockHold",
+            "rejoinIdentity",
+            "rejoinIsolation",
+            "rejoinTiming",
+            "rejoinRamp",
             "reverb",
             "archive",
             "program",
@@ -325,6 +330,7 @@ def main():
             deskDisplay=1,
             pinGuard=1,
             inputDisplay=1,
+            rejoinDisplay=1,
         )
         report["completed"] = True
         print(report["follow"])

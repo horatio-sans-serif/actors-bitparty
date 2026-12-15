@@ -47,6 +47,7 @@ struct LocalRehearsal: View {
   @State private var failure: String?
   @State private var desk = RehearsalDesk()
   @State private var inputs = LineCheck()
+  private var reviewDrill: RecoveryDrill?
   private let accent = Color(red: 0.52, green: 0.92, blue: 0.73)
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
@@ -111,7 +112,11 @@ struct LocalRehearsal: View {
             Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
           }
           if role == .mixer {
-            MixerPanel(desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch)
+            MixerPanel(
+              desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch,
+              drill: reviewDrill
+            )
+            .id("\(p.manifest)/\(p.epoch)/\(slot.id)")
           } else if role == .guitar {
             ScrollView(.horizontal) {
               HStack(alignment: .bottom, spacing: 10) {
@@ -268,8 +273,9 @@ struct LocalRehearsal: View {
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil,
       proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck()
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
     ) throws {
+      reviewDrill = drill
       _joining = State(initialValue: join)
       _inputs = State(initialValue: inputs)
       _proposal = State(initialValue: proposal)
@@ -543,6 +549,9 @@ private struct MixerPanel: View {
   let slot: Occurrence
   let manifest: String
   let epoch: Int
+  @State var drill: RecoveryDrill?
+  @State private var problem = false
+  @State private var selection = 0
   @State private var confirmation = false
   @State private var measured: Soundcheck?
   @State private var result: TestMeters?
@@ -595,6 +604,14 @@ private struct MixerPanel: View {
     }
   }
   var body: some View {
+    if let drill {
+      rehearsal(drill)
+    } else {
+      levels
+      if problem { Text("Clock check unavailable").foregroundStyle(.orange) }
+    }
+  }
+  private var levels: some View {
     VStack(alignment: .leading, spacing: 16) {
       strip(0)
       strip(1)
@@ -625,6 +642,12 @@ private struct MixerPanel: View {
           ForEach(TestFeed.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
         }.frame(maxWidth: 310)
         if desk.saved.feed != desk.draft.feed { Text("Pending").foregroundStyle(.orange) }
+        Button("Recovery drill") {
+          do {
+            drill = try RecoveryDrill(manifest: manifest, epoch: epoch, desk: desk)
+            problem = false
+          } catch { problem = true }
+        }.disabled(desk.pending)
         Spacer()
         Button("Undo changes") { desk.undo() }.disabled(!desk.pending)
         Button("Apply levels") { desk.apply() }.buttonStyle(PrimaryAction()).disabled(!desk.pending)
@@ -646,6 +669,92 @@ private struct MixerPanel: View {
         measured = plan
         desk.observe(observation)
       } catch { if !Task.isCancelled { failed = plan } }
+    }
+  }
+}
+
+extension MixerPanel {
+  private func changeDrill(_ edit: (inout RecoveryDrill) throws -> Void) {
+    guard var current = drill else { return }
+    do {
+      try edit(&current)
+      drill = current
+      problem = false
+    } catch { problem = true }
+  }
+  @ViewBuilder private func rehearsal(_ model: RecoveryDrill) -> some View {
+    VStack(alignment: .leading, spacing: 18) {
+      HStack {
+        Text("Clock recovery").font(.title2.bold())
+        Text("Step by step with test tones").foregroundStyle(.secondary)
+        Spacer()
+        Text(model.mix.masterMuted ? "Master muted" : "Master active")
+        Button("Back to levels") {
+          drill = nil
+          problem = false
+        }
+      }
+      Divider()
+      ForEach(model.bank.lines.indices, id: \.self) { i in
+        let strip = model.mix.strips[i]
+        HStack(spacing: 16) {
+          Text(strip.line.label).fontWeight(.semibold).frame(width: 76, alignment: .leading)
+          Text("Input " + InputPlan.duo.lines[i].source)
+          switch model.bank.states[i] {
+          case .held(let fault):
+            Text(fault == .stale ? "Clock lost" : "Check failed").foregroundStyle(.orange)
+          case .checking: Text("Checking timing")
+          case .review: Text("Source verified").foregroundStyle(.mint)
+          case .playing: Text(model.target == i ? "Restored" : "In sync").foregroundStyle(.mint)
+          }
+          if let clock = model.bank.clock(at: i) {
+            Text(String(format: "%+.0f ppm", clock.estimatedPPM)).monospacedDigit()
+          }
+          Spacer()
+          if strip.muted { Text("Line muted").foregroundStyle(.orange) }
+          if strip.missing {
+            Text("Held silent").foregroundStyle(.orange)
+          } else {
+            Text("After fader " + level(strip.postPeak)).monospacedDigit()
+          }
+        }
+      }
+      Divider()
+      if problem {
+        Text("Check expired. Return to levels and restart the drill.").foregroundStyle(.orange)
+      } else if let i = model.target, model.bank.states[i] != .playing {
+        let label = model.bank.lines[i].label
+        HStack {
+          if case .review(let token) = model.bank.states[i] {
+            Text(
+              "Confirm " + label + " on input " + InputPlan.duo.lines[i].source
+                + " before fading in.")
+            Spacer()
+            Button("Restore " + label) { changeDrill { try $0.restore(token) } }
+              .buttonStyle(PrimaryAction())
+          } else {
+            Text("Check the source and timing before restoring " + label + ".")
+            Spacer()
+            Button("Check source") { changeDrill { try $0.checkSource() } }
+              .buttonStyle(PrimaryAction())
+          }
+        }
+      } else {
+        HStack {
+          Picker("Interrupt", selection: $selection) {
+            ForEach(model.bank.lines.indices, id: \.self) { i in
+              Text(model.bank.lines[i].label).tag(i)
+            }
+          }.pickerStyle(.segmented).frame(maxWidth: 270)
+          Spacer()
+          Button("Interrupt clock") {
+            changeDrill {
+              try $0.interrupt(selection)
+              try $0.step()  // show the silent block after the fade
+            }
+          }.buttonStyle(PrimaryAction())
+        }
+      }
     }
   }
 }

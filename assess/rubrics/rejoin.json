@@ -1,0 +1,66 @@
+{
+  "dimension": "rejoin",
+  "title": "Can a rehearsal operator restore one calibrated input while the other keeps playing?",
+  "criteria": [
+    {
+      "id": "rejoinIsolation",
+      "claim": "Expire one simulated clock at a time. Every sample on the other bus must match an uninterrupted reference, with the same label, gain and timing.",
+      "metric": "proof.rejoinIsolation",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+      "weight": 1
+    },
+    {
+      "id": "rejoinIdentity",
+      "claim": "Reject wrong routes, prior sessions, altered timing, forged packets and stale approvals. No unverified source enters the mix.",
+      "metric": "proof.rejoinIdentity",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+      "weight": 1
+    },
+    {
+      "id": "rejoinTiming",
+      "claim": "Require two fresh authenticated timing observations, bounded drift and an explicit review. Hold on starvation or late timing and invalidate the prior review.",
+      "metric": "proof.rejoinTiming",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+      "weight": 1
+    },
+    {
+      "id": "rejoinRamp",
+      "claim": "A lost line fades to zero over 96 frames, stays zero until reviewed, then ramps up over 96 frames. Preserve the master and line mute latches.",
+      "metric": "proof.rejoinRamp",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+      "weight": 1
+    },
+    {
+      "id": "rejoinDisplay",
+      "claim": "Read back the simulated interruption, clock and identity review and restored state on the Mac Mixer screen with the other channel labeled.",
+      "metric": "proof.rejoinDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+      "weight": 1
+    }
+  ]
+}

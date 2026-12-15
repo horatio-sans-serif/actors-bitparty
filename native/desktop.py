@@ -89,6 +89,10 @@ def review(run, work, app, dest, browser):
         ["15-missing", "Mixer", "Studio", "92"],
         ["16-clip", "Mixer", "Studio", "92"],
         ["17-restored", "Mixer", "Studio", "96"],
+        ["22-clock", "Mixer", "Studio", "96"],
+        ["23-held", "Mixer", "Studio", "96"],
+        ["24-check", "Mixer", "Studio", "96"],
+        ["25-resume", "Mixer", "Studio", "96"],
         ["18-input", "Mixer", "Soundcheck", "0"],
         ["19-swapped", "Mixer", "Soundcheck", "0"],
         ["20-checked", "Guitar", "Soundcheck", "0"],
@@ -117,6 +121,7 @@ def review(run, work, app, dest, browser):
         "03-vocal": ["Sea Glass", "92 BPM", "Pale morning at the pier", "Preview next"],
         "04-mixer": [
             "Sea Glass",
+            "Recovery drill",
             "92 BPM",
             "Reverb 50%",
             "Reverb 8%",
@@ -251,6 +256,31 @@ def review(run, work, app, dest, browser):
             ],
         }
     )
+    for name, action in {
+        "22-clock": ["Input A", "+180 ppm", "Interrupt clock"],
+        "23-held": ["Clock lost", "Held silent", "Check source", "restoring Guitar"],
+        "24-check": [
+            "Source verified",
+            "Held silent",
+            "+180 ppm",
+            "Confirm Guitar on input A",
+            "Restore Guitar",
+        ],
+        "25-resume": ["Restored", "+180 ppm", "Interrupt clock"],
+    }.items():
+        expected[name] = [
+            "Clock recovery",
+            "test tones",
+            "Guitar",
+            "Vocal",
+            "Input B",
+            "In sync",
+            "-150 ppm",
+            "After fader",
+            "Master muted",
+            "Back to levels",
+            *action,
+        ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
@@ -261,6 +291,12 @@ def review(run, work, app, dest, browser):
             raise ValueError(f"Both lines must be verified in {name}")
         if name in ("18-input", "19-swapped", "21-stale") and "Signal verified" in text:
             raise ValueError(f"Incorrect readiness in {name}")
+        if name == "23-held" and "Restore Guitar" in text:
+            raise ValueError("A lost clock must not offer a direct restore")
+        if name in ("22-clock", "25-resume") and (
+            "Held silent" in text or text.count("After fader") != 2
+        ):
+            raise ValueError(f"Expected both strips in {name}")
         if name in ("14-pending", "17-restored") and any(
             term in text for term in ["Guitar missing", "Line muted", "Clip held"]
         ):

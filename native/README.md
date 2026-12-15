@@ -62,7 +62,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 21 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 25 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
@@ -122,3 +122,14 @@ The [clock check](ClockChecks.swift) runs two generated 125 Hz tones through sep
 The [receiver](Stage/ClockedLine.swift) measures the rate between markers. It also corrects the remaining position error over half a second. It limits the total adjustment to 500 parts per million and uses a fixed eight-block buffer. A gap, an expired calibration, impossible timing or a buffer fault holds that receiver. The test explicitly creates a new receiver before restarting.
 
 This is a separate offline experiment with a low-frequency pilot. It assumes the reference markers and fixed delays are already trustworthy. It does not estimate physical delays, synchronize devices or qualify the interpolation method for music. The Brunch input check continues to use the shared-clock receiver.
+
+## Rehearse a clock interruption
+
+1. Open **Mixer** on an active song. Apply or undo pending edits, then choose **Recovery drill**. The drill generates two separate test tones with your saved levels and mute settings.
+2. Select Guitar or Vocal, then choose **Interrupt clock**. Check that the other strip stays in sync. The affected line fades out and stays silent.
+3. Choose **Check source**. Confirm the input letter, role and measured clock rate. Only then choose **Restore Guitar** or **Restore Vocal**. A muted fader or master stays muted.
+4. Choose **Back to levels** to discard the simulation. It never opens a device or edits Studio.
+
+The [drill](Stage/RecoveryDrill.swift) advances both senders on each action. An idle screen freezes simulated time. The [worker](Stage/ClockedMixer.swift) issues fresh in-memory keys per check. It verifies the timing tag, packet, full index and route, then requires two timing observations and at least another block buffered. During simulated review it consumes new blocks with the line masked. A clock fault or missing block invalidates the review.
+
+The [regression](RecoveryChecks.swift) expires the clocks in turn, compares the healthy bus to an uninterrupted run and checks every fade sample. An independent rendering test reads the Mac labels and actions. No real peer enrollment, timing source, network transport or audible assessment is implied.

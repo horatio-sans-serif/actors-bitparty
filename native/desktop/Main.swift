@@ -35,11 +35,11 @@ import Vision
     func capture(
       _ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil,
       join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck()
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
     ) throws {
       let screen = try LocalRehearsal(
         snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
-        join: join, desk: desk, inputs: inputs)
+        join: join, desk: desk, inputs: inputs, drill: drill)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -47,7 +47,8 @@ import Vision
       window.displayIfNeeded()
       // The offline render completes on another task. Wait for the displayed
       // result, keeping the last image for diagnosis if the meter never loads.
-      let needsMeters = role == .mixer && player.active != nil && player.mode != .ended
+      let needsMeters =
+        role == .mixer && player.active != nil && player.mode != .ended && drill == nil
       let deadline = ContinuousClock.now + .seconds(5)
       var attempt = 0
       while true {
@@ -223,6 +224,16 @@ import Vision
     desk.apply()
     try player.rejoinStudio(reviewed: latest, confirmed: latest)
     try capture("17-restored", .mixer, desk: desk)
+    var recovery = try RecoveryDrill(manifest: player.manifest, epoch: player.epoch, desk: desk)
+    try capture("22-clock", .mixer, desk: desk, drill: recovery)
+    try recovery.interrupt(0)
+    try recovery.step()
+    try capture("23-held", .mixer, desk: desk, drill: recovery)
+    try recovery.checkSource()
+    try capture("24-check", .mixer, desk: desk, drill: recovery)
+    guard case .review(let token) = recovery.bank.states[0] else { throw Fault.sequence }
+    try recovery.restore(token)
+    try capture("25-resume", .mixer, desk: desk, drill: recovery)
     player.end()
     guard player.session == nil else { throw Fault.sequence }
     try denied { try player.observe(latest) }

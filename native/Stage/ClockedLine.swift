@@ -12,6 +12,7 @@ struct ClockedLine {
   private let codec: MediaFixture
   private let fixedDelay: Double
   private var anchor: Marker?
+  private(set) var markerCount = 0
   private var ratio = 1.0
   private var ring = [Float](repeating: 0, count: 8 * MediaFixture.frames)
   private(set) var written = 0
@@ -60,6 +61,7 @@ struct ClockedLine {
         guard first == 0, abs(tick) <= 0.5 else { try stop(.identity) }
       }
       anchor = Marker(source: first, reference: tick)
+      markerCount += 1
     }
     guard anchor != nil else { try stop(.stale) }
     for i in samples.indices {

@@ -1,0 +1,20 @@
+{"case":"signedInputs","values":{"ids":["brunch.guitar","brunch.vocal"],"legacyPractice":true,"rate":48000,"refused":5}}
+{"case":"inputProbe","values":{"frames":96,"master":0,"peaks":[0.25,0.5]}}
+{"case":"inputGuard","values":{"blocked":[["Missing","B"],["A","Missing"],["B","A"],["A","A"],["B","B"]],"recheckRequired":true}}
+{"case":"checkBinding","values":{"foreignPinsRejected":4,"sameBytesNewSigner":true}}
+{"case":"cues","values":{"duplicates":300,"models":3,"revision":5,"stale":297,"transitions":100,"wrongSlot":0}}
+{"case":"signedCues","values":{"committed":100,"rejectedOutOfOrder":true,"rejectedWrongSigner":true,"verifiedDeliveries":300}}
+{"case":"reconnect","values":{"appliedIntermediate":0,"lastBeforeDrift":1,"localBpm":92,"next":82,"obsoletePreview":28,"rejoinedBpm":96,"resume":81,"skipped":79}}
+{"case":"handoff","values":{"epoch":2,"prior":1,"rejectedGrantCases":5,"rejectedPostTransferCues":3,"sequence":2}}
+{"case":"media","values":{"damaged":8,"deliberateLoss":1,"depths":[2,3,6,12],"frames":96,"sampleRate":48000,"stereoPacketBytes":616,"wrongIdentities":5}}
+{"case":"mix","values":{"afterLoss":0.6015625,"beforeLoss":0.609375,"latchedMute":true,"lines":12,"players":6,"rampFrames":96}}
+{"case":"streamOrder","values":{"blocks":1000,"clock":"synthetic","deliveredPackets":11964,"framesCompared":1147392,"lines":12,"players":6,"start":65535}}
+{"case":"streamGuard","values":{"damagedRefused":true,"duplicatesRejected":12,"foreignRoutesRefused":3,"lateRejected":12,"wrongMixerRefused":true}}
+{"case":"streamLoss","values":{"lossByLine":[3,3,3,3,3,3,3,3,3,3,3,3],"stableLabels":true,"unaffected":11}}
+{"case":"streamReturn","values":{"fadeIns":12,"heldBlocks":12,"intermittentPresence":[1,0,0,0,0,1],"masterSamples":96000,"maxAbsoluteError":3.9115548133850098e-08,"rampFrames":96}}
+{"case":"clockEstimate","values":{"finalPPM":[178.74955152952231,-151.24962345891558],"fixedOffsetFrames":[3,14],"markersEverySourceFrames":24000,"maxErrorPPM":1.250451607883889,"sourcePPM":[180,-150]}}
+{"case":"clockAlign","values":{"maxSampleError":0.00033507472840576191,"maxSourceFrameError":0.051189439662266523,"measuredSeconds":27,"pilotHz":125,"uncorrectedRelativeFramesAtEnd":475.20000000007553,"warmupSeconds":3}}
+{"case":"clockBuffer","values":{"bufferRangeFrames":[226,430],"capacityFrames":768,"inputFrames":[1440576,1440096],"maxCorrectionPPM":359.08294811726194,"perLineBlocks":15000,"virtualSeconds":30}}
+{"case":"clockHold","values":{"expired":true,"explicitReset":true,"forgedConsumed":false,"gap":true,"lastAllowedFrame":48000,"lateFrameRejected":48096,"markerFaults":3,"overflow":true,"underrun":true}}
+{"case":"rejoinIdentity","values":{"expiredReviewRejected":true,"rejectedPackets":6,"routeSwapRejected":true,"wrongStripRejected":true}}
+Failure sequence
