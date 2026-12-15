@@ -106,3 +106,11 @@ Given three five-second stereo segments as in Layer 4, [the test parent](test_sp
 | The sender recorded confirmation and still has the local copy | Check both copies before reclaiming space. |
 
 Each restart rebuilds the full stream and compares its SHA-256 with the independent input. A second restart must leave all object identities and digests unchanged. The receiver uses local files on one volume. This covers process loss with a surviving parent holding the key. A power interruption, a missing key, a real object store and a live recording need independent evidence.
+
+## Check a twelve-line rehearsal offline
+
+The [generated stream test](StreamChecks.swift) runs in the normal native verification command. Six simulated players each send two mono streams. Their packets arrive in reversed pairs, including when the short sequence counter wraps. Each sample encodes its line, block and position. The test removes three consecutive packets from one line at a time and checks the other eleven against their generated inputs.
+
+After a gap the receiver holds the first valid packet back. When the next packet also verifies, the mixer fades that line in over 96 frames. Another gap resets the check. The test compares the entire program against a separate reference sum. The same receiver checks the two inputs before Arm or Join.
+
+These streams share one synthetic clock and stay in memory. The check cannot measure independent device clocks, wireless or wired transport, audible quality or an audio callback deadline. It adds no live route.

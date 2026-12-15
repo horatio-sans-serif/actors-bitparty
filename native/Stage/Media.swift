@@ -113,6 +113,74 @@ struct Playout {
   }
 }
 
+// Offline software receiver. Packet routing, decryption and conversion run before
+// the render callback. All lines share the same synthetic playout clock.
+struct LineBank {
+  let lines: [Line]
+  private let slot: [UInt32: Int]
+  private var receivers: [Playout]
+  private var recovering: UInt16 = 0
+  private var firstGood: UInt16 = 0
+  private(set) var block: [Float]
+  private(set) var present: UInt16 = 0
+  var losses: [Int] { receivers.map(\.lost) }
+  var cursors: [UInt32] { receivers.map(\.cursor) }
+
+  init(_ codecs: [MediaFixture], depth: UInt32, start: UInt32 = 0) throws {
+    let routes = codecs.map(\.line)
+    try RenderMix.validate(routes)
+    lines = routes
+    slot = Dictionary(
+      uniqueKeysWithValues: routes.enumerated().map { ($0.element.ssrc, $0.offset) })
+    receivers = try codecs.map { try Playout(codec: $0, depth: depth, start: start) }
+    block = Array(repeating: 0, count: routes.count * MediaFixture.frames)
+  }
+
+  mutating func enqueue(_ packet: Data) throws {
+    guard packet.count >= 12, packet.count <= MediaFixture.mtu else { throw Fault.payload }
+    let id: UInt32 = packet.word(at: 8)
+    guard let i = slot[id] else { throw Fault.identity }
+    // The header selects a candidate. The line context and sealed bytes must still verify.
+    try receivers[i].enqueue(packet)
+  }
+
+  mutating func advance() throws {
+    let n = MediaFixture.frames
+    present = 0
+    for i in receivers.indices {
+      let bit = UInt16(1) << i
+      let samples = try receivers[i].take()
+      if samples == nil {
+        recovering |= bit
+        firstGood &= ~bit
+      } else if recovering & bit == 0 || firstGood & bit != 0 {
+        present |= bit
+        recovering &= ~bit
+        firstGood &= ~bit
+      } else {
+        // Require two consecutive, authenticated blocks after a gap. RenderMix
+        // will ramp from zero when the second block becomes present.
+        firstGood |= bit
+      }
+      for frame in 0..<n {
+        block[i * n + frame] = present & bit == 0 ? 0 : Float(samples?[frame] ?? 0) / 8_388_608
+      }
+    }
+  }
+
+  // Only this offline adapter validates the route order. RenderMix has no codec or queue.
+  func render(to mixer: inout RenderMix, output: inout [Float]) throws {
+    guard mixer.strips.map(\.line) == lines, output.count == MediaFixture.frames else {
+      throw Fault.identity
+    }
+    block.withUnsafeBufferPointer { incoming in
+      output.withUnsafeMutableBufferPointer { bus in
+        mixer.render(input: incoming, present: present, output: bus)
+      }
+    }
+  }
+}
+
 // Preflight and scene changes happen outside render. Keep routes and the master latch separate.
 struct Strip {
   let line: Line
@@ -132,7 +200,7 @@ struct RenderMix {
   var masterMuted = true
   private var master: Float = 0
 
-  init(lines: [Line], pan: [Float]? = nil) throws {
+  static func validate(_ lines: [Line]) throws {
     guard (1...12).contains(lines.count), Set(lines.map(\.ssrc)).count == lines.count,
       Set(lines.map(\.label)).count == lines.count,
       lines.allSatisfy({ $0.channels == 1 && $0.gig == lines[0].gig && $0.epoch == lines[0].epoch })
@@ -140,6 +208,9 @@ struct RenderMix {
       throw Fault.identity
     }
     for line in lines { _ = try line.context() }
+  }
+  init(lines: [Line], pan: [Float]? = nil) throws {
+    try Self.validate(lines)
     strips = lines.map { Strip(line: $0) }
     if let pan {
       guard pan.count == lines.count, pan.allSatisfy({ (-1...1).contains($0) }) else {

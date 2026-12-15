@@ -93,7 +93,9 @@ struct LineCheck {
         lines: plan.lines.map { $0.line(manifest: player.manifest, epoch: player.epoch) })
       try mix.recall(db: [0, 0])
       let n = plan.frames
-      var block = [Float]()
+      var expected = [Float]()
+      var packets = [Data]()
+      var codecs = [MediaFixture]()
       for (i, route) in plan.lines.enumerated() {
         let endpoint = InputPlan.duo.lines.first { $0.source == sources[i].rawValue }
         guard let endpoint else { throw Fault.identity }
@@ -103,17 +105,16 @@ struct LineCheck {
         let receiver = try MediaFixture(
           route.line(manifest: player.manifest, epoch: player.epoch), key: key)
         let samples = [Int32](repeating: sources[i] == .a ? 2_097_152 : 4_194_304, count: n)
-        let packet = try sender.pack(index: 0, samples: samples)
-        let received = try receiver.unpack(packet, index: 0)
-        guard received == samples else { throw Fault.payload }
-        block.append(contentsOf: received.map { Float($0) / 8_388_608 })
+        codecs.append(receiver)
+        packets.append(try sender.pack(index: 0, samples: samples))
+        expected.append(contentsOf: samples.map { Float($0) / 8_388_608 })
       }
+      var bank = try LineBank(codecs, depth: 2)
+      for packet in packets.reversed() { try bank.enqueue(packet) }
+      try bank.advance()
+      guard bank.block == expected else { throw Fault.payload }
       var output = [Float](repeating: 0, count: n)
-      block.withUnsafeBufferPointer { input in
-        output.withUnsafeMutableBufferPointer { bus in
-          mix.render(input: input, present: 3, output: bus)
-        }
-      }
+      try bank.render(to: &mix, output: &output)
       peaks = mix.strips.map(\.postPeak)
       masterPeak = output.map { abs($0) }.max()
       guard peaks == [0.25, 0.5], masterPeak == 0,

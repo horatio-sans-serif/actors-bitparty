@@ -1,0 +1,54 @@
+{
+  "dimension": "streams",
+  "title": "Can a simulated six-player mix isolate loss and restore one line without disturbing its neighbors?",
+  "criteria": [
+    {
+      "id": "streamOrder",
+      "claim": "Six simulated players each supply two distinct mono streams over 1,000 blocks of 96 frames. Reverse each packet pair across a 16-bit wrap and verify every available sample against its channel and time.",
+      "metric": "proof.streamOrder",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+      "weight": 1
+    },
+    {
+      "id": "streamGuard",
+      "claim": "Reject unknown stream, wrong epoch, wrong participant, duplicate, corrupt and late packets without losing the next valid block or allowing mismatched strip order.",
+      "metric": "proof.streamGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+      "weight": 1
+    },
+    {
+      "id": "streamLoss",
+      "claim": "Remove three blocks from each line in turn. Count exactly 36 gaps, keep the other eleven strips unchanged and retain every label, route, gain target and cursor.",
+      "metric": "proof.streamLoss",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+      "weight": 1
+    },
+    {
+      "id": "streamReturn",
+      "claim": "On each of twelve losses, hold the first valid block after the gap, fade in on the second and compare every mixed sample including fade-out with the reference sum to within 0.000001.",
+      "metric": "proof.streamReturn",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+      "weight": 1
+    }
+  ]
+}
