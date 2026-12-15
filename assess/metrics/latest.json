@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T06:02:13.089Z",
-  "commit": "1f6669a",
+  "at": "2026-12-15T06:12:28.949Z",
+  "commit": "1dafbad",
   "values": {
     "proof": {
       "all": 41,
@@ -9,6 +9,9 @@
       "examples": 4,
       "webkit": 1,
       "feed_commit": 1,
+      "retry_busy": 1,
+      "retry_budget": 1,
+      "retry_expiry": 1,
       "feed_crash": 1,
       "feed_order": 1,
       "feed_guard": 1,
@@ -67,6 +70,7 @@
       "proposalRevoke": 1,
       "proposalApply": 1,
       "feedDisplay": 1,
+      "retryDisplay": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
