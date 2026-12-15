@@ -1,0 +1,31 @@
+•|||' BRUNCH
+Guitar | Vocal
+Mixer
+4 Silent rehearsal
+Studio • local practice
+3 slots / r7
+Sea Glass
+92 BPM / G
+Guitar
+Input -15.1 dBFS
+Vocal
+Input -12.4 dBFS
+Reverb 50%
+Reverb 8%
+-12.0 dB
+Mute
+After fader -27.1 dBFS
+-12.0 dB
+Mute
+After fader -24.4 dBFS
+Master muted
+Program test peak /
+silent
+Test signal
+Both inputs
+Undo changes
+Apply levels
+Next slot
+3 • Sea Glass • 96 BPM • Guitar 15%
+Advance
+End

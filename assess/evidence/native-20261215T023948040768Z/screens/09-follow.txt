@@ -1,0 +1,31 @@
+•l||' BRUNCH
+Following Studio
+Sea Glass
+Guitar
+Input -15.1 dBFS
+Vocal
+Input -12.4 dBFS
+Reverb 50%
+Reverb 8%
+Master muted
+Program test peak /
+Test signal
+Both inputs
+Local song
+2 • Sea Glass • 92 BPM
+Guitar | Vocal
+Mixer
+Silent rehearsal
+Cue 2 / r5
+92 BPM / G
+-12.0 dB
+Mute
+After fader -27.1 dBFS
+-12.0 dB
+Mute
+After fader -24.4 dBFS
+silent
+Undo changes
+Apply levels
+Use locally
+Leave Studio
