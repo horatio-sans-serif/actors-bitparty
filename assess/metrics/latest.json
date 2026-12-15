@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:38:27.908Z",
-  "commit": "970c4a3+dirty",
+  "at": "2026-12-15T01:42:36.507Z",
+  "commit": "acd43d4+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -28,6 +28,9 @@
       "mix": 1,
       "reverb": 1,
       "archive": 1,
+      "program": 1,
+      "programLevels": 1,
+      "playback": 1,
       "package": 1,
       "roles": 1,
       "manual": 1,

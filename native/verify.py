@@ -160,6 +160,7 @@ def main():
             *shared,
             HERE / "Checks.swift",
             HERE / "ControllerChecks.swift",
+            HERE / "ProgramChecks.swift",
             "-o",
             work / "checks",
             log=dest / "swift.log",
@@ -175,6 +176,9 @@ def main():
             "mix",
             "reverb",
             "archive",
+            "program",
+            "programLevels",
+            "playback",
         ]:
             raise RuntimeError("Missing or unexpected measurements")
         if source() != report["fingerprint"] or native_source() != report["native"]:

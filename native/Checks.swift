@@ -256,6 +256,7 @@ func checkReverb(_ show: Show) throws {
       try checkMix(bundle.manifest)
       try checkReverb(bundle.verified(trust: Data(trust)))
       try checkSpool(bundle.manifest)
+      try checkProgram(bundle, trust: Data(trust), receipts: load("cues"))
     } catch {
       print("Failure", error)
       exit(1)

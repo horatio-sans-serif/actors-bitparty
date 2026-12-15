@@ -116,6 +116,7 @@ struct Playout {
 // Preflight and scene changes happen outside render. Keep routes and the master latch separate.
 struct Strip {
   let line: Line
+  var pan: Float = 0
   var gain: Float = 0
   var last: Float = 0
   var peak: Float = 0
@@ -129,7 +130,7 @@ struct RenderMix {
   var masterMuted = true
   private var master: Float = 0
 
-  init(lines: [Line]) throws {
+  init(lines: [Line], pan: [Float]? = nil) throws {
     guard (1...12).contains(lines.count), Set(lines.map(\.ssrc)).count == lines.count,
       Set(lines.map(\.label)).count == lines.count,
       lines.allSatisfy({ $0.channels == 1 && $0.gig == lines[0].gig && $0.epoch == lines[0].epoch })
@@ -138,6 +139,12 @@ struct RenderMix {
     }
     for line in lines { _ = try line.context() }
     strips = lines.map { Strip(line: $0) }
+    if let pan {
+      guard pan.count == lines.count, pan.allSatisfy({ (-1...1).contains($0) }) else {
+        throw Fault.payload
+      }
+      for i in strips.indices { strips[i].pan = pan[i] }
+    }
   }
   mutating func recall(db: [Float]) throws {
     guard db.count == strips.count, db.allSatisfy({ $0.isFinite && (-60...0).contains($0) }) else {
@@ -146,14 +153,21 @@ struct RenderMix {
     for i in strips.indices { strips[i].desired = powf(10, db[i] / 20) }
   }
 
-  // 96 contiguous samples per line, one mono bus. Missing input fades the last sample to zero.
+  // 96 contiguous samples per line. Optional second bus uses a linear stereo balance.
   mutating func render(
-    input: UnsafeBufferPointer<Float>, present: UInt16, output: UnsafeMutableBufferPointer<Float>
+    input: UnsafeBufferPointer<Float>, present: UInt16, output: UnsafeMutableBufferPointer<Float>,
+    right: UnsafeMutableBufferPointer<Float>? = nil
   ) {
     let n = MediaFixture.frames
     precondition(input.count == n * strips.count && output.count == n)
-    for frame in 0..<n { output[frame] = 0 }
+    precondition(right == nil || right?.count == n)
+    for frame in 0..<n {
+      output[frame] = 0
+      right?[frame] = 0
+    }
     for i in strips.indices {
+      let leftLevel = right == nil ? 1 : min(1, 1 - strips[i].pan)
+      let rightLevel = min(1, 1 + strips[i].pan)
       let missing = present & (1 << i) == 0
       let initial = strips[i].gain
       let end: Float = missing ? 0 : strips[i].desired
@@ -164,7 +178,8 @@ struct RenderMix {
         let value = missing ? held : input[n * i + frame]
         sample = value.isFinite ? value : 0
         let gain = initial + (end - initial) * (Float(frame + 1) / Float(n))
-        output[frame] += gain * sample
+        output[frame] += leftLevel * gain * sample
+        right?[frame] += rightLevel * gain * sample
         peak = max(peak, abs(sample))
       }
       strips[i].last = sample
@@ -177,6 +192,7 @@ struct RenderMix {
     for frame in 0..<n {
       let gain = master + (end - master) * (Float(frame + 1) / Float(n))
       output[frame] = min(1, max(-1, output[frame] * gain))
+      if let right { right[frame] = min(1, max(-1, right[frame] * gain)) }
     }
     master = end
   }

@@ -6,6 +6,7 @@ struct Impulse: Sendable {
   let peak: Float
   let tail: Double
   let frames: Int
+  let mono: [Float]
 
   static func render(wet: Int) throws -> Impulse {
     guard (0...100).contains(wet),
@@ -45,6 +46,7 @@ struct Impulse: Sendable {
     if #available(macOS 27.0, iOS 27.0, *) { try source.playAudio() } else { source.play() }
     var peak: Float = 0
     var energy: Double = 0
+    var mono = [Float](repeating: 0, count: 48000)
     var count = 0
     while count < 48000 {
       let frames = AVAudioFrameCount(min(512, 48000 - count))
@@ -55,12 +57,13 @@ struct Impulse: Sendable {
         for i in 0..<Int(frames) {
           let x = samples[ch][i]
           guard x.isFinite else { throw Fault.payload }
+          if ch == 0 { mono[count + i] = x }
           peak = max(peak, abs(x))
           if count + i >= 2400 { energy += Double(x) * Double(x) }
         }
       }
       count += Int(frames)
     }
-    return Impulse(peak: peak, tail: energy, frames: count)
+    return Impulse(peak: peak, tail: energy, frames: count, mono: mono)
   }
 }
