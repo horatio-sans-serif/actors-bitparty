@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T05:46:46.953Z",
-  "commit": "27b5588",
+  "at": "2026-12-15T06:02:13.089Z",
+  "commit": "1f6669a",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,11 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "feed_commit": 1,
+      "feed_crash": 1,
+      "feed_order": 1,
+      "feed_guard": 1,
+      "feed_replay": 1,
       "snapshot_count": 1,
       "snapshot_age": 1,
       "snapshot_tail": 1,
@@ -61,6 +66,7 @@
       "proposalDiff": 1,
       "proposalRevoke": 1,
       "proposalApply": 1,
+      "feedDisplay": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
