@@ -1,0 +1,188 @@
+{
+  "shared": {
+    "manifest": "d73b53b4ad82a7c29dc68dff57b6aea48affe922aa136424bd273e15f6d77f3a",
+    "trials": {
+      "A": [
+        {
+          "absent": [],
+          "left": 0.125,
+          "meters": {
+            "brunch.guitar": 0.0625
+          },
+          "right": 0.15625
+        },
+        {
+          "absent": [],
+          "left": 0.125,
+          "meters": {
+            "brunch.guitar": 0.0625
+          },
+          "right": 0.15625
+        },
+        {
+          "absent": [
+            "brunch.guitar",
+            "brunch.vocal"
+          ],
+          "left": 0,
+          "meters": {
+            "brunch.guitar": 0
+          },
+          "right": 0
+        },
+        {
+          "absent": [
+            "brunch.guitar",
+            "brunch.vocal"
+          ],
+          "left": 0,
+          "meters": {
+            "brunch.guitar": 0
+          },
+          "right": 0
+        },
+        {
+          "absent": [],
+          "left": 0.125,
+          "meters": {
+            "brunch.guitar": 0.0625
+          },
+          "right": 0.15625
+        },
+        {
+          "absent": [],
+          "left": 0.125,
+          "meters": {
+            "brunch.guitar": 0.0625
+          },
+          "right": 0.15625
+        }
+      ]
+    }
+  },
+  "split": {
+    "manifest": "357ec93c86c4da36a9c41eb9094ac9b4b5736cffa8373d7f7ad1f8ff1a7b7968",
+    "trials": {
+      "A": [
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [
+            "brunch.guitar"
+          ],
+          "left": 0.15625,
+          "meters": {
+            "brunch.guitar": 0,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.15625
+        },
+        {
+          "absent": [
+            "brunch.guitar"
+          ],
+          "left": 0.15625,
+          "meters": {
+            "brunch.guitar": 0,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.15625
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        }
+      ],
+      "B": [
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [
+            "brunch.vocal"
+          ],
+          "left": 0.03125,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0
+          },
+          "right": 0.0625
+        },
+        {
+          "absent": [
+            "brunch.vocal"
+          ],
+          "left": 0.03125,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0
+          },
+          "right": 0.0625
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        },
+        {
+          "absent": [],
+          "left": 0.1875,
+          "meters": {
+            "brunch.guitar": 0.0625,
+            "brunch.vocal": 0.15625
+          },
+          "right": 0.21875
+        }
+      ]
+    }
+  }
+}

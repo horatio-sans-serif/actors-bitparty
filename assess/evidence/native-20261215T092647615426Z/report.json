@@ -1,0 +1,1588 @@
+{
+  "commit": "32afd6eb1663ac18f67e280ef10eb5d3c69feab5",
+  "fingerprint": "61d6607aa90d02ce6dcb2e21f02a6e6a1470eeb195089a7b047e0af2112a44f1",
+  "native": "4652a100839e3528fe0f8135e4211db0ec11306ef3e0eb104aab3d5bd028d621",
+  "ui": "f49e5266c381ee4d9c3387903777de50debf11c1517fbe8ed140f5b65795d442",
+  "started": "2026-12-15T09:26:47.615426+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "Mac15,5",
+  "command": "python3.12 -B native/verify.py",
+  "class": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
+  "completed": true,
+  "results": {
+    "ipad": 1,
+    "unitPreset": 1,
+    "unitRestart": 1,
+    "unitGuard": 1,
+    "finalAudit": 1,
+    "signedInputs": 1,
+    "inputProbe": 1,
+    "inputGuard": 1,
+    "checkBinding": 1,
+    "studioPreflight": 1,
+    "studioBinding": 1,
+    "cues": 1,
+    "signedCues": 1,
+    "reconnect": 1,
+    "handoff": 1,
+    "media": 1,
+    "mix": 1,
+    "streamOrder": 1,
+    "streamGuard": 1,
+    "streamLoss": 1,
+    "streamReturn": 1,
+    "clockEstimate": 1,
+    "clockAlign": 1,
+    "clockBuffer": 1,
+    "clockHold": 1,
+    "rejoinIdentity": 1,
+    "rejoinIsolation": 1,
+    "rejoinTiming": 1,
+    "rejoinRamp": 1,
+    "previewBinding": 1,
+    "previewHold": 1,
+    "previewFade": 1,
+    "previewSteady": 1,
+    "recorderStart": 1,
+    "recorderQueue": 1,
+    "recorderLoss": 1,
+    "recorderMaster": 1,
+    "storageFloor": 1,
+    "drainEstimate": 1,
+    "sealedCapacity": 1,
+    "longRecording": 1,
+    "reverb": 1,
+    "archive": 1,
+    "finalRead": 1,
+    "finalGap": 1,
+    "finalGuard": 1,
+    "program": 1,
+    "programLevels": 1,
+    "playback": 1,
+    "deskLoss": 1,
+    "deskMute": 1,
+    "deskClip": 1,
+    "sceneGuard": 1,
+    "sceneLevels": 1,
+    "assignment_native": 1,
+    "assignment_rejoin": 1,
+    "metadata_native": 1,
+    "section_native": 1,
+    "chord_native": 1,
+    "saveCrash": 1,
+    "uploadCrash": 1,
+    "restartBytes": 1,
+    "finalRetry": 1,
+    "activationIdentity": 1,
+    "activationClock": 1,
+    "activationSkew": 1,
+    "activationLatency": 1,
+    "studioResponses": 1,
+    "studioHolds": 1,
+    "sceneFanout": 1,
+    "sceneOutput": 1,
+    "sceneHold": 1,
+    "fanout": 1,
+    "hold": 1,
+    "pin": 1,
+    "browserFollow": 1,
+    "notesNative": 1,
+    "notesInvalid": 1,
+    "section_display": 1,
+    "chord_display": 1,
+    "revisionNative": 1,
+    "revisionGuard": 1,
+    "peerSignals": 1,
+    "peerIdentity": 1,
+    "peerRetry": 1,
+    "peerDisplay": 1,
+    "package": 1,
+    "roles": 1,
+    "manual": 1,
+    "browserImport": 1,
+    "badImport": 1,
+    "practice": 1,
+    "screenFollow": 1,
+    "deskDisplay": 1,
+    "pinGuard": 1,
+    "inputDisplay": 1,
+    "rejoinDisplay": 1,
+    "previewScreen": 1,
+    "recorderScreen": 1,
+    "storageScreen": 1,
+    "studioEffectDisplay": 1,
+    "sceneDisplay": 1,
+    "sceneReview": 1
+  },
+  "recall": {
+    "saved": {
+      "manifest": "51e178fe56f59daa7e6c5549149ccc108adf9cfe4667c4e830b4aeefbdbeee00",
+      "presets": [
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "a7ab26b82d98d52e33883bb5f8447c1198bea1b925697caa6cf3e5e9f06c3876",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "cd178ef42410c03a820f5384ec020efe0ddab59c48aeb73a855c39d212948e61",
+          "state": "cd88b3ce76cad5205b38aa88ac813c8e648ef905053b4d5ed4b748d4acec2d61",
+          "version": 67072,
+          "wet": 8
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "0e958b4fa1fefd7db547ca0a3b924b649bbbfc7318510752e55a4eccdcb0a8dd",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "454e3d1d61ee295d029294e4fff8dce9f72a1a107c8a1b704a368c93cb47cabe",
+          "state": "daed065eb30a261bde4efdc5087f3c0cbc38c731105ed2608c63ce724ea9b82e",
+          "version": 67072,
+          "wet": 15
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "7f418157d417569a836f351c510e320263fbdede345c938c99c586cbfdb914b0",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "24ac8556d1494f93c39a1f3c0dce696a2325614035868fe173bcca259f59ae33",
+          "state": "7dbaff57d5256e2d77cb3d661f29616e37993e56bb6f710a39dffac4043f14de",
+          "version": 67072,
+          "wet": 50
+        }
+      ],
+      "process": 87679
+    },
+    "reopened": {
+      "manifest": "51e178fe56f59daa7e6c5549149ccc108adf9cfe4667c4e830b4aeefbdbeee00",
+      "presets": [
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "a7ab26b82d98d52e33883bb5f8447c1198bea1b925697caa6cf3e5e9f06c3876",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "cd178ef42410c03a820f5384ec020efe0ddab59c48aeb73a855c39d212948e61",
+          "state": "cd88b3ce76cad5205b38aa88ac813c8e648ef905053b4d5ed4b748d4acec2d61",
+          "version": 67072,
+          "wet": 8
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "0e958b4fa1fefd7db547ca0a3b924b649bbbfc7318510752e55a4eccdcb0a8dd",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "454e3d1d61ee295d029294e4fff8dce9f72a1a107c8a1b704a368c93cb47cabe",
+          "state": "daed065eb30a261bde4efdc5087f3c0cbc38c731105ed2608c63ce724ea9b82e",
+          "version": 67072,
+          "wet": 15
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "7f418157d417569a836f351c510e320263fbdede345c938c99c586cbfdb914b0",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "24ac8556d1494f93c39a1f3c0dce696a2325614035868fe173bcca259f59ae33",
+          "state": "7dbaff57d5256e2d77cb3d661f29616e37993e56bb6f710a39dffac4043f14de",
+          "version": 67072,
+          "wet": 50
+        }
+      ],
+      "process": 87680
+    },
+    "guard": {
+      "cue": 1,
+      "delayRejected": 4,
+      "heldWet": [
+        15,
+        8
+      ],
+      "refused": [
+        "type",
+        "subtype",
+        "manufacturer",
+        "version",
+        "label",
+        "wet",
+        "rate",
+        "channels",
+        "size",
+        "digest",
+        "malformed",
+        "other-preset"
+      ]
+    }
+  },
+  "archiveAudit": {
+    "complete": {
+      "frames": 57600000,
+      "seconds": 1200.0,
+      "gaps": [],
+      "within_numeric_limits": true
+    },
+    "gap": {
+      "frames": 720000,
+      "seconds": 15.0,
+      "gaps": [
+        [
+          240000,
+          480000
+        ]
+      ],
+      "within_numeric_limits": false
+    }
+  },
+  "outage": {
+    "sealedBytes": 345606720,
+    "plannedFreeBytes": 414728064,
+    "bitsPerSecond": 2304044.8,
+    "assumedRates": {
+      "bitsPerSecond": [
+        0,
+        1000000,
+        2304044,
+        2304045,
+        3000000,
+        5000000
+      ],
+      "seconds": [
+        -1,
+        -1,
+        -1,
+        13824268800,
+        3973,
+        1026
+      ]
+    },
+    "simulated": true
+  },
+  "processRecovery": [
+    {
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 4320000,
+      "finalSHA256": "a613d15c95dd5583c1b4f7477a508a89122b17b09a6c30dd98bc0133177a22c9",
+      "pendingOnOpen": [
+        0,
+        1,
+        2
+      ],
+      "remaining": 0,
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "phase": "save",
+      "exit": -9,
+      "earlyObjects": 0,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": true
+    },
+    {
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "pendingOnOpen": [
+        1,
+        2
+      ],
+      "remaining": 0,
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "bytes": 4320000,
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "finalSHA256": "858476897cd568fe63eeebaca11f8c1f2ab3153af73c4f126df104f971548562",
+      "phase": "staged",
+      "exit": -9,
+      "earlyObjects": 1,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "finalSHA256": "a9a1b5f0d31787b5c30eeef262d194cd1fe4037dd1e104e150299df8101d0eee",
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "bytes": 4320000,
+      "pendingOnOpen": [
+        1,
+        2
+      ],
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "remaining": 0,
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "phase": "published",
+      "exit": -9,
+      "earlyObjects": 2,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "finalSHA256": "e1700440f79bf184ed2b516620c309542d7894b628787c877ed9c7054083f785",
+      "pendingOnOpen": [
+        1
+      ],
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "bytes": 4320000,
+      "remaining": 0,
+      "phase": "confirmed",
+      "exit": -9,
+      "earlyObjects": 2,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "pendingOnOpen": [],
+      "bytes": 4320000,
+      "remaining": 0,
+      "finalSHA256": "253174a9ede603ecc4f5e6b5670bcd39c2d6e77cc7e4640ef8a0b15e15739c0e",
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "phase": "finalized",
+      "exit": -9,
+      "earlyObjects": 4,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    }
+  ],
+  "follow": {
+    "all_max_us": 53319,
+    "all_p95_us": 4452,
+    "browser_us": 53319,
+    "deliveries": 300,
+    "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report",
+    "preparedPresets": 9,
+    "roles": [
+      "guitar",
+      "vocal",
+      "mixer"
+    ],
+    "transitions": 100,
+    "verifiedResponses": 600,
+    "activation": {
+      "wired": false,
+      "transitions": 100,
+      "domain": "Mac monotonic uptime, prewarmed Swift models on loopback, one cue at a time",
+      "clockChecks": 6,
+      "maxClockRoundTrip_ns": 236459,
+      "skewUpper_ns": {
+        "p50": 195083,
+        "p95": 240500,
+        "max": 510042
+      },
+      "dispatchToBound_ns": {
+        "p50": 2126000,
+        "p95": 4174542,
+        "max": 52913458
+      },
+      "afterBinding_ns": {
+        "p50": 243500,
+        "p95": 284833,
+        "max": 405042
+      },
+      "dispatchToReport_ns": {
+        "p50": 2374583,
+        "p95": 4451875,
+        "max": 53318500
+      },
+      "widestCue": 64,
+      "slowestCue": 1,
+      "withinSkew": true,
+      "withinLatency": true
+    },
+    "scenes": {
+      "all_max_us": 51704,
+      "all_p95_us": 6396,
+      "browser_us": 51704,
+      "deliveries": 300,
+      "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report",
+      "holdChecked": true,
+      "muted": 33,
+      "preparedPresets": 9,
+      "rendered": 100,
+      "roles": [
+        "guitar",
+        "vocal",
+        "mixer"
+      ],
+      "sceneChecks": 300,
+      "transitions": 100,
+      "verifiedResponses": 600,
+      "activation": {
+        "wired": false,
+        "transitions": 100,
+        "domain": "Mac monotonic uptime, prewarmed Swift models on loopback, one cue at a time",
+        "clockChecks": 6,
+        "maxClockRoundTrip_ns": 422000,
+        "skewUpper_ns": {
+          "p50": 198625,
+          "p95": 239375,
+          "max": 306084
+        },
+        "dispatchToBound_ns": {
+          "p50": 2276375,
+          "p95": 6137084,
+          "max": 51206834
+        },
+        "afterBinding_ns": {
+          "p50": 343333,
+          "p95": 483667,
+          "max": 524542
+        },
+        "dispatchToReport_ns": {
+          "p50": 2638791,
+          "p95": 6395042,
+          "max": 51703250
+        },
+        "widestCue": 1,
+        "slowestCue": 1,
+        "withinSkew": true,
+        "withinLatency": true
+      }
+    }
+  },
+  "desktop": {
+    "path": "target/native-verify/20261215T092647615426Z/Brunch.app",
+    "sha256": "37f0ef8e129db078f09f311456d016565e187e5cb4a3e709be3f1b0b73bf157b",
+    "resourcesMatch": true,
+    "publisherPinned": true,
+    "studioPort": 31908,
+    "exportEvidence": "assess/evidence/ui-20261215T092547575532Z",
+    "screens": [
+      [
+        "01-start",
+        "Guitar",
+        "Prepared",
+        "0"
+      ],
+      [
+        "26-effect-held",
+        "Mixer",
+        "Following controller",
+        "104"
+      ],
+      [
+        "27-effect-ready",
+        "Mixer",
+        "Following controller",
+        "104"
+      ],
+      [
+        "28-effect-applied",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "29-recorder",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "30-complete",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "31-gap",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "40-storage",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "41-space-held",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "42-restored",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "02-guitar",
+        "Guitar",
+        "Following controller",
+        "92"
+      ],
+      [
+        "03-vocal",
+        "Vocal",
+        "Following controller",
+        "92"
+      ],
+      [
+        "04-mixer",
+        "Mixer",
+        "Following controller",
+        "92"
+      ],
+      [
+        "05-rejoin",
+        "Guitar",
+        "Local only",
+        "104"
+      ],
+      [
+        "06-export",
+        "Guitar",
+        "Prepared",
+        "0"
+      ],
+      [
+        "07-practice",
+        "Mixer",
+        "Studio \u2022 local practice",
+        "92"
+      ],
+      [
+        "32-preset-held",
+        "Mixer",
+        "Prepared",
+        "0"
+      ],
+      [
+        "08-connect",
+        "Guitar",
+        "Prepared",
+        "0"
+      ],
+      [
+        "09-follow",
+        "Mixer",
+        "Studio",
+        "92"
+      ],
+      [
+        "33-preset-local",
+        "Mixer",
+        "Studio",
+        "104"
+      ],
+      [
+        "10-held",
+        "Guitar",
+        "Studio",
+        "104"
+      ],
+      [
+        "11-changed",
+        "Vocal",
+        "Studio",
+        "96"
+      ],
+      [
+        "12-waiting",
+        "Vocal",
+        "Studio",
+        "0"
+      ],
+      [
+        "13-offline",
+        "Guitar",
+        "Studio",
+        "92"
+      ],
+      [
+        "14-pending",
+        "Mixer",
+        "Studio",
+        "92"
+      ],
+      [
+        "15-missing",
+        "Mixer",
+        "Studio",
+        "92"
+      ],
+      [
+        "16-clip",
+        "Mixer",
+        "Studio",
+        "92"
+      ],
+      [
+        "17-restored",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "22-clock",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "23-held",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "24-check",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "25-resume",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "18-input",
+        "Mixer",
+        "Soundcheck",
+        "0"
+      ],
+      [
+        "19-swapped",
+        "Mixer",
+        "Soundcheck",
+        "0"
+      ],
+      [
+        "39-timeout",
+        "Mixer",
+        "Soundcheck",
+        "0"
+      ],
+      [
+        "20-checked",
+        "Guitar",
+        "Soundcheck",
+        "0"
+      ],
+      [
+        "21-stale",
+        "Vocal",
+        "Prepared",
+        "0"
+      ],
+      [
+        "34-scene-show",
+        "Mixer",
+        "Studio \u2022 local practice",
+        "96"
+      ],
+      [
+        "35-scene-copy",
+        "Mixer",
+        "Studio \u2022 local practice",
+        "96"
+      ],
+      [
+        "36-scene-return",
+        "Mixer",
+        "Studio \u2022 local practice",
+        "96"
+      ],
+      [
+        "37-scene-review",
+        "Mixer",
+        "Studio",
+        "96"
+      ],
+      [
+        "38-scene-rejoined",
+        "Mixer",
+        "Studio",
+        "96"
+      ]
+    ],
+    "senders": {
+      "afterRetry": "Armed",
+      "bytes": [
+        328,
+        328
+      ],
+      "frames": 96,
+      "manifest": "51e178fe56f59daa7e6c5549149ccc108adf9cfe4667c4e830b4aeefbdbeee00",
+      "master": 0,
+      "mixer": 87927,
+      "peaks": [
+        0.25,
+        0.5
+      ],
+      "rejected": [
+        "missing",
+        "duplicate",
+        "swapped",
+        "crossed-packets",
+        "corrupt",
+        "same-peak",
+        "publisher",
+        "revision",
+        "epoch",
+        "manifest",
+        "attempt",
+        "wrong-child",
+        "pending",
+        "replay",
+        "late",
+        "wrong-result",
+        "reassigned",
+        "timeout"
+      ],
+      "revision": 5,
+      "senders": [
+        87929,
+        87930
+      ],
+      "sources": [
+        "A",
+        "B"
+      ]
+    },
+    "senderAudit": {
+      "frames": {
+        "Guitar": 96,
+        "Vocal": 96
+      },
+      "refused": 8
+    },
+    "checkedText": {
+      "01-start": [
+        "Start soundcheck",
+        "Cedar Street",
+        "Sea Glass",
+        "104 BPM",
+        "92 BPM",
+        "96 BPM",
+        "50%",
+        "15%",
+        "Open Studio export",
+        "Follow Studio"
+      ],
+      "02-guitar": [
+        "Effects ready",
+        "10 ms test fade",
+        "Sea Glass",
+        "92 BPM",
+        "Pale morning at the pier",
+        "96 BPM",
+        "Guitar 15%",
+        "Advance"
+      ],
+      "03-vocal": [
+        "Sea Glass",
+        "92 BPM",
+        "Pale morning at the pier",
+        "Preview next"
+      ],
+      "04-mixer": [
+        "Sea Glass",
+        "Recovery drill",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Master muted",
+        "test peak"
+      ],
+      "05-rejoin": [
+        "Local only",
+        "Cedar Street",
+        "104 BPM",
+        "Controller",
+        "Sea Glass",
+        "96 BPM",
+        "Rejoin"
+      ],
+      "06-export": [
+        "Review Studio export",
+        "Load for practice",
+        "Cancel",
+        "50%",
+        "15%"
+      ],
+      "07-practice": [
+        "local practice",
+        "96 BPM",
+        "Sea Glass",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Advance"
+      ],
+      "08-connect": [
+        "Two Mac senders",
+        "Review Studio connection",
+        "Effects verified",
+        "Simulated inputs",
+        "Signal verified",
+        "Join as Guitar",
+        "92 BPM",
+        "Cue 2",
+        "50%"
+      ],
+      "09-follow": [
+        "Checked cue 2",
+        "Following Studio",
+        "Sea Glass",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Leave Studio"
+      ],
+      "10-held": [
+        "Local only",
+        "Cedar Street",
+        "104 BPM",
+        "Sea Glass",
+        "96 BPM",
+        "Rejoin"
+      ],
+      "11-changed": [
+        "New show available",
+        "Sea Glass",
+        "96 BPM",
+        "Leave Studio"
+      ],
+      "12-waiting": [
+        "Following Studio",
+        "Choose a song and advance in Studio",
+        "Leave Studio"
+      ],
+      "13-offline": [
+        "Studio offline",
+        "92 BPM",
+        "Holding the current song",
+        "Use locally"
+      ],
+      "14-pending": [
+        "Studio offline",
+        "Pending",
+        "Mute pending",
+        "Apply levels",
+        "After fader",
+        "Master muted"
+      ],
+      "15-missing": [
+        "Studio offline",
+        "Guitar missing",
+        "After fader silent",
+        "Master muted",
+        "Holding the current song",
+        "Reverb 8%"
+      ],
+      "16-clip": [
+        "Review to rejoin",
+        "Line muted",
+        "Clip held",
+        "Master muted",
+        "92 BPM",
+        "96 BPM",
+        "Rejoin"
+      ],
+      "17-restored": [
+        "Following Studio",
+        "96 BPM",
+        "Reverb 15%",
+        "Reverb 8%",
+        "After fader",
+        "Master muted"
+      ],
+      "18-input": [
+        "Simulated inputs",
+        "Soundcheck",
+        "r5",
+        "Strip 1",
+        "Strip 2",
+        "Check lines",
+        "Missing",
+        "select B",
+        "Arm rehearsal"
+      ],
+      "19-swapped": [
+        "Wrong input",
+        "select A",
+        "select B",
+        "Check lines"
+      ],
+      "20-checked": [
+        "Signal verified",
+        "Two Mac senders",
+        "master muted",
+        "Arm rehearsal",
+        "r5"
+      ],
+      "39-timeout": [
+        "Input B timed out",
+        "Check again",
+        "Check lines",
+        "Arm rehearsal",
+        "r5"
+      ],
+      "21-stale": [
+        "Effects verified",
+        "Review Studio connection",
+        "r114",
+        "Old check",
+        "r5",
+        "Check lines",
+        "Join as Vocal",
+        "108 BPM"
+      ],
+      "22-clock": [
+        "Clock recovery",
+        "test tones",
+        "Guitar",
+        "Vocal",
+        "Input B",
+        "In sync",
+        "-150 ppm",
+        "After fader",
+        "Master muted",
+        "Back to levels",
+        "Input A",
+        "+180 ppm",
+        "Interrupt clock"
+      ],
+      "23-held": [
+        "Clock recovery",
+        "test tones",
+        "Guitar",
+        "Vocal",
+        "Input B",
+        "In sync",
+        "-150 ppm",
+        "After fader",
+        "Master muted",
+        "Back to levels",
+        "Clock lost",
+        "Held silent",
+        "Check source",
+        "restoring Guitar"
+      ],
+      "24-check": [
+        "Clock recovery",
+        "test tones",
+        "Guitar",
+        "Vocal",
+        "Input B",
+        "In sync",
+        "-150 ppm",
+        "After fader",
+        "Master muted",
+        "Back to levels",
+        "Source verified",
+        "Held silent",
+        "+180 ppm",
+        "Confirm Guitar on input A",
+        "Restore Guitar"
+      ],
+      "25-resume": [
+        "Clock recovery",
+        "test tones",
+        "Guitar",
+        "Vocal",
+        "Input B",
+        "In sync",
+        "-150 ppm",
+        "After fader",
+        "Master muted",
+        "Back to levels",
+        "Restored",
+        "+180 ppm",
+        "Interrupt clock"
+      ],
+      "26-effect-held": [
+        "Cedar Street",
+        "104 BPM",
+        "Reverb 15%",
+        "Reverb 8%",
+        "Master muted",
+        "Next",
+        "Sea Glass",
+        "92 BPM",
+        "Guitar 50%",
+        "Preview next",
+        "Effects held",
+        "Retry preview"
+      ],
+      "27-effect-ready": [
+        "Cedar Street",
+        "104 BPM",
+        "Reverb 15%",
+        "Reverb 8%",
+        "Master muted",
+        "Next",
+        "Sea Glass",
+        "92 BPM",
+        "Guitar 50%",
+        "Preview next",
+        "Effects ready",
+        "10 ms test fade"
+      ],
+      "28-effect-applied": [
+        "Recorder test",
+        "Sea Glass",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Checked cue 2",
+        "Master muted"
+      ],
+      "37-scene-review": [
+        "Review to rejoin",
+        "Slot 2",
+        "Slot 3",
+        "96 BPM",
+        "Sea Glass",
+        "Master muted",
+        "Guitar -18.0 dB muted",
+        "Rejoin",
+        "Cue 104",
+        "Cue 105"
+      ],
+      "38-scene-rejoined": [
+        "Following Studio",
+        "Slot 3",
+        "96 BPM",
+        "Sea Glass",
+        "Master muted",
+        "Line muted",
+        "-18.0 dB",
+        "After fader silent",
+        "Cue 105"
+      ],
+      "34-scene-show": [
+        "Sea Glass",
+        "Master muted",
+        "Recall scene",
+        "Safe",
+        "Show",
+        "-18.0 dB",
+        "Line muted"
+      ],
+      "35-scene-copy": [
+        "Sea Glass",
+        "Master muted",
+        "Recall scene",
+        "Safe",
+        "Occurrence",
+        "0.0 dB",
+        "After fader"
+      ],
+      "36-scene-return": [
+        "Sea Glass",
+        "Master muted",
+        "Recall scene",
+        "Safe",
+        "Show",
+        "-18.0 dB",
+        "Line muted"
+      ],
+      "29-recorder": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "Choose a test",
+        "stays on this device"
+      ],
+      "30-complete": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "Queued",
+        "Free",
+        "Confirmed",
+        "During outage",
+        "Reconnected",
+        "Final check",
+        "Master muted",
+        "Archive complete",
+        "15 seconds verified",
+        "Peak silent"
+      ],
+      "31-gap": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "Queued",
+        "Free",
+        "Confirmed",
+        "During outage",
+        "Reconnected",
+        "Final check",
+        "Master active",
+        "Missing 5 to 10 seconds",
+        "10 seconds verified",
+        "dBFS"
+      ],
+      "32-preset-held": [
+        "Guitar reverb 50% failed",
+        "Retry effects",
+        "Join as Mixer",
+        "Signal verified"
+      ],
+      "33-preset-local": [
+        "Checked locally",
+        "Local only",
+        "Cedar Street",
+        "Reverb 15%",
+        "Reverb 8%",
+        "Rejoin"
+      ],
+      "40-storage": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "20 minutes of generated audio",
+        "Assumed upload",
+        "Sealed audio 345.61 MB",
+        "With reserve 414.73 MB",
+        "Space checked",
+        "Estimated catch-up 17 min 6 s",
+        "Nothing uploads"
+      ],
+      "41-space-held": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "20 minutes of generated audio",
+        "Assumed upload",
+        "Sealed audio 345.61 MB",
+        "With reserve 414.73 MB",
+        "Not enough space",
+        "Cannot catch up while recording",
+        "Check again"
+      ],
+      "42-restored": [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+        "20 minutes of generated audio",
+        "Archive complete",
+        "1,200 seconds verified",
+        "1,195 s",
+        "Low",
+        "Ready",
+        "dBFS"
+      ]
+    },
+    "performerNotes": {
+      "manifest": "d0033b85b9eafa712d311bd6dbf6e1d46c5cd5fe078802f63eb284fef1051285",
+      "shown": {
+        "default": [
+          "Capo 3",
+          "Standard",
+          "Steel-string acoustic"
+        ],
+        "guitar": [
+          "No capo",
+          "Drop D",
+          "Nylon-string acoustic"
+        ],
+        "singer": [
+          "After four bars",
+          "Hold the last word"
+        ],
+        "original": [
+          "After two bars",
+          "Hold the last word"
+        ],
+        "mixer": []
+      },
+      "refused": [
+        "downgrade",
+        "legacyScene",
+        "emptyShow",
+        "noProfile",
+        "nullScene",
+        "emptyRecord",
+        "nullRecord",
+        "emptyRole",
+        "unknownRole",
+        "nullField",
+        "capo",
+        "capoType",
+        "tuning",
+        "instrument",
+        "ambiguous",
+        "length",
+        "control",
+        "extra"
+      ]
+    },
+    "sections": {
+      "manifest": "688520b628c2fbeed0a5899bc597fdda53f2126594870ddaa9dd21fdd0f7cd4d",
+      "roles": [
+        "guitar",
+        "vocal"
+      ],
+      "visits": 4
+    },
+    "chords": {
+      "manifest": "65cdc7e04f3e23d658bbd24783234dff6afe8810549616e2913151a223827a9e",
+      "roles": [
+        "guitar",
+        "vocal"
+      ],
+      "summary": "Chords in Dm \u00b7 Am \u2192 Dm \u2192 Am \u2192 Dm \u2192 F \u2192 Dm"
+    },
+    "revisionComparison": {
+      "changes": [
+        {
+          "fields": [
+            "Orphaned \u00b7 chart, performer notes, mixer override"
+          ],
+          "id": "slot-cedar",
+          "orphan": true
+        },
+        {
+          "fields": [
+            "Position 2 \u2192 1",
+            "Chart r1 \u2192 r2",
+            "Tempo 96 \u2192 108 BPM",
+            "Guitar settings changed",
+            "Guitar mixer \u00b7 -12.0 dB (safe), on (safe) \u2192 -18.0 dB (slot), on (safe)"
+          ],
+          "id": "slot-glass",
+          "orphan": false
+        },
+        {
+          "fields": [
+            "Chart r1 \u2192 r2",
+            "Guitar reverb 15% \u2192 50%",
+            "Singer cues changed"
+          ],
+          "id": "2f74cee7-c1d2-4aae-acc3-785aa4dcc08a",
+          "orphan": false
+        },
+        {
+          "fields": [
+            "104 BPM"
+          ],
+          "id": "a16c8956-bf94-48fa-b90e-f9aa6c26dd3c",
+          "orphan": false
+        }
+      ],
+      "incoming": "3c1aa9f1a956eacd873688bf386e1e58aa43bf8e3a76befea5808c6ede8aeaef",
+      "loaded": "1436da33399303d83a6267d636dfa67d5d63f8b65f52a23a2bcf36aa7bf6faf5",
+      "refused": [
+        "armed",
+        "armedReview",
+        "live",
+        "liveReview",
+        "same",
+        "selection",
+        "publisher",
+        "replay",
+        "rollback"
+      ]
+    }
+  },
+  "artifacts": [
+    "assess/evidence/native-20261215T092647615426Z/archive-audit.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/chords.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/notes-publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/notes-show.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/revision-incoming.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/revision-loaded.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/revision-publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/scene-publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/scene-show.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/sections.json",
+    "assess/evidence/native-20261215T092647615426Z/browser/show.json",
+    "assess/evidence/native-20261215T092647615426Z/build.json",
+    "assess/evidence/native-20261215T092647615426Z/chords/guitar.png",
+    "assess/evidence/native-20261215T092647615426Z/chords/guitar.txt",
+    "assess/evidence/native-20261215T092647615426Z/chords/vocal.png",
+    "assess/evidence/native-20261215T092647615426Z/chords/vocal.txt",
+    "assess/evidence/native-20261215T092647615426Z/chords.log",
+    "assess/evidence/native-20261215T092647615426Z/chords.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/cues.json",
+    "assess/evidence/native-20261215T092647615426Z/desktop.log",
+    "assess/evidence/native-20261215T092647615426Z/follow/advance.png",
+    "assess/evidence/native-20261215T092647615426Z/follow/challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/current-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/current.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/data.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/first.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/held-publication-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/held-publication.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/latest-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/latest.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/replacement-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/replacement-show.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/replacement.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/advance.png",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/current-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/current.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/data.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/first.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/held-publication-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/held-publication.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/latest-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/latest.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/publisher.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/replacement-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/replacement-show.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/replacement.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/show.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/slot-two-challenge.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/slot-two.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/snapshot.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/scenes/trace.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/follow/show.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/snapshot.json",
+    "assess/evidence/native-20261215T092647615426Z/follow/trace.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/follow.log",
+    "assess/evidence/native-20261215T092647615426Z/hall-reopen.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/hall-save.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/inputs.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/mac-signature.log",
+    "assess/evidence/native-20261215T092647615426Z/measurements.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/metadata.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/notes/default.png",
+    "assess/evidence/native-20261215T092647615426Z/notes/default.txt",
+    "assess/evidence/native-20261215T092647615426Z/notes/guitar.png",
+    "assess/evidence/native-20261215T092647615426Z/notes/guitar.txt",
+    "assess/evidence/native-20261215T092647615426Z/notes/mixer.png",
+    "assess/evidence/native-20261215T092647615426Z/notes/mixer.txt",
+    "assess/evidence/native-20261215T092647615426Z/notes/original.png",
+    "assess/evidence/native-20261215T092647615426Z/notes/original.txt",
+    "assess/evidence/native-20261215T092647615426Z/notes/refused.json",
+    "assess/evidence/native-20261215T092647615426Z/notes/singer.png",
+    "assess/evidence/native-20261215T092647615426Z/notes/singer.txt",
+    "assess/evidence/native-20261215T092647615426Z/notes.log",
+    "assess/evidence/native-20261215T092647615426Z/probe.log",
+    "assess/evidence/native-20261215T092647615426Z/process-recovery.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/receipts.json",
+    "assess/evidence/native-20261215T092647615426Z/recorder-compile.log",
+    "assess/evidence/native-20261215T092647615426Z/recorder-test.log",
+    "assess/evidence/native-20261215T092647615426Z/review.log",
+    "assess/evidence/native-20261215T092647615426Z/revision/applied.png",
+    "assess/evidence/native-20261215T092647615426Z/revision/applied.txt",
+    "assess/evidence/native-20261215T092647615426Z/revision/copy.png",
+    "assess/evidence/native-20261215T092647615426Z/revision/copy.txt",
+    "assess/evidence/native-20261215T092647615426Z/revision/orphan.png",
+    "assess/evidence/native-20261215T092647615426Z/revision/orphan.txt",
+    "assess/evidence/native-20261215T092647615426Z/revision/review.json",
+    "assess/evidence/native-20261215T092647615426Z/revision/review.png",
+    "assess/evidence/native-20261215T092647615426Z/revision/review.txt",
+    "assess/evidence/native-20261215T092647615426Z/revision.log",
+    "assess/evidence/native-20261215T092647615426Z/rust.log",
+    "assess/evidence/native-20261215T092647615426Z/screens/01-start.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/01-start.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/02-guitar.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/02-guitar.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/03-vocal.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/03-vocal.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/04-mixer.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/04-mixer.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/05-rejoin.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/05-rejoin.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/06-export.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/06-export.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/07-practice.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/07-practice.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/08-connect.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/08-connect.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/09-follow.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/09-follow.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/10-held.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/10-held.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/11-changed.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/11-changed.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/12-waiting.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/12-waiting.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/13-offline.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/13-offline.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/14-pending.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/14-pending.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/15-missing.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/15-missing.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/16-clip.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/16-clip.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/17-restored.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/17-restored.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/18-input.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/18-input.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/19-swapped.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/19-swapped.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/20-checked.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/20-checked.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/21-stale.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/21-stale.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/22-clock.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/22-clock.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/23-held.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/23-held.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/24-check.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/24-check.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/25-resume.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/25-resume.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/26-effect-held.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/26-effect-held.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/27-effect-ready.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/27-effect-ready.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/28-effect-applied.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/28-effect-applied.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/29-recorder.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/29-recorder.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/30-complete.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/30-complete.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/31-gap.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/31-gap.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/32-preset-held.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/32-preset-held.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/33-preset-local.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/33-preset-local.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/34-scene-show.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/34-scene-show.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/35-scene-copy.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/35-scene-copy.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/36-scene-return.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/36-scene-return.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/37-scene-review.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/37-scene-review.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/38-scene-rejoined.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/38-scene-rejoined.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/39-timeout.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/39-timeout.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/40-storage.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/40-storage.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/41-space-held.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/41-space-held.txt",
+    "assess/evidence/native-20261215T092647615426Z/screens/42-restored.png",
+    "assess/evidence/native-20261215T092647615426Z/screens/42-restored.txt",
+    "assess/evidence/native-20261215T092647615426Z/sections/guitar.png",
+    "assess/evidence/native-20261215T092647615426Z/sections/guitar.txt",
+    "assess/evidence/native-20261215T092647615426Z/sections/vocal.png",
+    "assess/evidence/native-20261215T092647615426Z/sections/vocal.txt",
+    "assess/evidence/native-20261215T092647615426Z/sections.log",
+    "assess/evidence/native-20261215T092647615426Z/sections.ndjson",
+    "assess/evidence/native-20261215T092647615426Z/sender-audit.json",
+    "assess/evidence/native-20261215T092647615426Z/senders.json",
+    "assess/evidence/native-20261215T092647615426Z/show.json",
+    "assess/evidence/native-20261215T092647615426Z/swift.log",
+    "assess/evidence/native-20261215T092647615426Z/trusted.json"
+  ],
+  "digest": "9c67ca1f2da16f497e01e37ba97219e369c5da2de8b2082ec3236c8d2180c2e3",
+  "finished": "2026-12-15T09:28:59.207015+00:00"
+}
