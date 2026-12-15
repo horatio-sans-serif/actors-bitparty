@@ -55,6 +55,7 @@ def native_source():
         [
             folder / "project.yml",
             *folder.glob("*.py"),
+            *folder.glob("*.mjs"),
             *folder.rglob("*.swift"),
             ROOT / "assess/host.py",
             ROOT / "assess/rig.py",

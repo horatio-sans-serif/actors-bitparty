@@ -1,6 +1,7 @@
 """Build the same SwiftUI screen for local offscreen review and optional Mac use."""
 
 import hashlib
+import json
 import os
 import plistlib
 import shutil
@@ -56,7 +57,7 @@ def review(run, work, app, dest, browser):
         "-parse-as-library",
         "-warnings-as-errors",
         *sorted((work / "Stage").glob("*.swift")),
-        HERE / "desktop/Main.swift",
+        *sorted((HERE / "desktop").glob("*.swift")),
         "-o",
         binary,
         log=dest / "desktop.log",
@@ -73,6 +74,49 @@ def review(run, work, app, dest, browser):
     )
     shots = dest / "screens"
     trace = run(binary, "--review", shots, log=dest / "review.log")
+    audit = json.loads(
+        run("node", HERE / "audit_senders.mjs", binary, log=dest / "sender-audit.json")
+    )
+    if audit != {"frames": {"Guitar": 96, "Vocal": 96}, "refused": 8}:
+        raise ValueError("Independent sender audit failed")
+    senders = json.loads((dest / "senders.json").read_text())
+    show = json.loads((dest / "show.json").read_text())
+    pids = [senders["mixer"], *senders["senders"]]
+    if (
+        len(pids) != 3
+        or len(set(pids)) != 3
+        or min(pids) <= 0
+        or senders["sources"] != ["A", "B"]
+        or senders["manifest"] != show["manifest"]
+        or senders["revision"] != json.loads(show["body"])["revision"]
+        or senders["frames"] != 96
+        or senders["bytes"] != [328, 328]
+        or senders["peaks"] != [0.25, 0.5]
+        or senders["master"] != 0
+        or senders["afterRetry"] != "Armed"
+        or senders["rejected"]
+        != [
+            "missing",
+            "duplicate",
+            "swapped",
+            "crossed-packets",
+            "corrupt",
+            "same-peak",
+            "publisher",
+            "revision",
+            "epoch",
+            "manifest",
+            "attempt",
+            "wrong-child",
+            "pending",
+            "replay",
+            "late",
+            "wrong-result",
+            "reassigned",
+            "timeout",
+        ]
+    ):
+        raise ValueError("Mac sender measurements disagree with the test fixture")
     states = [
         line.split("|")[:4] for line in trace.splitlines() if line.count("|") == 5
     ]
@@ -108,6 +152,7 @@ def review(run, work, app, dest, browser):
         ["25-resume", "Mixer", "Studio", "96"],
         ["18-input", "Mixer", "Soundcheck", "0"],
         ["19-swapped", "Mixer", "Soundcheck", "0"],
+        ["39-timeout", "Mixer", "Soundcheck", "0"],
         ["20-checked", "Guitar", "Soundcheck", "0"],
         ["21-stale", "Vocal", "Prepared", "0"],
         ["34-scene-show", "Mixer", "Studio • local practice", "96"],
@@ -179,6 +224,7 @@ def review(run, work, app, dest, browser):
     expected.update(
         {
             "08-connect": [
+                "Two Mac senders",
                 "Review Studio connection",
                 "Effects verified",
                 "Simulated inputs",
@@ -266,7 +312,20 @@ def review(run, work, app, dest, browser):
                 "Arm rehearsal",
             ],
             "19-swapped": ["Wrong input", "select A", "select B", "Check lines"],
-            "20-checked": ["Signal verified", "master muted", "Arm rehearsal", "r5"],
+            "20-checked": [
+                "Signal verified",
+                "Two Mac senders",
+                "master muted",
+                "Arm rehearsal",
+                "r5",
+            ],
+            "39-timeout": [
+                "Input B timed out",
+                "Check again",
+                "Check lines",
+                "Arm rehearsal",
+                "r5",
+            ],
             "21-stale": [
                 "Effects verified",
                 "Review Studio connection",
@@ -439,7 +498,10 @@ def review(run, work, app, dest, browser):
             raise ValueError("Previous guitar preset still shown after application")
         if name in ("08-connect", "20-checked") and text.count("Signal verified") != 2:
             raise ValueError(f"Both lines must be verified in {name}")
-        if name in ("18-input", "19-swapped", "21-stale") and "Signal verified" in text:
+        if (
+            name in ("18-input", "19-swapped", "21-stale", "39-timeout")
+            and "Signal verified" in text
+        ):
             raise ValueError(f"Incorrect readiness in {name}")
         if name == "23-held" and "Restore Guitar" in text:
             raise ValueError("A lost clock must not offer a direct restore")
@@ -469,5 +531,7 @@ def review(run, work, app, dest, browser):
         "studioPort": props.get("StudioPort"),
         "exportEvidence": str(browser.relative_to(ROOT)),
         "screens": states,
+        "senders": senders,
+        "senderAudit": audit,
         "checkedText": expected,
     }

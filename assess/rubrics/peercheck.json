@@ -1,0 +1,54 @@
+{
+  "dimension": "peercheck",
+  "title": "Can the Mac verify two separate synthetic senders before allowing a silent rehearsal?",
+  "criteria": [
+    {
+      "id": "peerSignals",
+      "claim": "Two independent player processes send distinct 96-frame PCM24 blocks into a third muted Mac process. Verified peaks are 0.25 and 0.5 and the program peak is zero.",
+      "metric": "proof.peerSignals",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+      "judge": "numeric",
+      "weight": 1
+    },
+    {
+      "id": "peerIdentity",
+      "claim": "Replayed, swapped, duplicate, altered and foreign requests or packets cannot authorize the check, including changes to the signed show, publisher, revision and epoch.",
+      "metric": "proof.peerIdentity",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+      "judge": "numeric",
+      "weight": 1
+    },
+    {
+      "id": "peerRetry",
+      "claim": "A missing sender, timeout or reassignment invalidates an earlier success. A late result cannot arm the mixer. A new check restores readiness.",
+      "metric": "proof.peerRetry",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+      "judge": "numeric",
+      "weight": 1
+    },
+    {
+      "id": "peerDisplay",
+      "claim": "The rendered Mac soundcheck and Studio review name the local simulation, show both verified strips after a successful check, and leave Arm or Join gated on failure.",
+      "metric": "proof.peerDisplay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+      "judge": "numeric",
+      "weight": 1
+    }
+  ]
+}

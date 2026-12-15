@@ -136,10 +136,11 @@ struct LineBank {
     block = Array(repeating: 0, count: routes.count * MediaFixture.frames)
   }
 
-  mutating func enqueue(_ packet: Data) throws {
+  mutating func enqueue(_ packet: Data, expecting line: Line? = nil) throws {
     guard packet.count >= 12, packet.count <= MediaFixture.mtu else { throw Fault.payload }
     let id: UInt32 = packet.word(at: 8)
     guard let i = slot[id] else { throw Fault.identity }
+    if let line, lines[i] != line { throw Fault.identity }
     // The header selects a candidate. The line context and sealed bytes must still verify.
     try receivers[i].enqueue(packet)
   }

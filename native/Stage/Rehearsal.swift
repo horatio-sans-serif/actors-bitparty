@@ -97,6 +97,7 @@ struct LocalRehearsal: View {
               !inputs.ready(for: plan.review.source)
                 || !studioEffects.ready(for: plan.review.source))
           Button("Cancel") {
+            inputs.invalidate()
             joining = nil
             studioEffects = StudioEffectReview()
             link = nil
@@ -262,10 +263,21 @@ struct LocalRehearsal: View {
       VStack(alignment: .leading, spacing: 12) {
         HStack {
           Text("Simulated inputs").font(.headline)
-          Text("48 kHz · mono · master muted").foregroundStyle(.secondary)
+          #if os(macOS)
+            Text("Two Mac senders · 48 kHz · master muted").foregroundStyle(.secondary)
+          #else
+            Text("48 kHz · mono · master muted").foregroundStyle(.secondary)
+          #endif
           Spacer()
-          Button("Check lines") { inputs.run(for: target) }
-            .keyboardShortcut("k", modifiers: .command)
+          Button("Check lines") {
+            #if os(macOS)
+              inputs.begin(for: target)
+            #else
+              inputs.run(for: target)
+            #endif
+          }
+          .disabled(inputs.pending != nil)
+          .keyboardShortcut("k", modifiers: .command)
         }
         ForEach(Array(InputPlan.duo.lines.enumerated()), id: \.element.id) { i, line in
           HStack(spacing: 14) {
@@ -288,6 +300,21 @@ struct LocalRehearsal: View {
           }
         }
       }
+      #if os(macOS)
+        .task(id: inputs.pending?.id) {
+          guard let trial = inputs.pending else { return }
+          let worker = Task.detached(priority: .userInitiated) { try MacSenders.check(trial) }
+          let result = await withTaskCancellationHandler(
+            operation: { await worker.result }, onCancel: { worker.cancel() })
+          guard !Task.isCancelled, let current = joining?.review.source ?? player else { return }
+          switch result {
+          case .success(let reading):
+            inputs.finish(reading, id: trial.id, for: current)
+          case .failure(let error):
+            inputs.finish(nil, id: trial.id, for: current, timeout: error as? LineCheck.Timeout)
+          }
+        }
+      #endif
     }
   }
   private func setList(_ show: Show) -> some View {
@@ -361,6 +388,7 @@ struct LocalRehearsal: View {
     }
   #endif
   private func load() {
+    inputs.invalidate()
     do {
       link = nil
       notice = nil

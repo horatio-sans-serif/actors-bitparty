@@ -25,7 +25,9 @@ Studio stores each change in the local draft. Publishing pins the scene to the s
 3. Restore A and B, then choose **Check lines**. Both rows should say **Signal verified** before you can arm or join. Editing either input clears the check.
 4. If the revision changes, review the new set and check it again. A chart-only file still opens for independent practice. Publish the set again from the current Studio to include its input plan.
 
-This test runs inside one window. It sends two distinct 96-frame sample blocks through an in-memory codec and a muted mixer. A successful check belongs to one revision, signed document, signing key and authority epoch. It says nothing about physical cables, other windows or a live sound path.
+On the Mac, **Check lines** starts two temporary copies of the app without windows. One generates Guitar and one generates Vocal. Each sends a separate 96-frame block through a private pipe to the muted mixer in the original app. The iPad build generates the same test blocks inside one process.
+
+The mixer compares every sample and checks that the master output stays at zero. A result belongs to one attempt, signed show, publisher, revision and authority epoch. If **Input B timed out** appears, the vocal sender missed the deadline. Choose **Check lines** again. Arm and Join stay unavailable until both lines pass together. These generated signals cannot verify a cable, another device, a network route or a live sound path.
 
 ## Check a missing line in the silent mixer
 
@@ -76,7 +78,7 @@ This development path uses synthetic songs only. It does not authorize personal 
 
 Can an unsigned iPad build load the same signed show that the local Bitparty controller cued?
 
-Run this in the proof checkout on a Mac with Xcode, XcodeGen, the Rust dependencies and Python 3.12 available.
+Run this in the proof checkout on a Mac with Xcode, XcodeGen, the Rust dependencies, Node 24 and Python 3.12 available.
 
 ```sh
 python3.12 -B native/verify.py
@@ -87,7 +89,9 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 38 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 39 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+
+[The sender review](desktop/SenderReview.swift) checks the actual child processes, faults, timeout and retry. [The independent reader](audit_senders.mjs) opens the generated blocks in Node, checks the headers and all 192 samples, and sends eight invalid requests. Run the reader alone with `node native/audit_senders.mjs target/Brunch.app/Contents/MacOS/Brunch`. Keys and packet contents stay in memory. The private pipes and single-use keys are only for this Mac test. They do not provide device enrollment or an audio transport for a show.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 

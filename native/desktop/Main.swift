@@ -4,6 +4,11 @@ import Vision
 
 @main enum MacEntry {
   @MainActor static func main() {
+    if CommandLine.arguments.dropFirst().first == "--line-source" {
+      guard CommandLine.arguments.count == 3 else { exit(2) }
+      do { try MacSenders.send(CommandLine.arguments[2]) } catch { exit(1) }
+      return
+    }
     if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--review" {
       do {
         try self.render(into: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
@@ -75,6 +80,7 @@ import Vision
         let words = seen.joined(separator: " ")
         let loaded =
           (!needsMeters || words.contains("test peak"))
+          && (inputs.pending == nil || words.components(separatedBy: "Signal verified").count == 3)
           && (join == nil || effectReview != nil || words.contains("Effects verified"))
           && (recorder?.run == nil || words.contains("seconds verified"))
           && (preview?.request == nil || words.contains("Effects ready"))
@@ -82,7 +88,9 @@ import Vision
         try png.write(to: dir.appendingPathComponent(name + ".png"))
         try seen.joined(separator: "\n").write(
           to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-        if needsMeters || preview?.request != nil || recorder?.run != nil || join != nil {
+        if needsMeters || preview?.request != nil || recorder?.run != nil || join != nil
+          || inputs.pending != nil
+        {
           print("Meter observations", name, attempt, loaded)
           guard loaded else { throw Fault.budget }
         }
@@ -96,8 +104,13 @@ import Vision
     }
     try capture("01-start", .guitar)
     try player.soundcheck()
+    let timeout = try MacSenders.review(
+      player, first: records[0],
+      at: dir.deletingLastPathComponent().appendingPathComponent("senders.json"))
     var local = LineCheck()
-    local.run(for: player)
+    local.begin(for: player)
+    guard let initial = local.pending else { throw Fault.identity }
+    local.finish(try MacSenders.check(initial), id: initial.id, for: player)
     try player.arm(first: records[0], check: local)
     try player.accept(records[0])
     let nextCue = try player.read(records[1])
@@ -234,7 +247,9 @@ import Vision
     }
     guard !refused.ready(for: set.source) else { throw Fault.stale }
     try capture("32-preset-held", .mixer, join: plan, inputs: inputs, effectReview: refused)
-    try capture("08-connect", .guitar, join: plan, inputs: inputs)
+    var connecting = inputs
+    connecting.begin(for: set.source)
+    try capture("08-connect", .guitar, join: plan, inputs: connecting)
     try player.join(plan, confirmed: plan.frame, check: inputs, effects: studioPresets)
     try capture("09-follow", .mixer)
     try player.chooseLocal(player.show.rows[0].id)
@@ -298,7 +313,10 @@ import Vision
     pending.assign(.b, at: 0)
     pending.run(for: player)
     try capture("19-swapped", .mixer, inputs: pending)
-    try capture("20-checked", .guitar, inputs: local)
+    try capture("39-timeout", .mixer, inputs: timeout)
+    var checking = local
+    checking.begin(for: player)
+    try capture("20-checked", .guitar, inputs: checking)
     player = try LocalRehearsal.loadResources().0
     let changed = try StudioReview.readFile(
       follow.appendingPathComponent("replacement-show.json"), publisher: trusted, current: player)
