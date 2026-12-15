@@ -1,0 +1,57 @@
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:10:21: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+  8 |     var type, subtype, manufacturer, version: UInt32
+  9 |     init(_ unit: AVAudioUnitReverb) {
+ 10 |       let id = unit.auAudioUnit.componentDescription
+    |                     `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 11 |       type = id.componentType
+ 12 |       subtype = id.componentSubType
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:14:22: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 12 |       subtype = id.componentSubType
+ 13 |       manufacturer = id.componentManufacturer
+ 14 |       version = unit.auAudioUnit.componentVersion
+    |                      `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 15 |     }
+ 16 |   }
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:37:31: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 35 |   init(wet: Int) throws {
+ 36 |     let effect = try Self.reference(wet)
+ 37 |     guard let values = effect.auAudioUnit.fullState else { throw Fault.payload }
+    |                               `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 38 |     let blob = try PropertyListSerialization.data(
+ 39 |       fromPropertyList: values, format: .binary, options: 0)
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:59:70: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 57 |     // values against the trusted preset before passing anything to the unit.
+ 58 |     var format = PropertyListSerialization.PropertyListFormat.binary
+ 59 |     guard Component(approved) == component, let reference = approved.auAudioUnit.fullState,
+    |                                                                      `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 60 |       let saved = try PropertyListSerialization.propertyList(
+ 61 |         from: state, options: [], format: &format) as? [String: Any],
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:66:11: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 64 |     let fresh = AVAudioUnitReverb()
+ 65 |     guard Component(fresh) == component else { throw Fault.identity }
+ 66 |     fresh.auAudioUnit.fullState = saved
+    |           `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 67 |     guard fresh.wetDryMix == Float(expected), let readback = fresh.auAudioUnit.fullState,
+ 68 |       NSDictionary(dictionary: reference).isEqual(to: readback)
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:67:68: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 65 |     guard Component(fresh) == component else { throw Fault.identity }
+ 66 |     fresh.auAudioUnit.fullState = saved
+ 67 |     guard fresh.wetDryMix == Float(expected), let readback = fresh.auAudioUnit.fullState,
+    |                                                                    `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+ 68 |       NSDictionary(dictionary: reference).isEqual(to: readback)
+ 69 |     else { throw Fault.payload }
+
+/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/20261215T044130657382Z/Stage/Offline.swift:125:59: error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+123 |       guard bus.channelCount == 2, bus.sampleRate == 48000 else { throw Fault.payload }
+124 |     }
+125 |     let delayFrames = try HallPreset.validateDelay(effect.auAudioUnit.latency)
+    |                                                           `- error: 'auAudioUnit' was deprecated in macOS 27.0: Deprecated in favor of withAUAudioUnit [#DeprecatedDeclaration]
+126 |     try engine.start()
+127 |     defer {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

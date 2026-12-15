@@ -1,0 +1,26 @@
+{
+  "commit": "61079eaf0b9b7921dfe903d84f59d98769a6d46a",
+  "fingerprint": "5d4d53c2b7dc6329abfa44d126d9d209e496a0f7f7d79d35353348db5a12b9e0",
+  "native": "8de53c56e5dd7eccbb71e11cb863fbe6addc7d34cd820742150ecf8ac3400106",
+  "ui": "8d3b3e511b21c8c8503e17c5921a2f05f8146b673cc2b523895fae7d1ab793dc",
+  "started": "2026-12-15T04:41:30.657382+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "Mac15,5",
+  "command": "python3.12 -B native/verify.py",
+  "class": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
+  "completed": false,
+  "results": {
+    "ipad": 1
+  },
+  "artifacts": [
+    "assess/evidence/native-20261215T044130657382Z/build.json",
+    "assess/evidence/native-20261215T044130657382Z/cues.json",
+    "assess/evidence/native-20261215T044130657382Z/receipts.json",
+    "assess/evidence/native-20261215T044130657382Z/rust.log",
+    "assess/evidence/native-20261215T044130657382Z/show.json",
+    "assess/evidence/native-20261215T044130657382Z/swift.log",
+    "assess/evidence/native-20261215T044130657382Z/trusted.json"
+  ],
+  "digest": "b15748545a74d213bd82f5778dfbd6994d37d2ebbada9bd03484aa98ccab23ba",
+  "finished": "2026-12-15T04:41:52.906578+00:00"
+}

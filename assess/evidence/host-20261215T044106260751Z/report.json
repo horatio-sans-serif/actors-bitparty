@@ -1,0 +1,289 @@
+{
+  "commit": "61079eaf0b9b7921dfe903d84f59d98769a6d46a",
+  "fingerprint": "5d4d53c2b7dc6329abfa44d126d9d209e496a0f7f7d79d35353348db5a12b9e0",
+  "started": "2026-12-15T04:41:06.260751+00:00",
+  "verified": "2026-12-15T04:41:14.539769+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "class": "macOS synthetic control",
+  "command": "python3.12 -B assess/host.py",
+  "results": {
+    "poison": 1,
+    "fault": 1,
+    "history": 1,
+    "pinned_change": 1,
+    "reject_change": 1,
+    "undo_draft": 1,
+    "undo_guard": 1,
+    "undo_fields": 1,
+    "atomic": 1,
+    "authority": 1,
+    "load": 1,
+    "replay": 1,
+    "lanes": 1,
+    "domain": 1,
+    "scenes": 1,
+    "receipt_binding": 1,
+    "condition": 1,
+    "assertions": 1,
+    "commitTiming": 1,
+    "batchTiming": 1,
+    "laneTiming": 1
+  },
+  "exit": 0,
+  "artifacts": [
+    "assess/evidence/host-20261215T044106260751Z/timing.json",
+    "assess/evidence/host-20261215T044106260751Z/load.json",
+    "assess/evidence/host-20261215T044106260751Z/cargo.txt"
+  ],
+  "digest": "8580ee4c16af412b07703760e8be5e259c8323263e9fbacf7670b726850b6d80",
+  "cases": [
+    {
+      "id": "poison",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "fault",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "history",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pinned_change",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "reject_change",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_draft",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_fields",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "atomic",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "authority",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "load",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "lanes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "domain",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "scenes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "receipt_binding",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "condition",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assertions",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "commitTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "batchTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "laneTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "timing": {
+    "admission": {
+      "count": 10000,
+      "p50_us": 96.875,
+      "p95_us": 125.083,
+      "p99_us": 902.166,
+      "max_us": 4822.25,
+      "above150ms": 0
+    },
+    "outcome": {
+      "count": 10000,
+      "p50_us": 3077.708,
+      "p95_us": 7866.75,
+      "p99_us": 8588.333,
+      "max_us": 16709.208,
+      "above150ms": 0
+    },
+    "afterCommit": {
+      "count": 10000,
+      "p50_us": 1262.375,
+      "p95_us": 6061.542,
+      "p99_us": 7213.25,
+      "max_us": 15676.708,
+      "above150ms": 0
+    },
+    "receipt": {
+      "count": 10000,
+      "p50_us": 4186.916,
+      "p95_us": 8814.292,
+      "p99_us": 9444.208,
+      "max_us": 17305.292,
+      "above150ms": 0
+    },
+    "stepWork": {
+      "count": 10000,
+      "p50_us": 179.042,
+      "p95_us": 200.04,
+      "p99_us": 221.333,
+      "max_us": 458.041,
+      "above150ms": 0
+    },
+    "sqliteCommit": {
+      "count": 10000,
+      "p50_us": 253.334,
+      "p95_us": 1005.0,
+      "p99_us": 4152.291,
+      "max_us": 12655.875,
+      "above150ms": 0
+    },
+    "betweenSteps": {
+      "count": 10000,
+      "p50_us": 2447.376,
+      "p95_us": 7139.042,
+      "p99_us": 7982.917,
+      "max_us": 16216.624,
+      "above150ms": 0
+    },
+    "lanes": {
+      "emergency": {
+        "count": 2500,
+        "p50_us": 1522.333,
+        "p95_us": 5632.791,
+        "p99_us": 6526.791,
+        "max_us": 7374.458,
+        "above150ms": 0
+      },
+      "stage": {
+        "count": 2500,
+        "p50_us": 2476.125,
+        "p95_us": 6975.25,
+        "p99_us": 7637.833,
+        "max_us": 15825.125,
+        "above150ms": 0
+      },
+      "interactive": {
+        "count": 2500,
+        "p50_us": 3489.334,
+        "p95_us": 8057.667,
+        "p99_us": 8777.375,
+        "max_us": 16336.791,
+        "above150ms": 0
+      },
+      "background": {
+        "count": 2500,
+        "p50_us": 3679.917,
+        "p95_us": 8296.416,
+        "p99_us": 8940.0,
+        "max_us": 16709.208,
+        "above150ms": 0
+      }
+    },
+    "slowestReceipt_ns": {
+      "id": "f2f4aa6a-9215-4a31-ba1b-de389dd9821f",
+      "lane": "interactive",
+      "admission": 99584,
+      "outcome": 15512542,
+      "afterCommit": 1792750,
+      "receipt": 17305292,
+      "stepWork": 189582,
+      "sqliteCommit": 12655875,
+      "betweenSteps": 2567501
+    },
+    "slowestOutcome_ns": {
+      "id": "215b78ed-b3a6-4aa1-9de8-dfdba0363175",
+      "lane": "background",
+      "admission": 107791,
+      "outcome": 16709208,
+      "afterCommit": 410583,
+      "receipt": 17119791,
+      "stepWork": 180166,
+      "sqliteCommit": 256708,
+      "betweenSteps": 16164543
+    }
+  },
+  "load": {
+    "count": 10000,
+    "actors": 100,
+    "p50_us": 4186,
+    "p95_us": 8814,
+    "max_us": 17305,
+    "p95_limit_us": 150000
+  }
+}
