@@ -284,3 +284,15 @@ The [Mac app](../target/Brunch.app) passed strict local signature verification a
 **Risks.** Both [follow runs](../assess/evidence/native-20261215T033955259512Z/follow.log) used local processes and a single outstanding cue. The mixer rendered generated impulse samples offline. The test stopped and reopened a disposable local controller. No physical disconnection, audio delay, remote access or performer quality was assessed.
 
 **Annotations.** [Assessment](../assess/assessments/2026-12-15-03-41-55-402-9f83c0d.md) for 1dc3aaa. The second [trace](../assess/evidence/native-20261215T033955259512Z/follow/scenes/trace.ndjson) contains 300 matched role reports. All 100 mixer peak pairs matched the expected mute or level within 0.001 dB. The master peak was zero throughout. The p95 from dispatch to the last process report was 4.340 ms. The original fixture reached 3.582 ms p95. The separate 10,000-command host run reached 10.254 ms p95. I reviewed 20 Chromium captures and 38 native screens.
+
+### 2026-12-14 · Reconcile uncertain saves in Studio
+
+**Subject.** Is the command missing, or did the browser only lose the reply?
+
+**Claims.** Studio checks the stored operation ID, workspace, actor, input fingerprint and expected result against the original receipt. Reconcile handles a failed view refresh independently. A missing receipt requires an explicit review with the original ID. A stale edit requires a new preview. Drop retry checks for a late receipt before dropping local state. Conflicting input, wrong output and a missing route leave the command pending.
+
+**Questions.** How much of the slowest load-test batch occurred before individual commits, and how much elapsed between each commit and the batch receipt check?
+
+**Risks.** These identifiers bind local development operations. They do not authenticate remote devices. Recovery depends on the same browser storage and Studio journal. Faults were limited to Chromium interception in a separate temporary store. The idle Studio on port 31908 restarted with the original publisher, two unpublished songs and four empty queues.
+
+**Annotations.** [Assessment](../assess/assessments/2026-12-15-03-48-19-826-d758bb3.md) for beaa22e. I reviewed 23 Chromium and 38 Mac images. See [lost response](../assess/evidence/ui-20261215T034621788496Z/21-lost.png), [review](../assess/evidence/ui-20261215T034621788496Z/22-retry.png) and [mismatch](../assess/evidence/ui-20261215T034621788496Z/23-wrong-receipt.png). The [host trace](../assess/evidence/host-20261215T034611719294Z/load.json) records a 10.654 ms p95 over 10,000 commands. Eight adjacent observations exceeded 150 ms, reaching 678.895 ms. The harness checks each receipt after draining its batch. The trace cannot identify the cause. The scene follow run reached 4.576 ms p95 on a separate workload.
