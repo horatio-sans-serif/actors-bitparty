@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T05:29:15.738Z",
-  "commit": "75086a6",
+  "at": "2026-12-15T05:46:46.953Z",
+  "commit": "27b5588",
   "values": {
     "proof": {
       "all": 41,
@@ -57,6 +57,10 @@
       "lostReply": 1,
       "missingReply": 1,
       "heldReply": 1,
+      "proposalCause": 1,
+      "proposalDiff": 1,
+      "proposalRevoke": 1,
+      "proposalApply": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
