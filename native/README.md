@@ -8,6 +8,16 @@
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
 
+## Check a missing line in the silent mixer
+
+1. Select **Mixer** while a song is active. The input meter shows the peak of a one-second test signal after the song's effect. The fader setting uses dB. The input and output readings use dBFS. The program stays silent while the master is muted.
+2. Set **Test signal** to **Lose guitar**. The pending selection leaves both readings unchanged. Choose **Apply levels**. The guitar strip shows **Guitar missing** while the vocal keeps its level.
+3. Choose **Both inputs**, select the vocal **Mute** button and apply. The vocal input meter still reads the signal. Its output now says **Line muted**. Select the button again and apply to restore vocal.
+4. Choose **Guitar overload** and apply. Return to **Both inputs** and apply. **Clip held** remains until you select **Clear clip hold** and apply that change.
+5. Change songs or disconnect the Studio controller in a disposable rehearsal. Master mute, applied faders and line mutes persist. Connection loss holds the selected song. **Prepare again** resets the local test.
+
+The mixer runs a generated two-line test through the shared render code. No speaker, microphone, remote device, real stream or physical mute switch is involved. The meter shows a peak for this particular generated signal.
+
 ## Follow Studio in separate Mac windows
 
 1. In [Studio](http://127.0.0.1:31908/) choose **Structure**, **Publish show** and **Apply**. The operator decides when to publish. Tests use a disposable show.
@@ -43,7 +53,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 13 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 17 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
@@ -57,7 +67,7 @@ The app contains three synthetic JSON resources. One is the signed show, one is 
 
 Choose Start soundcheck and then Arm rehearsal. This checks the signed fixture only. Use locally changes this screen without creating a controller command. Check controller simulates a new snapshot four cues ahead, capped at the last signed cue. Rejoin changes the song once. End closes the rehearsal. A controller handoff uses an in-memory test authority in the verification suite only.
 
-Given that show, Preview next selects a cue. Advance applies the selection. Guitar draws the chord over the anchored word. Vocal uses the same words without the guitar annotation. Mixer exposes pending and applied levels separately. The test peaks use an offline impulse at the current effect setting and the applied fader gain. They are pre-master calculated values. The master control is a simulation. There is no live audio route.
+Given that show, Preview next selects a cue. Advance applies the selection. Guitar draws the chord over the anchored word. Vocal uses the same words without the guitar annotation. Mixer exposes pending and applied levels separately. The test uses an offline impulse for each line. Input and post-fader readings precede the simulated master. The program meter follows the master. There is no live audio route.
 
 ## Layer 3. What the Mac verifies
 

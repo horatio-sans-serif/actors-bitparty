@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T02:08:02.423Z",
-  "commit": "690bad4",
+  "at": "2026-12-15T02:14:40.977Z",
+  "commit": "5dd58f4",
   "values": {
     "proof": {
       "all": 41,
@@ -35,6 +35,9 @@
       "program": 1,
       "programLevels": 1,
       "playback": 1,
+      "deskLoss": 1,
+      "deskMute": 1,
+      "deskClip": 1,
       "saveCrash": 1,
       "uploadCrash": 1,
       "restartBytes": 1,
@@ -49,6 +52,7 @@
       "badImport": 1,
       "practice": 1,
       "screenFollow": 1,
+      "deskDisplay": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
