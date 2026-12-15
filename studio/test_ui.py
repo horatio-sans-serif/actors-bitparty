@@ -1946,6 +1946,206 @@ def check_annotations(browser, out, report):
     ctx.close()
 
 
+def check_set_annotations(browser, out, report):
+    """Follow one occurrence through copy, removal, repair and offline recall."""
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+    )
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4600)
+    ui = page.locator
+    show, text, cue, ending = (
+        "Rehearse the closing set",
+        "Count quietly",
+        "Wait for the nod",
+        "End softly",
+    )
+
+    def get(path="/v1/workspaces/brunch/actors/set"):
+        response = ctx.request.get(url + path, headers={"X-Studio": "1"})
+        assert response.ok
+        return response.json()
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def check(selector, value):
+        expect(ui(selector)).to_contain_text(value)
+
+    def capture(label):
+        assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+          ['#inspect','#diff'].every(q=>{const e=document.querySelector(q);return e.scrollWidth<=e.clientWidth+1;})"""), (
+            label
+        )
+        page.screenshot(path=out / ("set-notes-" + label + ".png"), full_page=True)
+
+    def apply(button, value):
+        rev = get()["revision"]
+        click(button)
+        check("#diff", value)
+        assert get()["revision"] == rev
+        click("Apply")
+        check("#revision", f"r{rev + 1} /")
+
+    def notes():
+        return get()["state"].get("studioAnnotations", [])
+
+    def clean(obj):
+        assert not any(
+            k in obj
+            for k in [show, text, cue, ending, "studioAnnotations", "annotationOrphans"]
+        )
+
+    def private():
+        clean(page.evaluate("JSON.stringify([localStorage,sessionStorage])"))
+
+    def drop_reply(route):
+        assert route.fetch().json()["status"] == "committed"
+        route.abort()
+
+    with tempfile.TemporaryDirectory() as storage, service(storage) as url:
+        page.goto(url)
+        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        apply("Publish show", "Pin all")
+        click("Rehearsal")
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        check("#surface", "Current / show r1")
+        old = get("/v1/gigs/brunch/bundle")
+        active = get()["state"]["active"]
+        click("Structure")
+        ui('[data-node="root"]').click()
+        click("Set annotations")
+        expect(ui("#annotation-target")).to_have_value("set")
+        ui("#annotation-text").fill(show)
+        click("Review annotation")
+        check("#diff", "Set · Brunch")
+        click("Cancel")
+        assert not notes()
+        apply("Review annotation", show)
+        whole = notes()[0]
+        assert whole["target"] == {"kind": "set", "id": "set"}
+        ui('[data-node="slot-glass"]').click()
+        click("Occurrence annotations")
+        expect(ui("#annotation-target")).to_have_value("slot-glass")
+        ui("#annotation-text").fill(text)
+        capture("editor")
+        click("Review annotation")
+        check("#diff", "Occurrence · 2 · Sea Glass")
+        page.route("**/commands", drop_reply, times=1)
+        click("Apply")
+        check("#status", "No receipt")
+        private()
+        page.reload()
+        click("Reconcile")
+        check("#status", "committed at r4")
+        assert len(notes()) == 2 and get()["revision"] == 4
+        original = notes()[1]
+        ui('[data-node="slot-glass"]').click()
+        click("Occurrence annotations")
+        ui("#annotation-kind").select_option("cue")
+        ui("#annotation-text").fill(cue)
+        apply("Review annotation", cue)
+        signal = notes()[2]
+        click("Duplicate")
+        check("#diff", "Cues stay on the original")
+        check("#diff", "Occurrence · 3 · Sea Glass")
+        check("#diff", text)
+        expect(ui("#diff")).not_to_contain_text(cue)
+        capture("copy")
+        click("Apply")
+        check("#revision", "r6 /")
+        duplicate = get()["state"]["rows"][2]["id"]
+        (copied,) = [a for a in notes() if a["target"]["id"] == duplicate]
+        assert copied["id"] != original["id"] and len(notes()) == 4
+        assert copied == {
+            **original,
+            "id": copied["id"],
+            "target": {"kind": "slot", "id": duplicate},
+        }
+        apply("Move up", "Occurrence · 2 · Sea Glass")
+        assert get()["state"]["rows"][1]["id"] == duplicate
+        click("Occurrence annotations")
+        expect(ui("#annotation-target")).to_have_value(duplicate)
+        ui("#annotation-item").select_option(copied["id"])
+        ui("#annotation-text").fill(ending)
+        apply("Review annotation", ending)
+        changed = {**copied, "text": ending}
+        assert changed in notes() and original in notes()
+        page.set_viewport_size({"width": 375, "height": 812})
+        apply("Remove from set", "Needs a new target")
+        missing = get()["state"]
+        assert missing["annotationOrphans"] == [copied["id"]]
+        click("Publish show")
+        check("#status", "Reattach")
+        assert get()["revision"] == 9
+        apply("Undo last edit", ending)
+        assert "annotationOrphans" not in get()["state"] and changed in notes()
+        ui(f'[data-node="{duplicate}"]').click()
+        apply("Remove from set", "Needs a new target")
+        click("Set annotations")
+        expect(ui("#annotation-item")).to_have_value(copied["id"])
+        expect(ui("#annotation-target")).to_have_value("")
+        check("#inspect", "original target is gone")
+        capture("missing")
+        ui("#annotation-target").select_option("slot-cedar")
+        click("Review annotation")
+        check("#diff", "Occurrence · 1 · Cedar Street")
+        check("#diff", "Needs a new target")
+        capture("repair")
+        click("Apply")
+        check("#revision", "r12 /")
+        fixed = {**changed, "target": {"kind": "slot", "id": "slot-cedar"}}
+        assert sorted(notes(), key=lambda a: a["id"]) == sorted(
+            [whole, original, fixed, signal], key=lambda a: a["id"]
+        )
+        assert "annotationOrphans" not in get()["state"]
+        private()
+        report["results"]["setnote_editor"] = 1
+        apply("Publish show", "loaded show")
+        candidate = get("/v1/gigs/brunch/candidate")
+        assert get("/v1/gigs/brunch/bundle") == old
+        latest = get()
+        assert latest["state"]["active"] == active and latest["revision"] == 13
+        for obj in [old, candidate, active, latest["state"]["rows"]]:
+            clean(json.dumps(obj))
+            assert all(a["id"] not in json.dumps(obj) for a in notes())
+        trace = get(
+            "/v1/workspaces/brunch/actors/set/replay?cursor=" + str(latest["cursor"])
+        )
+        assert trace["state"] == latest["state"] and trace["effects"] == 0
+        (out / "set-notes.json").write_text(
+            json.dumps(
+                {
+                    "loaded": old,
+                    "incoming": candidate,
+                    "trusted": get("/v1/key"),
+                    "copy": duplicate,
+                    "removed": missing["studioAnnotations"],
+                    "orphans": missing["annotationOrphans"],
+                    "repaired": notes(),
+                },
+                indent=2,
+            )
+        )
+        click("Rehearsal")
+        check("#surface", "Current / show r1")
+        ctx.set_offline(True)
+        page.reload()
+        check("#mode", "Offline")
+        for role in ["Guitar", "Vocal"]:
+            click(role)
+            check("#surface", "morning")
+            clean(ui("body").inner_text())
+        private()
+        assert not errors, errors
+        report["results"]["setnote_recovery"] = 1
+    ctx.close()
+
+
 def check_chords(browser, out, report):
     """Check the character actually under each chord on a signed player."""
     ctx = browser.new_context(
@@ -2154,7 +2354,9 @@ def check_chords(browser, out, report):
           const a=r.getBoundingClientRect(),b=s.getBoundingClientRect();
           return b.left>a.left && Math.abs(a.right-b.left)<1 && getComputedStyle(s,'::before').content.includes(s.dataset.chord)
         })""")
-        assert ui("#surface .chord-summary").evaluate("e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight")
+        assert ui("#surface .chord-summary").evaluate(
+            "e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight"
+        )
         capture("offline")
         ui("#surface .bar-cue").last.scroll_into_view_if_needed()
         expect(ui("#surface .bar-cue").last).to_be_in_viewport(ratio=0.96)
@@ -4293,6 +4495,7 @@ def main():
             check_sections(browser, out, report)
             check_chords(browser, out, report)
             check_annotations(browser, out, report)
+            check_set_annotations(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -4322,6 +4525,8 @@ def main():
                 "notesOffline",
                 "annotation_editor",
                 "annotation_recovery",
+                "setnote_editor",
+                "setnote_recovery",
                 "chord_editor",
                 "chord_offline",
                 "section_editor",

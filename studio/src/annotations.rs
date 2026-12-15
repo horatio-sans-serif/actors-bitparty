@@ -1,6 +1,6 @@
 //! Editor annotations belong to the draft. They are not part of a stage Chart.
 //! Set revision serializes writes, chart revision checks the editor's target.
-use super::{Chart, Draft, sections};
+use super::{Draft, sections};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -17,7 +17,10 @@ pub(super) struct Target {
 #[serde(deny_unknown_fields)]
 pub(super) struct Annotation {
     pub(super) id: String,
-    pub(super) song: String,
+    // Song records keep their original wire shape. Set and occurrence
+    // records are owned by the set actor and have no chart revision.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    song: Option<String>,
     target: Target,
     kind: String,
     text: String,
@@ -42,10 +45,20 @@ pub(super) enum Change {
 }
 
 impl Annotation {
-    pub(super) fn attached(&self, chart: &Chart) -> bool {
+    pub(super) fn attached(&self, draft: &Draft) -> bool {
         let id = self.target.id.as_str();
+        let Some(song) = &self.song else {
+            return match self.target.kind.as_str() {
+                "set" => id == "set",
+                "slot" => draft.slots.iter().any(|s| s.id == id),
+                _ => false,
+            };
+        };
+        let Some(chart) = draft.charts.get(song) else {
+            return false;
+        };
         match self.target.kind.as_str() {
-            "song" => id == self.song,
+            "song" => id == song,
             // A field exists even when its value is empty.
             "field" => matches!(
                 id,
@@ -78,15 +91,25 @@ pub(super) fn edit(
     if chart.revision != revision {
         return Err("VersionConflict");
     }
-    let list = &mut d.annotations;
+    save(d, Some(song), change, operation)
+}
+
+pub(super) fn save(
+    d: &mut Draft,
+    song: Option<String>,
+    change: Change,
+    operation: &str,
+) -> Result<()> {
     let index = |id: &str| {
-        list.iter()
+        d.annotations
+            .iter()
             .position(|a| a.id == id && a.song == song)
             .ok_or("MissingAnnotation")
     };
     match change {
         Change::Remove { id } => {
-            list.remove(index(&id)?);
+            let i = index(&id)?;
+            d.annotations.remove(i);
         }
         Change::Save {
             id,
@@ -115,19 +138,39 @@ pub(super) fn edit(
                 scope,
                 order,
             };
-            if !updated.attached(chart) {
+            if !updated.attached(d) {
                 return Err("MissingAnchor");
             }
             if let Some(i) = existing {
-                if list[i] == updated {
+                if d.annotations[i] == updated {
                     return Err("BadSchema");
                 }
-                list[i] = updated;
+                d.annotations[i] = updated;
             } else {
-                list.push(updated);
+                d.annotations.push(updated);
             }
         }
     }
+    finish(&mut d.annotations)
+}
+
+// A cue identifies one performance. Only text notes follow a duplication.
+// Derive the independent IDs from the operation so replay is deterministic.
+pub(super) fn duplicate_slot(list: &mut Vec<Annotation>, slot: &str, new_id: &str) -> Result<()> {
+    let copies = list
+        .iter()
+        .filter(|a| {
+            a.song.is_none() && a.kind == "note" && a.target.kind == "slot" && a.target.id == slot
+        })
+        .enumerate()
+        .map(|(i, a)| {
+            let mut copy = a.clone();
+            copy.id = format!("{new_id}.s{i}");
+            copy.target.id = new_id.to_owned();
+            copy
+        })
+        .collect::<Vec<_>>();
+    list.extend(copies);
     finish(list)
 }
 
@@ -151,7 +194,7 @@ pub(super) fn copy(
     }
     let copies = list
         .iter()
-        .filter(|a| a.song == song)
+        .filter(|a| a.song.as_deref() == Some(song))
         .filter_map(|a| {
             if !matches!(a.target.kind.as_str(), "section" | "part" | "line" | "word") {
                 return None;

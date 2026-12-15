@@ -1596,3 +1596,16 @@ fn chord_repeat() -> Result<()> {
 fn chord_guard() -> Result<()> {
     chord_checks::guard()
 }
+
+#[test]
+fn setnote_target() -> Result<()> {
+    annotation_checks::set_target()
+}
+#[test]
+fn setnote_repair() -> Result<()> {
+    annotation_checks::set_repair()
+}
+#[test]
+fn setnote_guard() -> Result<()> {
+    annotation_checks::set_guard()
+}

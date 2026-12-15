@@ -225,7 +225,7 @@ fn project(d: &Draft) -> Value {
     let missing: Vec<_> = d
         .annotations
         .iter()
-        .filter(|a| !a.attached(&d.charts[&a.song]))
+        .filter(|a| !a.attached(d))
         .map(|a| &a.id)
         .collect();
     if !missing.is_empty() {
@@ -276,6 +276,9 @@ enum Edit {
     SetTempo {
         slot: String,
         bpm: u16,
+    },
+    EditSetAnnotation {
+        change: annotations::Change,
     },
     EditAnnotation {
         song: String,
@@ -353,6 +356,7 @@ pub fn reversible(c: &Command) -> bool {
                 | "SetTempo"
                 | "EditSection"
                 | "EditAnnotation"
+                | "EditSetAnnotation"
                 | "EditMetadata"
                 | "InsertWord"
                 | "RemoveWord"
@@ -447,6 +451,7 @@ pub fn reduce(
         Edit::Duplicate { slot } => {
             let i = index(&d, &slot)?;
             let mut copy = d.slots[i].clone();
+            annotations::duplicate_slot(&mut d.annotations, &slot, &new_id)?;
             copy.id = new_id;
             d.slots.insert(i + 1, copy);
         }
@@ -481,6 +486,7 @@ pub fn reduce(
             let i = index(&d, &slot)?;
             d.slots[i].tempo = Some(bpm);
         }
+        Edit::EditSetAnnotation { change } => annotations::save(&mut d, None, change, &new_id)?,
         Edit::EditAnnotation {
             song,
             revision,

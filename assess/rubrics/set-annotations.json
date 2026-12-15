@@ -1,0 +1,66 @@
+{
+  "dimension": "set-annotations",
+  "title": "Can Studio keep a note on one occurrence through a set change without changing what players receive?",
+  "criteria": [
+    {
+      "id": "setnote_target",
+      "claim": "Use the set actor ID and occurrence IDs from the initial draft. Keep sorted notes and cues on their original targets after a move. Duplicate only text notes with independent IDs, and preserve chart notes.",
+      "metric": "proof.setnote_target",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare exact values in studio/src/annotation_checks.rs with the synthetic set and command IDs."
+    },
+    {
+      "id": "setnote_repair",
+      "claim": "When an occurrence goes away keep missing IDs, block publication until repair or removal, then check undo, retried receipts, replay and the loaded show for exact agreement.",
+      "metric": "proof.setnote_repair",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare exact values in studio/src/annotation_checks.rs with the synthetic set and command IDs."
+    },
+    {
+      "id": "setnote_guard",
+      "claim": "Reject wrong owner, stale, malformed, unknown, over-capacity and cross-target writes without changing the draft. No Studio record, text or ID may enter the show.",
+      "metric": "proof.setnote_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare exact values in studio/src/annotation_checks.rs with the synthetic set and command IDs."
+    },
+    {
+      "id": "setnote_editor",
+      "claim": "Use the real Structure inspector to review, cancel, duplicate, move, edit, remove, undo and repair notes. Confirm the selected occurrence and displayed target at 375 and 1280 pixels.",
+      "metric": "proof.setnote_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare exact values in studio/test_ui.py with the synthetic editor input, set projection and signed shows."
+    },
+    {
+      "id": "setnote_recovery",
+      "claim": "Drop a response, reload and reconcile one committed note by receipt. Verify identical signed loaded show, proposal free of notes, replay, active cue, offline player and clean browser storage.",
+      "metric": "proof.setnote_recovery",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare exact values in studio/test_ui.py with the synthetic editor input, set projection and signed shows."
+    }
+  ]
+}

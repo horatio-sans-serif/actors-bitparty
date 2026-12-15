@@ -1,12 +1,17 @@
 // Only the live owner view sees this data. Never read it from a stage row.
 import { el } from './scene.js';
 const key = (t) => t.kind + '/' + t.id;
-const names = { song: 'Song', field: 'Song field', section: 'Section', part: 'Part', line: 'Line', word: 'Word' };
+const names = { set: 'Set', slot: 'Occurrence', song: 'Song', field: 'Song field', section: 'Section', part: 'Part', line: 'Line', word: 'Word' };
 
 function anchors(state, song, labels) {
-  const chart = state.charts[song], graph = chart.arrangement;
   const targets = new Map();
   const add = (kind, id, title) => targets.set(key({kind,id}), {kind, id, title});
+  if (song == null) {
+    add('set', 'set', 'Brunch');
+    state.rows.forEach((r, i) => add('slot', r.id, (i+1) + ' · ' + r.chart.title));
+    return targets;
+  }
+  const chart = state.charts[song], graph = chart.arrangement;
   add('song', song, chart.title);
   for (const [id, name] of Object.entries(labels)) add('field', id, name);
   const words = new Map(chart.words.map(w => [w.id, w.text]));
@@ -52,7 +57,8 @@ export function changes(before, after, labels) {
   };
   for (const id of new Set([...old.keys(), ...next.keys()])) {
     const a = old.get(id), b = next.get(id);
-    if (a && b && a.missing === b.missing && JSON.stringify(a.item) === JSON.stringify(b.item)) continue;
+    if (a && b && a.missing === b.missing && JSON.stringify(a.item) === JSON.stringify(b.item)
+        && (a.item.target.kind !== 'slot' || a.name === b.name)) continue;
     if (a) describe(b ? 'Before' : 'Remove', a);
     if (b) describe(a ? 'After' : 'Add', b);
   }
@@ -60,20 +66,22 @@ export function changes(before, after, labels) {
   return result;
 }
 
-export function edit(state, song, labels, {inspector, field, input, select, action, row, inspect, propose}) {
+export function edit(state, song, labels, {inspector, field, input, select, action, row, inspect, propose}, slot) {
+  const set = song == null;
   const chart = state.charts[song], all = anchors(state, song, labels);
   const notes = (state.studioAnnotations || []).filter(a => a.song === song);
   const missing = notes.filter(a => !all.has(key(a.target)));
   const saved = select('annotation-item', [['', 'New annotation'], ...notes.map(a =>
-    [a.id, (missing.includes(a) ? 'Repair' : all.get(key(a.target)).title) + ' · ' + a.order + ' · ' + a.text])], missing[0]?.id);
+    [a.id, (missing.includes(a) ? 'Repair' : all.get(key(a.target)).title) + ' · ' + a.order + ' · ' + a.text])], slot ? '' : missing[0]?.id);
   const panel = el('div',null,'section-fields');
-  const send = change => propose('EditAnnotation', {song, revision:chart.revision, change});
+  const send = change => set ? propose('EditSetAnnotation', {change})
+    : propose('EditAnnotation', {song, revision:chart.revision, change});
   function render() {
     const current = notes.find(a => a.id === saved.value);
     const existing = current && all.get(key(current.target));
     const kinds = new Set([...all.values()].map(p => p.kind));
     const category = select('annotation-category', [...kinds].map(k => [k,names[k]]),
-      existing?.kind ?? (kinds.has(current?.target.kind) ? current.target.kind : 'song'));
+      existing?.kind ?? (kinds.has(current?.target.kind) ? current.target.kind : set ? (slot ? 'slot' : 'set') : 'song'));
     const target = select('annotation-target', []);
     function choose(initial) {
       target.replaceChildren(new Option('Choose a target', ''));
@@ -82,7 +90,7 @@ export function edit(state, song, labels, {inspector, field, input, select, acti
       target.value = initial || '';
       if (!current && target.options.length === 2) target.selectedIndex=1;
     }
-    choose(existing?.id);
+    choose(current ? existing?.id : slot);
     category.onchange = () => choose();
     const kind = select('annotation-kind', [['note','Note'], ['cue','Cue']],current?.kind);
     const order = input('annotation-order', current?.order ?? Math.min(999,(notes.at(-1)?.order ?? 0)+1),'number');
@@ -105,8 +113,8 @@ export function edit(state, song, labels, {inspector, field, input, select, acti
     if (current) panel.append(action('Remove annotation', () => send({op:'Remove',id:current.id})));
   }
   saved.onchange=render;
-  inspector.replaceChildren(el('h2',chart.title),el('small','Studio only · Visible to local editors. Kept off stage.'),
-    field('Annotations',saved),panel,action('Back to chart',inspect));
+  inspector.replaceChildren(el('h2',set ? 'Brunch' : chart.title),el('small','Studio only · Visible to local editors. Kept off stage.'),
+    field('Annotations',saved),panel,action(set ? 'Back to set' : 'Back to chart',inspect));
   render();
   inspector.parentElement.scrollTop=0;
 }

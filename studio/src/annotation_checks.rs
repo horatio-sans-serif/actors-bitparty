@@ -251,3 +251,197 @@ pub(super) fn guard() -> Result<()> {
     assert_eq!(gone["published"], published["published"]);
     Ok(())
 }
+
+fn set_note(rev: i64, change: Value) -> Command {
+    cmd("EditSetAnnotation", json!({"change":change}), rev)
+}
+pub(super) fn set_target() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let base = h.projection("brunch", "set")?;
+    let show = set_note(0, note("set", json!("set"), 4));
+    let source = set_note(1, note("slot", json!("slot-glass"), 1));
+    let mut cue = note("slot", json!("slot-glass"), 3);
+    cue["kind"] = json!("cue");
+    let cue = set_note(2, cue);
+    let song = operation("EditAnnotation", 3, 1, note("word", json!("glass.w2"), 2));
+    for c in [&show, &source, &cue, &song] {
+        assert_eq!(apply(&mut h, c)?["rows"], base["rows"]);
+    }
+    let dup = cmd("Duplicate", json!({"slot":"slot-glass"}), 4);
+    let duplicated = apply(&mut h, &dup)?;
+    let items = duplicated["studioAnnotations"].as_array().unwrap();
+    assert_eq!(items.len(), 5);
+    let copy = items
+        .iter()
+        .find(|a| a["target"]["id"] == json!(dup.operation_id))
+        .unwrap();
+    let mut original = items
+        .iter()
+        .find(|a| a["id"] == json!(source.operation_id))
+        .unwrap()
+        .clone();
+    assert_ne!(copy["id"], original["id"]);
+    original["id"] = copy["id"].clone();
+    original["target"]["id"] = json!(dup.operation_id);
+    assert_eq!(*copy, original);
+    assert_eq!(items[2]["id"], json!(song.operation_id));
+    assert_eq!(items[3]["id"], json!(cue.operation_id));
+    assert_eq!(items[4]["id"], json!(show.operation_id));
+    let moved = apply(
+        &mut h,
+        &cmd(
+            "Move",
+            json!({"slot":dup.operation_id,"before":"slot-cedar"}),
+            5,
+        ),
+    )?;
+    assert_eq!(moved["studioAnnotations"], duplicated["studioAnnotations"]);
+    assert_eq!(moved["rows"][0]["id"], json!(dup.operation_id));
+    let mut patch = note("slot", json!(dup.operation_id), 9);
+    patch["text"] = json!("Different ending");
+    patch["id"] = copy["id"].clone();
+    let edit = set_note(6, patch);
+    let changed = apply(&mut h, &edit)?;
+    assert_eq!(changed["studioAnnotations"][4]["text"], "Different ending");
+    assert_eq!(
+        changed["studioAnnotations"][0]["id"],
+        json!(source.operation_id)
+    );
+    assert_eq!(
+        changed["studioAnnotations"][0]["text"],
+        "Synthetic pickup cue"
+    );
+    assert_eq!(changed["rows"], moved["rows"]);
+    assert_eq!(changed["charts"], base["charts"]);
+    Ok(())
+}
+
+pub(super) fn set_repair() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let first = apply(
+        &mut h,
+        &cmd("Publish", json!({"profile":"brunch.synthetic/1"}), 0),
+    )?;
+    let pin = &first["published"]["manifest"];
+    let active = apply(
+        &mut h,
+        &cmd(
+            "Cue",
+            json!({"slot":"slot-cedar","manifest":pin,"preview":1,"sequence":0}),
+            1,
+        ),
+    )?;
+    let item = set_note(2, note("slot", json!("slot-glass"), 5));
+    let saved = apply(&mut h, &item)?;
+    let remove = cmd("Remove", json!({"slot":"slot-glass"}), 3);
+    let missing = apply(&mut h, &remove)?;
+    assert_eq!(missing["annotationOrphans"], json!([item.operation_id]));
+    assert_eq!(missing["studioAnnotations"], saved["studioAnnotations"]);
+    let propose = |n| {
+        cmd(
+            "Publish",
+            json!({"profile":"brunch.synthetic/1","basedOn":pin}),
+            n,
+        )
+    };
+    assert_eq!(send(&mut h, &propose(4))?["error"], "MissingAnchor");
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    assert_eq!(send(&mut h, &remove)?["revision"], 4);
+    assert_eq!(h.projection("brunch", "set")?, missing);
+    let undo = |c: &Command, n| cmd("UndoDraft", json!({"operation":c.operation_id}), n);
+    assert_eq!(apply(&mut h, &undo(&remove, 4))?, saved);
+    assert_eq!(
+        apply(&mut h, &cmd("Remove", remove.payload.clone(), 5))?,
+        missing
+    );
+    let clear = set_note(6, json!({"op":"Remove","id":item.operation_id}));
+    assert!(apply(&mut h, &clear)?.get("studioAnnotations").is_none());
+    assert_eq!(apply(&mut h, &undo(&clear, 7))?, missing);
+    let mut fix = note("slot", json!("slot-cedar"), 5);
+    fix["id"] = json!(item.operation_id);
+    let repair = set_note(8, fix);
+    let repaired = apply(&mut h, &repair)?;
+    assert!(repaired.get("annotationOrphans").is_none());
+    assert_eq!(
+        repaired["studioAnnotations"][0]["id"],
+        json!(item.operation_id)
+    );
+    assert_eq!(
+        repaired["studioAnnotations"][0]["target"]["id"],
+        "slot-cedar"
+    );
+    let proposed = apply(&mut h, &propose(9))?;
+    assert_eq!(proposed["published"], active["published"]);
+    assert_eq!(proposed["active"], active["active"]);
+    assert_eq!(proposed, h.replay("brunch", "set", i64::MAX)?["state"]);
+    for k in [
+        "Synthetic pickup cue",
+        "studioAnnotations",
+        "annotationOrphans",
+        &item.operation_id.to_string(),
+    ] {
+        assert!(!proposed["candidate"].to_string().contains(k));
+    }
+    Ok(())
+}
+
+pub(super) fn set_guard() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let valid = note("slot", json!("slot-glass"), 1);
+    let create = set_note(0, valid.clone());
+    let saved = apply(&mut h, &create)?;
+    let song = operation("EditAnnotation", 1, 1, note("song", json!("glass"), 2));
+    let both = apply(&mut h, &song)?;
+    for (field, bad) in [
+        ("target", json!({"kind":"gig","id":"set"})),
+        ("target", json!({"kind":"set","id":"brunch"})),
+        ("target", json!({"kind":"slot","id":"glass"})),
+        ("target", json!({"kind":"word","id":"glass.w1"})),
+        ("id", json!(song.operation_id)),
+        ("scope", json!("stage")),
+        ("order", json!(0)),
+        ("kind", json!("chord")),
+        ("text", json!("bad\ntext")),
+        ("extra", json!(true)),
+    ] {
+        let mut invalid = valid.clone();
+        invalid[field] = bad;
+        assert_eq!(send(&mut h, &set_note(2, invalid))?["status"], "rejected");
+    }
+    assert_eq!(
+        send(&mut h, &set_note(1, valid.clone()))?["error"],
+        "VersionConflict"
+    );
+    for bad in [
+        valid.clone(),
+        json!({"op":"Remove","id":create.operation_id}),
+    ] {
+        assert_eq!(
+            send(&mut h, &operation("EditAnnotation", 2, 1, bad))?["status"],
+            "rejected"
+        );
+    }
+    let mut other = set_note(2, valid.clone());
+    other.scope_id = "home".into();
+    assert_eq!(send(&mut h, &other)?["error"], "PermissionDenied");
+    assert_eq!(h.projection("brunch", "set")?, both);
+    let mut full = saved;
+    let mut items = vec![];
+    for _ in 0..128 {
+        let mut x = full["studioAnnotations"][0].clone();
+        x["id"] = json!(Uuid::new_v4());
+        items.push(x);
+    }
+    full["studioAnnotations"] = json!(items);
+    for c in [
+        set_note(2, valid),
+        cmd("Duplicate", json!({"slot":"slot-glass"}), 2),
+    ] {
+        assert_eq!(band::reduce(&full, &c, None), Err("QueueFull"));
+    }
+    Ok(())
+}

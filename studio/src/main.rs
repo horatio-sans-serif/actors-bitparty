@@ -122,6 +122,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                 v["songMetadata"] = json!(1);
                 v["songSections"] = json!(1);
                 v["songAnnotations"] = json!(1);
+                v["setAnnotations"] = json!(1);
                 v["chordAnchors"] = json!(1);
             }
             v["diagnostics"] = h.diagnostics(scope)?;

@@ -74,7 +74,7 @@ const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
   LastItem: 'Keep at least one item or remove its parent.',
-  MissingAnnotation: 'That annotation no longer exists. Refresh the chart.',
+  MissingAnnotation: 'That annotation no longer exists. Refresh Studio.',
   UseSections: 'Edit words under Song sections.',
   TrialUnavailable: 'The native test could not run. Your input plan is saved.',
   RoleInUse: 'Change or clear the assigned input before removing this role.',
@@ -360,7 +360,9 @@ function detail(c) {
     case 'SetReverb':
       return 'Guitar reverb to ' + p.wet + '% on this occurrence only. Vocal stays at 8%.';
     case 'Duplicate':
-      return 'Create an independent copy directly after this song.';
+      return 'Create an independent copy directly after this song.' +
+        (snapshot.state.studioAnnotations?.some(a => a.target.kind === 'slot' && a.target.id === p.slot)
+          ? ' Copy its Studio notes. Cues stay on the original.' : '');
     case 'Move':
       return 'Move the occurrence with its current settings.';
     case 'Publish':
@@ -521,7 +523,7 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Live changes', 'None'),
   );
   const songEdit = cmd.action === 'UndoDraft' ? snapshot.undo?.action : cmd.action;
-  if (['EditMetadata', 'EditSection', 'EditAnnotation', 'EditChord'].includes(songEdit) ||
+  if (['EditMetadata', 'EditSection', 'EditAnnotation', 'EditSetAnnotation', 'EditChord'].includes(songEdit) ||
       (cmd.action === 'AttachChord' && snapshot.state.charts[cmd.payload.song]?.arrangement)) {
     const next = prediction.state;
     if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
@@ -547,10 +549,10 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
   if (target === 'set' && (snapshot.state.studioAnnotations || prediction.state.studioAnnotations)) {
     const annotation = await import('./annotations.js');
     const delta = annotation.changes(snapshot.state, prediction.state, songLabels);
-    if (songEdit === 'EditAnnotation') {
+    if (['EditAnnotation', 'EditSetAnnotation'].includes(songEdit)) {
       if (!delta.childElementCount || JSON.stringify(snapshot.state.rows) !== JSON.stringify(prediction.state.rows))
         throw Error('Invalid Studio annotation preview.');
-      if (cmd.action === 'EditAnnotation') {
+      if (cmd.action === songEdit) {
         $('change').textContent = 'Review annotation';
         $('diff').replaceChildren();
       }
@@ -689,7 +691,7 @@ async function submit(cmd, retry) {
   if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
     throw Error('Check the pending command before sending another change.');
   // A lost response needs the operation ID and original digest, never the note.
-  if (cmd.action === 'EditAnnotation' || (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string')) {
+  if (['EditAnnotation', 'EditSetAnnotation'].includes(cmd.action) || (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string')) {
     const saved = { ...record, cmd: { ...cmd, payload: null }, receiptOnly: true };
     store(pendingKey(), { ...saved, checksum: await inputHash(saved) });
   } else store(pendingKey(), record);
@@ -761,9 +763,9 @@ async function reconcile(drop = false) {
   // comparison and a fresh, explicit review if no receipt exists.
   const cmd = saved.cmd ?? saved;
   const { checksum, ...fields } = saved;
-  if (saved.receiptOnly && (!['EditMetadata','EditAnnotation'].includes(cmd.action) || cmd.payload !== null ||
+  if (saved.receiptOnly && (!['EditMetadata','EditAnnotation','EditSetAnnotation'].includes(cmd.action) || cmd.payload !== null ||
       checksum !== await inputHash(fields)))
-    throw Error('Damaged song receipt. Nothing sent.');
+    throw Error('Damaged Studio receipt. Nothing sent.');
   const input = saved.receiptOnly ? saved.input : await inputHash(cmd);
   if (
     cmd.scope_id !== scope ||
@@ -781,7 +783,8 @@ async function reconcile(drop = false) {
     if (saved.receiptOnly) {
       forget(pendingKey());
       await refresh();
-      throw Error('No receipt. Studio did not save a local note. Review the song again.');
+      throw Error('No receipt. Studio did not save a local note. ' +
+        (cmd.action === 'EditSetAnnotation' ? 'Review the set again.' : 'Review the song again.'));
     }
     if (drop) {
       forget(pendingKey());
@@ -1311,6 +1314,17 @@ function mixerInspector(s, r) {
     ),
   );
 }
+function setAnnotations(state, slot) {
+  if (!snapshot.setAnnotations) return;
+  const missing = state.studioAnnotations?.filter(a => !a.song && state.annotationOrphans?.includes(a.id)).length;
+  if (missing) inspector.append(el('p', 'Missing occurrence. Choose a new target in Set annotations.', 'alert'));
+  const open = async (target) => {
+    const editor = await import('./annotations.js');
+    editor.edit(state, undefined, songLabels, { inspector, field, input, select, action, row, propose, inspect }, target);
+  };
+  if (!slot || missing) inspector.append(action('Set annotations', () => open()));
+  if (slot) inspector.append(action('Occurrence annotations', () => open(slot)));
+}
 function inspect() {
   inspector.replaceChildren();
   if (tab === 'Gig') {
@@ -1339,6 +1353,7 @@ function inspect() {
       field('Chart', songs),
       action('Add song', () => propose('Add', { song: songs.value }), 'solid'),
     );
+    setAnnotations(s);
     return;
   }
   const index = s.rows.indexOf(r);
@@ -1477,7 +1492,10 @@ function inspect() {
       field('BPM', bpm),
       action('Set tempo', () => propose('SetTempo', { slot: r.id, bpm: bpm.valueAsNumber })),
     );
-  } else inspector.append(action('Remove from set', () => propose('Remove', { slot: r.id })));
+  } else {
+    setAnnotations(s, r.id);
+    inspector.append(action('Remove from set', () => propose('Remove', { slot: r.id })));
+  }
   inspector.append(
     el('h3', 'Reference'),
     stat('Guitar source', r.guitarSource),
