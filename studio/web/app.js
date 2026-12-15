@@ -69,6 +69,7 @@ const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
   PoisonedInput: 'The saved command was damaged.',
+  OperationConflict: 'This ID already belongs to a different change.',
   HandlerFault: 'The handler stopped before commit.',
   PolicyFault: 'The permission check failed.',
   BadSchema: 'Check the value and try again.',
@@ -110,6 +111,7 @@ async function api(url, body) {
     const error = Error(titles[code] || code);
     error.code = code;
     error.status = response.status;
+    error.data = data;
     throw error;
   }
   return data;
@@ -299,10 +301,18 @@ function detail(c) {
 async function propose(action, payload = {}, suggestion = false) {
   if (load(pendingKey())) throw Error('Reconcile the previous command first.');
   const cmd = envelope(action, payload);
+  await reviewCommand(cmd, suggestion);
+}
+async function reviewCommand(cmd, suggestion = false, retry = null) {
   const prediction = await send({ op: 'test', command: cmd });
   if (prediction.status !== 'tested') throw Error('Preview unavailable.');
+  if (
+    retry &&
+    (prediction.input !== retry.input || (retry.expected && prediction.digest !== retry.expected))
+  )
+    throw Error('The saved preview no longer matches. Nothing sent.');
   trial = { cmd, prediction, suggestion };
-  $('change').textContent = action.replace(/([a-z])([A-Z])/g, '$1 $2');
+  $('change').textContent = cmd.action.replace(/([a-z])([A-Z])/g, '$1 $2');
   $('diff').replaceChildren(
     el('p', detail(cmd)),
     stat('Based on', 'r' + prediction.basedOn),
@@ -315,8 +325,22 @@ async function propose(action, payload = {}, suggestion = false) {
     );
   $('actions').replaceChildren(
     button('Cancel', () => review.close()),
-    actionButton('Apply', () => commit(cmd), 'solid'),
+    actionButton(retry ? 'Retry original' : 'Apply', () => commit(cmd, retry), 'solid'),
   );
+  if (retry) {
+    $('diff').prepend(el('p', 'No receipt found. Retry this exact change with its original ID?'));
+    $('diff').append(el('code', cmd.operation_id));
+    $('actions').prepend(
+      actionButton('Drop retry', () =>
+        locked(async () => {
+          review.close();
+          if (JSON.stringify(load(pendingKey())) !== JSON.stringify(retry.saved))
+            throw Error('The pending change has changed. Reconcile again.');
+          await reconcile(true);
+        }),
+      ),
+    );
+  }
   if (suggestion)
     $('actions').prepend(
       button('Dismiss', () => {
@@ -329,64 +353,153 @@ async function propose(action, payload = {}, suggestion = false) {
   $('actions').querySelector('button.solid').focus();
 }
 const actionButton = action;
-async function commit(cmd) {
+// Browser command keys are ASCII. Match the stable JSON object order used by
+// the actor. The admission hash covers the request, not its resulting state.
+async function inputHash(cmd) {
+  const canonical = JSON.stringify(cmd, (_, v) =>
+    v && typeof v === 'object' && !Array.isArray(v)
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, v[k]]),
+        )
+      : v,
+  );
+  return hex(await crypto.subtle.digest('SHA-256', encode(canonical)));
+}
+function locked(fn) {
+  return navigator.locks ? navigator.locks.request('studio/1/' + pendingKey(), fn) : fn();
+}
+function matchesReceipt(record, receipt) {
+  const cmd = record.cmd;
+  return (
+    receipt?.operation_id === cmd.operation_id &&
+    receipt.scope === cmd.scope_id &&
+    receipt.target === cmd.target_actor_id &&
+    receipt.input === record.input &&
+    ((receipt.status === 'committed' &&
+      receipt.phase === 'committed' &&
+      receipt.revision === cmd.expected_revision + 1 &&
+      /^[a-f0-9]{64}$/.test(receipt.digest) &&
+      (!record.expected || record.expected === receipt.digest)) ||
+      (receipt.status === 'accepted' &&
+        ['outbox', 'edge.inbox', 'edge.outbox', 'target.inbox'].includes(receipt.phase)) ||
+      (receipt.status === 'rejected' &&
+        receipt.phase === 'rejected' &&
+        typeof receipt.error === 'string'))
+  );
+}
+function commit(cmd, retry = null) {
+  return locked(() => submit(cmd, retry));
+}
+async function submit(cmd, retry) {
   if (review.open) review.close();
   if (cmd.scope_id !== scope || cmd.target_actor_id !== target)
     throw Error('Select the original workspace first.');
-  store(pendingKey(), cmd);
+  const input = await inputHash(cmd);
+  const tested = trial?.cmd.operation_id === cmd.operation_id ? trial.prediction : null;
+  if ((tested && tested.input !== input) || (retry && retry.input !== input))
+    throw Error('The reviewed change no longer matches. Nothing sent.');
+  const record = { cmd, input, expected: tested?.digest, steps: tested?.steps };
+  const prior = load(pendingKey());
+  if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
+    throw Error('Check the pending command before sending another change.');
+  store(pendingKey(), record);
   let receipt;
   try {
     receipt = await send({ op: 'send', command: cmd });
   } catch (e) {
-    if (e.status >= 400 && e.status < 500) {
+    if (matchesReceipt(record, e.data)) receipt = e.data;
+    else if (
+      e.status >= 400 &&
+      e.status < 500 &&
+      e.data?.operation_id === cmd.operation_id &&
+      e.data.status === 'rejected' &&
+      !e.data.phase
+    ) {
       forget(pendingKey());
       await refresh();
       throw e;
-    }
-    throw Error('No receipt. Reconcile before another change.');
+    } else throw Error('No receipt. Reconcile before another change.');
   }
+  await finishCommand(record, receipt);
+}
+async function finishCommand(record, receipt) {
+  if (!matchesReceipt(record, receipt))
+    throw Error('Receipt mismatch. The change is still pending.');
+  const { cmd } = record;
   forget(pendingKey());
   activeCommand = cmd.operation_id;
-  if (['Add', 'AddActor', 'Duplicate'].includes(cmd.action)) selected = cmd.operation_id;
-  if (cmd.action === 'Cue') {
+  if (receipt.status !== 'rejected' && ['Add', 'AddActor', 'Duplicate'].includes(cmd.action))
+    selected = cmd.operation_id;
+  if (cmd.action === 'Cue' && receipt.status !== 'rejected') {
     preview = null;
     forget('preview');
   }
-  const tested = trial?.cmd.operation_id === cmd.operation_id ? trial.prediction : null;
-  if (tested) {
+  if (record.expected) {
     lastTest = {
       id: cmd.operation_id,
       action: cmd.action,
       revision: cmd.expected_revision,
-      expected: tested.digest,
+      expected: record.expected,
       outcome: receipt.status,
       actual: receipt.digest,
-      steps: tested.steps,
+      steps: record.steps,
     };
     store(testKey(), lastTest);
   }
-  await refresh();
+  try {
+    await refresh();
+  } catch {
+    throw Error(cmd.action + ' ' + receipt.status + '. Refresh to reload the workspace.');
+  }
+  if (receipt.status === 'rejected') return say(titles[receipt.error] || receipt.error, true);
   say(
     receipt.status === 'accepted'
       ? 'Queued. Open Trace to step or resume.'
       : cmd.action + ' committed at r' + receipt.revision + '.',
   );
 }
-$('retry').onclick = () =>
-  run(async () => {
-    const cmd = load(pendingKey());
-    if (!cmd) return;
-    try {
-      const response = await api('/v1/receipts/' + cmd.operation_id + '?scope=' + scope);
+$('retry').onclick = () => run(() => locked(() => reconcile()));
+async function reconcile(drop = false) {
+  const saved = load(pendingKey());
+  if (!saved) return refresh();
+  // Older clients persisted only the command. They still require receipt
+  // comparison and a fresh, explicit review if no receipt exists.
+  const cmd = saved.cmd ?? saved;
+  const input = await inputHash(cmd);
+  if (
+    cmd.scope_id !== scope ||
+    cmd.target_actor_id !== target ||
+    !/^[0-9a-f-]{36}$/.test(cmd.operation_id) ||
+    (saved.cmd && saved.input !== input)
+  )
+    throw Error('The saved change is damaged. Nothing sent.');
+  const record = { cmd, input, expected: saved.expected, steps: saved.steps, saved };
+  let receipt;
+  try {
+    receipt = await api('/v1/receipts/' + cmd.operation_id + '?scope=' + scope);
+  } catch (e) {
+    if (e.status !== 404 || e.data !== null) throw e;
+    if (drop) {
       forget(pendingKey());
-      await refresh();
-      if (response.status === 'rejected') say(titles[response.error] || response.error, true);
-      else say('Original receipt found. ' + response.status + '.');
-    } catch (e) {
-      if (e.status === 404) await commit(cmd);
-      else throw e;
+      say('No receipt. Local retry removed.');
+      return;
     }
-  });
+    await refresh();
+    if (offline) throw Error('Reconnect to verify the original revision.');
+    if (
+      cmd.expected_revision !== snapshot.revision ||
+      cmd.authority_epoch !== snapshot.epoch ||
+      cmd.graph_revision !== snapshot.graph
+    ) {
+      forget(pendingKey());
+      throw Error('No receipt. The original revision changed. Preview again.');
+    }
+    return reviewCommand(cmd, false, record);
+  }
+  return finishCommand(record, receipt);
+}
 async function control(mode, action, equals) {
   await send({ op: 'control', mode, action, equals });
   let rejection;

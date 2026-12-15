@@ -683,6 +683,209 @@ def run(browser, store, out, report):
                 "sceneEditor",
                 {"manifest": signed["manifest"], "copy": copy, "mix": body["mix"]},
             )
+        context.set_offline(False)
+        # Interrupt only the test browser's requests. The worker has no fault HTTP API.
+        attempts = []
+        outcomes = []
+        mode = "lost"
+
+        def intercept(route):
+            obj = route.request.post_data_json
+            if obj["op"] != "send":
+                return route.continue_()
+            attempts.append(obj)
+            if mode == "missing":
+                return route.abort()
+            if mode == "lost":
+                response = route.fetch()
+                outcomes.append(response.json())
+                return route.abort()
+            route.continue_()
+
+        def lose_gain(value):
+            page.fill("#mix-gain", str(value))
+            click("Review gain")
+            click("Apply")
+            text("#status", "No receipt")
+            expect(page.locator("#retry")).to_be_visible()
+
+        def pending():
+            return page.evaluate(
+                "JSON.parse(localStorage.getItem('studio/1/brunch/set/pending'))"
+            )
+
+        def missing_route(route):
+            route.fulfill(status=404, json={"error": "NoRoute"})
+
+        def other_edit():
+            other = browser.new_page()
+            try:
+                other.goto(url)
+                other.get_by_role("button", name="Duplicate", exact=True).click()
+                other.get_by_role("button", name="Apply", exact=True).click()
+                expect(other.locator("#status")).to_contain_text("committed")
+            finally:
+                other.close()
+
+        with tempfile.TemporaryDirectory() as scratch:
+            with service(scratch) as url:
+                reuse = int(url.rsplit(":", 1)[1])
+                page.goto(url)
+                page.route("**/commands", intercept)
+                click("Mixer scene")
+                lose_gain(-18)
+                assert len(attempts) == 1 and outcomes[0]["status"] == "committed"
+                original = pending()
+                assert original["cmd"] == attempts[0]["command"]
+                assert original["input"] == outcomes[0]["input"]
+                assert state()["revision"] == 1
+                shot("21-lost")
+            with service(scratch, reuse) as url:
+                page.reload()
+                expect(page.locator("#retry")).to_be_visible()
+                page.route(
+                    "**/receipts/**",
+                    lambda route: route.fulfill(
+                        json={**outcomes[0], "digest": "0" * 64}
+                    ),
+                    times=1,
+                )
+                click("Reconcile")
+                text("#status", "Receipt mismatch")
+                assert pending() == original and len(attempts) == 1
+                page.route("**/actors/set", missing_route, times=1)
+                click("Reconcile")
+                text("#status", "SaveScene committed. Refresh")
+                expect(page.locator("#retry")).to_be_hidden()
+                assert len(attempts) == 1 and pending() is None
+                assert state()["revision"] == 1
+                page.reload()
+                click("Mixer scene")
+                text("#inspect", "Occurrence-18.0 dB")
+                passed(
+                    "lostReply",
+                    {
+                        "attempts": len(attempts),
+                        "restart": True,
+                        "refresh404": True,
+                        "wrongOutputHeld": True,
+                        "receipt": outcomes[0],
+                    },
+                )
+
+                mode = "missing"
+                lose_gain(-15)
+                missing = pending()
+                assert state()["revision"] == 1
+                page.reload()
+                click("Reconcile")
+                text("#diff", missing["cmd"]["operation_id"])
+                text("#diff", "-15.0 dB")
+                assert len(attempts) == 2 and pending() == missing
+                shot("22-retry")
+                click("Cancel")
+                assert state()["revision"] == 1
+                mode = "normal"
+                click("Reconcile")
+                click("Retry original")
+                text("#status", "SaveScene committed at r2")
+                assert (
+                    pending() is None
+                    and len(attempts) == 3
+                    and attempts[1] == attempts[2]
+                )
+                assert (
+                    state()["state"]["slots"][1]["mix"]["brunch.guitar"]["gainTenthsDb"]
+                    == -150
+                )
+
+                # A later edit from a separate client invalidates an absent save.
+                mode = "missing"
+                click("Mixer scene")
+                lose_gain(-12)
+                other_edit()
+                click("Reconcile")
+                text("#status", "original revision changed")
+                assert (
+                    state()["revision"] == 3
+                    and pending() is None
+                    and len(attempts) == 4
+                )
+                passed(
+                    "missingReply",
+                    {
+                        "sameRequest": attempts[1] == attempts[2],
+                        "operation": missing["cmd"]["operation_id"],
+                        "staleRejected": True,
+                    },
+                )
+
+                # Use an actual competing write between review and commit. Lose the
+                # terminal conflict response, then return unrelated lookup failures.
+                page.reload()
+                click("Mixer scene")
+                page.fill("#mix-gain", "-14")
+                click("Review gain")
+                expect(page.locator("#review")).to_be_visible()
+                other_edit()
+                mode = "lost"
+                click("Apply")
+                text("#status", "No receipt")
+                conflict = pending()
+                assert (
+                    outcomes[-1]["status"] == "rejected"
+                    and outcomes[-1]["error"] == "VersionConflict"
+                )
+                assert outcomes[-1]["input"] == conflict["input"]
+                page.route("**/receipts/**", missing_route, times=1)
+                click("Reconcile")
+                text("#status", "No route")
+                assert pending() == conflict and len(attempts) == 5
+                page.route(
+                    "**/receipts/**",
+                    lambda route: route.fulfill(
+                        json={**outcomes[-1], "input": "0" * 64}
+                    ),
+                    times=1,
+                )
+                click("Reconcile")
+                text("#status", "Receipt mismatch")
+                assert pending() == conflict and len(attempts) == 5
+                shot("23-wrong-receipt")
+                click("Reconcile")
+                text("#status", "Revision changed")
+                assert (
+                    pending() is None
+                    and len(attempts) == 5
+                    and state()["revision"] == 4
+                )
+                assert (
+                    state()["state"]["slots"][1]["mix"]["brunch.guitar"]["gainTenthsDb"]
+                    == -150
+                )
+                mode = "missing"
+                page.reload()
+                click("Mixer scene")
+                lose_gain(-22)
+                click("Reconcile")
+                click("Drop retry")
+                text("#status", "Local retry removed")
+                assert (
+                    pending() is None
+                    and len(attempts) == 6
+                    and state()["revision"] == 4
+                )
+                assert not stack, stack
+                passed(
+                    "heldReply",
+                    {
+                        "route404": True,
+                        "wrongDigest": True,
+                        "dropAfterRecheck": True,
+                        "receipt": outcomes[-1],
+                        "revision": 4,
+                    },
+                )
     except Exception:
         shot("failed")
         print(page.locator("body").inner_text()[:900], stack, flush=True)
@@ -741,6 +944,9 @@ def main():
                 "recoverTests",
                 "faultDisplay",
                 "sceneEditor",
+                "lostReply",
+                "missingReply",
+                "heldReply",
             )
         ]
         report.update(

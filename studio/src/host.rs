@@ -85,12 +85,13 @@ fn rejected(db: &Connection, scope: &str, op: &str, code: &str) -> Result<Value>
     Ok(json!({"status":"rejected","error":code,"operation_id":op}))
 }
 fn receipt(db: &Connection, scope: &str, op: &str) -> Result<Option<Value>> {
-    Ok(db.query_row("SELECT phase,outcome,result_rev,state_hash FROM work WHERE scope=? AND op=?",
+    Ok(db.query_row("SELECT phase,outcome,result_rev,state_hash,target,digest FROM work WHERE scope=? AND op=?",
         params![scope,op],|r| {
             let phase=r.get::<_,i64>(0)? as usize;
             let error=r.get::<_,Option<String>>(1)?;
             let status=if phase<4{"accepted"}else if error.is_some(){"rejected"}else{"committed"};
-            Ok(json!({"operation_id":op,"status":status,"phase":if error.is_some(){"rejected"}else{PHASES[phase]},
+            Ok(json!({"operation_id":op, "scope":scope, "target":r.get::<_,String>(4)?,
+                "input":r.get::<_,String>(5)?, "status":status,"phase":if error.is_some(){"rejected"}else{PHASES[phase]},
                 "error":error,"revision":r.get::<_,Option<i64>>(2)?,"digest":r.get::<_,Option<String>>(3)?}))
         }).optional()?)
 }

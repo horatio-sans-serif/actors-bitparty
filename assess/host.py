@@ -109,6 +109,7 @@ def main():
         "lanes",
         "domain",
         "scenes",
+        "receipt_binding",
         "condition",
         "assertions",
     ]

@@ -856,3 +856,43 @@ fn scenes() -> Result<()> {
     );
     Ok(())
 }
+
+#[test]
+fn receipt_binding() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let first = edit();
+    let op = first.operation_id.to_string();
+    let input = hash(&json!(first));
+    assert_eq!(h.predict("brunch", "set", &first)?["input"], input);
+    let pending = h.submit("brunch", &first, Lane::Interactive)?;
+    assert_eq!(pending["status"], "accepted");
+    assert_eq!(pending["input"], input);
+    assert!(h.get_receipt("home", &op)?.is_null());
+    h.drain("brunch")?;
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let done = h.get_receipt("brunch", &op)?;
+    assert_eq!(done["operation_id"], op);
+    assert_eq!(done["target"], "set");
+    assert_eq!(done["scope"], "brunch");
+    assert_eq!(done["input"], input);
+    assert_eq!(done["status"], "committed");
+    assert_eq!(done["revision"], 1);
+    assert_eq!(send(&mut h, &first)?, done);
+    let mut changed = first.clone();
+    changed.payload["wet"] = json!(25);
+    assert_eq!(send(&mut h, &changed)?["error"], "OperationConflict");
+    assert_eq!(h.get_receipt("brunch", &op)?, done);
+    let stale = edit();
+    let denied = send(&mut h, &stale)?;
+    assert_eq!(denied["status"], "rejected");
+    assert_eq!(denied["error"], "VersionConflict");
+    assert_eq!(denied["input"], hash(&json!(stale)));
+    assert_eq!(
+        h.get_receipt("brunch", &stale.operation_id.to_string())?,
+        denied
+    );
+    assert_eq!(h.view("brunch", "set", 0)?["revision"], 1);
+    Ok(())
+}

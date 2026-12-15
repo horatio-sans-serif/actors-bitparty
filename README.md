@@ -74,6 +74,12 @@ Run `./studio/start.sh` in this checkout. It looks up `goatwand-studio` with Por
 
 The browser is a local controller. Both systems use the same Bitparty host and SQLite journal. The show uses a local development signature. A public loopback session is not a provisioned stage identity. Use synthetic fixtures only. No audio plays. No service or external network binding is installed. See [the audit and current limits](docs/R0.md).
 
+### Recover a save after a lost connection
+
+1. Reopen the same workspace and actor in the original browser. Choose **Reconcile**. Studio looks for the original command and verifies its identity, scope and contents. If Studio already applied it, a failed refresh only requires reloading the view.
+2. If the store has no receipt and the revision still matches, Studio opens the original preview. **Retry original** uses the same operation ID. **Cancel** leaves the retry available. **Drop retry** checks again before clearing the local copy and cannot undo a saved change.
+3. If another edit changed the revision, review a fresh change. An unavailable route or mismatched receipt keeps the pending command for another check. Keep the same browser storage and local Studio directory until the result is clear.
+
 ### Recheck the studio
 
 ```sh

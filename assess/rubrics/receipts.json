@@ -1,0 +1,54 @@
+{
+  "dimension": "receipts",
+  "title": "Can Studio recover an uncertain save without duplicating an effect?",
+  "criteria": [
+    {
+      "id": "receipt_binding",
+      "claim": "Host receipts expose the original scope, target and admitted command digest for accepted, committed and rejected work. A changed payload does not replace the receipt.",
+      "metric": "proof.receipt_binding",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+      "weight": 1
+    },
+    {
+      "id": "lostReply",
+      "claim": "When a committed response is lost, Chromium reloads and finds the exact saved operation once. A later refresh 404 causes no retry.",
+      "metric": "proof.lostReply",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+      "weight": 1
+    },
+    {
+      "id": "missingReply",
+      "claim": "When the first request never reaches the actor, retry requires a second confirmation, uses the identical command and applies once. A concurrent edit invalidates that preview.",
+      "metric": "proof.missingReply",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+      "weight": 1
+    },
+    {
+      "id": "heldReply",
+      "claim": "Wrong receipt and route errors leave the browser pending and issue no resend. A later terminal rejection reconciles without mutating current settings.",
+      "metric": "proof.heldReply",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+      "weight": 1
+    }
+  ]
+}
