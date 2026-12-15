@@ -33,7 +33,7 @@ import Vision
     window.isReleasedWhenClosed = false
     defer { window.close() }
     func capture(
-      _ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil,
+      _ name: String, _ role: Role, preview: CuePreparation? = nil, proposal: StudioReview? = nil,
       join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
       inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
     ) throws {
@@ -69,12 +69,15 @@ import Vision
         read.usesLanguageCorrection = false
         try VNImageRequestHandler(cgImage: cg, options: [:]).perform([read])
         let seen = read.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
-        let loaded = seen.joined(separator: " ").contains("test peak")
-        if needsMeters && !loaded && ContinuousClock.now < deadline { continue }
+        let words = seen.joined(separator: " ")
+        let loaded =
+          (!needsMeters || words.contains("test peak"))
+          && (preview?.request == nil || words.contains("Effects ready"))
+        if !loaded && ContinuousClock.now < deadline { continue }
         try png.write(to: dir.appendingPathComponent(name + ".png"))
         try seen.joined(separator: "\n").write(
           to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-        if needsMeters {
+        if needsMeters || preview?.request != nil {
           print("Meter observations", name, attempt, loaded)
           guard loaded else { throw Fault.budget }
         }
@@ -92,8 +95,20 @@ import Vision
     local.run(for: player)
     try player.arm(first: records[0], check: local)
     try player.accept(records[0])
-    try player.accept(records[1])
-    try capture("02-guitar", .guitar, preview: player.read(records[2]))
+    let nextCue = try player.read(records[1])
+    let id = UUID()
+    var held = CuePreparation.testing(nextCue, id)
+    let failed = try? EffectCheck(player: player, signed: records[1], selection: nextCue) { _ in
+      throw Fault.budget
+    }
+    held.finish(failed, request: id)
+    try capture("26-effect-held", .mixer, preview: held)
+    try capture("27-effect-ready", .mixer, preview: .testing(nextCue, UUID()))
+    var checkedDesk = RehearsalDesk()
+    let checked = try EffectCheck(player: player, signed: records[1], selection: nextCue)
+    try checkedDesk.advance(&player, signed: records[1], preview: .ready(checked))
+    try capture("28-effect-applied", .mixer, desk: checkedDesk)
+    try capture("02-guitar", .guitar, preview: .testing(player.read(records[2]), UUID()))
     try capture("03-vocal", .vocal)
     try capture("04-mixer", .mixer)
     try player.local(slot: player.show.rows[0].id)

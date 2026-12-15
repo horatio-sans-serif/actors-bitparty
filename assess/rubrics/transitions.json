@@ -1,0 +1,66 @@
+{
+  "dimension": "transitions",
+  "title": "Can Brunch test an effect change before the operator advances the signed cue?",
+  "criteria": [
+    {
+      "id": "previewBinding",
+      "claim": "Only the checked signed cue can apply once. A changed cue, source, expired or disconnected mode cannot apply the prepared scene.",
+      "metric": "proof.previewBinding",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+      "weight": 1
+    },
+    {
+      "id": "previewHold",
+      "claim": "Bad settings, nonfinite output, truncated data or failed offline render leave the current selection and tested response unchanged. A fresh retry works.",
+      "metric": "proof.previewHold",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+      "weight": 1
+    },
+    {
+      "id": "previewFade",
+      "claim": "In a one-second offline impulse, crossfade guitar reverb 15 to 50 and back at a 96-frame boundary over 480 frames. Check every frame against the weighted reference within 0.0000001 with no sample at full scale.",
+      "metric": "proof.previewFade",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+      "weight": 1
+    },
+    {
+      "id": "previewSteady",
+      "claim": "Vocal stays identical across 96,000 samples. Reuse prepared output for Mixer meters, keeping current gain, mute and clip hold.",
+      "metric": "proof.previewSteady",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+      "weight": 1
+    },
+    {
+      "id": "previewScreen",
+      "claim": "Read current and next song settings, ready and held status and the applied scene on the rendered Mac rehearsal screens.",
+      "metric": "proof.previewScreen",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+      "weight": 1
+    }
+  ]
+}

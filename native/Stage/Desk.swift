@@ -36,6 +36,7 @@ struct Soundcheck: Equatable, Sendable {
   let wet: [Int]
   let controls: TestControls
   let masterMuted: Bool
+  let signal: PresetSignal?
 
   // Run one second through the shared renderer. Warm the faders and master on silence.
   func render() throws -> TestMeters {
@@ -44,7 +45,7 @@ struct Soundcheck: Equatable, Sendable {
     try renderer.recall(db: controls.level.map(Float.init))
     for i in 0..<2 { try renderer.setMute(controls.mute[i], at: i) }
     renderer.masterMuted = masterMuted
-    let pulses = try wet.map { try Impulse.render(wet: $0).mono }
+    let pulses = try signal?.samples ?? wet.map { try Impulse.render(wet: $0).mono }
     let n = MediaFixture.frames
     var block = Array(repeating: Float(0), count: n * 2)
     var bus = Array(repeating: Float(0), count: n)
@@ -80,6 +81,7 @@ struct Soundcheck: Equatable, Sendable {
 struct RehearsalDesk {
   var draft = TestControls()
   private(set) var saved = TestControls()
+  private(set) var prepared: PresetSignal?
   var masterMuted = true
   private(set) var clip = [false, false]
   var clearClip = false
@@ -97,9 +99,19 @@ struct RehearsalDesk {
   mutating func observe(_ meters: TestMeters) {
     for i in 0..<2 where meters.clip[i] { clip[i] = true }
   }
+  mutating func advance(_ player: inout Player, signed: SignedDocument, preview: CuePreparation)
+    throws
+  {
+    guard let checked = preview.check else { throw Fault.stale }
+    try checked.commit(to: &player, signed: signed, selection: preview.cue)
+    prepared = checked.prepared
+  }
+  mutating func clearPreview() { prepared = nil }
+
   func request(_ slot: Occurrence, manifest: String, epoch: Int = 1) -> Soundcheck {
     Soundcheck(
       manifest: manifest, epoch: epoch, wet: [slot.guitar, slot.vocal], controls: saved,
-      masterMuted: masterMuted)
+      masterMuted: masterMuted,
+      signal: prepared?.matches(slot, manifest: manifest, epoch: epoch) == true ? prepared : nil)
   }
 }

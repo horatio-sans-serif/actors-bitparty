@@ -3,7 +3,7 @@
 [Open Brunch](../target/Brunch.app) for a silent local rehearsal. If the build folder is missing, use the verification command below. The Mac app starts with the same signed show, signed cue list and test public key packaged for iPad.
 
 1. Select a view, then choose **Start soundcheck**. Choose **Check lines**, then **Arm rehearsal**.
-2. Press **J** to preview and **Return** to advance. Repeat once for the 92 BPM Sea Glass copy. The original follows at 96 BPM.
+2. Press **J** to preview. Wait for **Effects ready**, then press **Return** to advance. Repeat once for the 92 BPM Sea Glass copy. The original follows at 96 BPM.
 3. Select **Mixer**. Change a slider and choose **Apply levels** or **Undo changes**. The readings are based on a generated test signal. Nothing is played.
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
@@ -62,7 +62,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 25 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 28 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
@@ -133,3 +133,14 @@ This is a separate offline experiment with a low-frequency pilot. It assumes the
 The [drill](Stage/RecoveryDrill.swift) advances both senders on each action. An idle screen freezes simulated time. The [worker](Stage/ClockedMixer.swift) issues fresh in-memory keys per check. It verifies the timing tag, packet, full index and route, then requires two timing observations and at least another block buffered. During simulated review it consumes new blocks with the line masked. A clock fault or missing block invalidates the review.
 
 The [regression](RecoveryChecks.swift) expires the clocks in turn, compares the healthy bus to an uninterrupted run and checks every fade sample. An independent rendering test reads the Mac labels and actions. No real peer enrollment, timing source, network transport or audible assessment is implied.
+
+## Check the next effect before Advance
+
+1. In the bundled rehearsal, arm the first song. Choose **Preview next**. Brunch reads the signed cue and renders the required reverb responses in Apple’s offline mode.
+2. Once **Effects ready** appears, choose **Advance**. Select Mixer and preview again. Cedar Street stays at 104 BPM and 15% guitar reverb. The preview shows Sea Glass at 92 BPM and 50%.
+3. If the render fails, **Effects held** appears and Advance stays disabled. Choose **Preview next** to retry. You can still select a local song.
+4. After a successful check, choose **Advance**. The mixer reads the prepared responses for cue 2. Vocal remains at 8%. The next occurrence returns guitar to 15% at 96 BPM.
+
+[EffectCheck](Stage/Effects.swift) tests a transition between aligned one-second responses to the same synthetic impulse. The first 2,400 frames use the old response. The next 480 frames crossfade to the new one. Unchanged lines reuse their response. The [comparison](EffectChecks.swift) checks both directions against a separate calculation. It also rejects malformed data, superseded previews, changed signatures, stale selections and repeated Advance.
+
+The test fade models a 10 ms overlap on an offline signal. The meter after Advance uses the new preset alone. This local preview does not control a live graph, host a third-party plug-in, predict audible quality or gate an independent Studio controller.

@@ -73,6 +73,9 @@ def review(run, work, app, dest, browser):
     ]
     if states != [
         ["01-start", "Guitar", "Prepared", "0"],
+        ["26-effect-held", "Mixer", "Following controller", "104"],
+        ["27-effect-ready", "Mixer", "Following controller", "104"],
+        ["28-effect-applied", "Mixer", "Following controller", "92"],
         ["02-guitar", "Guitar", "Following controller", "92"],
         ["03-vocal", "Vocal", "Following controller", "92"],
         ["04-mixer", "Mixer", "Following controller", "92"],
@@ -111,6 +114,8 @@ def review(run, work, app, dest, browser):
             "15%",
         ],
         "02-guitar": [
+            "Effects ready",
+            "10 ms test fade",
             "Sea Glass",
             "92 BPM",
             "Pale morning at the pier",
@@ -281,12 +286,43 @@ def review(run, work, app, dest, browser):
             "Back to levels",
             *action,
         ]
+    for name, state in {
+        "26-effect-held": ["Effects held", "Retry preview"],
+        "27-effect-ready": ["Effects ready", "10 ms test fade"],
+    }.items():
+        expected[name] = [
+            "Cedar Street",
+            "104 BPM",
+            "Reverb 15%",
+            "Reverb 8%",
+            "Master muted",
+            "Next",
+            "Sea Glass",
+            "92 BPM",
+            "Guitar 50%",
+            "Preview next",
+            *state,
+        ]
+    expected["28-effect-applied"] = [
+        "Sea Glass",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Checked cue 2",
+        "Master muted",
+    ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
             (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
         )
         text = " ".join(words.split())
+        if name == "26-effect-held" and (
+            "Effects ready" in text or "Checked cue" in text
+        ):
+            raise ValueError("Refused preview reported as ready")
+        if name == "28-effect-applied" and "Reverb 15%" in text:
+            raise ValueError("Previous guitar preset still shown after application")
         if name in ("08-connect", "20-checked") and text.count("Signal verified") != 2:
             raise ValueError(f"Both lines must be verified in {name}")
         if name in ("18-input", "19-swapped", "21-stale") and "Signal verified" in text:

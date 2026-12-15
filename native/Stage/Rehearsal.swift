@@ -43,7 +43,7 @@ struct LocalRehearsal: View {
   @State private var joining: StudioJoin?
   @State private var contacting = false
   @State private var endConfirmation = false
-  @State private var preview: Cue?
+  @State private var preview: CuePreparation?
   @State private var failure: String?
   @State private var desk = RehearsalDesk()
   @State private var inputs = LineCheck()
@@ -140,9 +140,14 @@ struct LocalRehearsal: View {
         }
         Spacer()
         if p.mode == .soundcheck { inputPanel(p) }
-        if let cue = preview, let row = p.show.rows.first(where: { $0.id == cue.slot }) {
-          Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
-            .foregroundStyle(accent).fontWeight(.medium)
+        if let preview, let row = p.show.rows.first(where: { $0.id == preview.cue.slot }) {
+          HStack {
+            Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
+              .foregroundStyle(accent).fontWeight(.medium)
+            Spacer()
+            Text(preview.status)
+              .foregroundStyle(preview.check == nil ? Color.orange : accent)
+          }
         }
         if let notice { Text(notice).foregroundStyle(.orange) }
         Divider()
@@ -154,6 +159,19 @@ struct LocalRehearsal: View {
       .tint(accent)
       .environment(\.colorScheme, .dark)
       .task { if player == nil { load() } }
+      .task(id: preview?.request) {
+        guard let id = preview?.request, let cue = preview?.cue, let current = player,
+          current.nextSequence <= cues.count
+        else { return }
+        let signed = cues[current.nextSequence - 1]
+        let worker = Task.detached(priority: .userInitiated) {
+          try EffectCheck(player: current, signed: signed, selection: cue)
+        }
+        let result = try? await withTaskCancellationHandler(
+          operation: { try await worker.value }, onCancel: { worker.cancel() })
+        guard !Task.isCancelled else { return }
+        preview?.finish(result, request: id)
+      }
       .task(id: player?.session?.id) {
         if let id = player?.session?.id, let link { await listen(link, id: id) }
       }
@@ -271,7 +289,7 @@ struct LocalRehearsal: View {
   init() {}
   #if os(macOS)
     init(
-      snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil,
+      snapshot: Player, signed: [SignedDocument], role: Role, preview: CuePreparation? = nil,
       proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
       inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
     ) throws {
@@ -367,6 +385,7 @@ struct LocalRehearsal: View {
           Button("Use locally") {
             handle {
               try player?.local(slot: localChoice)
+              desk.clearPreview()
               preview = nil
             }
           }
@@ -375,6 +394,7 @@ struct LocalRehearsal: View {
             .confirmationDialog("End this rehearsal?", isPresented: $endConfirmation) {
               Button("End rehearsal") {
                 player?.end()
+                desk.clearPreview()
                 desk.masterMuted = true
                 preview = nil
               }
@@ -403,19 +423,21 @@ struct LocalRehearsal: View {
               guard let current = player, current.nextSequence <= cues.count else {
                 throw Fault.gap
               }
-              preview = try current.read(cues[current.nextSequence - 1])
+              let selected = try current.read(cues[current.nextSequence - 1])
+              preview = .testing(selected, UUID())
             }
-          }.disabled(p.nextSequence > cues.count).keyboardShortcut("j", modifiers: [])
+          }.disabled(p.nextSequence > cues.count || preview?.request != nil)
+            .keyboardShortcut("j", modifiers: [])
           Button("Advance") {
             handle {
-              guard let selected = preview, let current = player, current.nextSequence <= cues.count
+              guard let selected = preview, var current = player, current.nextSequence <= cues.count
               else { throw Fault.gap }
               let signed = cues[current.nextSequence - 1]
-              guard try current.read(signed) == selected else { throw Fault.stale }
-              try player?.accept(signed)
+              try desk.advance(&current, signed: signed, preview: selected)
+              player = current
               preview = nil
             }
-          }.disabled(preview == nil).buttonStyle(PrimaryAction())
+          }.disabled(preview?.check == nil).buttonStyle(PrimaryAction())
             .keyboardShortcut(.return, modifiers: [])
         }
       }
@@ -625,6 +647,9 @@ private struct MixerPanel: View {
           }
         if let meters {
           Text("Program test peak    /    " + level(meters.program)).monospacedDigit()
+          if let signal = request.signal {
+            Text("Checked cue \(signal.cue.sequence)").foregroundStyle(.mint)
+          }
         } else if failed == request {
           Text("Offline soundcheck unavailable").foregroundStyle(.orange)
         } else {

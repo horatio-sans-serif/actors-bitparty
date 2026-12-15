@@ -246,6 +246,7 @@ def main():
             HERE / "StreamChecks.swift",
             HERE / "ClockChecks.swift",
             HERE / "RecoveryChecks.swift",
+            HERE / "EffectChecks.swift",
             HERE / "ControllerChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
@@ -277,6 +278,10 @@ def main():
             "rejoinIsolation",
             "rejoinTiming",
             "rejoinRamp",
+            "previewBinding",
+            "previewHold",
+            "previewFade",
+            "previewSteady",
             "reverb",
             "archive",
             "program",
@@ -331,6 +336,7 @@ def main():
             pinGuard=1,
             inputDisplay=1,
             rejoinDisplay=1,
+            previewScreen=1,
         )
         report["completed"] = True
         print(report["follow"])
