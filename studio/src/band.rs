@@ -5,6 +5,9 @@ use crate::host::hash;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+#[path = "notes.rs"]
+mod notes;
+use notes::Notes;
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Word {
@@ -60,6 +63,8 @@ fn set_field(
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Slot {
+    #[serde(default, skip_serializing_if = "Notes::empty")]
+    notes: Notes,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     mix: Scene,
     id: String,
@@ -69,6 +74,8 @@ struct Slot {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Draft {
+    #[serde(default, skip_serializing_if = "Notes::empty")]
+    notes: Notes,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     mix: Scene,
     slots: Vec<Slot>,
@@ -97,6 +104,7 @@ fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
 }
 fn slot(id: &str, song: &str) -> Slot {
     Slot {
+        notes: Notes::default(),
         mix: Scene::new(),
         id: id.into(),
         song: song.into(),
@@ -106,6 +114,7 @@ fn slot(id: &str, song: &str) -> Slot {
 }
 pub fn initial() -> Value {
     let draft = Draft {
+        notes: Notes::default(),
         mix: Scene::new(),
         slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
         charts: BTreeMap::from([
@@ -129,9 +138,13 @@ fn projection(d: &Draft) -> Vec<Value> {
         .iter()
         .map(|s| {
             let chart = &d.charts[&s.song];
-            json!({"id":s.id,"song":s.song,"chart":chart,"pin":hash(&json!(chart)),
+            let mut row = json!({"id":s.id,"song":s.song,"chart":chart,"pin":hash(&json!(chart)),
             "guitar":s.guitar.unwrap_or(15),"vocal":8,"bpm":s.tempo.unwrap_or(chart.bpm),
-            "guitarSource":if s.guitar.is_none(){"Gig default"}else{"Occurrence"}})
+            "guitarSource":if s.guitar.is_none(){"Gig default"}else{"Occurrence"}});
+            if !d.notes.empty() || !s.notes.empty() {
+                row["notes"] = d.notes.resolved(&s.notes);
+            }
+            row
         })
         .collect()
 }
@@ -153,6 +166,12 @@ fn project(d: &Draft) -> Value {
 #[derive(Deserialize)]
 #[serde(tag = "action", content = "payload", deny_unknown_fields)]
 enum Edit {
+    SaveNotes {
+        layer: String,
+        slot: Option<String>,
+        role: String,
+        notes: Value,
+    },
     UndoDraft {
         operation: uuid::Uuid,
     },
@@ -221,6 +240,7 @@ pub fn reversible(c: &Command) -> bool {
         && matches!(
             c.action.as_str(),
             "SaveScene"
+                | "SaveNotes"
                 | "Add"
                 | "Duplicate"
                 | "Move"
@@ -271,6 +291,23 @@ pub fn reduce(
             d.slots = prior.slots;
             d.charts = prior.charts;
             d.mix = prior.mix;
+            d.notes = prior.notes;
+        }
+        Edit::SaveNotes {
+            layer,
+            slot,
+            role,
+            notes,
+        } => {
+            let dest = match (layer.as_str(), slot) {
+                ("show", None) => &mut d.notes,
+                ("slot", Some(id)) => {
+                    let i = index(&d, &id)?;
+                    &mut d.slots[i].notes
+                }
+                _ => return Err("BadSchema"),
+            };
+            dest.save(&role, notes)?;
         }
         Edit::SaveScene {
             layer,
@@ -418,6 +455,13 @@ pub fn reduce(
                 // Older players must refuse a show containing mixer instructions.
                 body["schema"] = json!("bandplan.show/2");
                 body["mix"] = json!({"defaults":d.mix, "slots":patches});
+            }
+            if !d.notes.empty() || d.slots.iter().any(|s| !s.notes.empty()) {
+                if body.get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                // A player without note support must never silently omit instructions.
+                body["schema"] = json!("bandplan.show/3");
             }
             d.published = Some(json!({"manifest":hash(&body),"body":body}));
         }

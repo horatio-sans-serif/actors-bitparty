@@ -44,6 +44,8 @@ def review(run, work, app, dest, browser):
         "show.json",
         "scene-publisher.json",
         "scene-show.json",
+        "notes-publisher.json",
+        "notes-show.json",
     ]:
         shutil.copy(browser / name, export)
     binary = mac / "Brunch"
@@ -166,6 +168,9 @@ def review(run, work, app, dest, browser):
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = check_screens(shots, paired.exists(), storage=True)
+    notes = dest / "notes"
+    notes_trace = run(binary, "--review-notes", notes, log=dest / "notes.log")
+    notes_result = check_notes(notes, notes_trace, export)
     link = ROOT / "target/Brunch.app"
     if link.exists() and not link.is_symlink():
         raise FileExistsError(link)
@@ -183,7 +188,68 @@ def review(run, work, app, dest, browser):
         "senders": senders,
         "senderAudit": audit,
         "checkedText": expected,
+        "performerNotes": notes_result,
     }
+
+
+def check_notes(shots, trace, export):
+    signed = json.loads((export / "notes-show.json").read_text())
+    body = json.loads(signed["body"])
+    manifest = hashlib.sha256(signed["body"].encode()).hexdigest()
+    if (
+        signed["manifest"] != manifest
+        or f"Verified notes {manifest}" not in trace
+        or signed["publicKey"]
+        != json.loads((export / "notes-publisher.json").read_text())
+        or body["schema"] != "bandplan.show/3"
+    ):
+        raise ValueError("Imported performer show does not match Studio")
+    expected = {
+        "default": ["Capo 3", "Standard", "Steel-string acoustic"],
+        "guitar": ["No capo", "Drop D", "Nylon-string acoustic"],
+        "singer": ["After four bars", "Hold the last word"],
+        "original": ["After two bars", "Hold the last word"],
+        "mixer": [],
+    }
+    phrases = {phrase for row in expected.values() for phrase in row}
+    for name, wanted in expected.items():
+        text = " ".join((shots / (name + ".txt")).read_text().split())
+        active = {"default": 1, "original": 3}.get(name, 2)
+        shown = {phrase for phrase in phrases if phrase in text}
+        if (
+            "Studio • local practice" not in text
+            or f"Slot {active}" not in text
+            or ("Cedar Street" if active == 1 else "Sea Glass") not in text
+            or shown != set(wanted)
+            or (name == "mixer" and "test peak" not in text)
+            or not (shots / (name + ".png"))
+            .read_bytes()
+            .startswith(b"\x89PNG\r\n\x1a\n")
+        ):
+            raise ValueError(f"Wrong performer notes in {name} – {shown}")
+    refused = json.loads((shots / "refused.json").read_text())
+    if refused != [
+        "downgrade",
+        "legacyScene",
+        "emptyShow",
+        "noProfile",
+        "nullScene",
+        "emptyRecord",
+        "nullRecord",
+        "emptyRole",
+        "unknownRole",
+        "nullField",
+        "capo",
+        "capoType",
+        "tuning",
+        "instrument",
+        "ambiguous",
+        "length",
+        "control",
+        "extra",
+    ]:
+        raise ValueError("Signed negative cases were skipped")
+    return {"manifest": manifest, "shown": expected, "refused": refused}
 
 
 def check_screens(shots, paired, *, storage=False):

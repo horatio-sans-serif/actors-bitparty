@@ -14,10 +14,78 @@ struct Chart: Codable {
   let words: [Word]
   let chords: [String: String]
 }
+struct PerformerNotes: Codable {
+  struct Instrument: Codable {
+    let category, id: String?
+    var label: String? {
+      switch (category, id) {
+      case (let name?, nil) where ["Guitar", "Bass", "Drums", "Keys"].contains(name): return name
+      case (nil, "brunch.steel"): return "Steel-string acoustic"
+      case (nil, "brunch.nylon"): return "Nylon-string acoustic"
+      case (nil, "brunch.electric"): return "Electric guitar"
+      default: return nil
+      }
+    }
+  }
+  struct Guitar: Codable {
+    let capo: Int?
+    let tuning: String?
+    let instrument: Instrument?
+
+    var display: String {
+      [
+        capo.map { $0 == 0 ? "No capo" : "Capo \($0)" },
+        tuning.map { "Tuning · " + $0 },
+        instrument?.label,
+      ].compactMap { $0 }.joined(separator: "  /  ")
+    }
+  }
+  struct Singer: Codable {
+    let entrance, phrasing: String?
+    var display: String {
+      [entrance.map { "Entrance · " + $0 }, phrasing.map { "Phrasing · " + $0 }]
+        .compactMap { $0 }.joined(separator: "  /  ")
+    }
+  }
+  let guitar: Guitar?
+  let singer: Singer?
+
+  func validate(raw: Any?) throws {
+    func valid(_ text: String?, _ limit: Int) -> Bool {
+      guard let text else { return true }
+      return !text.isEmpty && text.utf8.count <= limit
+        && text == text.trimmingCharacters(in: .whitespacesAndNewlines)
+        && !text.unicodeScalars.contains { scalar in
+          switch scalar.value {
+          case 0...31, 127...159, 0x2028...0x202e, 0x2066...0x2069: return true
+          default: return false
+          }
+        }
+    }
+    guard let raw, guitar != nil || singer != nil else { throw Fault.manifest }
+    if let g = guitar {
+      guard !g.display.isEmpty, g.capo.map({ (0...24).contains($0) }) ?? true,
+        valid(g.tuning, 40), g.instrument == nil || g.instrument?.label != nil
+      else { throw Fault.manifest }
+    }
+    if let s = singer {
+      guard !s.display.isEmpty, valid(s.entrance, 96), valid(s.phrasing, 96) else {
+        throw Fault.manifest
+      }
+    }
+    // A valid signature still must not smuggle extra fields or null overrides.
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.sortedKeys, .withoutEscapingSlashes]
+    let canonical = try JSONSerialization.data(
+      withJSONObject: raw, options: [.sortedKeys, .withoutEscapingSlashes])
+    guard try encoder.encode(self) == canonical else { throw Fault.manifest }
+  }
+}
 struct Occurrence: Codable, Identifiable {
   let id, song, pin: String
   let chart: Chart
   let bpm, guitar, vocal: Int
+  let notes: PerformerNotes?
 }
 struct MixerScenes: Codable {
   struct Patch: Codable {
@@ -80,12 +148,23 @@ struct SignedDocument: Codable {
       })
     else { throw Fault.manifest }
     let raw = try JSONSerialization.jsonObject(with: bytes) as? [String: Any]
+    guard let rows = raw?["rows"] as? [[String: Any]], rows.count == show.rows.count,
+      rows.count <= 128,
+      rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
+    else { throw Fault.manifest }
+    for (row, fields) in zip(show.rows, rows) where fields["notes"] != nil {
+      guard let notes = row.notes else { throw Fault.manifest }
+      try notes.validate(raw: fields["notes"])
+    }
     switch show.schema {
     case "bandplan.show/1":
       guard raw?["mix"] == nil else { throw Fault.manifest }
-    case "bandplan.show/2":
-      guard show.inputs == .duo, let mix = show.mix else { throw Fault.manifest }
-      try mix.validate(Set(show.rows.map(\.id)), raw: raw?["mix"])
+    case "bandplan.show/2", "bandplan.show/3":
+      guard show.inputs == .duo else { throw Fault.manifest }
+      if show.schema == "bandplan.show/2" || raw?["mix"] != nil {
+        guard let mix = show.mix else { throw Fault.manifest }
+        try mix.validate(Set(show.rows.map(\.id)), raw: raw?["mix"])
+      }
     default: throw Fault.manifest
     }
     return show

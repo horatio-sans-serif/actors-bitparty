@@ -9,7 +9,9 @@ import Vision
       do { try MacSenders.send(CommandLine.arguments[2]) } catch { exit(1) }
       return
     }
-    if CommandLine.arguments.count == 3 && CommandLine.arguments[1] == "--review" {
+    if CommandLine.arguments.count == 3
+      && ["--review", "--review-notes"].contains(CommandLine.arguments[1])
+    {
       do {
         try self.render(into: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
       } catch {
@@ -102,6 +104,31 @@ import Vision
           ].joined(separator: "|"))
         break
       }
+    }
+    if CommandLine.arguments[1] == "--review-notes" {
+      let input = dir.deletingLastPathComponent().appendingPathComponent("browser")
+      let file = input.appendingPathComponent("notes-show.json")
+      let publisher = try JSONDecoder().decode(
+        [UInt8].self, from: Data(contentsOf: input.appendingPathComponent("notes-publisher.json")))
+      let plan = try StudioReview.readFile(file, publisher: Data(publisher), current: player)
+      try player.loadPractice(plan)
+      let rows = player.show.rows
+      guard rows.count == 3, rows[1].id != rows[2].id, rows[1].pin == rows[2].pin,
+        rows[0].notes?.guitar?.capo == 3, rows[1].notes?.guitar?.capo == 0,
+        rows[1].notes?.singer?.entrance == "After four bars",
+        rows[2].notes?.singer?.entrance == "After two bars"
+      else { throw Fault.payload }
+      try capture("default", .guitar)
+      try player.choose(slot: rows[1].id, inManifest: plan.source.manifest)
+      try capture("guitar", .guitar)
+      try capture("singer", .vocal)
+      try capture("mixer", .mixer)
+      try player.choose(slot: rows[2].id, inManifest: plan.source.manifest)
+      try capture("original", .vocal)
+      try JSONEncoder().encode(checkNoteImports(file)).write(
+        to: dir.appendingPathComponent("refused.json"))
+      print("Verified notes", player.manifest)
+      return
     }
     try capture("01-start", .guitar)
     try player.soundcheck()

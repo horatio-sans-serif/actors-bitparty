@@ -8,6 +8,12 @@
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
 
+## Read cues for your part
+
+On a Studio build with **Performer notes**, select a song and follow the [editing steps](../docs/R0.md#performer-notes). Load the signed show for practice on its paired Mac. **Guitar** shows the capo, tuning and instrument above the chart. **Vocal** shows the entrance and phrasing above the lyric. **Mixer** hides both. Check the slot number when the same title appears twice.
+
+Use synthetic, shareable cues only. Anyone with the export can read both parts. The signature verifies the publisher and content. It provides no confidentiality. Personal contacts and private notes belong outside this test.
+
 ## Save different levels for two copies of a song
 
 1. In [Studio](http://127.0.0.1:31908/), select the song. Choose **Duplicate**, then **Apply**. Open **Mixer scene** on the copy.
@@ -16,7 +22,7 @@
 4. Choose **Publish show**, then **Apply**. In Rehearsal, export the signed show. Load it for local practice on the paired Mac. Select Mixer and advance through both copies. The first guitar strip is muted. The second is at 0 dB and unmuted. The simulated master stays muted.
 5. In Mixer, **Apply levels** makes a temporary change. **Recall scene** stages the signed settings again. Choose **Apply levels** to use them. Changing occurrence discards temporary levels on shows with scenes.
 
-Studio stores each change in the local draft. Publishing pins the scene to the signed show. A later draft change takes effect only after publishing and loading the new show. A show with scenes requires a player that reads `bandplan.show/2`. Earlier shows keep their existing manual controls. Only the local Studio editor can save scenes here. Stage windows read them.
+Studio stores each change in the local draft. Publishing pins the scene to the signed show. A later draft change takes effect only after publishing and loading the new show. A show with scenes alone requires a player that reads `bandplan.show/2`. Performer notes require `bandplan.show/3`, which can also carry scenes. Earlier shows keep their existing manual controls. Only the local Studio editor can save scenes here. Stage windows read them.
 
 ## Verify the inputs for one show
 

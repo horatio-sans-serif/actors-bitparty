@@ -286,6 +286,9 @@ def main():
     results = {}
     expected = [
         "quota_count",
+        "notes_fields",
+        "notes_pin",
+        "notes_guard",
         "quota_bytes",
         "quota_reserve",
         "quota_stage",

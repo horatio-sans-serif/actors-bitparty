@@ -128,6 +128,10 @@ struct LocalRehearsal: View {
             Spacer()
             Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
           }
+          if let notes = stageNotes(slot) {
+            Text(verbatim: notes).font(.title2.weight(.semibold)).foregroundStyle(accent)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           if role == .mixer && desk.scene != p.selectedScene {
             ProgressView("Recalling mixer scene")
           } else if role == .mixer {
@@ -166,6 +170,9 @@ struct LocalRehearsal: View {
             Spacer()
             Text(preview.status)
               .foregroundStyle(preview.check == nil ? Color.orange : accent)
+          }
+          if let notes = stageNotes(row) {
+            Text(verbatim: notes).font(.headline).fixedSize(horizontal: false, vertical: true)
           }
         }
         if let notice { Text(notice).foregroundStyle(.orange) }
@@ -317,6 +324,13 @@ struct LocalRehearsal: View {
       #endif
     }
   }
+  private func stageNotes(_ row: Occurrence) -> String? {
+    switch role {
+    case .guitar: return row.notes?.guitar?.display
+    case .vocal: return row.notes?.singer?.display
+    case .mixer: return nil
+    }
+  }
   private func setList(_ show: Show) -> some View {
     VStack(alignment: .leading, spacing: 18) {
       Text("Tonight’s set").font(.system(size: 46, weight: .bold))
@@ -337,6 +351,7 @@ struct LocalRehearsal: View {
           Text("\(row.guitar)%").frame(width: 112, alignment: .trailing)
           Text("\(row.vocal)%").frame(width: 112, alignment: .trailing)
         }.monospacedDigit()
+        if let notes = stageNotes(row) { Text(verbatim: notes).foregroundStyle(accent) }
       }
     }
   }

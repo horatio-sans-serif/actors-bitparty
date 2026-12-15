@@ -1,4 +1,18 @@
 use super::*;
+#[path = "notes_checks.rs"]
+mod notes;
+#[test]
+fn notes_fields() -> Result<()> {
+    notes::fields()
+}
+#[test]
+fn notes_pin() -> Result<()> {
+    notes::pin()
+}
+#[test]
+fn notes_guard() -> Result<()> {
+    notes::guard()
+}
 #[path = "feed_checks.rs"]
 mod feed;
 #[path = "quota_checks.rs"]

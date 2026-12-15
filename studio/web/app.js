@@ -251,6 +251,9 @@ function detail(c) {
   switch (c.action) {
     case 'UndoDraft':
       return 'The published show and current cue stay unchanged.';
+    case 'SaveNotes':
+      return (p.role === 'guitar' ? 'Guitar' : 'Singer') + ' · ' +
+        (p.layer === 'show' ? 'Show default' : 'Occurrence ' + (snapshot.state.rows.findIndex((r) => r.id === p.slot) + 1));
     case 'SaveScene': {
       const index = snapshot.state.rows.findIndex((item) => item.id === p.slot);
       const where =
@@ -405,6 +408,21 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
   if (cmd.action === 'UndoDraft') {
     if (snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
     undoPreview(snapshot.state, prediction.state, snapshot.undo);
+  }
+  if (cmd.action === 'SaveNotes' || (cmd.action === 'UndoDraft' && snapshot.undo.action === 'SaveNotes')) {
+    const old = snapshot.state, next = prediction.state;
+    noteDiff(old.notes, next.notes, 'Show default');
+    next.slots.forEach((s, i) => {
+      const prior = old.slots.find((slot) => slot.id === s.id);
+      noteDiff(prior?.notes, s.notes, (i + 1) + ' · ' + next.rows[i].chart.title);
+      const a = old.rows.find((r) => r.id === s.id)?.notes;
+      const b = next.rows[i].notes;
+      for (const key of Object.keys(noteNames)) {
+        const role = noteKeys('guitar').includes(key) ? 'guitar' : 'singer';
+        const before = noteText(key, a?.[role]?.[key]), after = noteText(key, b?.[role]?.[key]);
+        if (before !== after) $('diff').append(stat('On stage · ' + (i + 1) + ' · ' + noteNames[key], before + ' → ' + after));
+      }
+    });
   }
   if (suggestion) roomComparison(suggestion, prediction);
   $('actions').replaceChildren(
@@ -808,12 +826,125 @@ const lines = new Map([
   ['brunch.guitar', 'Guitar'],
   ['brunch.vocal', 'Vocal'],
 ]);
+const instruments = new Map([
+  ['Guitar', 'Guitar'], ['Bass', 'Bass'], ['Drums', 'Drums'], ['Keys', 'Keys'],
+  ['brunch.steel', 'Steel-string acoustic'], ['brunch.nylon', 'Nylon-string acoustic'],
+  ['brunch.electric', 'Electric guitar'],
+]);
+const recordOf = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+function validNotes(notes) {
+  const text = (s, n) =>
+    typeof s === 'string' && s.length && s.trim() === s && encode(s).length <= n &&
+    !/[\u0000-\u001f\u007f-\u009f\u2028-\u202e\u2066-\u2069]/u.test(s);
+  const someFields = (v, test) =>
+    recordOf(v) && Object.keys(v).length > 0 && Object.entries(v).every(([k, x]) => test(k, x));
+  return someFields(notes, (role, values) => someFields(values, (k, v) => {
+    if (role === 'singer') return ['entrance', 'phrasing'].includes(k) && text(v, 96);
+    if (role !== 'guitar') return false;
+    if (k === 'capo') return Number.isInteger(v) && v >= 0 && v <= 24;
+    if (k === 'tuning') return text(v, 40);
+    if (k !== 'instrument' || !recordOf(v) || Object.keys(v).length !== 1) return false;
+    const [kind, value] = Object.entries(v)[0];
+    return instruments.has(value) && kind === (value.startsWith('brunch.') ? 'id' : 'category');
+  }));
+}
+const noteNames = {
+  capo: 'Capo', tuning: 'Tuning', instrument: 'Instrument', entrance: 'Entrance', phrasing: 'Phrasing',
+};
+const noteKeys = (role) =>
+  role === 'guitar' ? ['capo', 'tuning', 'instrument'] : ['entrance', 'phrasing'];
+function noteText(k, v) {
+  if (v === undefined) return 'Unset';
+  if (k === 'capo') return v === 0 ? 'No capo' : 'Capo ' + v;
+  if (k === 'instrument') return instruments.get(v.category ?? v.id);
+  return v;
+}
+function stageNotes(song, role, preview) {
+  if (role !== 'Guitar' && role !== 'Vocal') return;
+  const key = role === 'Guitar' ? 'guitar' : 'singer';
+  const values = song?.notes?.[key];
+  if (!values) return;
+  const content = noteKeys(key).filter((k) => k in values).map((k) => {
+    const label = ['tuning', 'entrance', 'phrasing'].includes(k) ? noteNames[k] + ' · ' : '';
+    return label + noteText(k, values[k]);
+  });
+  surface.append(el('p', content.join('  /  '), preview ? 'stage-next' : 'stage-notes'));
+}
+function noteDiff(a, b, label) {
+  const items = [];
+  for (const role of ['guitar', 'singer']) {
+    for (const k of noteKeys(role)) {
+      const old = a?.[role]?.[k], next = b?.[role]?.[k];
+      if (JSON.stringify(old) === JSON.stringify(next)) continue;
+      const describe = (v) => v === undefined ? (label === 'Show default' ? 'Unset' : 'Inherit') : noteText(k, v);
+      items.push(stat(noteNames[k], describe(old) + ' → ' + describe(next)));
+    }
+  }
+  if (items.length) $('diff').append(el('strong', label), ...items);
+}
+let notesSlot, notesLayer = 'slot', notesRole = 'guitar';
+function notesInspector(s, r) {
+  const slot = s.slots.find((item) => item.id === r.id);
+  const local = notesLayer === 'slot';
+  const authored = (local ? slot : s).notes?.[notesRole] || {};
+  const base = s.notes?.[notesRole] || {};
+  const layer = select('notes-layer', [['slot', 'This occurrence'], ['show', 'Show default']], notesLayer);
+  const role = select('notes-role', [['guitar', 'Guitar'], ['singer', 'Singer']], notesRole);
+  layer.onchange = () => { notesLayer = layer.value; inspect(); };
+  role.onchange = () => { notesRole = role.value; inspect(); };
+  inspector.append(
+    row(el('h2', 'Performer notes'), action('Back to song', () => { notesSlot = null; inspect(); })),
+    stat(r.chart.title, 'Occurrence ' + (s.rows.indexOf(r) + 1)),
+    field('Role', role), field('Edit', layer),
+  );
+  const controls = new Map();
+  for (const k of noteKeys(notesRole)) {
+    const v = authored[k];
+    const inherit = local ? 'Show · ' + noteText(k, base[k]) : 'Unset';
+    const source = v !== undefined ? (local ? 'Occurrence' : 'Show') : local && k in base ? 'Show' : 'Unset';
+    const id = 'notes-' + k;
+    let control;
+    if (k === 'capo') {
+      control = select(id, [['', inherit], ...Array.from({ length: 25 }, (_, n) => [n, noteText(k, n)])], v ?? '');
+    } else if (k === 'instrument') {
+      control = select(id, [['', inherit], ...instruments], v?.id ?? v?.category ?? '');
+    } else {
+      control = input(id, v ?? '');
+      control.placeholder = inherit;
+    }
+    controls.set(k, control);
+    inspector.append(field(noteNames[k] + ' · ' + source, control));
+  }
+  const save = () => {
+    const notes = {};
+    for (const [k, control] of controls) {
+      const v = control.value.trim();
+      if (!v) continue;
+      if (k === 'capo') notes.capo = Number(v);
+      else if (k === 'instrument') notes.instrument = v.startsWith('brunch.') ? { id: v } : { category: v };
+      else notes[k] = v;
+      if (!validNotes({ [notesRole]: { [k]: notes[k] } })) {
+        control.focus();
+        return say(noteNames[k] + ' needs one line of up to ' + (k === 'tuning' ? 40 : 96) + ' UTF-8 bytes.', true);
+      }
+    }
+    return propose('SaveNotes', { layer: notesLayer, slot: local ? r.id : null, role: notesRole, notes });
+  };
+  inspector.append(
+    el('p', local ? 'Clear a field to use the show default.' : 'These settings apply wherever an occurrence has no override.', 'quiet'),
+    action('Review notes', save, 'solid'),
+  );
+}
 function validScenes(body) {
+  if (!Array.isArray(body.rows) || !body.rows.every(recordOf)) return false;
+  const v3 = body.schema === 'bandplan.show/3';
+  const withNotes = body.rows.filter((r) => Object.hasOwn(r, 'notes'));
+  if (v3 !== (withNotes.length > 0) || !withNotes.every((r) => validNotes(r.notes))) return false;
   if (body.schema === 'bandplan.show/1') return !Object.hasOwn(body, 'mix');
-  const record = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const record = recordOf;
   const mix = body.mix;
   if (
-    body.schema !== 'bandplan.show/2' ||
+    (!v3 && body.schema !== 'bandplan.show/2') ||
     body.inputs?.profile !== 'brunch.synthetic/1' ||
     body.inputs.mixer !== 'desk' ||
     body.inputs.format !== 'pcm24' ||
@@ -834,7 +965,10 @@ function validScenes(body) {
     !Array.isArray(body.rows) ||
     !body.rows.length ||
     body.rows.length > 128 ||
-    new Set(body.rows.map((r) => r.id)).size !== body.rows.length ||
+    new Set(body.rows.map((r) => r.id)).size !== body.rows.length
+  ) return false;
+  if (v3 && !Object.hasOwn(body, 'mix')) return true;
+  if (
     !record(mix) ||
     Object.keys(mix).length !== 2 ||
     !record(mix.defaults) ||
@@ -973,6 +1107,7 @@ function inspect() {
   }
   const index = s.rows.indexOf(r);
   if (!child && mixerSlot === r.id) return mixerInspector(s, r);
+  if (!child && notesSlot === r.id) return notesInspector(s, r);
   inspector.append(
     el('h2', r.chart.title),
     stat('Occurrence', index + 1 + ' of ' + s.rows.length),
@@ -1024,8 +1159,16 @@ function inspect() {
   if (!child)
     inspector.append(
       action('Mixer scene', () => {
+        notesSlot = null;
         mixerSlot = r.id;
         mixLayer = 'slot';
+        inspect();
+      }),
+      action('Performer notes', () => {
+        mixerSlot = null;
+        notesSlot = r.id;
+        notesLayer = 'slot';
+        notesRole = 'guitar';
         inspect();
       }),
     );
@@ -1618,6 +1761,7 @@ function rehearsal() {
       el('h1', shown.chart.title),
       el('p', shown.bpm + ' BPM / ' + shown.chart.key),
     );
+    stageNotes(shown, role, false);
     if (role === 'Mixer') {
       surface.append(el('p', 'Guitar ' + shown.guitar + '%   /   Vocal ' + shown.vocal + '%'));
       const mix = activeSlot ? active.mix : bundle.mix;
@@ -1637,6 +1781,7 @@ function rehearsal() {
           'Preview / ' + preview.title + ' / ' + preview.bpm + ' BPM' + (stale ? ' / stale' : ''),
         ),
       );
+    if (preview && !stale) stageNotes(rows.find((r) => r.id === preview.slot), role, true);
   }
   display();
   $('view').append(

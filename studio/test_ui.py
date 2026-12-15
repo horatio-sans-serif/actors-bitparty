@@ -1734,6 +1734,208 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_notes(browser, out, report):
+    with tempfile.TemporaryDirectory() as temp, service(temp) as url:
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+        )
+        page = context.new_page()
+        page.set_default_timeout(5000)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def click(title):
+            page.get_by_role("button", name=title, exact=True).click()
+
+        def shot(name):
+            page.screenshot(path=out / ("notes-" + name + ".png"), full_page=True)
+
+        def state():
+            r = page.request.get(
+                url + "/v1/workspaces/brunch/actors/set", headers={"X-Studio": "1"}
+            )
+            assert r.ok
+            return r.json()
+
+        def apply(title="Review notes"):
+            before = state()["revision"]
+            click(title)
+            expect(page.locator("#review")).to_be_visible()
+            click("Apply")
+            expect(page.locator("#review")).to_be_hidden()
+            expect(page.locator("#revision")).to_contain_text("r" + str(before + 1))
+            assert state()["revision"] == before + 1
+
+        def only(selector, wanted, absent):
+            target = page.locator(selector)
+            for phrase in wanted:
+                expect(target).to_contain_text(phrase)
+            for phrase in absent:
+                expect(target).not_to_contain_text(phrase)
+
+        page.goto(url)
+        expect(page.locator("#inspect")).to_contain_text("Sea Glass")
+        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        publisher = page.request.get(url + "/v1/key", headers={"X-Studio": "1"})
+        assert publisher.ok and len(publisher.json()) == 32
+        (out / "notes-publisher.json").write_text(json.dumps(publisher.json()))
+        click("Performer notes")
+        page.select_option("#notes-layer", "show")
+        page.select_option("#notes-capo", "3")
+        page.select_option("#notes-instrument", "brunch.steel")
+        page.fill("#notes-tuning", "Standard")
+        apply()
+        page.select_option("#notes-layer", "slot")
+        expect(page.locator("#notes-capo")).to_have_value("")
+        page.select_option("#notes-capo", "0")
+        page.select_option("#notes-instrument", "brunch.nylon")
+        page.fill("#notes-tuning", "Drop D")
+        click("Review notes")
+        only(
+            "#diff",
+            ["Capo 3 → No capo", "Standard → Drop D", "Nylon-string acoustic"],
+            [],
+        )
+        assert state()["revision"] == 1
+        shot("review")
+        click("Cancel")
+        apply()
+        shot("editor")
+        page.select_option("#notes-role", "singer")
+        page.fill("#notes-entrance", "After two bars")
+        page.fill("#notes-phrasing", "Hold the last word")
+        apply()
+        click("Back to song")
+        apply("Duplicate")
+        rows = state()["state"]["rows"]
+        copy = rows[2]["id"]
+        assert rows[1]["notes"] == rows[2]["notes"] and rows[1]["id"] != copy
+        apply("Move up")
+        assert state()["state"]["rows"][1]["id"] == copy
+        click("Performer notes")
+        expect(page.locator("#notes-capo")).to_have_value("0")
+        page.select_option("#notes-capo", "")
+        apply()
+        resolved = state()["state"]["rows"]
+        assert resolved[1]["notes"]["guitar"] == {
+            **rows[1]["notes"]["guitar"],
+            "capo": 3,
+        }
+        assert resolved[2] == rows[1]
+        click("Undo last edit")
+        only("#diff", ["Capo 3 → No capo"], [])
+        click("Cancel")
+        apply("Undo last edit")
+        assert state()["state"]["rows"][1]["notes"] == rows[1]["notes"]
+        page.select_option("#notes-role", "singer")
+        page.fill("#notes-entrance", "After four bars")
+        apply()
+        click("Back to song")
+        apply("Publish show")
+        click("Rehearsal")
+        click("Guitar")
+        click("Preview 2 / Sea Glass")
+        guitar = ["No capo", "Drop D", "Nylon-string acoustic"]
+        vocal = ["After four bars", "Hold the last word"]
+        only(".stage-notes", ["Capo 3", "Steel-string acoustic"], guitar + vocal)
+        only(".stage-next", guitar, vocal)
+        click("Advance")
+        only(".stage-notes", guitar, vocal)
+        with page.expect_download() as download:
+            click("Export show")
+        download.value.save_as(out / "notes-show.json")
+        signed = json.loads((out / "notes-show.json").read_text())
+        body = json.loads(signed["body"])
+        assert signed["publicKey"] == publisher.json()
+        assert body["schema"] == "bandplan.show/3" and "mix" not in body
+        assert body["rows"][2] == rows[1] and body["rows"][1]["id"] == copy
+        assert body["rows"][1]["notes"] == {
+            "guitar": {
+                "capo": 0,
+                "instrument": {"id": "brunch.nylon"},
+                "tuning": "Drop D",
+            },
+            "singer": {"entrance": "After four bars", "phrasing": "Hold the last word"},
+        }
+        report["observations"]["notesEditor"] = {
+            "copy": copy,
+            "manifest": signed["manifest"],
+            "revision": body["revision"],
+            "reset": resolved[1]["notes"]["guitar"],
+            "original": rows[1]["id"],
+        }
+        report["results"]["notesEditor"] = 1
+        click("Structure")
+        page.locator(f'[data-node="{copy}"]').click()
+        click("Performer notes")
+        page.fill("#notes-tuning", "Draft tuning")
+        apply()
+        assert (
+            state()["state"]["rows"][1]["notes"]["guitar"]["tuning"] == "Draft tuning"
+        )
+        click("Rehearsal")
+        only("#surface", guitar, vocal + ["Draft tuning"])
+        context.set_offline(True)
+        page.reload()
+        only("#surface", guitar, vocal + ["Draft tuning"])
+        shot("guitar")
+        click("Vocal")
+        only("#surface", vocal, guitar + ["After two bars"])
+        click("Preview 3 / Sea Glass")
+        only(".stage-next", ["After two bars"], guitar + ["After four bars"])
+        page.set_viewport_size({"width": 375, "height": 812})
+        assert page.evaluate("document.documentElement.scrollWidth <= 375")
+        shot("vocal")
+        click("Mixer")
+        only("#surface", ["Guitar 15%"], guitar + vocal + ["After two bars"])
+        # Re-sign inside this disposable offline origin to reach the format
+        # validator. Neither the private test key nor the Studio key is exported.
+        refused = ["legacy", "mixedLegacy", "null", "extra", "type", "unknown", "empty"]
+        for variant in ["valid", *refused]:
+            awaitable = """async ([show, variant]) => {
+                const body = structuredClone(show);
+                const row = body.rows[1];
+                const mix = { defaults: { 'brunch.guitar': { mute: true } }, slots: {} };
+                if (variant === 'valid') body.mix = mix;
+                if (variant === 'legacy') body.schema = 'bandplan.show/1';
+                if (variant === 'mixedLegacy') { body.schema = 'bandplan.show/2'; body.mix = mix; }
+                if (variant === 'null') row.notes = null;
+                if (variant === 'extra') row.notes.singer.email = 'absent';
+                if (variant === 'type') row.notes.guitar.capo = false;
+                if (variant === 'unknown') row.notes.guitar.instrument = { id: 'unknown' };
+                if (variant === 'empty') body.rows.forEach(r => delete r.notes);
+                const text = JSON.stringify(body), bytes = new TextEncoder().encode(text);
+                const key = await crypto.subtle.generateKey('Ed25519', false, ['sign','verify']);
+                const publicKey = [...new Uint8Array(await crypto.subtle.exportKey('raw',key.publicKey))];
+                const signature = [...new Uint8Array(await crypto.subtle.sign('Ed25519',key.privateKey,bytes))];
+                const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+                const manifest = [...hash].map(b => b.toString(16).padStart(2,'0')).join('');
+                localStorage.removeItem('studio/1/controller');
+                localStorage.removeItem('studio/1/preview');
+                localStorage.setItem('studio/1/publicKey',JSON.stringify(publicKey));
+                localStorage.setItem('studio/1/bundle',JSON.stringify({body:text,manifest,signature,publicKey}));
+            }"""
+            page.evaluate(awaitable, [body, variant])
+            page.reload()
+            if variant == "valid":
+                only("#surface", ["Cedar Street", "Muted"], guitar + vocal)
+            else:
+                expect(page.locator("#mode")).to_have_text("Unverified")
+                expect(page.locator("#status")).to_contain_text("Invalid show format")
+                expect(page.locator("#surface")).to_be_empty()
+        assert not errors, errors
+        report["observations"]["notesOffline"] = {
+            "refused": refused,
+            "roles": ["Guitar", "Vocal", "Mixer"],
+            "manifest": signed["manifest"],
+            "widths": [1280, 375],
+            "preview": rows[1]["id"],
+        }
+        report["results"]["notesOffline"] = 1
+        context.close()
+
+
 def check_capacity(browser, out, report):
     """Hold a real recipient acknowledgement and fill only this actor's route."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -1988,6 +2190,7 @@ def main():
             check_proposals(browser, out, report)
             check_delivery(browser, out, report)
             check_capacity(browser, out, report)
+            check_notes(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -2013,6 +2216,8 @@ def main():
                 "feedDisplay",
                 "retryDisplay",
                 "quotaDisplay",
+                "notesEditor",
+                "notesOffline",
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",

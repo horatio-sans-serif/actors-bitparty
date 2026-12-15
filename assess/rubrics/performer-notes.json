@@ -1,0 +1,90 @@
+{
+  "dimension": "notes",
+  "title": "Can performers rely on the notes for each occurrence in a published Brunch show?",
+  "criteria": [
+    {
+      "id": "notes_fields",
+      "claim": "A show default and a sparse occurrence override resolve field by field. Capo 0 beats fret 3. Reset inherits. A duplicated, reordered occurrence keeps a separate identity and edits. Undo and reopen match.",
+      "metric": "proof.notes_fields",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in studio/src/notes_checks.rs. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notes_pin",
+      "claim": "Publish freezes resolved guitar and singer notes. Later edits cannot change an active cue. Legacy drafts and publications retain their original digests and a mixer scene can accompany notes.",
+      "metric": "proof.notes_pin",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in studio/src/notes_checks.rs. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notes_guard",
+      "claim": "Invalid roles, layers, strings, instrument references, capos, unknown fields, stale edits and malformed resets cannot mutate the editor.",
+      "metric": "proof.notes_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in studio/src/notes_checks.rs. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notesEditor",
+      "claim": "Use Chromium to edit role defaults, duplicate a song and reset one field independently. Check the review and actual published rows.",
+      "metric": "proof.notesEditor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in studio/test_ui.py. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notesOffline",
+      "claim": "After an offline reload the published song and preview display only the selected stage role’s cues, including no capo. No draft changes leak into the show.",
+      "metric": "proof.notesOffline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in studio/test_ui.py. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notesNative",
+      "claim": "The Mac imports the signed browser export, displays the correct guitar and vocal instructions and leaves mixer instructions separate.",
+      "metric": "proof.notesNative",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in native/desktop/Main.swift and native/desktop.py. All assertions must pass. Onstage readability is unmeasured."
+    },
+    {
+      "id": "notesInvalid",
+      "claim": "A trusted signature cannot make an invalid, empty or downgraded performer record load in the native player.",
+      "metric": "proof.notesInvalid",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare the synthetic Brunch editor and signed export with fixed field values and occurrence IDs in native/desktop/Main.swift and native/desktop.py. All assertions must pass. Onstage readability is unmeasured."
+    }
+  ]
+}

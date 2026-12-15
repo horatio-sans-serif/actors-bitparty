@@ -474,6 +474,14 @@ dialog::backdrop {
   font-size: clamp(17px, 2vw, 36px);
   color: #e0eddb;
 }
+.perform .stage-notes, .perform .stage-next {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.perform .stage-notes { color: #ffc577; font-weight: 600; }
+.perform .stage-next { font-size: clamp(16px, 1.6vw, 26px); }
+#surface.perform:has(.stage-notes, .stage-next) { justify-content: safe center; gap: 16px; }
 @media (max-width: 780px) {
   body {
     height: auto;
