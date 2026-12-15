@@ -1,0 +1,1 @@
+{"all_max_us": 55780, "all_p95_us": 5505, "browser_us": 55780, "deliveries": 300, "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report", "holdChecked": true, "muted": 33, "preparedPresets": 9, "rendered": 100, "roles": ["guitar", "vocal", "mixer"], "sceneChecks": 300, "transitions": 100, "verifiedResponses": 600}
