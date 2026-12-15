@@ -1,0 +1,66 @@
+{
+  "dimension": "handler-state",
+  "title": "Can a visual handler read and change its own saved numbers once, even across interruption?",
+  "criteria": [
+    {
+      "id": "logic_state",
+      "claim": "Read the actor's original fields, add the input to a selected field, stage updates only on active paths, and publish the same plan to both scopes. Check two distinct fields, explicit port order and mutually exclusive writers.",
+      "metric": "proof.logic_state",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§2–5, 10 R1, R4, R5 and U1. Compare each input with the pre-turn value, expected sum and exact actor, work, receipt, notice and replay records. In the running total fixture 7 plus 5 is 12, 7 plus 99 is rejected by Validate. Synthetic local data."
+    },
+    {
+      "id": "logic_rollback",
+      "claim": "Reject a bad field, conflicting writers, an overflow, a failed validation after Reduce, stale versions and a reused command with another input. Verify no field, revision, intent or result changes on rejection.",
+      "metric": "proof.logic_rollback",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§2–5, 10 R1, R4, R5 and U1. Compare each input with the pre-turn value, expected sum and exact actor, work, receipt, notice and replay records. In the running total fixture 7 plus 5 is 12, 7 plus 99 is rejected by Validate. Synthetic local data."
+    },
+    {
+      "id": "logic_interrupt",
+      "claim": "Interrupt a real Bitparty turn before and after the transaction commit. Retry the same operation through a fresh worker, require one counter change, one receipt and one local notification, then compare replay with the committed digest.",
+      "metric": "proof.logic_interrupt",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§2–5, 10 R1, R4, R5 and U1. Compare each input with the pre-turn value, expected sum and exact actor, work, receipt, notice and replay records. In the running total fixture 7 plus 5 is 12, 7 plus 99 is rejected by Validate. Synthetic local data."
+    },
+    {
+      "id": "logic_values",
+      "claim": "Build and edit a stateful handler in Chromium. Exercise both workspaces, preview and cancel a field change and a run, test a draft without saving, inspect a rejected step and preserve the previous total after a stale write.",
+      "metric": "proof.logic_values",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§2–5, 10 R1, R4, R5 and U1. Compare each input with the pre-turn value, expected sum and exact actor, work, receipt, notice and replay records. In the running total fixture 7 plus 5 is 12, 7 plus 99 is rejected by Validate. Synthetic local data."
+    },
+    {
+      "id": "logic_resume",
+      "claim": "Pause a state change at the target and restart Studio. Verify the original input, stored field, one delivery, exact retry, distinct draft assertion, published plan, read-only replay and unchanged second workspace.",
+      "metric": "proof.logic_resume",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§2–5, 10 R1, R4, R5 and U1. Compare each input with the pre-turn value, expected sum and exact actor, work, receipt, notice and replay records. In the running total fixture 7 plus 5 is 12, 7 plus 99 is rejected by Validate. Synthetic local data."
+    }
+  ]
+}

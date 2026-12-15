@@ -76,6 +76,14 @@ pub(super) fn paths() -> Result<()> {
             ["i", "c", "b", arm, "j", "v", "r"]
         );
         assert_eq!(live["execution"]["graph"], host::hash(&a["program"]));
+        // 60bd2e3 browser capture, using this fixture's short IDs.
+        if x == 10 {
+            assert!(live.get("memory").is_none());
+            assert_eq!(
+                host::hash(&json!([live["program"], live["execution"]])),
+                "3976afc95b8fce79837745e339c8a3a6530d99bffd4fb278f3a3f6d3c63178d6"
+            );
+        }
     }
     for (x, error) in [(51, "OutOfRange"), (i64::MAX, "Overflow")] {
         assert_eq!(

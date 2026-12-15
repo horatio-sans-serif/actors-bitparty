@@ -770,3 +770,7 @@ label[hidden] {
   body:has(.rail) footer { position:static; }
   #surface.list.rail { height:auto; max-height:60dvh; }
 }
+#handler-state { display:grid; gap:6px; font-variant-numeric:tabular-nums; }
+#handler-state .row { align-items:baseline; gap:10px; }
+#handler-state strong { text-align:right; }
+#handler-state h3 { margin-bottom:4px; }

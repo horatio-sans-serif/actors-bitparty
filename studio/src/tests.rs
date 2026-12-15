@@ -1658,3 +1658,18 @@ fn logic_guards() -> Result<()> {
 fn logic_journal() -> Result<()> {
     logic_checks::journal()
 }
+
+#[path = "state_checks.rs"]
+mod state_checks;
+#[test]
+fn logic_state() -> Result<()> {
+    state_checks::state()
+}
+#[test]
+fn logic_rollback() -> Result<()> {
+    state_checks::rollback()
+}
+#[test]
+fn logic_interrupt() -> Result<()> {
+    state_checks::interrupt()
+}

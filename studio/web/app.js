@@ -114,6 +114,9 @@ const titles = {
   JoinOrder: 'Connect the Yes path to Yes and the No path to No on the same Join.',
   GuardMismatch: 'The number and condition must come from the same path.',
   OpenBranch: 'Connect both paths to a Join before returning.',
+  BadField: 'Choose a field starting with a lowercase letter. Use up to 24 letters, digits or underscores. Avoid constructor and prototype.',
+  StateFull: 'This actor has 32 fields. Choose an existing field.',
+  WriteConflict: 'Two steps can save to the same field in one run. Choose a different field.',
   OutOfRange: 'Validate needs a value between 0 and 100.',
   Overflow: 'The number is too large for this step.',
   UnconnectedPort: 'Connect the open port first.',
@@ -1682,10 +1685,11 @@ function palette() {
   if (handler && !handler.editing()) return;
   const choices = handler?.kinds ?? ['Input', 'Double', 'Increment', 'Validate', 'Return'];
   const draw = () => {
-    const match = choices.filter((name) => name.toLowerCase().includes(search.value.toLowerCase()));
+    const query = search.value.toLowerCase().replaceAll(' ', '');
+    const match = choices.filter((name) => name.toLowerCase().includes(query));
     $('options').replaceChildren(
       ...match.map((kind) =>
-        action(kind, () => {
+        action(kind === 'ReadState' ? 'Read state' : kind, () => {
           $('palette').close();
           return propose('AddActor', { kind });
         }),
@@ -1951,6 +1955,8 @@ function tracePanel() {
       else if (target === 'logic') {
         replay.append(stat('Published', 'r' + v.state.revision),
           stat('Saved result', v.state.result ?? 'None'));
+        for (const [key, number] of Object.entries(v.state.memory || {}))
+          replay.append(stat('Saved · ' + key, number));
         for (const step of v.state.execution?.path || [])
           replay.append(stat(v.state.published.nodes[step.id], step.arm || step.value));
       } else if (target === 'gig') {

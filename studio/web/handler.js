@@ -1,17 +1,20 @@
 // Editor projections only. The actor owns type checking, ordering and execution.
 import { el } from './scene.js';
 const values = new Map();
-const inputs = { Input: [], Branch: ['Value', 'Condition'], Join: ['Yes', 'No'] };
+const inputs = { Input: [], ReadState: [], Add: ['Value', 'Operand'], Branch: ['Value', 'Condition'], Join: ['Yes', 'No'] };
 const outputs = { Return: [], Compare: ['Value', 'Condition'], Branch: ['Yes', 'No'] };
-const labels = { Value: 'Number', Condition: 'Boolean', Yes: 'Yes · number', No: 'No · number' };
+const labels = { Value: 'Number', Operand: 'Addend · number', Condition: 'Boolean', Yes: 'Yes · number', No: 'No · number' };
 const links = (net) => [
   ...Object.entries(net.edges).map(([source, target]) =>
     ({ source, target, output: 'Value', input: 'Value' })),
   ...(net.links || []),
 ];
-const kindNames = ['Input','Compare','Branch','Double','Increment','Validate','Join','Return'];
-const pinName = (net, id, pin) => net.nodes[id] + ' · ' + labels[pin];
-const title = (net, id) => net.nodes[id] + ' / ' + id.slice(0, 6);
+const usesField = kind => ['ReadState','Reduce'].includes(kind);
+const fieldName = (net, id) => net.fields?.[id] ?? 'total';
+const displayName = kind => kind === 'ReadState' ? 'Read state' : kind;
+const kindNames = ['Input','ReadState','Add','Compare','Branch','Double','Increment','Reduce','Validate','Join','Return'];
+const pinName = (net, id, pin) => displayName(net.nodes[id]) + ' · ' + labels[pin];
+const title = (net, id) => displayName(net.nodes[id]) + ' / ' + id.slice(0, 6);
 const threshold = (net, id) => net.thresholds?.[id] ?? 10;
 
 // Position by dependency depth, independently of the instruction order.
@@ -41,7 +44,8 @@ function layout(net, execution, fault) {
     const peers = order.filter(n => n.column === column);
     const lane = peers.findIndex(n => n.id === id) - (peers.length - 1) / 2;
     const name = net.nodes[id], visit = seen.get(id);
-    const hint = { Compare: '≥ ' + threshold(net, id), Branch: 'Yes / No', Join: 'Yes / No',
+    const key = fieldName(net, id);
+    const hint = { ReadState: key, Reduce: key, Add: 'Sum', Compare: '≥ ' + threshold(net, id), Branch: 'Yes / No', Join: 'Yes / No',
       Validate: '0 – 100', Double: '× 2', Increment: '+ 1', Input: 'Number', Return: 'Result' };
     const failed = fault?.id === id;
     const active = visit?.arm ? visit.arm + ' · ' : '';
@@ -49,10 +53,11 @@ function layout(net, execution, fault) {
       visit.value + (visit.value >= threshold(net, id) ? ' ≥ ' : ' < ') + threshold(net, id) :
       visit ? active + visit.value : hint[name];
     return {
-      id, name, column, lane, failed, reached: !!visit,
+      id, name: displayName(name), column, lane, failed, reached: !!visit,
       label: failed ? 'Stopped' : visit ? 'Step ' + visit.index :
         execution ? 'Skipped' : 'Node ' + (i + 1),
-      detail: failed ? fault.code : annotation,
+      detail: failed ? fault.code : usesField(name) && visit ?
+        key + ' · ' + visit.value : annotation,
     };
   });
   const edges = wires.map(w => {
@@ -68,6 +73,8 @@ export function create(snapshot, ui) {
   const { action, field, input, select, row, stat, inspector, send, envelope, propose,
           say, redraw, inputHash } = ui;
   const s = snapshot.state, scope = snapshot.scope;
+  const kinds = snapshot.handlerState === 1 ? kindNames :
+    kindNames.filter(k => !usesField(k) && k !== 'Add');
   const same = JSON.stringify(s.draft) === JSON.stringify(s.published);
   let published = false, test = null, fault = null;
   const graph = () => published ? s.published : s.draft;
@@ -110,7 +117,7 @@ export function create(snapshot, ui) {
       connect.disabled = !out.value || !into.value;
       disconnect.disabled = !w;
       status.textContent = w ? 'Wired to ' + pinName(net, w.target, w.input) :
-        !out.value ? 'Return has no output.' : !into.value ? 'Input has no receiving port.' : 'Open output';
+        !out.value ? 'Return has no output.' : !into.value ? 'This source has no receiving port.' : 'Open output';
     }
     function ports(node, control, specs) {
       const names = specs[net.nodes[node.value]] ?? ['Value'];
@@ -138,9 +145,56 @@ export function create(snapshot, ui) {
   }
   async function verify(cmd, prediction) {
     if (prediction.status !== 'tested' || prediction.effects !== 0 ||
-        prediction.basedOn !== snapshot.revision || prediction.input !== await inputHash(cmd) ||
+        prediction.basedOn !== cmd.expected_revision || prediction.basedOn !== snapshot.revision || prediction.input !== await inputHash(cmd) ||
         prediction.digest !== await inputHash(prediction.state))
       throw Error('The handler preview changed. Refresh before applying.');
+    if (snapshot.handlerState !== 1) return;
+    const next = prediction.state;
+    const live = cmd.action === 'RunHandler';
+    const memory = { ...s.memory };
+    // Check only the actor's reported writes. Studio never runs the program.
+    if (live || cmd.action === 'TestHandler') {
+      const net = live ? s.published : s.draft;
+      const run = next.execution;
+      const written = new Set();
+      const changes = run?.changes || [];
+      const writes = (run?.path || []).filter(v => net.nodes[v.id] === 'Reduce');
+      if (changes.length !== writes.length ||
+          (run && run.input !== cmd.payload.input) ||
+          (live && s.program && run?.graph !== await inputHash(s.program)))
+        throw Error('The execution changed. Refresh before applying.');
+      for (const [index, change] of changes.entries()) {
+        const { id, field, before, after } = change;
+        if (fieldName(net, id) !== field || written.has(field) ||
+            writes[index].id !== id || writes[index].value !== after ||
+            !Number.isSafeInteger(after) || (s.memory?.[field] ?? 0) !== before)
+          throw Error('The proposed field change does not match the handler.');
+        written.add(field);
+        if (live) memory[field] = after;
+      }
+    }
+    if (await inputHash(memory) !== await inputHash(next.memory || {}))
+      throw Error('The proposed state does not match the field changes.');
+  }
+
+  function showMemory(net) {
+    const names = new Set(Object.keys(s.memory || {}));
+    for (const [id, kind] of Object.entries(net.nodes)) {
+      if (usesField(kind)) names.add(fieldName(net, id));
+    }
+    if (!names.size) return;
+    const section = el('section');
+    section.id = 'handler-state';
+    section.append(el('h3','Actor state'));
+    for (const name of [...names].sort()) {
+      const value = s.memory?.[name];
+      section.append(stat(name, value == null ? 'Initial 0' : 'Saved ' + value));
+    }
+    if (!published && test) {
+      for (const change of test.execution?.changes || [])
+        section.append(stat('Draft · ' + change.field, change.before + ' → ' + change.after));
+    }
+    inspector.append(section);
   }
   function panel(selected) {
     const net = graph(), kind = net.nodes[selected], path = trace();
@@ -169,7 +223,7 @@ export function create(snapshot, ui) {
     }, published ? 'solid' : '', !s.revision));
     const result = el('div', null, 'handler-outcome');
     result.id = 'result';
-    if (!published && test) result.append(el('strong','Draft result ' + test.result));
+    if (!published && test) result.append(el('strong','Draft result ' + test.result + ' · input ' + test.execution.input));
     result.append(el('span', s.result == null ? 'No saved result' : 'Saved result ' + s.result + ' · r' + s.revision));
     if (fault) result.append(el('strong', net.nodes[fault.id] + ' · ' + fault.code, 'error'));
     inspector.append(field('Value', current), controls, result);
@@ -178,11 +232,24 @@ export function create(snapshot, ui) {
         action('Undo', () => propose('Undo'), '', !s.undo.length),
         action('Publish handler', () => propose('PublishHandler', {mapped:true}), '', !kind)));
     }
+    showMemory(net);
     if (!kind) return;
-    const header = el('h3', kind);
+    const header = el('h3', displayName(kind));
     header.id = 'source-node';
     header.dataset.source = selected;
     inspector.append(header);
+    if (usesField(kind)) {
+      const key = input('handler-field', fieldName(net, selected));
+      key.disabled = published;
+      key.required = true;
+      key.maxLength = 24;
+      key.pattern = '[a-z][a-z0-9_]{0,23}';
+      key.title = 'Start with a lowercase letter. Use lowercase letters, numbers and underscores.';
+      inspector.append(field(kind === 'Reduce' ? 'Save to field' : 'Read from field', key));
+      if (!published) inspector.append(action('Set field', () => {
+        if (key.reportValidity()) return propose('SetField', { id:selected, field:key.value });
+      }));
+    }
     if (kind === 'Compare') {
       const n = integer('threshold', threshold(net, selected));
       n.disabled = published;
@@ -225,15 +292,19 @@ export function create(snapshot, ui) {
         stat('To',pinName(s.draft,p.target,p.input))],
       Disconnect: () => [stat('Disconnect',pinName(s.draft,p.source,p.output))],
       RemoveActor: () => [stat('Remove',title(s.draft,p.id))],
+      SetField: () => [stat(displayName(s.draft.nodes[p.id]), fieldName(s.draft,p.id) + ' → ' + p.field),
+        el('small', 'Only the draft changes. Saved values stay in their original fields.')],
       SetThreshold: () => [stat('Yes at or above',threshold(s.draft,p.id) + ' → ' + p.value)],
       PublishHandler: () => [stat('New version','r' + next.revision),
         stat('Instructions',next.program.length), el('small','The new version starts without a saved result.')],
       RunHandler: () => [stat('Version', 'r' + s.revision), stat('Input',p.input),
-        stat('Expected result',next.result), el('p', next.execution?.path.map(
-          step => s.published.nodes[step.id] + (step.arm ? ' (' + step.arm + ')' : '')).join(' → '))],
+        stat('Expected result',next.result),
+        ...(next.execution?.changes || []).map(c => stat('Save · ' + c.field, c.before + ' → ' + c.after)),
+        el('p', next.execution?.path.map(
+          step => displayName(s.published.nodes[step.id]) + (step.arm ? ' (' + step.arm + ')' : '')).join(' → '))],
       Undo: () => [stat('Nodes',Object.keys(next.draft.nodes).length),stat('Wires',links(next.draft).length)],
     }[cmd.action];
     if (rows) diff.firstChild.replaceWith(...rows());
   }
-  return { model, tools, panel, preview, verify, kinds:kindNames, editing:() => !published };
+  return { model, tools, panel, preview, verify, kinds, editing:() => !published };
 }

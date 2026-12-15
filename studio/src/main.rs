@@ -130,6 +130,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             }
             if target == "logic" {
                 v["handlerVersion"] = json!(2);
+                v["handlerState"] = json!(1);
             }
             if target == "gig" && h.directory != Access::Ordinary {
                 v["catalog"] = directory::catalog(h.directory, &v["state"]);
