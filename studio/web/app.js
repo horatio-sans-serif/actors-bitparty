@@ -2298,6 +2298,15 @@ function rehearsal() {
   inspector.append(
     el('code', 'SHA-256 ' + bundle.manifest),
     el('small', 'Local rehearsal. No audio output.'),
+    action('Private notes', async () => {
+      const show = await verify(load('bundle'));
+      if (show.manifest !== bundle.manifest || (activeSlot &&
+          (active.manifest !== show.manifest || !show.rows.some(r => r.id === shown.id))))
+        throw Error('Reconnect to the loaded show before opening private notes.');
+      const notes = await import('./sealed.js');
+      await notes.openNotes({ api, authenticated, inputHash, field, select, stat, show,
+        role, shown, offline, publisher: load('publicKey') });
+    }),
   );
 }
 $('scope').onchange = (e) => run(() => go('Structure', e.target.value));

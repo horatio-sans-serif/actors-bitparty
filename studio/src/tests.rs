@@ -1624,3 +1624,18 @@ fn gignote_guard() -> Result<()> {
 fn gignote_undo() -> Result<()> {
     gig_note_checks::undo_history()
 }
+
+#[path = "sealed_checks.rs"]
+mod sealed_checks;
+#[test]
+fn sealed_actor() -> Result<()> {
+    sealed_checks::actor()
+}
+#[test]
+fn sealed_guard() -> Result<()> {
+    sealed_checks::guard()
+}
+#[test]
+fn sealed_restart() -> Result<()> {
+    sealed_checks::restart()
+}

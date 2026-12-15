@@ -1,4 +1,4 @@
-const cacheName = 'goatwand-studio-shell-v24';
+const cacheName = 'goatwand-studio-shell-v25';
 const files = ['/', '/icon.svg', '/studio.css', '/app.js', '/scene.js'];
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -7,6 +7,8 @@ self.addEventListener('install', (e) =>
       // A previous Studio launcher may serve this shell without the new module.
       const section = await fetch('/sections.js');
       if (section.ok) await (await caches.open(cacheName)).put('/sections.js', section);
+      const sealed = await fetch('/sealed.js');
+      if (sealed.ok) await (await caches.open(cacheName)).put('/sealed.js', sealed);
       await self.skipWaiting();
     })(),
   ),
@@ -14,6 +16,7 @@ self.addEventListener('install', (e) =>
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
+      await caches.delete('goatwand-studio-shell-v24');
       await caches.delete('goatwand-studio-shell-v23');
       await caches.delete('goatwand-studio-shell-v22');
       await caches.delete('goatwand-studio-shell-v21');
@@ -41,7 +44,7 @@ self.addEventListener('fetch', (e) => {
   if (
     e.request.method !== 'GET' ||
     url.origin !== self.location.origin ||
-    (!files.includes(url.pathname) && url.pathname !== '/sections.js')
+    (!files.includes(url.pathname) && !['/sections.js','/sealed.js'].includes(url.pathname))
   )
     return;
   e.respondWith(

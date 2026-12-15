@@ -8,6 +8,7 @@ use directory::Access;
 mod gig;
 mod host;
 mod logic;
+mod sealed;
 #[cfg(test)]
 mod tests;
 mod thermostat;
@@ -25,8 +26,12 @@ use uuid::Uuid;
 fn fixtures(path: &Path) -> Result<Host> {
     fixtures_with(path, Access::Ordinary)
 }
+#[cfg(test)]
 fn fixtures_with(path: &Path, access: Access) -> Result<Host> {
-    let mut h = Host::open(path)?;
+    configured(Host::open(path)?, access, None)
+}
+fn configured(mut h: Host, access: Access, grants: Option<sealed::Grants>) -> Result<Host> {
+    h.grants = grants;
     h.directory = access;
     h.install(
         "brunch",
@@ -52,6 +57,13 @@ fn fixtures_with(path: &Path, access: Access) -> Result<Host> {
     for scope in ["brunch", "home"] {
         h.install(scope, "logic", "handler/1", logic::initial(), logic::reduce)?;
     }
+    h.install(
+        "brunch",
+        "mail",
+        "bandplan.mail/1",
+        json!({}),
+        sealed::reduce,
+    )?;
     // Validate every loaded actor before resuming any queued operations.
     h.snapshot_wait()?;
     for scope in ["brunch", "home"] {
@@ -91,6 +103,9 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
         Some("home") => ("home", "room"),
         _ => return Ok(json!({"error":"PermissionDenied"})),
     };
+    if scope == "brunch" && request["target"] == "mail" {
+        return sealed::route(h, key, &request);
+    }
     let target = match request.get("target") {
         None => target,
         Some(v) if v == target => target,
@@ -148,6 +163,9 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             let receipt = h.get_receipt(scope, request["id"].as_str().unwrap_or(""))?;
             // Receipt lookup is scoped by operation ID, so its route can omit
             // the actor. Apply the same owner check to the resolved target.
+            if receipt["target"] == "mail" {
+                return h.deny(scope, "PermissionDenied");
+            }
             if receipt["target"] == "gig"
                 && h.directory == Access::Ordinary
                 && !h.projection(scope, "gig")?["directory"].is_null()
@@ -333,6 +351,13 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let enabled = mode.as_deref() == Some(std::ffi::OsStr::new("--local-feed"));
+    let mut args = args.peekable();
+    let grant_path = if enabled && args.peek().is_some_and(|v| v == "--note-grants") {
+        args.next();
+        Some(args.next().ok_or("missing note grants")?)
+    } else {
+        None
+    };
     let access = match args.next().as_deref().and_then(|v| v.to_str()) {
         None => Access::Ordinary,
         Some("--directory-owner") if enabled => Access::Owner,
@@ -342,7 +367,21 @@ fn main() -> Result<()> {
     if (mode.is_some() && !enabled) || args.next().is_some() {
         return Err("unexpected worker option".into());
     }
-    let mut host = fixtures_with(dir, access)?;
+    let locked = Host::open(dir)?;
+    let key = signing_key(dir)?;
+    let grants = if let Some(p) = grant_path {
+        let path = Path::new(&p);
+        if path.is_symlink() || !path.is_file() || path.metadata()?.len() > 8192 {
+            return Err("bad grants file".into());
+        }
+        Some(sealed::Grants::new(
+            &key,
+            serde_json::from_slice(&std::fs::read(path)?)?,
+        )?)
+    } else {
+        None
+    };
+    let mut host = configured(locked, access, grants)?;
     let mut feed = if enabled {
         match host::feed::LocalFeed::open(&mut host, dir) {
             Ok(worker) => Some(worker),
@@ -356,7 +395,6 @@ fn main() -> Result<()> {
     } else {
         None
     };
-    let key = signing_key(dir)?;
     let mut out = io::stdout().lock();
     // Only read bytes off-thread. The sole journal owner also handles dirty
     // actors when the editor goes idle with an open pipe.

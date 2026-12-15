@@ -1,0 +1,78 @@
+{
+  "dimension": "sealed",
+  "title": "Does one authorized performer receive the private note for the reviewed show and occurrence?",
+  "criteria": [
+    {
+      "id": "sealed_actor",
+      "claim": "One signed command for the enabled role and show stores one sealed note, retries identically and recovers through journal replay. Two occurrences remain separate. The published and active set stays identical.",
+      "metric": "proof.sealed_actor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/src/sealed_checks.rs"
+    },
+    {
+      "id": "sealed_guard",
+      "claim": "Deny wrong grant, wrong signature, missing scope, stale show, invalid target, unsigned reads, malformed fields and changed operation. Keep ordinary state and history closed.",
+      "metric": "proof.sealed_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/src/sealed_checks.rs"
+    },
+    {
+      "id": "sealed_restart",
+      "claim": "Recheck the approved identities, time window and loaded publication after a queued restart. Historical replay survives closing the grant. No admission of a revoked delivery.",
+      "metric": "proof.sealed_restart",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/src/sealed_checks.rs"
+    },
+    {
+      "id": "sealed_editor",
+      "claim": "Use distinct owner and player profiles. Review the exact role and occurrence. Cancel without a send, recover a lost reply using ciphertext only and accept one effect.",
+      "metric": "proof.sealed_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/test_ui.py"
+    },
+    {
+      "id": "sealed_reader",
+      "claim": "Read only at the approved occurrence with the authorized profile key, including after an offline reload. Check the other role, a different profile and changed ciphertext. No note text on the wire, in the journal, web storage or public export.",
+      "metric": "proof.sealed_reader",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/test_ui.py"
+    },
+    {
+      "id": "sealed_revision",
+      "claim": "Reject delivery reviewed before switching publications. Verify the original shared package, controller and activation stay unchanged until an explicit switch. Do not surface the old note on the next show.",
+      "metric": "proof.sealed_revision",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 10 R1, R5. Compare synthetic roles, inputs, operation IDs, exact revisions, receipts and signed documents in studio/test_ui.py"
+    }
+  ]
+}

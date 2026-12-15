@@ -30,7 +30,9 @@ flags = [
 
 
 @contextmanager
-def service(storage, port=0, *, directory_owner=False, venue_history=False):
+def service(
+    storage, port=0, *, directory_owner=False, venue_history=False, note_grants=None
+):
     proc = subprocess.Popen(
         [
             sys.executable,
@@ -40,6 +42,7 @@ def service(storage, port=0, *, directory_owner=False, venue_history=False):
             storage,
             "--port",
             str(port),
+            *(["--note-grants", str(note_grants)] if note_grants else []),
             *(["--directory-owner"] if directory_owner else []),
             *(["--venue-history"] if venue_history else []),
         ],
@@ -3277,6 +3280,326 @@ def check_assignments(browser, out, report):
     context.close()
 
 
+def check_sealed(browser, out, report):
+    """Four disposable profiles. The browser keeps its signing and decryption handles."""
+    errors, posted, receipts, reads = [], [], [], []
+    marker = "Blue lantern · after four bars"
+    path = "/v1/workspaces/brunch/commands"
+    api = "/v1/gigs/brunch/"
+    profiles = []
+    for width in [1280, 375, 1280, 375]:
+        context = browser.new_context(
+            viewport={"width": width, "height": 832}, reduced_motion="reduce"
+        )
+        p = context.new_page()
+        p.set_default_timeout(6000)
+        p.on("pageerror", lambda e: errors.append(str(e)))
+        p.on("request", lambda req: posted.append(req.post_data or ""))
+        profiles.append(p)
+    owner, singer, guitar, other = profiles
+
+    def get(s, status=200):
+        r = owner.request.get(url + s, headers={"X-Studio": "1"})
+        assert r.status == status, (s, r.status)
+        return r.json()
+
+    def post(body, status=200):
+        r = owner.request.post(
+            url + path, data=body, headers={"Origin": url, "X-Studio": "1"}
+        )
+        assert r.status == status, (r.status, r.text()[:90])
+        return r.json()
+
+    def state():
+        return get("/v1/workspaces/brunch/actors/set")
+
+    def command(action, **payload):
+        c = {
+            "operation_id": str(uuid.uuid4()),
+            "scope_id": "brunch",
+            "target_actor_id": "set",
+            "exchange_id": "brunch.exchange",
+            "graph_revision": 1,
+            "authority_epoch": 1,
+            "schema_version": 1,
+            "action": action,
+            "expected_revision": state()["revision"],
+            "payload": payload,
+        }
+        assert post({"op": "send", "command": c})["status"] == "committed"
+        return c["operation_id"]
+
+    def click(p, text):
+        p.get_by_role("button", name=text, exact=True).click()
+
+    def title(p, name):
+        expect(p.locator("#change")).to_have_text(name, timeout=12000)
+
+    def open_profile(p, role):
+        route = url + "/#brunch/Rehearsal"
+        if p.url == route:
+            p.reload()
+        else:
+            p.goto(route)
+        p.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        p.wait_for_function("navigator.serviceWorker.controller!==null")
+        click(p, role)
+        click(p, "Private notes")
+
+    def capture(p, name):
+        assert p.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+            ['#diff','#actions','#review'].every(q=>{
+                const e=document.querySelector(q);return e.scrollWidth<=e.clientWidth+1;
+            })"""), name
+        p.screenshot(path=out / ("sealed-" + name + ".png"), full_page=True)
+
+    def enroll(p, role):
+        open_profile(p, "Mixer" if role == "Owner" else role)
+        title(p, "Pair this browser")
+        assert p.locator("#private-role").input_value() == role
+        click(p, "Review pairing")
+        click(p, "Create key")
+        title(p, "Pair performers" if role == "Owner" else "Player pairing")
+        if role != "Owner":
+            code = p.locator("#player-code").input_value()
+            click(p, "Close")
+            return code
+
+    def record(p):
+        return p.evaluate("""async () => {
+          const db=await new Promise(ok=>{let r=indexedDB.open('brunch.private/1'); r.onsuccess=()=>ok(r.result)});
+          const records=await new Promise(ok=>{let r=db.transaction('local').objectStore('local').getAll();r.onsuccess=()=>ok(r.result)});
+          db.close();
+          return {private:records.filter(t=>t.signer).every(t=>!t.signer.extractable&&(!t.opener||!t.opener.extractable)),
+            stored:JSON.stringify([localStorage,sessionStorage,records])}
+        }""")
+
+    def review():
+        title(owner, "Private note")
+        owner.locator("#private-player").select_option("Vocal")
+        owner.locator("#private-slot").select_option("slot-glass")
+        owner.locator("#private-text").fill(marker)
+        click(owner, "Review note")
+        title(owner, "Review private note")
+        expect(owner.locator("#diff")).to_contain_text("2 / Sea Glass")
+        expect(owner.locator("#diff")).to_contain_text(marker)
+
+    def lose(route):
+        r = route.fetch()
+        assert r.ok
+        receipts.append(r.json())
+        route.abort()
+
+    def retain(route):
+        r = route.fetch()
+        reads.append(r.json())
+        route.fulfill(response=r)
+
+    def unwrap(p, letter, wrong_slot=False):
+        # Try the same packet with the profile's actual private handle. This
+        # check runs outside the role picker and the application's decoder.
+        return p.evaluate(
+            """async ([letter,other])=>{
+          const db=await new Promise(resolve=>{
+            const q=indexedDB.open('brunch.private/1');q.onsuccess=()=>resolve(q.result)
+          });
+          const profile=await new Promise(resolve=>{
+            const q=db.transaction('local').objectStore('local').get('device');
+            q.onsuccess=()=>resolve(q.result)
+          });
+          db.close();
+          if(!profile.opener || profile.opener.extractable)throw Error('Bad device');
+          const p=letter.packet;
+          const tag=['brunch.sealed/1',p.grant,p.role,other?'slot-cedar':p.slot,letter.id,letter.expected];
+          const label=new TextEncoder().encode(JSON.stringify(tag));
+          const cipher=Uint8Array.from(p.cipher.match(/../g),x=>parseInt(x,16));
+          try {
+            const clear=new Uint8Array(await crypto.subtle.decrypt({name:'RSA-OAEP',label},profile.opener,cipher));
+            if(clear.length!==256)throw Error('Wrong size');
+            const end=clear.indexOf(0);
+            const digest=await crypto.subtle.digest('SHA-256',clear.subarray(0,end===-1?256:end));
+            clear.fill(0);
+            return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');
+          } catch(e) {
+            if(e.name==='OperationError')return null;
+            throw e;
+          }
+        }""",
+            [letter, wrong_slot],
+        )
+
+    def alter(route):
+        r = route.fetch()
+        m = r.json()
+        d = json.loads(m["body"])
+        d["letter"]["packet"]["cipher"] = "00" * 384
+        m["body"] = json.dumps(d)
+        route.fulfill(response=r, json=m)
+
+    with tempfile.TemporaryDirectory() as temp:
+        approved = Path(temp) / "approved.json"
+        with service(temp) as url:
+            port = int(url.rsplit(":", 1)[1])
+            sibling = command("Duplicate", slot="slot-glass")
+            command("Publish", profile="brunch.synthetic/1")
+            bundle = get(api + "bundle")
+            pin = bundle["manifest"]
+            command("Cue", manifest=pin, sequence=0, preview=2, slot="slot-glass")
+            before = state()
+            challenge = api + "stage?challenge=" + str(uuid.uuid4())
+            active = get(challenge)["snapshot"]
+            trusted = get("/v1/key")
+            codes = [enroll(guitar, "Guitar"), enroll(singer, "Vocal")]
+            enroll(other, "Vocal")
+            enroll(owner, "Owner")
+            owner.locator("#player-codes").fill("\n".join(codes))
+            click(owner, "Review players")
+            title(owner, "Review players")
+            capture(owner, "pair")
+            with owner.expect_download() as download:
+                click(owner, "Save public file")
+            download.value.save_as(approved)
+            assert get(api + "note-grant", 403)["error"] == "PermissionDenied"
+        with service(temp, port, note_grants=approved) as url:
+            open_profile(owner, "Mixer")
+            review()
+            capture(owner, "review")
+            click(owner, "Cancel")
+            assert marker not in owner.locator("body").text_content()
+            assert not [x for x in posted if "SealNote" in x]
+            click(owner, "Private notes")
+            review()
+            owner.route("**" + path, lose, times=1)
+            click(owner, "Send note")
+            title(owner, "Check delivery")
+            capture(owner, "lost")
+            assert marker not in record(owner)["stored"]
+        with service(temp, port, note_grants=approved) as url:
+            open_profile(owner, "Mixer")
+            title(owner, "Check delivery")
+            with owner.expect_response(url + path) as r:
+                click(owner, "Retry delivery")
+            title(owner, "Private note saved")
+            receipts.append(r.value.json())
+            assert receipts[0] == receipts[1]
+            click(owner, "Close")
+            assert before["state"] == state()["state"]
+            assert active == get(challenge)["snapshot"] and bundle == get(
+                api + "bundle"
+            )
+            with owner.expect_download() as download:
+                click(owner, "Export show")
+            assert json.loads(download.value.path().read_bytes()) == bundle
+            assert get("/v1/workspaces/brunch/actors/mail", 404)["error"] == "NoRoute"
+            signin = get(api + "note-grant")
+            singer.route("**" + path, retain, times=1)
+            open_profile(singer, "Vocal")
+            title(singer, "Private note")
+            expect(singer.locator(".private-line")).to_have_text(marker)
+            capture(singer, "vocal")
+            letter = json.loads(reads[0]["body"])["letter"]
+            checks = [unwrap(p, letter) for p in (singer, guitar, other)] + [
+                unwrap(singer, letter, True)
+            ]
+            assert checks == [
+                hashlib.sha256(marker.encode()).hexdigest(),
+                None,
+                None,
+                None,
+            ]
+            click(singer, "Close")
+            click(singer, "Guitar")
+            click(singer, "Private notes")
+            expect(singer.locator("#diff")).to_contain_text("paired player role")
+            assert marker not in singer.locator("body").text_content()
+            click(singer, "Close")
+            open_profile(guitar, "Guitar")
+            expect(guitar.locator("#diff")).to_contain_text("No private note")
+            click(guitar, "Close")
+            open_profile(other, "Vocal")
+            title(other, "Private note unavailable")
+            capture(other, "denied")
+            click(other, "Close")
+            click(singer, "Vocal")
+            singer.route("**" + path, alter, times=1)
+            click(singer, "Private notes")
+            title(singer, "Private note unavailable")
+            assert marker not in singer.locator("body").text_content()
+            click(singer, "Close")
+            singer.context.set_offline(True)
+            singer.reload()
+            expect(singer.locator("#mode")).to_have_text("Offline")
+            click(singer, "Private notes")
+            expect(singer.locator(".private-line")).to_have_text(marker)
+            expect(singer.locator("#diff")).to_contain_text("Offline copy")
+            capture(singer, "offline")
+            singer.keyboard.press("Escape")
+            assert marker not in singer.locator("body").text_content()
+            singer.evaluate("Date.now=()=>Number.MAX_SAFE_INTEGER")
+            click(singer, "Private notes")
+            title(singer, "Private note unavailable")
+            assert marker not in singer.locator("body").text_content()
+            click(singer, "Close")
+            singer.context.set_offline(False)
+            command("Cue", manifest=pin, sequence=1, preview=2, slot=sibling)
+            open_profile(singer, "Vocal")
+            expect(singer.locator("#diff")).to_contain_text("No private note")
+            click(singer, "Close")
+            open_profile(owner, "Mixer")
+            review()
+            command("SetTempo", slot="slot-glass", bpm=108)
+            command("Publish", profile="brunch.synthetic/1", basedOn=pin)
+            assert get(api + "bundle") == bundle
+            incoming = get(api + "candidate")
+            command("Rebase", loaded=pin, incoming=incoming["manifest"], sequence=2)
+            click(owner, "Send note")
+            title(owner, "Delivery refused")
+            capture(owner, "stale")
+            assert get(api + "bundle") == incoming
+            assert get(api + "note-grant", 403)["error"] == "PermissionDenied"
+            open_profile(singer, "Vocal")
+            title(singer, "Player pairing")
+            assert marker not in singer.locator("body").text_content()
+            for p in profiles:
+                snap = record(p)
+                assert snap["private"] and marker not in snap["stored"]
+                p.context.close()
+        writes = [json.loads(x) for x in posted if "SealNote" in x]
+        assert len(writes) == 3 and writes[0] == writes[1] and writes[-1] != writes[0]
+        assert not errors, errors
+        assert not any(marker in x or "Blue lantern" in x for x in posted)
+        for f in Path(temp).glob("*.sqlite*"):
+            assert b"Blue lantern" not in f.read_bytes()
+        with closing(sqlite3.connect(Path(temp) / "studio.sqlite")) as db:
+            assert db.execute("SELECT rev FROM actors WHERE id='mail'").fetchone() == (
+                1,
+            )
+            assert db.execute(
+                "SELECT count(*) FROM events WHERE target='mail'"
+            ).fetchone() == (1,)
+            assert db.execute(
+                "SELECT count(*) FROM feed_outbox WHERE target='mail' AND state='confirmed'"
+            ).fetchone() == (1,)
+        evidence = {
+            "bundle": bundle,
+            "active": active,
+            "trust": trusted,
+            "next": incoming,
+            "grant": signin,
+            "receipts": receipts,
+            "commands": writes,
+            "received": reads[0],
+            "keyTrials": checks,
+            "access": next(json.loads(x) for x in posted if '"op":"inbox"' in x),
+            "sibling": sibling,
+            "digest": hashlib.sha256(marker.encode()).hexdigest(),
+            "profiles": 4,
+        }
+        assert "Blue lantern" not in json.dumps(evidence)
+        (out / "sealed.json").write_text(json.dumps(evidence, indent=2) + "\n")
+        report["results"].update(sealed_editor=1, sealed_reader=1, sealed_revision=1)
+
+
 def check_gig_notes(browser, out, report):
     """Test owner access, a lost reply, and historical reads after the final removal."""
     context = browser.new_context(
@@ -4737,6 +5060,7 @@ def main():
             check_gig(browser, out, report)
             check_directory(browser, out, report)
             check_gig_notes(browser, out, report)
+            check_sealed(browser, out, report)
             check_assignments(browser, out, report)
             check_metadata(browser, out, report)
             check_sections(browser, out, report)
@@ -4774,6 +5098,9 @@ def main():
                 "annotation_recovery",
                 "gignote_editor",
                 "gignote_private",
+                "sealed_editor",
+                "sealed_reader",
+                "sealed_revision",
                 "setnote_editor",
                 "setnote_recovery",
                 "chord_editor",

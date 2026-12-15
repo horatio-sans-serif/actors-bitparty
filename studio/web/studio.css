@@ -745,3 +745,6 @@ label[hidden] {
   .perform .score { line-height:1.19; }
   .perform .score .bar-cue { padding:1px 0; }
 }
+
+#diff .private-line { font-size: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
+#diff label:has(#player-code, #player-codes, #private-text, #private-slot) { min-width: 0; }

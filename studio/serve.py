@@ -36,6 +36,7 @@ ASSETS = {
             "metadata.js",
             "sections.js",
             "annotations.js",
+            "sealed.js",
         )
     },
 }
@@ -97,7 +98,9 @@ def build_input_trial():
 
 
 class Studio(Worker):
-    def __init__(self, binary, path, directory_owner=False, venue_history=False):
+    def __init__(
+        self, binary, path, directory_owner=False, venue_history=False, note_grants=None
+    ):
         if venue_history and not directory_owner:
             raise ValueError("Venue history requires --directory-owner")
         options = (
@@ -105,6 +108,8 @@ class Studio(Worker):
             if directory_owner
             else []
         )
+        if note_grants is not None:
+            options[:0] = ["--note-grants", str(note_grants)]
         self.directory_owner = directory_owner
         self.input_trial = None
         if directory_owner:
@@ -190,7 +195,7 @@ class Studio(Worker):
                 return {"ticket": self.ticket, "snapshot": result}
             if data["scope"] == "brunch" and (
                 data["op"] == "control"
-                or (data["op"] == "send" and data.get("target") != "gig")
+                or (data["op"] == "send" and data.get("target") not in ("gig", "mail"))
             ):
                 self.ticket = uuid.uuid4().hex
                 self.changed.notify_all()
@@ -272,6 +277,8 @@ class Web(Handler):
             return self.rpc({"op": "measure"})
         if url.path == "/v1/gigs/brunch/soundcheck":
             return self.rpc({"op": "soundcheck", "scope": "brunch", "target": "gig"})
+        if url.path == "/v1/gigs/brunch/note-grant":
+            return self.rpc({"op": "noteGrant", "target": "mail", "scope": "brunch"})
         if url.path == "/v1/gigs/brunch/bundle":
             return self.rpc({"op": "bundle", "scope": "brunch"})
         if url.path == "/v1/gigs/brunch/candidate":
@@ -341,7 +348,11 @@ class Web(Handler):
             body = json.loads(raw)
             if len(raw) != int(length[0]) or not isinstance(body, dict):
                 raise ValueError
-            if body.get("op") not in ("send", "test", "control", "assert"):
+            if body.get("op") == "inbox" and (
+                match[1] != "brunch" or body.get("target") != "mail"
+            ):
+                raise ValueError
+            if body.get("op") not in ("send", "test", "control", "assert", "inbox"):
                 raise ValueError
             allowed = (
                 {"op", "target", "mode", "action", "equals"}
@@ -357,14 +368,18 @@ class Web(Handler):
         self.rpc(dict(body, scope=match[1]))
 
 
-def serve(binary, store, port, directory_owner=False, venue_history=False):
+def serve(
+    binary, store, port, directory_owner=False, venue_history=False, note_grants=None
+):
     os.umask(0o077)
     if store.is_symlink():
         raise ValueError("Use a dedicated fixture directory")
     store.mkdir(parents=True, exist_ok=True)
     with ThreadingHTTPServer(("127.0.0.1", port), Web) as server:
         server.authority = f"127.0.0.1:{server.server_port}"
-        server.worker = Studio(str(binary), str(store), directory_owner, venue_history)
+        server.worker = Studio(
+            str(binary), str(store), directory_owner, venue_history, note_grants
+        )
         try:
             if not server.worker.request({"op": "state", "scope": "brunch"}).get(
                 "state"
@@ -383,6 +398,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument(
+        "--note-grants",
+        type=Path,
+        help="Operator-approved public identities for one synthetic show",
+    )
     parser.add_argument(
         "--directory-owner",
         action="store_true",

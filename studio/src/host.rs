@@ -87,6 +87,7 @@ pub struct Host {
     binding: Option<feed::Binding>,
     pub(crate) feed_unavailable: bool,
     feed_faults: std::collections::HashSet<(String, String)>,
+    pub grants: Option<crate::sealed::Grants>,
     pub directory: crate::directory::Access,
     pub clock: AdmissionClock,
     #[cfg(test)]
@@ -240,6 +241,7 @@ impl Host {
             binding: feed::binding(&db)?,
             feed_unavailable: false,
             feed_faults: Default::default(),
+            grants: None,
             directory: Default::default(),
             clock: AdmissionClock::default(),
             db,
@@ -301,7 +303,11 @@ impl Host {
     pub fn submit(&mut self, scope: &str, c: &Command, lane: Lane) -> Result<Value> {
         let op = c.operation_id.to_string();
         let raw = serde_json::to_string(c)?;
-        if c.scope_id != scope || !self.directory.permits(c) {
+        if c.scope_id != scope
+            || !self.directory.permits(c)
+            || (c.target_actor_id == "mail"
+                && !crate::sealed::permits(self.grants.as_ref(), &self.db, c, self.clock.now()?)?)
+        {
             return rejected(&self.db, scope, &op, "PermissionDenied");
         }
         if valid_shape(c) != Ok(true) || raw.len() > 262144 {
@@ -511,7 +517,11 @@ impl Host {
             && let Some(code) = expired
         {
             Decision::Reject(code)
-        } else if command.as_ref().is_some_and(|c| !self.directory.permits(c)) {
+        } else if let Some(c) = &command
+            && (!self.directory.permits(c)
+                || (c.target_actor_id == "mail"
+                    && !crate::sealed::permits(self.grants.as_ref(), &tx, c, now)?))
+        {
             // Current authority applies to pending work. Historical replay is pure.
             Decision::Reject("PermissionDenied")
         } else if let Some(c) = &command {
@@ -534,6 +544,18 @@ impl Host {
         // Reducers are pure. Recheck before authorizing a hop or committing any effects.
         let decision = match decision {
             Decision::Reject(_) => decision,
+            Decision::Commit(_)
+                if let Some(c) = &command
+                    && c.target_actor_id == "mail"
+                    && !crate::sealed::permits(
+                        self.grants.as_ref(),
+                        &tx,
+                        c,
+                        self.clock.now()?,
+                    )? =>
+            {
+                Decision::Reject("PermissionDenied")
+            }
             _ => match time_fault(admitted_ms, self.clock.now()?) {
                 Some(code) => Decision::Reject(code),
                 None => decision,
