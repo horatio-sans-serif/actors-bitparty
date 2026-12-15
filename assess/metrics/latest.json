@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T06:22:24.788Z",
-  "commit": "13d6e9f",
+  "at": "2026-12-15T06:35:48.727Z",
+  "commit": "690ba80",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,9 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "checkpoint_abba": 1,
+      "checkpoint_reader": 1,
+      "checkpoint_kill": 1,
       "paired_load": 1,
       "paired_wait": 1,
       "feed_commit": 1,
@@ -50,6 +53,10 @@
       "pairedDuplicates": 1,
       "pairedTimes": 1,
       "pairedWait": 1,
+      "checkpointComparison": 1,
+      "checkpointCopy": 1,
+      "checkpointPressure": 1,
+      "checkpointKill": 1,
       "writerClock": 1,
       "writerWal": 1,
       "commitTiming": 1,

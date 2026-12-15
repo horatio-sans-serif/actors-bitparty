@@ -480,3 +480,24 @@ After reopening, all 10,000 actor states in the event history matched an indepen
 **Risks.** Control timing excludes the browser, wire and sound hardware. The deadline for actor commit does not imply one for physical output. In a [separate isolated writer run](../assess/evidence/host-20261215T061932608213Z/writer.json), call 7,854 took 189.204 ms. A passive checkpoint copied all 1,000 frames in 189.049 ms of wall time and 1.718 ms of thread CPU time. That proves a checkpoint coincided with this wait. The earlier [1,287.216 ms call](../assess/evidence/host-20261215T052644334686Z/timing.json) lacks that instrumentation. It occurred in the third step of interactive command e3f7184d. All eight batch receipt reads spanned it. Five commands had committed before that call started. This does not explain why the call took so long.
 
 **Annotations.** Source 95dc3df, [five new criteria](../assess/assessments/2026-12-15-06-22-24-788-13d6e9f.md), [report](../assess/evidence/host-20261215T061932608213Z/report.json) and [reproduction](R0.md#measure-a-local-recipient-under-the-same-control-workload). I reviewed 35 Chromium images and compared the 42 Mac screens to the previous build. The 200 local cues matched 600 effect selections with a muted master. The Mac bundle signature passed. The unsigned iPad app remains compile-only. I left the healthy Studio process on its earlier build. No device install, live audio, push or deployment occurred.
+
+## 2026-12-15 · Keep SQLite’s default checkpoint behavior
+
+**Subject.** Should Studio move passive checkpoint work off the foreground writer?
+
+**Claims.** In [four runs](../assess/evidence/host-20261215T063238396429Z/report.json) on b650b46, each store committed 2,048 identical thermostat commands through 10,240 transactions with full synchronous durability. I verified the entire ID and state hash sequence independently. A separate connection copied during 78 foreground intervals per run. After changing the test to notify at 1,000-frame crossings, it issued 178 calls per run. Notifying on each commit above the threshold had produced 3,417 and 3,707 calls in the initial trial. Times include waiting and retrying at a full queue.
+
+| Run | Method | 95th percentile | 99th percentile | Longest edit | Pauses |
+|---|---|---:|---:|---:|---:|
+| 1 | SQLite default | 1.634 ms | 4.494 ms | 4.922 ms | 0 |
+| 2 | Separate | 0.920 ms | 5.145 ms | 10.864 ms | 44 |
+| 3 | Separate | 0.900 ms | 5.149 ms | 6.833 ms | 44 |
+| 4 | SQLite default | 1.771 ms | 4.799 ms | 5.865 ms | 0 |
+
+Both separate runs had lower p95 values, higher p99 values and longer maxima. Keep the experiment test-only. [A real read transaction](../assess/evidence/host-20261215T063238396429Z/checkpoint-reader.json) locked revision zero. After 48 edits, the journal held 2,020 frames. Sixteen refusals left it at 8,322,432 bytes. After the reader released, the retry committed at revision 49 and the log reset to 43 frames. [A killed child](../assess/evidence/host-20261215T063238396429Z/checkpoint-kill.json) left zero edits in the main file. Recovery with the log returned all 48 original receipts. No duplicate retry changed position. The next request committed once. The first fixture had also left its schema in the log. Flushing only the empty schema before pinning the reader provided the necessary baseline.
+
+**Questions.** How should each subscribed actor reserve space while its local recipient waits? What accounts for long calls outside the checkpoint path?
+
+**Risks.** The [writer profile](../assess/evidence/host-20261215T063238396429Z/writer.json) recorded a 241.156 ms transaction with 0.170 ms thread CPU and no checkpoint at row 2,986. A different, older trace recorded a 189.049 ms checkpoint. Neither explains the earlier 1,287 ms delay. In the [paired run](../assess/evidence/host-20261215T063238396429Z/paired.json) p95 to commit was 11.250 ms and p95 to confirmation was 15.773 ms. There were 43 commits and 61 confirmations over 150 ms. The longest confirmation took 635.658 ms. The journal alone reached 9.731 ms p95 with none over 150 ms. Separate runs cannot identify the cause of the difference. Process interruption and one writer do not establish power-loss safety or a general journal limit.
+
+**Annotations.** [Assessment](../assess/assessments/2026-12-15-06-35-48-727-690ba80.md) recorded four of four checkpoint criteria. All 40 release-mode Rust tests and 20 Python checks passed. I checked [35 browser views](../assess/evidence/ui-20261215T063319575545Z/report.json), [42 unchanged Mac screens](../assess/evidence/native-20261215T063339570504Z/report.json), both signed 100-cue sequences, 600 effect selections and the muted program. The iPad target was compiled only. B2–B5 and both human checks remain open. See [the fixture](R0.md#compare-sqlite-checkpoints-without-changing-the-running-server). The existing Studio process stayed up.
