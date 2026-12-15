@@ -1,0 +1,1188 @@
+{
+  "commit": "292dc9f24a140734af05315cd9db065701830808",
+  "fingerprint": "e0bd4e7880d3ce476b9489397c70a9550d4a20e7a63f7d4401a3481945dffd61",
+  "started": "2026-12-15T08:54:51.163595+00:00",
+  "verified": "2026-12-15T08:55:27.432334+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "class": "macOS synthetic control",
+  "writer": {
+    "fixture": "Separate single writer with a measured passive checkpoint hook",
+    "sqlite": "3.54.0",
+    "threshold": 1000,
+    "ordinary": {
+      "wall": {
+        "count": 10149,
+        "p50_us": 103.667,
+        "p95_us": 180.541,
+        "p99_us": 346.125,
+        "max_us": 1586.916,
+        "above150ms": 0
+      },
+      "threadCPU": {
+        "count": 10149,
+        "p50_us": 90.167,
+        "p95_us": 157.041,
+        "p99_us": 201.167,
+        "max_us": 800.542,
+        "above150ms": 0
+      }
+    },
+    "includingCheckpoint": {
+      "wall": {
+        "count": 91,
+        "p50_us": 2558.417,
+        "p95_us": 3542.667,
+        "p99_us": 4063.334,
+        "max_us": 4063.334,
+        "above150ms": 0
+      },
+      "threadCPU": {
+        "count": 91,
+        "p50_us": 586.334,
+        "p95_us": 735.875,
+        "p99_us": 887.958,
+        "max_us": 887.958,
+        "above150ms": 0
+      }
+    },
+    "checkpointOnly": {
+      "wall": {
+        "count": 91,
+        "p50_us": 2427.042,
+        "p95_us": 3432.084,
+        "p99_us": 3959.667,
+        "max_us": 3959.667,
+        "above150ms": 0
+      },
+      "threadCPU": {
+        "count": 91,
+        "p50_us": 482.667,
+        "p95_us": 625.584,
+        "p99_us": 749.209,
+        "max_us": 749.209,
+        "above150ms": 0
+      }
+    },
+    "longestCall": {
+      "row": 3162,
+      "wall_ns": 4063334,
+      "thread_ns": 558167,
+      "checkpoint_ns": 3959667
+    }
+  },
+  "mixedWriter": {
+    "ordinary": {
+      "count": 49546,
+      "wallNs": {
+        "p95": 105750,
+        "maximum": 4320500
+      },
+      "cpuNs": {
+        "p95": 82666,
+        "maximum": 1139875
+      },
+      "above150ms": 0
+    },
+    "copied": {
+      "count": 454,
+      "wallNs": {
+        "p95": 5075666,
+        "maximum": 740010916
+      },
+      "cpuNs": {
+        "p95": 1445292,
+        "maximum": 2913500
+      },
+      "above150ms": 2
+    },
+    "longestStep": {
+      "command": 7486,
+      "phase": 1,
+      "wallNs": 740010916,
+      "cpuNs": 1365000,
+      "log": 1006,
+      "copied": 1006,
+      "checkpoint": true,
+      "observerNs": 38375
+    },
+    "longestAdmission": {
+      "command": 7727,
+      "phase": 0,
+      "wallNs": 711171792,
+      "cpuNs": 1375084,
+      "log": 1002,
+      "copied": 1002,
+      "checkpoint": true,
+      "observerNs": 29083
+    },
+    "observationNs": 72002914,
+    "maxObservationNs": 80250,
+    "controls": {
+      "sleep": {
+        "wallNs": 30054000,
+        "cpuNs": 99083
+      },
+      "busy": {
+        "wallNs": 25063667,
+        "cpuNs": 25043875
+      }
+    }
+  },
+  "paired": {
+    "actors": 100,
+    "duplicates": 1000,
+    "batches": 1300,
+    "receipts": 10000,
+    "elapsed_ns": 11915208958,
+    "commands_per_second": 839.26,
+    "byLane": {
+      "emergency": {
+        "outcome": {
+          "count": 2500,
+          "p50_us": 1683.959,
+          "p95_us": 6454.417,
+          "p99_us": 7770.417,
+          "max_us": 13186.916,
+          "above150ms": 0
+        },
+        "endToEnd": {
+          "count": 2500,
+          "p50_us": 6519.917,
+          "p95_us": 12317.292,
+          "p99_us": 15651.584,
+          "max_us": 76050.166,
+          "above150ms": 0
+        }
+      },
+      "stage": {
+        "outcome": {
+          "count": 2500,
+          "p50_us": 2766.667,
+          "p95_us": 8000.25,
+          "p99_us": 9172.333,
+          "max_us": 14514.334,
+          "above150ms": 0
+        },
+        "endToEnd": {
+          "count": 2500,
+          "p50_us": 6328.458,
+          "p95_us": 12059.0,
+          "p99_us": 14917.0,
+          "max_us": 75869.875,
+          "above150ms": 0
+        }
+      },
+      "interactive": {
+        "outcome": {
+          "count": 2500,
+          "p50_us": 3967.208,
+          "p95_us": 9488.042,
+          "p99_us": 10544.042,
+          "max_us": 74018.375,
+          "above150ms": 0
+        },
+        "endToEnd": {
+          "count": 2500,
+          "p50_us": 6174.917,
+          "p95_us": 11844.084,
+          "p99_us": 14179.375,
+          "max_us": 75901.084,
+          "above150ms": 0
+        }
+      },
+      "background": {
+        "outcome": {
+          "count": 2500,
+          "p50_us": 4240.792,
+          "p95_us": 9823.25,
+          "p99_us": 10856.375,
+          "max_us": 73884.833,
+          "above150ms": 0
+        },
+        "endToEnd": {
+          "count": 2500,
+          "p50_us": 6345.458,
+          "p95_us": 12127.25,
+          "p99_us": 15119.75,
+          "max_us": 75984.083,
+          "above150ms": 0
+        }
+      }
+    },
+    "slowest_ns": {
+      "id": "398cad5e-9a82-41bf-985d-c5ca8ab817b4",
+      "lane": "emergency",
+      "admission": 133916,
+      "outcome": 4893208,
+      "read": 73834625,
+      "queued": 70935167,
+      "reservation": 79125,
+      "claim": 38750,
+      "receiver": 59875,
+      "ack": 44041,
+      "dispatch": 221791,
+      "afterCommit": 71156958,
+      "endToEnd": 76050166
+    },
+    "admission": {
+      "count": 10000,
+      "p50_us": 94.292,
+      "p95_us": 127.792,
+      "p99_us": 878.917,
+      "max_us": 6175.458,
+      "above150ms": 0
+    },
+    "outcome": {
+      "count": 10000,
+      "p50_us": 3509.25,
+      "p95_us": 9091.583,
+      "p99_us": 10362.042,
+      "max_us": 74018.375,
+      "above150ms": 0
+    },
+    "read": {
+      "count": 10000,
+      "p50_us": 4842.916,
+      "p95_us": 10470.833,
+      "p99_us": 11505.959,
+      "max_us": 75161.041,
+      "above150ms": 0
+    },
+    "queued": {
+      "count": 10000,
+      "p50_us": 2644.375,
+      "p95_us": 8713.834,
+      "p99_us": 10392.333,
+      "max_us": 72842.958,
+      "above150ms": 0
+    },
+    "reservation": {
+      "count": 10000,
+      "p50_us": 83.875,
+      "p95_us": 96.916,
+      "p99_us": 134.834,
+      "max_us": 576.375,
+      "above150ms": 0
+    },
+    "claim": {
+      "count": 10000,
+      "p50_us": 47.125,
+      "p95_us": 79.208,
+      "p99_us": 134.291,
+      "max_us": 5956.959,
+      "above150ms": 0
+    },
+    "receiver": {
+      "count": 10000,
+      "p50_us": 73.5,
+      "p95_us": 104.083,
+      "p99_us": 746.834,
+      "max_us": 4978.792,
+      "above150ms": 0
+    },
+    "ack": {
+      "count": 10000,
+      "p50_us": 47.041,
+      "p95_us": 80.834,
+      "p99_us": 119.916,
+      "max_us": 5221.833,
+      "above150ms": 0
+    },
+    "dispatch": {
+      "count": 10000,
+      "p50_us": 254.334,
+      "p95_us": 342.958,
+      "p99_us": 2638.25,
+      "max_us": 7581.833,
+      "above150ms": 0
+    },
+    "afterCommit": {
+      "count": 10000,
+      "p50_us": 2921.833,
+      "p95_us": 9026.875,
+      "p99_us": 10707.0,
+      "max_us": 73100.917,
+      "above150ms": 0
+    },
+    "endToEnd": {
+      "count": 10000,
+      "p50_us": 6398.167,
+      "p95_us": 12092.875,
+      "p99_us": 15061.208,
+      "max_us": 76050.166,
+      "above150ms": 0
+    },
+    "heldRoute": {
+      "deferredMs": 269,
+      "routesBefore": 100,
+      "receiptsBefore": 200,
+      "receiptsAfter": 202
+    }
+  },
+  "checkpointing": {
+    "runs": [
+      {
+        "separate": false,
+        "elapsed_us": 1376558.208,
+        "pauses": 0,
+        "outcome": {
+          "count": 2048,
+          "p50_us": 568.084,
+          "p95_us": 1265.292,
+          "p99_us": 2978.0,
+          "max_us": 5073.875,
+          "above150ms": 0
+        },
+        "transactions": {
+          "count": 10240,
+          "p50_us": 101.75,
+          "p95_us": 178.375,
+          "p99_us": 974.209,
+          "max_us": 3981.291,
+          "above150ms": 0
+        }
+      },
+      {
+        "separate": true,
+        "elapsed_us": 1392561.958,
+        "pauses": 44,
+        "outcome": {
+          "count": 2048,
+          "p50_us": 573.083,
+          "p95_us": 901.291,
+          "p99_us": 3861.458,
+          "max_us": 6263.083,
+          "above150ms": 0
+        },
+        "transactions": {
+          "count": 10240,
+          "p50_us": 102.458,
+          "p95_us": 180.875,
+          "p99_us": 416.042,
+          "max_us": 5532.166,
+          "above150ms": 0
+        },
+        "overlaps": 80,
+        "copyWall": {
+          "count": 178,
+          "p50_us": 1296.666,
+          "p95_us": 2245.75,
+          "p99_us": 3334.958,
+          "max_us": 3859.417,
+          "above150ms": 0
+        },
+        "copyCpu": {
+          "count": 178,
+          "p50_us": 155.958,
+          "p95_us": 308.833,
+          "p99_us": 344.0,
+          "max_us": 456.125,
+          "above150ms": 0
+        }
+      },
+      {
+        "separate": true,
+        "elapsed_us": 1378634.209,
+        "pauses": 44,
+        "outcome": {
+          "count": 2048,
+          "p50_us": 589.708,
+          "p95_us": 900.0,
+          "p99_us": 3834.291,
+          "max_us": 6345.709,
+          "above150ms": 0
+        },
+        "transactions": {
+          "count": 10240,
+          "p50_us": 105.583,
+          "p95_us": 188.041,
+          "p99_us": 395.792,
+          "max_us": 5915.709,
+          "above150ms": 0
+        },
+        "overlaps": 78,
+        "copyWall": {
+          "count": 178,
+          "p50_us": 1077.041,
+          "p95_us": 2689.75,
+          "p99_us": 2970.459,
+          "max_us": 3002.625,
+          "above150ms": 0
+        },
+        "copyCpu": {
+          "count": 178,
+          "p50_us": 157.583,
+          "p95_us": 305.917,
+          "p99_us": 395.584,
+          "max_us": 417.875,
+          "above150ms": 0
+        }
+      },
+      {
+        "separate": false,
+        "elapsed_us": 1505722.583,
+        "pauses": 0,
+        "outcome": {
+          "count": 2048,
+          "p50_us": 572.0,
+          "p95_us": 1523.166,
+          "p99_us": 4346.5,
+          "max_us": 9037.042,
+          "above150ms": 0
+        },
+        "transactions": {
+          "count": 10240,
+          "p50_us": 106.0,
+          "p95_us": 192.125,
+          "p99_us": 1487.917,
+          "max_us": 7203.875,
+          "above150ms": 0
+        }
+      }
+    ],
+    "reader": {
+      "committed": 48,
+      "frames": 2020,
+      "walBytes": 8322432,
+      "refused": 16,
+      "resumed": 49
+    },
+    "kill": {
+      "committed": 48,
+      "frames": 2020,
+      "walBytes": 8322432,
+      "refused": 16,
+      "resumed": 49
+    }
+  },
+  "command": "python3.12 -B assess/host.py",
+  "results": {
+    "quota_count": 1,
+    "notes_fields": 1,
+    "notes_pin": 1,
+    "notes_guard": 1,
+    "section_order": 1,
+    "section_repeat": 1,
+    "section_guard": 1,
+    "metadata_patch": 1,
+    "metadata_guard": 1,
+    "metadata_history": 1,
+    "assignment_routes": 1,
+    "assignment_guard": 1,
+    "assignment_replay": 1,
+    "directory_roles": 1,
+    "directory_venue": 1,
+    "directory_scope": 1,
+    "directory_history": 1,
+    "gig_plan": 1,
+    "gig_guard": 1,
+    "gig_replay": 1,
+    "revision_hold": 1,
+    "revision_apply": 1,
+    "quota_bytes": 1,
+    "quota_reserve": 1,
+    "quota_stage": 1,
+    "quota_notice": 1,
+    "checkpoint_abba": 1,
+    "checkpoint_reader": 1,
+    "checkpoint_kill": 1,
+    "paired_load": 1,
+    "paired_wait": 1,
+    "feed_commit": 1,
+    "retry_busy": 1,
+    "retry_budget": 1,
+    "retry_expiry": 1,
+    "feed_crash": 1,
+    "feed_order": 1,
+    "feed_guard": 1,
+    "feed_replay": 1,
+    "snapshot_count": 1,
+    "snapshot_age": 1,
+    "snapshot_tail": 1,
+    "snapshot_refusal": 1,
+    "snapshot_atomic": 1,
+    "writer_profile": 1,
+    "mixed_controls": 1,
+    "expiry_boundary": 1,
+    "expiry_restart": 1,
+    "expiry_wait": 1,
+    "poison": 1,
+    "fault": 1,
+    "history": 1,
+    "pinned_change": 1,
+    "reject_change": 1,
+    "undo_draft": 1,
+    "undo_guard": 1,
+    "undo_fields": 1,
+    "atomic": 1,
+    "authority": 1,
+    "load": 1,
+    "replay": 1,
+    "lanes": 1,
+    "domain": 1,
+    "scenes": 1,
+    "receipt_binding": 1,
+    "condition": 1,
+    "assertions": 1,
+    "pairedCommit": 1,
+    "pairedOrder": 1,
+    "pairedDuplicates": 1,
+    "pairedTimes": 1,
+    "pairedWait": 1,
+    "checkpointComparison": 1,
+    "checkpointCopy": 1,
+    "checkpointPressure": 1,
+    "checkpointKill": 1,
+    "writerClock": 1,
+    "writerWal": 1,
+    "commitTiming": 1,
+    "batchTiming": 1,
+    "laneTiming": 1,
+    "mixedClocks": 1,
+    "mixedCheckpoint": 1,
+    "mixedControls": 1
+  },
+  "exit": 0,
+  "artifacts": [
+    "assess/evidence/host-20261215T085451163595Z/checkpoint-kill.json",
+    "assess/evidence/host-20261215T085451163595Z/timing.json",
+    "assess/evidence/host-20261215T085451163595Z/mixed-writer.json",
+    "assess/evidence/host-20261215T085451163595Z/mixed-controls.json",
+    "assess/evidence/host-20261215T085451163595Z/paired.json",
+    "assess/evidence/host-20261215T085451163595Z/checkpoint-abba.json",
+    "assess/evidence/host-20261215T085451163595Z/checkpoint-reader.json",
+    "assess/evidence/host-20261215T085451163595Z/writer.json",
+    "assess/evidence/host-20261215T085451163595Z/paused-route.json",
+    "assess/evidence/host-20261215T085451163595Z/load.json",
+    "assess/evidence/host-20261215T085451163595Z/cargo.txt"
+  ],
+  "digest": "4db05215188b4c09a1d41689b30c35d2d8f02f7362123c648d83fe1c0b29a12e",
+  "cases": [
+    {
+      "id": "quota_count",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "notes_fields",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "notes_pin",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "notes_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "section_order",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "section_repeat",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "section_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "metadata_patch",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "metadata_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "metadata_history",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assignment_routes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assignment_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assignment_replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "directory_roles",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "directory_venue",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "directory_scope",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "directory_history",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "gig_plan",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "gig_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "gig_replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "revision_hold",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "revision_apply",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "quota_bytes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "quota_reserve",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "quota_stage",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "quota_notice",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpoint_abba",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpoint_reader",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpoint_kill",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "paired_load",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "paired_wait",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "feed_commit",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "retry_busy",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "retry_budget",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "retry_expiry",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "feed_crash",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "feed_order",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "feed_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "feed_replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "snapshot_count",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "snapshot_age",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "snapshot_tail",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "snapshot_refusal",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "snapshot_atomic",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "writer_profile",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "mixed_controls",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "expiry_boundary",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "expiry_restart",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "expiry_wait",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "poison",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "fault",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "history",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pinned_change",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "reject_change",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_draft",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_guard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undo_fields",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "atomic",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "authority",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "load",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "lanes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "domain",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "scenes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "receipt_binding",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "condition",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assertions",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pairedCommit",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pairedOrder",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pairedDuplicates",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pairedTimes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pairedWait",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpointComparison",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpointCopy",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpointPressure",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "checkpointKill",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "writerClock",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "writerWal",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "commitTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "batchTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "laneTiming",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "mixedClocks",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "mixedCheckpoint",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "mixedControls",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "timing": {
+    "admission": {
+      "count": 10000,
+      "p50_us": 95.625,
+      "p95_us": 130.917,
+      "p99_us": 1195.0,
+      "max_us": 711303.5,
+      "above150ms": 1
+    },
+    "outcome": {
+      "count": 10000,
+      "p50_us": 3264.917,
+      "p95_us": 8502.0,
+      "p99_us": 9917.25,
+      "max_us": 755966.75,
+      "above150ms": 7
+    },
+    "afterCommit": {
+      "count": 10000,
+      "p50_us": 1370.375,
+      "p95_us": 6577.958,
+      "p99_us": 8504.833,
+      "max_us": 755890.125,
+      "above150ms": 4
+    },
+    "receipt": {
+      "count": 10000,
+      "p50_us": 4490.958,
+      "p95_us": 9915.25,
+      "p99_us": 11710.834,
+      "max_us": 757266.959,
+      "above150ms": 11
+    },
+    "stepWork": {
+      "count": 10000,
+      "p50_us": 194.501,
+      "p95_us": 226.833,
+      "p99_us": 293.543,
+      "max_us": 5218.584,
+      "above150ms": 0
+    },
+    "sqliteCommit": {
+      "count": 10000,
+      "p50_us": 260.833,
+      "p95_us": 1090.126,
+      "p99_us": 4578.082,
+      "max_us": 742375.832,
+      "above150ms": 1
+    },
+    "betweenSteps": {
+      "count": 10000,
+      "p50_us": 2577.958,
+      "p95_us": 7692.874,
+      "p99_us": 9077.209,
+      "max_us": 753430.832,
+      "above150ms": 5
+    },
+    "lanes": {
+      "emergency": {
+        "count": 2500,
+        "p50_us": 1592.667,
+        "p95_us": 5929.083,
+        "p99_us": 7196.166,
+        "max_us": 8552.917,
+        "above150ms": 0
+      },
+      "stage": {
+        "count": 2500,
+        "p50_us": 2623.709,
+        "p95_us": 7557.458,
+        "p99_us": 8720.208,
+        "max_us": 750108.833,
+        "above150ms": 2
+      },
+      "interactive": {
+        "count": 2500,
+        "p50_us": 3698.5,
+        "p95_us": 8974.667,
+        "p99_us": 10203.875,
+        "max_us": 754446.375,
+        "above150ms": 2
+      },
+      "background": {
+        "count": 2500,
+        "p50_us": 3919.542,
+        "p95_us": 9328.75,
+        "p99_us": 10862.791,
+        "max_us": 755966.75,
+        "above150ms": 3
+      }
+    },
+    "slowestReceipt_ns": {
+      "id": "65923a44-592f-406c-813a-f78acd24794b",
+      "lane": "stage",
+      "admission": 126917,
+      "outcome": 2546959,
+      "afterCommit": 754720000,
+      "receipt": 757266959,
+      "stepWork": 208166,
+      "sqliteCommit": 320917,
+      "betweenSteps": 1890959
+    },
+    "slowestOutcome_ns": {
+      "id": "6369cb7d-103b-467a-baa5-e3a49cdf3bc5",
+      "lane": "background",
+      "admission": 102375,
+      "outcome": 755966750,
+      "afterCommit": 1049500,
+      "receipt": 757016250,
+      "stepWork": 1200334,
+      "sqliteCommit": 1233209,
+      "betweenSteps": 753430832
+    }
+  },
+  "load": {
+    "count": 10000,
+    "actors": 100,
+    "p50_us": 4490,
+    "p95_us": 9915,
+    "max_us": 757266,
+    "p95_limit_us": 150000
+  }
+}
