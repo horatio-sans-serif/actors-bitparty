@@ -19,6 +19,8 @@ from editor import Handler, Worker
 ASSETS = {
     "/icon.svg": ("icon.svg", "image/svg+xml"),
     "/": ("index.html", "text/html"),
+    "/history.html": ("history.html", "text/html"),
+    "/history.js": ("history.js", "text/javascript"),
     "/studio.css": ("studio.css", "text/css"),
     **{"/" + s: (s, "text/javascript") for s in ("app.js", "scene.js", "sw.js")},
 }
@@ -133,6 +135,22 @@ class Web(Handler):
             return self.rpc({"op": "bundle", "scope": "brunch"})
         if url.path == "/v1/key":
             return self.rpc({"op": "key", "scope": "brunch"})
+        if match := re.fullmatch(
+            r"/v1/workspaces/(home|brunch)/actors/(room|set)/history/([1-9][0-9]{0,15})/([a-f0-9]{64})",
+            self.path,
+        ):
+            scope, target, cursor, pin = match.groups()
+            if (scope, target) not in {("home", "room"), ("brunch", "set")}:
+                return self.reply(404, '{"error":"NoRoute"}')
+            return self.rpc(
+                {
+                    "op": "compare",
+                    "scope": scope,
+                    "target": target,
+                    "cursor": int(cursor),
+                    "pin": pin,
+                }
+            )
         if match := re.fullmatch(r"/v1/receipts/([a-f0-9-]{36})", url.path):
             return self.rpc(
                 {"op": "receipt", "scope": q.get("scope", [""])[0], "id": match[1]}

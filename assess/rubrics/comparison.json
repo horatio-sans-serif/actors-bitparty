@@ -1,0 +1,54 @@
+{
+  "dimension": "comparison",
+  "title": "Can the operator reopen a specific edit without replaying live effects?",
+  "criteria": [
+    {
+      "id": "pinned_change",
+      "claim": "After restart and more than 100 newer trace rows, recover exactly the states on both sides of the selected commit with no database writes, even when a later command produced the same state.",
+      "metric": "proof.pinned_change",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+      "weight": 1
+    },
+    {
+      "id": "reject_change",
+      "claim": "Refuse another scope, actor, event, operation, revision or digest and damaged journal data. Return no historical state on an invalid request.",
+      "metric": "proof.reject_change",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+      "weight": 1
+    },
+    {
+      "id": "compareView",
+      "claim": "The normal Trace link in Chromium shows the copied Sea Glass at 15% and 50% guitar with unchanged vocals, stays pinned through later edits and restart and emits no command.",
+      "metric": "proof.compareView",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+      "weight": 1
+    },
+    {
+      "id": "compareGuard",
+      "claim": "On a small screen, keyboard and list work for the thermostat. Stale, cross-scope and malformed links show no state and have no editing controls.",
+      "metric": "proof.compareGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+      "weight": 1
+    }
+  ]
+}

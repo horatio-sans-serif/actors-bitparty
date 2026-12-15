@@ -789,6 +789,95 @@ fn history() -> Result<()> {
 }
 
 #[test]
+fn pinned_change() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let c = edit();
+    let before = h.projection("brunch", "set")?;
+    let receipt = send(&mut h, &c)?;
+    let after = h.projection("brunch", "set")?;
+    let row = h.view("brunch", "set", 0)?["trace"][4].clone();
+    assert_eq!(row["step"], "committed");
+    assert_eq!(row["operation_id"], receipt["operation_id"]);
+    assert_eq!(row["revision"], 1);
+    for i in 1..=24 {
+        let mut next = edit();
+        next.expected_revision = i;
+        assert_eq!(send(&mut h, &next)?["digest"], receipt["digest"]);
+    }
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let live = h.view("brunch", "set", 0)?;
+    assert_eq!(live["revision"], 25);
+    assert!(live["trace"][0]["cursor"].as_i64() > row["cursor"].as_i64());
+    let writes = h.db.total_changes();
+    let pair = h.compare(
+        "brunch",
+        "set",
+        row["cursor"].as_i64().unwrap(),
+        row["pin"].as_str().unwrap(),
+    )?;
+    assert_eq!(pair["before"], before);
+    assert_eq!(pair["after"], after);
+    assert_eq!(pair["event"], row);
+    assert_eq!(pair["effects"], 0);
+    assert_eq!(h.view("brunch", "set", 0)?, live);
+    assert_eq!(writes, h.db.total_changes());
+    println!("Exact revision 0 to 1 after restart, 120 newer rows, zero writes.");
+    Ok(())
+}
+#[test]
+fn reject_change() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let cmd = edit();
+    send(&mut h, &cmd)?;
+    let mut next = edit();
+    next.expected_revision = 1;
+    send(&mut h, &next)?;
+    let view = h.view("brunch", "set", 0)?;
+    let row = &view["trace"][9];
+    let cursor = row["cursor"].as_i64().unwrap();
+    let pin = row["pin"].as_str().unwrap();
+    assert!(view["trace"][8].get("pin").is_none());
+    for (scope, target, index, token) in [
+        ("home", "room", cursor, pin),
+        ("brunch", "logic", cursor, pin),
+        ("brunch", "set", cursor - 5, pin),
+        ("brunch", "set", cursor - 1, pin),
+        ("brunch", "set", cursor + 1, pin),
+        ("brunch", "set", cursor, "invalid"),
+    ] {
+        let writes = h.db.total_changes();
+        assert_eq!(
+            h.compare(scope, target, index, token)?,
+            json!({"error":"HistoryMismatch"})
+        );
+        assert_eq!(writes, h.db.total_changes());
+    }
+    for sql in [
+        "UPDATE trace SET op='substitute' WHERE cursor=10",
+        "UPDATE trace SET rev=9 WHERE cursor=10",
+        "UPDATE trace SET action='Other' WHERE cursor=10",
+        "UPDATE events SET digest='wrong' WHERE cursor=10",
+        "UPDATE events SET digest='wrong' WHERE cursor=5",
+        "UPDATE work SET state_hash='wrong' WHERE result_rev=2",
+        "UPDATE work SET input='{}' WHERE result_rev=1",
+        "DELETE FROM events WHERE cursor=10",
+    ] {
+        h.db.execute_batch("SAVEPOINT damage")?;
+        assert_eq!(h.db.execute(sql, [])?, 1);
+        let writes = h.db.total_changes();
+        let result = h.compare("brunch", "set", cursor, pin);
+        assert!(result.is_err() || result? == json!({"error":"HistoryMismatch"}));
+        assert_eq!(writes, h.db.total_changes());
+        h.db.execute_batch("ROLLBACK TO damage; RELEASE damage")?;
+    }
+    assert_eq!(h.compare("brunch", "set", cursor, pin)?["event"], *row);
+    println!("Six invalid references and eight journal changes produced no state or writes.");
+    Ok(())
+}
+#[test]
 fn scenes() -> Result<()> {
     let tmp = Scratch::new();
     let mut h = fixtures(&tmp.0)?;

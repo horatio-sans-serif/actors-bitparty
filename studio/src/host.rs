@@ -450,11 +450,7 @@ impl Host {
             "epoch":r.get::<_,i64>(2)?,"graph":r.get::<_,i64>(3)?,"kind":r.get::<_,String>(4)?,"paused":r.get::<_,bool>(5)?,
             "breakpoint":r.get::<_,Option<String>>(6)?,"clock":r.get::<_,i64>(7)?,"seed":r.get::<_,i64>(8)?})))?;
         v["state"] = serde_json::from_str(v["state"].as_str().unwrap())?;
-        let mut q=self.db.prepare("SELECT cursor,op,action,step,rev,clock,result FROM trace WHERE scope=? AND target=? AND cursor>? ORDER BY cursor DESC LIMIT 100")?;
-        let mut rows=q.query_map(params![scope,target,after],|r|Ok(json!({
-            "cursor":r.get::<_,i64>(0)?,"operation_id":r.get::<_,String>(1)?,"action":r.get::<_,String>(2)?,
-            "step":r.get::<_,String>(3)?,"revision":r.get::<_,i64>(4)?,"clock":r.get::<_,i64>(5)?,"error":r.get::<_,Option<String>>(6)?
-        })))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        let mut rows = self.trace_rows(scope, target, after, i64::MAX)?;
         v["cursor"] = rows
             .first()
             .map(|r| r["cursor"].clone())
@@ -493,7 +489,78 @@ impl Host {
         )?);
         Ok(v)
     }
+    // Issue a history link only where the commit, receipt and event agree.
+    // The pin detects a different local journal. It grants no authority.
+    fn trace_rows(&self, scope: &str, target: &str, after: i64, until: i64) -> Result<Vec<Value>> {
+        let mut q=self.db.prepare(
+            "SELECT t.cursor,t.op,t.action,t.step,t.rev,t.clock,t.result,
+                    w.digest,e.digest,p.digest,CASE WHEN e.rev=1 THEN a.initial END
+             FROM trace t
+             JOIN actors a ON (a.scope,a.id)=(t.scope,t.target)
+             LEFT JOIN events e ON e.cursor=t.cursor AND t.step='committed' AND t.result IS NULL
+                 AND (e.scope,e.target,e.rev,e.op)=(t.scope,t.target,t.rev,t.op)
+             LEFT JOIN work w ON (w.scope,w.target,w.op)=(e.scope,e.target,e.op)
+                 AND w.phase=4 AND w.outcome IS NULL AND w.result_rev=e.rev AND w.state_hash=e.digest
+             LEFT JOIN events p ON (p.scope,p.target,p.rev)=(e.scope,e.target,e.rev-1)
+             WHERE t.scope=? AND t.target=? AND t.cursor>? AND t.cursor<=?
+             ORDER BY t.cursor DESC LIMIT 100")?;
+        let mut out = Vec::new();
+        let mut rows = q.query(params![scope, target, after, until])?;
+        while let Some(r) = rows.next()? {
+            let mut row = json!({
+                "cursor":r.get::<_,i64>(0)?,"operation_id":r.get::<_,String>(1)?,"action":r.get::<_,String>(2)?,
+                "step":r.get::<_,String>(3)?,"revision":r.get::<_,i64>(4)?,"clock":r.get::<_,i64>(5)?,"error":r.get::<_,Option<String>>(6)?
+            });
+            if let Some(input) = r.get::<_, Option<String>>(7)? {
+                let prev = r.get::<_, Option<String>>(9)?.or(r
+                    .get::<_, Option<String>>(10)?
+                    .map(|s| format!("{:x}", Sha256::digest(s.as_bytes()))));
+                if let Some(previous) = prev {
+                    row["input_hash"] = json!(input);
+                    row["before_hash"] = json!(previous);
+                    row["after_hash"] = json!(r.get::<_, String>(8)?);
+                    row["pin"] = json!(hash(&json!([scope, target, row])));
+                }
+            }
+            out.push(row);
+        }
+        Ok(out)
+    }
+    pub fn compare(&mut self, scope: &str, target: &str, cursor: i64, pin: &str) -> Result<Value> {
+        let unavailable = json!({"error":"HistoryMismatch"});
+        if cursor <= 0 || pin.len() != 64 {
+            return Ok(unavailable);
+        }
+        let Some(event) = self.trace_rows(scope, target, cursor - 1, cursor)?.pop() else {
+            return Ok(unavailable);
+        };
+        if event["pin"] != pin {
+            return Ok(unavailable);
+        }
+        let mut before = Value::Null;
+        let mut restored =
+            self.reconstruct(scope, target, cursor, Some((&event["action"], &mut before)))?;
+        if restored["revision"] != event["revision"]
+            || restored["digest"] != event["after_hash"]
+            || hash(&before) != event["before_hash"]
+        {
+            return Ok(unavailable);
+        }
+        Ok(
+            json!({"scope":scope,"target":target,"event":event,"before":before,
+                  "after":restored["state"].take(),"effects":restored["effects"]}),
+        )
+    }
     pub fn replay(&mut self, scope: &str, target: &str, until: i64) -> Result<Value> {
+        self.reconstruct(scope, target, until, None)
+    }
+    fn reconstruct(
+        &mut self,
+        scope: &str,
+        target: &str,
+        until: i64,
+        mut capture: Option<(&Value, &mut Value)>,
+    ) -> Result<Value> {
         let raw: String = self.db.query_row(
             "SELECT initial FROM actors WHERE scope=? AND id=?",
             [scope, target],
@@ -502,7 +569,7 @@ impl Host {
         let mut state: Value = serde_json::from_str(&raw)?;
         let mut rev = 0;
         let mut stmt = self.db.prepare(
-            "SELECT CAST(w.input AS BLOB), e.digest, e.rev, w.bytes, w.digest, e.op, w.target
+            "SELECT CAST(w.input AS BLOB), e.digest, e.rev, w.bytes, w.digest, e.op, w.target, e.cursor
              FROM events e LEFT JOIN work w ON e.op=w.op AND e.scope=w.scope
              WHERE e.scope=? AND e.target=? AND e.cursor<=? ORDER BY e.cursor",
         )?;
@@ -520,6 +587,14 @@ impl Host {
                 &r.get::<_, String>(5)?,
             )
             .ok_or("replay input mismatch")?;
+            if r.get::<_, i64>(7)? == until
+                && let Some((action, out)) = capture.take()
+            {
+                if action != &c.action {
+                    return Err("replay action mismatch".into());
+                }
+                *out = state.clone();
+            }
             let turn = Turn {
                 phase: 3,
                 state,

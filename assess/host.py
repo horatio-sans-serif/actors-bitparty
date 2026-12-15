@@ -195,6 +195,8 @@ def main():
         "poison",
         "fault",
         "history",
+        "pinned_change",
+        "reject_change",
         "atomic",
         "authority",
         "load",

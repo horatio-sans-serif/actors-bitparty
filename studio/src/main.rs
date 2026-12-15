@@ -86,6 +86,12 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             Ok(v)
         }
         Some("receipt") => h.get_receipt(scope, request["id"].as_str().unwrap_or("")),
+        Some("compare") => h.compare(
+            scope,
+            target,
+            request["cursor"].as_i64().unwrap_or(0),
+            request["pin"].as_str().unwrap_or(""),
+        ),
         Some("replay") => h.replay(
             scope,
             target,

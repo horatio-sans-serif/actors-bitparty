@@ -97,6 +97,22 @@ def run(browser, store, out, report):
         report["observations"][name] = facts
         print(name, facts, flush=True)
 
+    def compare_song(tab):
+        expect(tab.locator("#mode")).to_have_text("Read only")
+        expect(tab.locator("#inspect h2")).to_have_text("Sea Glass")
+        expect(tab.locator("#slot")).to_have_text(copy)
+        values = tab.locator("tr").evaluate_all(
+            "rows=>rows.map(row=>Array.from(row.cells,cell=>cell.textContent))"
+        )
+        assert values[:4] == [
+            ["Revision", "r2", "r3"],
+            ["Position", "2", "2"],
+            ["Guitar reverb", "15%", "50%"],
+            ["Vocal reverb", "8%", "8%"],
+        ], values
+        assert not tab.locator("input,dialog,#retry").count()
+        return values
+
     try:
         with service(store) as url:
             port = int(url.rsplit(":", 1)[1])
@@ -139,6 +155,7 @@ def run(browser, store, out, report):
                 "target.inbox",
             ]
             assert state("home", "room")["paused"] is False
+            expect(page.locator(".history-link")).to_have_count(0)
             shot("02-breakpoint")
             click("Step")
             text("#inspect", "committed")
@@ -152,6 +169,15 @@ def run(browser, store, out, report):
             text("#replay", "External effects")
             text("#replay", "50%")
             shot("03-replay")
+            with context.expect_page() as opened:
+                page.locator(".history-link").click()
+            saved = opened.value
+            edit_link = saved.url
+            assert "/history.html#brunch/set/" in edit_link
+            song_fields = compare_song(saved)
+            saved.screenshot(path=out / "24-edited-copy.png", full_page=True)
+            saved.close()
+            assert state() == v
             click("Resume")
             text("#mode", "Local sandbox")
             click("Tests")
@@ -245,6 +271,35 @@ def run(browser, store, out, report):
             )
             assert v["active"]["manifest"] == signed["manifest"]
             assert v["active"]["revision"] == pinned["revision"]
+            live = state()
+            historical = browser.new_page()
+            requests = []
+            historical.on("pageerror", lambda e: stack.append(str(e)))
+            historical.on("request", lambda req: requests.append((req.method, req.url)))
+            historical.goto(edit_link)
+            assert compare_song(historical) == song_fields
+            historical.locator('[data-node="before"]').click()
+            expect(historical.locator("table")).not_to_contain_text("50%")
+            historical.locator('[data-node="after"]').click()
+            expect(historical.locator("table")).not_to_contain_text("15%")
+            historical.keyboard.press("j")
+            assert compare_song(historical) == song_fields
+            historical.close()
+            assert live == state() and live["revision"] > 3
+            assert all(
+                method == "GET" and path.startswith(url + "/")
+                for method, path in requests
+            )
+            assert sum("/history/" in path for _, path in requests) == 1
+            passed(
+                "compareView",
+                {
+                    "fields": song_fields,
+                    "live": live["revision"],
+                    "requests": len(requests),
+                    "writes": 0,
+                },
+            )
             shot("08-mixer")
             click("Guitar")
             text("#surface", "morning")
@@ -394,6 +449,65 @@ def run(browser, store, out, report):
                     "persisted_opt_out": True,
                     "unknown_grant_rejected": True,
                 },
+            )
+            click("Trace")
+            link = page.locator(".history-link")
+            # The most recent target edit was rejected. Only a committed change
+            # from the earlier commands list can have a before/after link.
+            text("#inspect", "VersionConflict")
+            expect(link).to_have_count(0)
+            click("SetTarget / committed / r3")
+            expect(link).to_be_visible()
+            thermostat = link.evaluate("a=>a.href")
+            assert "/history.html#home/room/" in thermostat
+            live = state("home", "room")
+            small = browser.new_page(
+                viewport={"width": 375, "height": 812}, reduced_motion="reduce"
+            )
+            small.on("pageerror", lambda e: stack.append(str(e)))
+            small.goto(thermostat)
+            expect(small.locator("table")).to_contain_text("24 °C")
+            expect(small.locator("table")).to_contain_text("25 °C")
+            small.get_by_role("button", name="List", exact=True).click()
+            small.keyboard.press("j")
+            expect(small.locator("table")).not_to_contain_text("25 °C")
+            small.keyboard.press("k")
+            expect(small.locator("table")).to_contain_text("25 °C")
+            assert small.evaluate("document.documentElement.scrollWidth<=375")
+            small.screenshot(path=out / "25-room-comparison.png", full_page=True)
+
+            def unavailable():
+                expect(small.locator("#inspect h2")).to_have_text("Change unavailable")
+                expect(small.locator("#workspace")).to_be_hidden()
+                assert not small.locator(
+                    "button,dialog,table,input,[data-node]"
+                ).count()
+
+            for bad_link in (
+                thermostat.replace("home/room", "brunch/set"),
+                thermostat[:-1] + ("1" if thermostat.endswith("0") else "0"),
+                thermostat + "/extra",
+            ):
+                small.goto("about:blank")
+                small.goto(bad_link)
+                unavailable()
+
+            def substitute(route):
+                original = route.fetch()
+                data = original.json()
+                data["after"]["target"] = 26
+                route.fulfill(response=original, json=data)
+
+            small.route("**/history/**", substitute)
+            small.goto("about:blank")
+            small.goto(thermostat)
+            unavailable()
+            small.screenshot(path=out / "26-mismatched-comparison.png", full_page=True)
+            small.close()
+            assert live == state("home", "room")
+            passed(
+                "compareGuard",
+                {"before": 24, "after": 25, "invalid": 4, "width": 375, "writes": 0},
             )
             page.select_option("#scope", "brunch")
             text("#inspect", "Sea Glass")
@@ -947,6 +1061,8 @@ def main():
                 "lostReply",
                 "missingReply",
                 "heldReply",
+                "compareView",
+                "compareGuard",
             )
         ]
         report.update(

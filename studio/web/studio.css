@@ -607,3 +607,28 @@ label[hidden] {
   display: block;
   margin-top: 4px;
 }
+.history-link {
+  color: var(--pine);
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.historical nav {justify-content:space-between; font-size:14px;}
+.historical #mode {color:var(--amber);font-weight:600;}
+.historical table {border-collapse: collapse; text-align:right; font-variant-numeric:tabular-nums;}
+.historical th,.historical td {padding:10px 0; border-bottom:1px solid var(--rule);}
+.historical th:first-child {text-align:left;font-weight:500;}
+.historical .changed td:last-child {color:var(--pine);font-weight:700;background:var(--wash);padding-right:6px;}
+.historical summary {font-weight:580;cursor:pointer;color:var(--pine);}
+.historical pre {font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;}
+.historical #track {white-space:normal;}
+.historical #surface.list button.selected {background:var(--wash);}
+.historical.unavailable #workspace {display:none;}
+.historical.unavailable main {display:block; padding:24px;}
+.historical.unavailable aside {max-width:520px;border:1px solid var(--rule);}
+@media (max-width:780px){
+ .historical #surface {height:34dvh;min-height:252px;}
+ .historical #surface.list {height:auto;min-height:0;}
+ .historical #track {min-height:42px;padding:6px 14px;flex-wrap:wrap;gap:2px 8px;}
+ .historical #track code {font-size:11px;}
+ .historical footer {position:static;}
+}

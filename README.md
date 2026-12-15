@@ -74,6 +74,12 @@ Run `./studio/start.sh` in this checkout. It looks up `goatwand-studio` with Por
 
 The browser is a local controller. Both systems use the same Bitparty host and SQLite journal. The show uses a local development signature. A public loopback session is not a provisioned stage identity. Use synthetic fixtures only. No audio plays. No service or external network binding is installed. See [the audit and current limits](docs/R0.md).
 
+### Compare a saved change
+
+1. In **Trace**, pick a committed change for Brunch or the thermostat. Use **Compare before and after**. Paused, unfinished and rejected commands have no comparison link.
+2. Bookmark the new tab on this Mac. The selected node shows the selected operation. Pick Before or After to see a single revision. Select the operation again to compare both. On a song change, match the occurrence ID as well as the title. Expand a recorded field to see the saved values.
+3. Use **Open current trace** to return to the editable workspace. The historical tab only reads the original local journal. It needs Studio running. A missing record, mismatched state or unavailable worker leaves the view empty. Keep the original store intact.
+
 ### Recover a save after a lost connection
 
 1. Reopen the same workspace and actor in the original browser. Choose **Reconcile**. Studio looks for the original command and verifies its identity, scope and contents. If Studio already applied it, a failed refresh only requires reloading the view.

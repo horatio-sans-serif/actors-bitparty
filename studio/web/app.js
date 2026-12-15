@@ -1185,6 +1185,14 @@ function tracePanel() {
     return;
   }
   inspector.append(el('h3', current.action), el('code', id));
+  const committed = rows.find((e) => e.step === 'committed' && e.pin);
+  if (committed) {
+    const link = el('a', 'Compare before and after', 'history-link');
+    link.href = '/history.html#' + [scope, target, committed.cursor, committed.pin].join('/');
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    inspector.append(link);
+  }
   for (const e of rows) {
     inspector.append(stat(e.step, e.error || 'r' + e.revision + ' / tick ' + e.clock));
   }
