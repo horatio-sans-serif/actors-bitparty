@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T02:35:33.540Z",
-  "commit": "91883fd",
+  "at": "2026-12-15T02:40:57.661Z",
+  "commit": "b0cd8fa",
   "values": {
     "proof": {
       "all": 41,
@@ -38,6 +38,10 @@
       "handoff": 1,
       "media": 1,
       "mix": 1,
+      "streamOrder": 1,
+      "streamGuard": 1,
+      "streamLoss": 1,
+      "streamReturn": 1,
       "reverb": 1,
       "archive": 1,
       "program": 1,
