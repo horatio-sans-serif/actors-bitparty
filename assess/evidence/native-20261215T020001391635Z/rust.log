@@ -1,0 +1,64 @@
+warning: struct `RegisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: `bitparty` (lib) generated 8 warnings
+warning: variant `Emergency` is never constructed
+  --> src/host.rs:29:5
+   |
+28 | pub enum Lane {
+   |          ---- variant in this enum
+29 |     Emergency = 0,
+   |     ^^^^^^^^^
+   |
+   = note: `Lane` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `goatwand-studio` (bin "goatwand-studio") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 0.03s
