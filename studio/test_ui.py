@@ -104,6 +104,9 @@ def run(browser, store, out, report):
             page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
             page.wait_for_function("navigator.serviceWorker.controller !== null")
             assert state()["revision"] == 0
+            publisher = page.request.get(url + "/v1/key", headers={"X-Studio": "1"})
+            assert publisher.status == 200 and len(publisher.json()) == 32
+            (out / "publisher.json").write_text(json.dumps(publisher.json()))
             shot("01-start")
             click("Duplicate")
             text("#diff", "Live changes")
@@ -195,6 +198,7 @@ def run(browser, store, out, report):
                 click("Export show")
             download.value.save_as(out / "show.json")
             signed = json.loads((out / "show.json").read_text())
+            assert signed["publicKey"] == publisher.json()
             pinned = json.loads(signed["body"])
             assert [r["guitar"] for r in pinned["rows"]] == [15, 50, 15]
             assert [r["bpm"] for r in pinned["rows"]] == [104, 92, 96]

@@ -1,12 +1,20 @@
 # Brunch rehearsal on this Mac
 
-[Open Brunch](../target/Brunch.app) for a silent local rehearsal. If the build folder is missing, use the verification command below. The Mac app opens the same signed show, signed cue list and test public key packaged for iPad. It is independent of the browser editor and does not contain later browser edits.
+[Open Brunch](../target/Brunch.app) for a silent local rehearsal. If the build folder is missing, use the verification command below. The Mac app starts with the same signed show, signed cue list and test public key packaged for iPad.
 
 1. Select a view, then choose **Start soundcheck** and **Arm rehearsal**.
 2. Press **J** to preview and **Return** to advance. Repeat once for the 92 BPM Sea Glass copy. The original follows at 96 BPM.
 3. Select **Mixer**. Change a slider and choose **Apply levels** or **Undo changes**. The readings are based on a generated test signal. Nothing is played.
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
+
+## Practice a published Studio edit
+
+1. In [Studio](http://127.0.0.1:31908/) open **Structure**, choose **Publish show** and confirm with **Apply**. Open **Rehearsal** and choose **Export show**.
+2. In the Mac app, choose **Open Studio export** on the prepared screen. If a rehearsal is active, end it and choose **Prepare again** first. Select the downloaded Brunch JSON file.
+3. Compare the revision, order, tempos and reverb levels. Choose **Load for practice** or **Cancel**. Select the next slot and press **Return** to switch. The local practice controls never send a controller command. Later edits require a fresh export and explicit review.
+
+This development path uses synthetic songs only. It does not authorize personal files or stage equipment. The app accepts a signed show from its paired editor. It ignores the file's claimed identity until the signature checks against the separately pinned publisher. The embedded rehearsal uses a separate key. A publisher change requires a new verified pairing.
 
 ## Build and verify
 
@@ -19,9 +27,11 @@ python3.12 -B native/verify.py
 assess run --no-judge
 ```
 
+The Mac build uses the latest matching export from the recorded Chromium test. If the editor changed, run `~/projects/Local-Codex/.venv/bin/python -B studio/test_ui.py` first with the Rust toolchain on PATH. To include **Open Studio export** in a new local build, start the known local editor with `./studio/start.sh` and run `python3.12 -B native/pin_studio.py` before verification. This reads only the public key through the Portboard loopback address. The first connection assumes the local operator started that editor. The pin command refuses to replace an existing key. The current build already includes the local pin.
+
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in five images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in seven images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 ## Layer 1. What the player loads
 

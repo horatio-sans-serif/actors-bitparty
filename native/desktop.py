@@ -10,7 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 
 
-def review(run, work, app, dest):
+def review(run, work, app, dest, browser):
     product = work / "Brunch.app"
     mac = product / "Contents/MacOS"
     assets = product / "Contents/Resources"
@@ -30,6 +30,13 @@ def review(run, work, app, dest):
         shutil.copy(app / name, assets)
         if (assets / name).read_bytes() != (dest / name).read_bytes():
             raise ValueError("Different show in desktop and iPad bundle")
+    paired = ROOT / "target/studio-local/publisher.json"
+    if paired.exists():
+        shutil.copy(paired, assets)
+    export = dest / "browser"
+    export.mkdir()
+    for name in ["publisher.json", "show.json"]:
+        shutil.copy(browser / name, export)
     binary = mac / "Brunch"
     run(
         "xcrun",
@@ -67,6 +74,8 @@ def review(run, work, app, dest):
         ["03-vocal", "Vocal", "Following controller", "92"],
         ["04-mixer", "Mixer", "Following controller", "92"],
         ["05-rejoin", "Guitar", "Local only", "104"],
+        ["06-export", "Guitar", "Prepared", "0"],
+        ["07-practice", "Mixer", "Studio • local practice", "92"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -107,6 +116,24 @@ def review(run, work, app, dest):
             "Rejoin",
         ],
     }
+    if paired.exists():
+        expected["01-start"].append("Open Studio export")
+    expected["06-export"] = [
+        "Review Studio export",
+        "Load for practice",
+        "Cancel",
+        "50%",
+        "15%",
+    ]
+    expected["07-practice"] = [
+        "local practice",
+        "96 BPM",
+        "Sea Glass",
+        "92 BPM",
+        "Reverb 50%",
+        "Reverb 8%",
+        "Advance",
+    ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
@@ -127,6 +154,8 @@ def review(run, work, app, dest):
         "path": str(product.relative_to(ROOT)),
         "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "resourcesMatch": True,
+        "publisherPinned": paired.exists(),
+        "exportEvidence": str(browser.relative_to(ROOT)),
         "screens": states,
         "checkedText": expected,
     }

@@ -67,6 +67,7 @@ private struct Grant: Decodable {
 }
 
 enum Playback: String {
+  case practice = "Studio • local practice"
   case prepared = "Prepared"
   case soundcheck = "Soundcheck"
   case armed = "Armed"
@@ -104,6 +105,20 @@ struct Player {
     guard mode == .soundcheck, try read(first).sequence == 1 else { throw Fault.sequence }
     mode = .armed
   }
+  // The signed set is content only. Practicing it never advances the committed stage sequence.
+  mutating func loadPractice(_ review: StudioReview) throws {
+    guard mode == .prepared, manifest == review.basedOn else { throw Fault.stale }
+    self = review.source
+    mode = .practice
+    active = show.rows[0]
+  }
+
+  mutating func choose(slot: String, inManifest: String) throws {
+    guard mode == .practice, inManifest == manifest else { throw Fault.stale }
+    guard let row = show.rows.first(where: { $0.id == slot }) else { throw Fault.slot }
+    active = row
+  }
+
   mutating func end() {
     mode = .ended
     pending = nil
@@ -179,5 +194,47 @@ struct Player {
     let key = try Curve25519.Signing.PublicKey(rawRepresentation: Data(g.key))
     controller = key.rawRepresentation
     epoch = g.epoch
+  }
+}
+
+struct StudioReview {
+  let source: Player
+  let basedOn: String
+  static let limit = 2 * 1024 * 1024
+  init(_ bytes: Data, publisher: Data, current: Player) throws {
+    guard current.mode == .prepared, bytes.count <= Self.limit else { throw Fault.budget }
+    let doc = try JSONDecoder().decode(SignedDocument.self, from: bytes)
+    let candidate = try Player(bundle: doc, trust: publisher)
+    guard candidate.show.set == "Brunch", candidate.show.revision > 0,
+      candidate.show.rows.count <= 128,
+      candidate.show.rows.allSatisfy({ row in
+        let ids = Set(row.chart.words.map(\.id))
+        return !row.id.isEmpty && row.chart.words.count <= 256 && ids.count == row.chart.words.count
+          && Set(row.chart.chords.keys).isSubset(of: ids)
+      })
+    else { throw Fault.manifest }
+    source = candidate
+    basedOn = current.manifest
+  }
+
+  static func select(_ url: URL, current: Player) throws -> StudioReview {
+    guard let trusted = Bundle.main.url(forResource: "publisher", withExtension: "json") else {
+      throw Fault.identity
+    }
+    let key = try JSONDecoder().decode([UInt8].self, from: Data(contentsOf: trusted))
+    return try readFile(url, publisher: Data(key), current: current)
+  }
+
+  static func readFile(_ url: URL, publisher: Data, current: Player) throws -> StudioReview {
+    guard url.isFileURL else { throw Fault.payload }
+    let granted = url.startAccessingSecurityScopedResource()
+    defer { if granted { url.stopAccessingSecurityScopedResource() } }
+    guard try url.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true else {
+      throw Fault.payload
+    }
+    let file = try FileHandle(forReadingFrom: url)
+    defer { try? file.close() }
+    guard let bytes = try file.read(upToCount: limit + 1) else { throw Fault.payload }
+    return try StudioReview(bytes, publisher: publisher, current: current)
   }
 }

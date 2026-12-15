@@ -15,7 +15,7 @@ from desktop import review
 from fixture import ROOT, capture
 
 sys.path.insert(0, str(ROOT / "assess"))
-from host import fingerprint, native_source, source
+from host import fingerprint, native_source, source, ui_source
 
 HERE = ROOT / "native"
 APP = "BrunchRehearsal"
@@ -133,6 +133,7 @@ def main():
         "commit": run("git", "rev-parse", "HEAD"),
         "fingerprint": source(),
         "native": native_source(),
+        "ui": ui_source(),
         "started": stamp.isoformat(),
         "host": platform.platform(),
         "hardware": run("sysctl", "-n", "hw.model"),
@@ -179,10 +180,30 @@ def main():
         if source() != report["fingerprint"] or native_source() != report["native"]:
             raise RuntimeError("Sources changed during verification")
         report["results"].update({case["case"]: 1 for case in cases})
-        report["desktop"] = review(run, work, app, dest)
+        browser = next(
+            p.parent
+            for p in sorted(
+                (ROOT / "assess/evidence").glob("ui-*/report.json"), reverse=True
+            )
+            if (p.parent / "publisher.json").is_file()
+        )
+        observed = json.loads((browser / "report.json").read_text())
+        if (
+            not observed["completed"]
+            or observed["fingerprint"] != source()
+            or observed["ui"] != ui_source()
+            or observed["digest"]
+            != fingerprint([ROOT / name for name in observed["artifacts"]])
+        ):
+            raise RuntimeError(
+                "Refresh the verified browser export with studio/test_ui.py"
+            )
+        report["desktop"] = review(run, work, app, dest, browser)
         if source() != report["fingerprint"] or native_source() != report["native"]:
             raise RuntimeError("Sources changed during desktop review")
-        report["results"].update(package=1, roles=1, manual=1)
+        report["results"].update(
+            package=1, roles=1, manual=1, browserImport=1, badImport=1, practice=1
+        )
         report["completed"] = True
         print(raw)
     finally:

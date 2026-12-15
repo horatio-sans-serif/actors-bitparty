@@ -70,7 +70,11 @@ for report in sorted((base / "evidence").glob("ui-*/report.json"), reverse=True)
         break
 for report in sorted((base / "evidence").glob("native-*/report.json"), reverse=True):
     result = json.loads(report.read_text())
-    if result["fingerprint"] == source() and result["native"] == native_source():
+    if (
+        result["fingerprint"] == source()
+        and result["native"] == native_source()
+        and result.get("ui") == ui_source()
+    ):
         if (
             result["completed"]
             and fingerprint([ROOT / f for f in result["artifacts"]]) == result["digest"]

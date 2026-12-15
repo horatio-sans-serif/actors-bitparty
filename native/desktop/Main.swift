@@ -32,9 +32,11 @@ import Vision
     window.backgroundColor = .white
     window.isReleasedWhenClosed = false
     defer { window.close() }
-    func capture(_ name: String, _ role: Role, preview: Cue? = nil) throws {
+    func capture(_ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil)
+      throws
+    {
       let screen = try LocalRehearsal(
-        snapshot: player, signed: records, role: role, preview: preview)
+        snapshot: player, signed: records, role: role, preview: preview, proposal: proposal)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -74,5 +76,56 @@ import Vision
     try player.local(slot: player.show.rows[0].id)
     try player.review(snapshot: records[5])
     try capture("05-rejoin", .guitar)
+    // Use an isolated Chromium export with a publisher key retrieved before any edits.
+    // This test authority is never copied into the Mac bundle.
+    let input = dir.deletingLastPathComponent().appendingPathComponent("browser")
+    let key = try JSONDecoder().decode(
+      [UInt8].self, from: Data(contentsOf: input.appendingPathComponent("publisher.json")))
+    let file = input.appendingPathComponent("show.json")
+    let bytes = try Data(contentsOf: file)
+    var (base, _) = try LocalRehearsal.loadResources()
+    func denied<T>(_ test: () throws -> T) throws {
+      do { _ = try test() } catch { return }
+      throw Fault.identity
+    }
+    let review = try StudioReview.readFile(file, publisher: Data(key), current: base)
+    try denied {
+      try StudioReview.readFile(file, publisher: Data(repeating: 1, count: 32), current: base)
+    }
+    try denied { try player.loadPractice(review) }
+    try denied { try StudioReview.select(file, current: base) }
+    var altered = try JSONDecoder().decode(SignedDocument.self, from: bytes)
+    altered = SignedDocument(
+      body: altered.body.replacingOccurrences(of: "Glass", with: "Stone"),
+      manifest: altered.manifest,
+      signature: altered.signature, publicKey: altered.publicKey)
+    try denied {
+      try StudioReview(JSONEncoder().encode(altered), publisher: Data(key), current: base)
+    }
+    try denied {
+      try StudioReview(
+        Data(repeating: 0, count: StudioReview.limit + 1), publisher: Data(key), current: base)
+    }
+    guard base.active == nil, base.mode == .prepared, review.source.show.revision == 7 else {
+      throw Fault.manifest
+    }
+    player = base
+    try capture("06-export", .guitar, proposal: review)
+    try base.soundcheck()
+    try base.arm(first: records[0])
+    try denied { try base.loadPractice(review) }
+    try player.loadPractice(review)
+    let rows = player.show.rows
+    guard rows.map(\.bpm) == [104, 92, 96], rows.map(\.guitar) == [15, 50, 15],
+      rows.map(\.vocal) == [8, 8, 8]
+    else { throw Fault.manifest }
+    try denied { try player.choose(slot: rows[1].id, inManifest: base.manifest) }
+    try denied { try player.accept(records[0]) }
+    guard player.last == nil, player.active?.id == rows[0].id else { throw Fault.stale }
+    try player.choose(slot: rows[1].id, inManifest: review.source.manifest)
+    guard player.mode == .practice, player.last == nil, player.active?.id == rows[1].id else {
+      throw Fault.slot
+    }
+    try capture("07-practice", .mixer)
   }
 }
