@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:09:06.656Z",
-  "commit": "ac59094+dirty",
+  "at": "2026-12-15T01:19:59.863Z",
+  "commit": "7e73257+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -18,7 +18,13 @@
       "pinned": 1,
       "anchors": 1,
       "shared": 1,
-      "proposal": 1
+      "proposal": 1,
+      "ipad": 1,
+      "cues": 1,
+      "media": 1,
+      "mix": 1,
+      "reverb": 1,
+      "archive": 1
     }
   },
   "errors": {}

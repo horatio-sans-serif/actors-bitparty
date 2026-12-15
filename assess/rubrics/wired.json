@@ -1,0 +1,54 @@
+{
+  "dimension": "wired",
+  "title": "Local wired fixture",
+  "criteria": [
+    {
+      "id": "B2",
+      "claim": "100 physical two-player stage transitions meet cue timing and skew limits",
+      "metric": "proof.B2",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "B3",
+      "claim": "Physical loopback meets 15 ms p95, two-hour soak, AUv3 and cover-band load limits",
+      "metric": "proof.B3",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "B4",
+      "claim": "Physical fault isolation and manual hardware cutover rehearsed",
+      "metric": "proof.B4",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "B5",
+      "claim": "Real recorder and 20-minute uploader outage recover without missing committed audio",
+      "metric": "proof.B5",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

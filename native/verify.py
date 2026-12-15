@@ -1,0 +1,184 @@
+"""Build the physical-target app unsigned. Run only synthetic tests on macOS."""
+
+import datetime as dt
+import hashlib
+import json
+import os
+import platform
+import plistlib
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from fixture import ROOT, capture
+
+sys.path.insert(0, str(ROOT / "assess"))
+from host import fingerprint, native_source, source
+
+HERE = ROOT / "native"
+APP = "BrunchRehearsal"
+XCODE = "/Volumes/VAULT/Developer/Xcode/Xcode.app/Contents/Developer"
+RUST = Path.home() / ".rustup/toolchains/stable-aarch64-apple-darwin/bin"
+env = {
+    **os.environ,
+    "CARGO_PROFILE_RELEASE_STRIP": "none",
+    "PATH": f"{RUST}:{os.environ['PATH']}",
+}
+if "DEVELOPER_DIR" not in env and Path(XCODE).is_dir():
+    env["DEVELOPER_DIR"] = XCODE
+
+
+def run(*cmd, cwd=ROOT, log=None):
+    p = subprocess.run(
+        cmd,
+        cwd=cwd,
+        env=env,
+        text=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        check=False,
+    )
+    if log:
+        log.write_text(p.stdout)
+    if p.returncode:
+        lines = [line for line in p.stdout.splitlines() if "error:" in line]
+        print(*lines[:8], sep="\n")
+        print(p.stdout[-800:])
+        p.check_returncode()
+    return p.stdout.strip()
+
+
+def build(work, dest):
+    run(
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--release",
+        "--manifest-path",
+        "studio/Cargo.toml",
+        log=dest / "rust.log",
+    )
+    capture(dest)
+    shutil.copytree(HERE / "Stage", work / "Stage")
+    shutil.copy(HERE / "project.yml", work)
+    files = ["show.json", "cues.json", "trusted.json"]
+    fixtures = work / "Fixtures"
+    fixtures.mkdir()
+    for name in files:
+        shutil.copy(dest / name, fixtures)
+    run("xcodegen", "generate", cwd=work)
+    cmd = [
+        "xcodebuild",
+        "-project",
+        f"{APP}.xcodeproj",
+        "-scheme",
+        APP,
+        "-configuration",
+        "Release",
+        "-destination",
+        "generic/platform=iOS",
+        "-derivedDataPath",
+        str(work.parent / "DerivedData"),
+        "CODE_SIGNING_ALLOWED=NO",
+        "CODE_SIGNING_REQUIRED=NO",
+        "build",
+    ]
+    log = run(*cmd, cwd=work, log=work / "build.log")
+    app = work.parent / "DerivedData/Build/Products/Release-iphoneos" / f"{APP}.app"
+    info = plistlib.loads((app / "Info.plist").read_bytes())
+    arch = run("xcrun", "lipo", "-archs", app / APP)
+    if (
+        info["UIDeviceFamily"] != [2]
+        or info["DTPlatformName"] != "iphoneos"
+        or arch != "arm64"
+        or "** BUILD SUCCEEDED **" not in log
+        or (app / "_CodeSignature").exists()
+        or any((app / f).read_bytes() != (dest / f).read_bytes() for f in files)
+    ):
+        raise RuntimeError(
+            "Wrong device, architecture, signing, resources or build state"
+        )
+    summary = {
+        "compiler": run("xcodebuild", "-version"),
+        "sdk": info["DTSDKName"],
+        "arch": arch,
+        "platform": info["DTPlatformName"],
+        "deviceFamily": info["UIDeviceFamily"],
+        "command": cmd,
+        "app": str(app.relative_to(ROOT)),
+        "unsigned": True,
+        "embedded": files,
+        "executableSha256": hashlib.sha256((app / APP).read_bytes()).hexdigest(),
+        "buildNotes": [
+            line
+            for line in log.splitlines()
+            if "warning:" in line or "BUILD SUCCEEDED" in line
+        ],
+    }
+    (dest / "build.json").write_text(json.dumps(summary, indent=2) + "\n")
+    return app
+
+
+def main():
+    stamp = dt.datetime.now(dt.UTC)
+    uid = stamp.strftime("%Y%m%dT%H%M%S%fZ")
+    dest = ROOT / "assess/evidence" / ("native-" + uid)
+    dest.mkdir()
+    work = ROOT / "target/native-verify" / uid
+    work.mkdir(parents=True)
+    report = {
+        "commit": run("git", "rev-parse", "HEAD"),
+        "fingerprint": source(),
+        "native": native_source(),
+        "started": stamp.isoformat(),
+        "host": platform.platform(),
+        "hardware": run("sysctl", "-n", "hw.model"),
+        "command": "python3.12 -B native/verify.py",
+        "class": "Mac software only. No iPad execution, live route, network, S3 or hardware measurements.",
+        "completed": False,
+        "results": {},
+    }
+    print(dest, flush=True)
+    try:
+        app = build(work, dest)
+        report["results"]["ipad"] = 1
+        shared = sorted(
+            p for p in (work / "Stage").glob("*.swift") if p.name != "Rehearsal.swift"
+        )
+        run(
+            "xcrun",
+            "--sdk",
+            "macosx",
+            "swiftc",
+            "-parse-as-library",
+            "-warnings-as-errors",
+            "-O",
+            *shared,
+            HERE / "Checks.swift",
+            "-o",
+            work / "checks",
+            log=dest / "swift.log",
+        )
+        raw = run(work / "checks", app, log=dest / "measurements.ndjson")
+        cases = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
+        if [c["case"] for c in cases] != ["cues", "media", "mix", "reverb", "archive"]:
+            raise RuntimeError("Missing or unexpected measurements")
+        if source() != report["fingerprint"] or native_source() != report["native"]:
+            raise RuntimeError("Sources changed during verification")
+        report["results"].update({case["case"]: 1 for case in cases})
+        report["completed"] = True
+        print(raw)
+    finally:
+        files = sorted(p for p in dest.iterdir() if p.name != "report.json")
+        report.update(
+            artifacts=[str(p.relative_to(ROOT)) for p in files],
+            digest=fingerprint(files),
+            finished=dt.datetime.now(dt.UTC).isoformat(),
+        )
+        (dest / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

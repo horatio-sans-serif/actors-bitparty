@@ -1,0 +1,78 @@
+{
+  "dimension": "native",
+  "title": "Local native fixture",
+  "criteria": [
+    {
+      "id": "ipad",
+      "claim": "Build the unsigned developer rehearsal fixture for physical arm64 iPads",
+      "metric": "proof.ipad",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "cues",
+      "claim": "Two player models and the mixer accept 100 ordered Bitparty cues with no wrong slot or duplicate",
+      "metric": "proof.cues",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "media",
+      "claim": "Synthetic signed-show and packet validation rejects wrong identity, replay, corruption, stale epoch and bad frames",
+      "metric": "proof.media",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "mix",
+      "claim": "Synthetic 12-line render preserves labels, ramps gains and holds master mute during scene recall",
+      "metric": "proof.mix",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "reverb",
+      "claim": "Apple offline render gives the 50 percent preset more tail energy than the 15 percent preset and unclipped finite samples for both and vocal 8 percent",
+      "metric": "proof.reverb",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "SYSTEM-SPEC.md sections 7.1 and 10, signed Brunch occurrence settings, identical synthetic impulse",
+      "weight": 1
+    },
+    {
+      "id": "archive",
+      "claim": "Synthetic encrypted spool recovers all sealed segments through a 20-minute virtual outage and reports exhaustion",
+      "metric": "proof.archive",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+# Brunch rehearsal on this Mac
+
+Can an unsigned iPad build load the same signed show that the local Bitparty controller cued?
+
+Run this in the proof checkout on a Mac with Xcode, XcodeGen, the Rust dependencies and Python 3.12 available.
+
+```sh
+python3.12 -B native/verify.py
+assess run --no-judge
+```
+
+The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
+
+## Layer 1. What the player loads
+
+The Rust process creates a disposable show, copies Sea Glass, moves the copy up, sets it to 92 BPM and changes its guitar reverb from 15 to 50 percent. The original remains at 96 BPM. Both have 8 percent vocal. The copy and the original reference the same chart content and have different slot IDs.
+
+The app contains three synthetic JSON resources. One is the signed show, one is its test public key, and one is a cue list derived from committed controller receipts. Each run creates a fresh test identity. The show signature protects the show body. The caller must already trust the directory holding the build and the resources. No device enrollment is implied.
+
+## Layer 2. What the buttons do
+
+Given that show, Preview next selects a cue. Advance applies the selection. Guitar draws the chord over the anchored word. Vocal uses the same words without the guitar annotation. Mixer exposes pending and applied levels separately. The test peaks use an offline impulse at the current effect setting and the applied fader gain. They are pre-master calculated values. The master control is a simulation. There is no live audio route.
+
+## Layer 3. What the Mac verifies
+
+Given those embedded files, the Mac runs the shared Swift model against 100 actual controller commits and retries. It checks three local consumers, earlier receipts, invalid show bodies and wrong occurrences. The test runs native Apple reverb offline on a quarter-scale impulse for each setting. It compares energy from frame 2400 through 47999. A difference in energy says nothing about whether a musician likes the sound.
+
+The packet fixture feeds 96-frame blocks of interleaved signed 24-bit big-endian PCM at 48 kHz. It uses a version 2 RTP header, payload type 96, and a test-only AES-GCM envelope with line metadata and the header as authenticated data. Keys exist in memory. No network interface is opened. The 12-line mixer uses a 96-frame gain ramp. The fixture tests a single synthetic output bus, limited reordering, wrap, isolated loss and return. Production transport, drift correction, route handling, metering, stereo output and audio callback timing remain open.
+
+The recorder fixture uses generated stereo pulses in 240 five-second segments. A local conditional-write sink stands in for upload. An authenticated index commits the order, timestamps in frames, sizes and checksums. The test recreates the owner with the same key, verifies collision handling and compares reconstructed bytes with the source digest. A separate capacity test records a gap and preserves the next segment. This exercises a virtual outage. Process death, power loss, physical disk exhaustion, key recovery, actual capture and S3 remain separate tests.
+
+[Evidence](../assess/evidence) includes builds, receipts, inputs, measurements and content fingerprints. The wired criteria remain unmeasured. No human has evaluated sound or stage usability.

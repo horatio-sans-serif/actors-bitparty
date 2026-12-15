@@ -48,6 +48,18 @@ def ui_source():
     )
 
 
+def native_source():
+    folder = ROOT / "native"
+    return fingerprint(
+        [
+            folder / "project.yml",
+            *folder.glob("*.py"),
+            *folder.rglob("*.swift"),
+            ROOT / "assess/host.py",
+        ]
+    )
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     dest = ROOT / "assess/evidence" / ("host-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))

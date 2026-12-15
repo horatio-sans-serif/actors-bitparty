@@ -1,0 +1,31 @@
+{
+  "commit": "7e73257f68d87500b2978d040ae76db1feec6aba",
+  "fingerprint": "d8f372b684bbb54dabfb7771297f8033153d5e6c6fe09ff47a762727b6009c54",
+  "native": "ccc45533dff4a12b60a838a7de853538b03af085f2806f039e975ab3a5c4072d",
+  "started": "2026-12-15T01:19:44.066289+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "Mac15,5",
+  "command": "python3.12 -B native/verify.py",
+  "class": "Mac software only. No iPad execution, live route, network, S3 or hardware measurements.",
+  "completed": true,
+  "results": {
+    "ipad": 1,
+    "cues": 1,
+    "media": 1,
+    "mix": 1,
+    "reverb": 1,
+    "archive": 1
+  },
+  "artifacts": [
+    "assess/evidence/native-20261215T011944066289Z/build.json",
+    "assess/evidence/native-20261215T011944066289Z/cues.json",
+    "assess/evidence/native-20261215T011944066289Z/measurements.ndjson",
+    "assess/evidence/native-20261215T011944066289Z/receipts.json",
+    "assess/evidence/native-20261215T011944066289Z/rust.log",
+    "assess/evidence/native-20261215T011944066289Z/show.json",
+    "assess/evidence/native-20261215T011944066289Z/swift.log",
+    "assess/evidence/native-20261215T011944066289Z/trusted.json"
+  ],
+  "digest": "418691ac013d645797b96984917b87eee4c120acfac8a838aa37f522ecd6e482",
+  "finished": "2026-12-15T01:19:56.019906+00:00"
+}
