@@ -1,11 +1,13 @@
 """Loopback-only extension of the BANDPLAN editor adapter for the Rust studio."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import uuid
 from http.server import ThreadingHTTPServer
@@ -24,9 +26,63 @@ ASSETS = {
     "/studio.css": ("studio.css", "text/css"),
     **{
         "/" + s: (s, "text/javascript")
-        for s in ("app.js", "scene.js", "sw.js", "gig.js", "directory.js")
+        for s in ("app.js", "scene.js", "sw.js", "gig.js", "directory.js", "inputs.js")
     },
 }
+
+
+def build_input_trial():
+    """Compile a private, content-addressed Mac helper before serving owner screens."""
+    native = HERE.parent / "native"
+    env = os.environ.copy()
+    xcode = Path("/Volumes/VAULT/Developer/Xcode/Xcode.app/Contents/Developer")
+    if xcode.is_dir():
+        env.setdefault("DEVELOPER_DIR", str(xcode))
+    sources = [
+        native / "InputsMain.swift",
+        *(
+            native / "Stage" / (name + ".swift")
+            for name in (
+                "Show",
+                "Revision",
+                "Readiness",
+                "Media",
+                "StudioLink",
+                "Effects",
+                "Offline",
+                "Desk",
+                "AssignedInputs",
+            )
+        ),
+    ]
+    stamp = hashlib.sha256(Path(__file__).read_bytes())
+    for path in sources:
+        stamp.update(hashlib.sha256(path.read_bytes()).digest())
+    target = HERE / "target" / "inputs"
+    target.mkdir(exist_ok=True, parents=True)
+    binary = target / stamp.hexdigest()
+    if not binary.is_file():
+        with tempfile.TemporaryDirectory(dir=target) as work:
+            result = Path(work) / "trial"
+            subprocess.run(
+                [
+                    "xcrun",
+                    "--sdk",
+                    "macosx",
+                    "swiftc",
+                    "-parse-as-library",
+                    "-warnings-as-errors",
+                    "-whole-module-optimization",
+                    "-Onone",
+                    *sources,
+                    "-o",
+                    result,
+                ],
+                check=True,
+                env=env,
+            )
+            os.replace(result, binary)
+    return binary
 
 
 class Studio(Worker):
@@ -38,6 +94,17 @@ class Studio(Worker):
             if directory_owner
             else []
         )
+        self.directory_owner = directory_owner
+        self.input_trial = None
+        if directory_owner:
+            try:
+                self.input_trial = build_input_trial()
+            except (OSError, subprocess.CalledProcessError):
+                print(
+                    "The native input trial is unavailable. Planning stays local.",
+                    file=sys.stderr,
+                )
+        self.trial_lock = threading.Lock()
         self.child = subprocess.Popen(
             [binary, path, "--local-feed", *options],
             stdin=subprocess.PIPE,
@@ -48,6 +115,46 @@ class Studio(Worker):
         self.changed = threading.Condition(self.lock)
         self.ticket = uuid.uuid4().hex
         self.readers = threading.BoundedSemaphore(12)
+
+    def measurements(self):
+        if not self.directory_owner:
+            return {"error": "PermissionDenied"}
+        if self.input_trial is None:
+            return {"error": "TrialUnavailable"}
+        if not self.trial_lock.acquire(blocking=False):
+            return {"error": "Busy"}
+        try:
+
+            def read(op, target):
+                return self.request({"op": op, "target": target, "scope": "brunch"})
+
+            signed = read("soundcheck", "gig")
+            if "error" in signed:
+                return signed
+            show = read("bundle", "set")
+            args = {
+                "plan": signed,
+                "show": show,
+                "revision": read("state", "gig")["revision"],
+                "trust": read("key", "set"),
+            }
+            run = subprocess.run(
+                [self.input_trial],
+                input=json.dumps(args),
+                text=True,
+                capture_output=True,
+                check=False,
+                timeout=5,
+            )
+            if signed != read("soundcheck", "gig"):
+                return {"error": "VersionConflict"}
+            if run.returncode:
+                return {"error": "TrialUnavailable"}
+            return json.loads(run.stdout)
+        except subprocess.TimeoutExpired:
+            return {"error": "StoreUnavailable"}
+        finally:
+            self.trial_lock.release()
 
     def request(self, data):
         with self.changed:
@@ -91,7 +198,10 @@ class Web(Handler):
 
     def rpc(self, request):
         try:
-            result = self.server.worker.request(request)
+            if request["op"] == "measure":
+                result = self.server.worker.measurements()
+            else:
+                result = self.server.worker.request(request)
         except (ValueError, RecursionError, UnicodeError):
             return self.reply(400, '{"error":"BadSchema"}')
         except OSError:
@@ -147,6 +257,10 @@ class Web(Handler):
                 )
             finally:
                 self.server.worker.readers.release()
+        if url.path == "/v1/gigs/brunch/soundcheck/readings":
+            return self.rpc({"op": "measure"})
+        if url.path == "/v1/gigs/brunch/soundcheck":
+            return self.rpc({"op": "soundcheck", "scope": "brunch", "target": "gig"})
         if url.path == "/v1/gigs/brunch/bundle":
             return self.rpc({"op": "bundle", "scope": "brunch"})
         if url.path == "/v1/gigs/brunch/candidate":

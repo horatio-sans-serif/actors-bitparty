@@ -446,6 +446,7 @@ def main():
             HERE / "ArchiveChecks.swift",
             HERE / "RecorderChecks.swift",
             HERE / "ControllerChecks.swift",
+            HERE / "AssignmentChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
             work / "checks",
@@ -532,6 +533,28 @@ def main():
             raise RuntimeError(
                 "Refresh the verified browser export with studio/test_ui.py"
             )
+        routing = run(
+            work / "checks",
+            browser / "inputs.json",
+            "--assignments",
+            log=dest / "inputs.ndjson",
+        )
+        records = [json.loads(row) for row in routing.splitlines()]
+        if [row["case"] for row in records] != [
+            "assignment_native",
+            "assignment_rejoin",
+        ]:
+            raise RuntimeError("Missing input soundcheck")
+        export = json.loads((browser / "inputs.json").read_bytes())
+        pins = records[0]["values"]
+        if (
+            pins["shared"] != export["shared"]["manifest"]
+            or pins["split"] != export["split"]["manifest"]
+            or pins["set"] != export["show"]["manifest"]
+            or pins["invalidSignedPlans"] != 18
+        ):
+            raise RuntimeError("Mismatched input soundcheck")
+        report["results"].update(assignment_native=1, assignment_rejoin=1)
         report["processRecovery"] = recorder(work, dest)
         report["results"].update(
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1

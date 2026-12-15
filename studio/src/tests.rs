@@ -1,4 +1,18 @@
 use super::*;
+#[path = "assignment_checks.rs"]
+mod assignment_checks;
+#[test]
+fn assignment_routes() -> Result<()> {
+    assignment_checks::routes()
+}
+#[test]
+fn assignment_guard() -> Result<()> {
+    assignment_checks::guard()
+}
+#[test]
+fn assignment_replay() -> Result<()> {
+    assignment_checks::replay()
+}
 #[path = "directory_checks.rs"]
 mod directory_checks;
 #[test]

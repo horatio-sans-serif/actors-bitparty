@@ -45,7 +45,8 @@ function say(msg, err = false) {
   $('status').classList.toggle('error', err);
 }
 const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
-let gig, directory;
+let gig, directory, inputs;
+let inputView = false;
 let scope = 'brunch',
   tab = 'Structure',
   child = '',
@@ -71,6 +72,10 @@ const forget = (k) => localStorage.removeItem('studio/1/' + k);
 const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
+  TrialUnavailable: 'The native test could not run. Your input plan is saved.',
+  RoleInUse: 'Change or clear the assigned input before removing this role.',
+  NoInputProfile: 'Publish the simulated show first.',
+  UnboundLine: 'Assign both inputs and check again.',
   UnknownVenue: 'Choose a venue in this workspace.',
   NoSchedule: 'Set the venue and schedule first.',
   BadDuration: 'Enter a positive duration in whole minutes.',
@@ -135,7 +140,7 @@ const read = () => api(endpoint() + '/actors/' + target);
 const hex = (bytes) =>
   [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
 const encode = (s) => new TextEncoder().encode(s);
-async function verify(record) {
+async function authenticated(record) {
   const trusted = load('publicKey');
   if (!trusted || !record || JSON.stringify(record.publicKey) !== JSON.stringify(trusted))
     throw Error('Unknown signing key.');
@@ -152,7 +157,10 @@ async function verify(record) {
     hex(await crypto.subtle.digest('SHA-256', encode(record.body))) !== record.manifest
   )
     throw Error('Invalid show signature.');
-  const body = JSON.parse(record.body);
+  return JSON.parse(record.body);
+}
+async function verify(record) {
+  const body = await authenticated(record);
   if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
   return { ...body, manifest: record.manifest };
 }
@@ -185,6 +193,9 @@ async function refresh() {
   try {
     result = await read();
     if (target === 'gig' && !gig) gig = await import('./gig.js');
+    if (inputView && !result.catalog?.inputs) inputView = false;
+    if (inputView && !inputs) inputs = await import('./inputs.js');
+    if (inputView && !load('publicKey')) store('publicKey', await api('/v1/key'));
     if (target === 'gig' && result.catalog && !directory) directory = await import('./directory.js');
   } catch (err) {
     if (err.code === 'PermissionDenied' && target === 'gig') {
@@ -268,7 +279,8 @@ function go(next, root = scope, sub = '', focus = '') {
   if (scope === 'home' && ['Rehearsal', 'Gig'].includes(tab)) tab = 'Structure';
   const gigTrace = tab === 'Trace' && scope === 'brunch' && sub === 'gig';
   child = tab === 'Structure' && scope === 'brunch' ? sub : '';
-  selected = focus || (tab === 'Gig' ? 'schedule' : '');
+  inputView = tab === 'Gig' && sub === 'inputs';
+  selected = focus || (inputView ? 'desk' : tab === 'Gig' ? 'schedule' : '');
   target = tab === 'Gig' || gigTrace ? 'gig' : tab === 'Handler' ? 'logic' : scope === 'brunch' ? 'set' : 'room';
   rootName = scope === 'brunch' ? 'Brunch' : 'Studio thermostat';
   $('scope').value = scope;
@@ -276,7 +288,7 @@ function go(next, root = scope, sub = '', focus = '') {
   history.replaceState(
     null,
     '',
-    '#' + [scope, tab, gigTrace ? 'gig' : child].filter(Boolean).map(encodeURIComponent).join('/'),
+    '#' + [scope, tab, gigTrace ? 'gig' : inputView ? 'inputs' : child].filter(Boolean).map(encodeURIComponent).join('/'),
   );
   say('Drag to orbit. Shift-drag to pan. Double-click to enter.');
   return refresh();
@@ -486,6 +498,10 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     if (actual || cmd.action === 'ScheduleGig') {
       $('change').textContent = actual ? 'Review actual times' : 'Review schedule';
       $('diff').replaceChildren(gig.review(snapshot.state, prediction.state, actual, { el, stat }));
+    } else if (cmd.action === 'BindLine' || cmd.action === 'ClearLine') {
+      inputs ??= await import('./inputs.js');
+      $('change').textContent = cmd.action === 'BindLine' ? 'Review input' : 'Clear input';
+      $('diff').replaceChildren(inputs.review(snapshot.state, prediction.state, cmd, { el, stat }));
     } else {
       $('diff').replaceChildren(directory.review(snapshot.state, prediction.state, cmd, { el, stat, display: gig.display }));
     }
@@ -721,7 +737,7 @@ function tree(root, nodes) {
   };
 }
 const renderers = {
-  'bandplan.gig/1': (s) => snapshot.catalog ? directory.extend(gig.model(s), s) : gig.model(s),
+  'bandplan.gig/1': (s) => inputView ? inputs.model(s, snapshot.catalog.inputs) : snapshot.catalog ? directory.extend(gig.model(s), s) : gig.model(s),
   'bandplan.set/1': (s) => {
     if (child) {
       const item = s.rows.find((r) => r.id === child);
@@ -843,7 +859,8 @@ function render() {
     $('crumb').append(
       el('span', '/ ' + (snapshot.state.rows.find((r) => r.id === child)?.chart.title || 'Chart')),
     );
-  if (target === 'gig') $('crumb').append(el('span', tab === 'Trace' ? '/ Gig trace' : '/ Gig'));
+  if (inputView) $('crumb').replaceChildren(action('Gig', () => go('Gig')), el('span', '/ Inputs'));
+  else if (target === 'gig') $('crumb').append(el('span', tab === 'Trace' ? '/ Gig trace' : '/ Gig'));
   $('view').replaceChildren();
   track.replaceChildren();
   surface.replaceChildren();
@@ -868,6 +885,8 @@ function render() {
     action('Fit', () => liveScene.fit()),
     action('Refresh', refresh),
   );
+  if (tab === 'Gig' && snapshot.catalog?.inputs && !inputView)
+    $('view').append(action('Inputs', () => go('Gig', scope, 'inputs'), 'solid'));
   if (tab === 'Structure' && scope === 'brunch' && snapshot.undo) {
     $('view').append(
       action('Undo last edit', () => propose('UndoDraft', { operation: snapshot.undo.operation })),
@@ -885,7 +904,7 @@ function render() {
         return propose('Publish', payload);
       }, 'solid'),
     );
-  liveScene = scene(surface, model, selected, pick, enter, [scope, tab, child].join('/'), list);
+  liveScene = scene(surface, model, selected, pick, enter, [scope, tab, inputView ? 'inputs' : child].join('/'), list);
   if (!model.nodes.length) surface.append(el('p', 'Press Space to add the first actor.', 'empty'));
   const event = snapshot.trace.at(-1);
   track.append(el('strong', event ? event.action : 'No commands yet'));
@@ -1176,6 +1195,9 @@ function inspect() {
   inspector.replaceChildren();
   if (tab === 'Gig') {
     const ui = { el, field, input, select, stat, action, inspector, propose, pick, display: gig.display };
+    if (inputView) return inputs.inspect(snapshot, selected, {
+      ...ui, api, authenticated, verify, inputHash, people: () => go('Gig', scope, '', 'people'),
+    });
     if (snapshot.catalog && ['venue','people','history'].includes(selected))
       return directory.inspect(snapshot.state, selected, snapshot.catalog, ui);
     return gig.inspect(snapshot.state, selected, ui);
@@ -2072,6 +2094,10 @@ document.addEventListener('keydown', (e) => {
     e.target.matches('input,textarea,select')
   )
     return;
+  if (e.key === 'Escape' && inputView) {
+    run(() => go('Gig'));
+    return;
+  }
   if (e.key === 'Escape' && child) {
     run(() => go('Structure', scope, '', child));
     return;

@@ -20,7 +20,7 @@ impl Access {
             return true;
         }
         match c.action.as_str() {
-            "SavePerson" | "SaveVenue" => self != Self::Ordinary,
+            "SavePerson" | "SaveVenue" | "BindLine" | "ClearLine" => self != Self::Ordinary,
             "RememberVenue" => self == Self::Retain,
             _ => true,
         }
@@ -121,6 +121,9 @@ fn person(state: &Value, id: &Value) -> Result<Value, &'static str> {
 }
 
 pub fn edit(state: &Value, c: &Command) -> Result<Value, &'static str> {
+    if matches!(c.action.as_str(), "BindLine" | "ClearLine") {
+        return crate::assignment::edit(state, c);
+    }
     let mut next = state.clone();
     if next["directory"].is_null() {
         next["directory"] = json!({"people":{},"history":[]});
@@ -163,6 +166,7 @@ pub fn edit(state: &Value, c: &Command) -> Result<Value, &'static str> {
                         .to_owned(),
                 );
             }
+            crate::assignment::keep_roles(state, &p.id, &roles)?;
             record["roles"] = json!(roles);
             next["directory"]["people"][&p.id] = record;
         }

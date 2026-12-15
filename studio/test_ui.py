@@ -1737,6 +1737,272 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_assignments(browser, out, report):
+    """Export the two reviewed synthetic soundchecks for independent Swift playout."""
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    page.set_default_timeout(5000)
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    ui = page.locator
+    base = "/v1/workspaces/brunch/actors/"
+    gig = base + "gig"
+    route = "/v1/gigs/brunch/soundcheck"
+    stage = "/v1/gigs/brunch/stage?challenge=" + str(uuid.uuid4())
+    show = "/v1/gigs/brunch/bundle"
+
+    def read(path=gig, status=200):
+        r = context.request.get(url + path, headers={"X-Studio": "1"})
+        assert r.status == status, (path, r.status, r.text()[:120])
+        return r.json()
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def pick(line):
+        ui(f'[data-node="{line}"]').click()
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+          ['#inspect','#tabs','#surface','#diff'].every(q=>{const el=document.querySelector(q);return el.scrollWidth<=el.clientWidth+1;})"""), (
+            name
+        )
+        page.screenshot(path=out / ("input-" + name + ".png"), full_page=True)
+
+    def apply(name, fragment):
+        rev = read()["revision"]
+        click(name)
+        expect(ui("#diff")).to_contain_text(fragment)
+        assert read()["revision"] == rev
+        click("Apply")
+        expect(ui("#revision")).to_contain_text(f"r{rev + 1} /")
+        saved = read()
+        replay = read(gig + "/replay?cursor=" + str(saved["cursor"]))
+        assert replay["state"] == saved["state"] and replay["effects"] == 0
+        return saved["state"]["directory"].get("assignments", {})
+
+    g, v = "brunch.guitar", "brunch.vocal"
+    with tempfile.TemporaryDirectory() as store:
+        with service(store, directory_owner=True) as url:
+            page.goto(url)
+            click("Publish show")
+            click("Apply")
+            expect(ui("#revision")).to_contain_text("r1 /")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            expect(ui("#revision")).to_contain_text("r2 /")
+            original, active, trust = read(show), read(stage), read("/v1/key")
+            assert json.loads(active["snapshot"]["body"])["slot"] == "slot-glass"
+            click("Gig")
+            click("Inputs")
+            pick(g)
+            expect(ui("#inspect")).to_contain_text("Guitarist")
+            click("Edit people")
+            ui("#person-roles").fill("Guitarist, Singer, Artist Liaison")
+            apply("Review person", "Artist Liaison")
+            ui("#person-id").select_option("p-36daf2")
+            ui("#person-roles").fill("Backup Singer")
+            apply("Review person", "Backup Singer")
+            click("Inputs")
+            pick(g)
+            ui("#input-label").select_option("Acoustic")
+            ui("#input-width").select_option("2")
+            ui("#input-monitor").select_option("meter")
+            click("Review input")
+            expect(ui("#diff")).to_contain_text("Stereo pair")
+            click("Cancel")
+            assert read()["revision"] == 2
+            first = apply("Review input", "1 + 2")
+            assert read(route, 409)["error"] == "UnboundLine"
+            pick(v)
+            ui("#input-person").select_option("p-c73b1d")
+            ui("#input-channel").select_option("2")
+            expect(ui("#inspect")).to_contain_text("Channel in use by Acoustic")
+            expect(page.get_by_role("button", name="Review input")).to_be_disabled()
+            capture("conflict")
+            ui("#input-device").select_option("B")
+            expect(ui("#inspect")).to_contain_text("Use device A")
+            ui("#input-device").select_option("A")
+            ui("#input-channel").select_option("3")
+            ui("#input-label").select_option("Lead vocal")
+            both = apply("Review input", "Lead vocal")
+            assert both[g] == first[g] and both[g]["person"] == both[v]["person"]
+            shared = read(route)
+            shared_trial = read(route + "/readings")
+            assert shared_trial["manifest"] == shared["manifest"]
+            assert list(shared_trial["trials"]) == ["A"]
+            assert [b["absent"] for b in shared_trial["trials"]["A"]] == [
+                [],
+                [],
+                [g, v],
+                [g, v],
+                [],
+                [],
+            ]
+            assert json.loads(shared["body"])["lines"] == [
+                both[g]["line"],
+                both[v]["line"],
+            ]
+            pick("desk")
+            click("Check signed inputs")
+            expect(ui("#inspect")).to_contain_text("Gig r4")
+            click("Disconnect A")
+            expect(ui("[data-strip] strong")).to_have_text(["Missing", "Missing"])
+            expect(ui("#input-reading strong")).to_have_text(["Silent", "Silent"])
+            capture("loss")
+            click("Reconnect A")
+            expect(ui("[data-strip] strong")).to_have_text(["Connected", "Connected"])
+            click("Edit people")
+            ui("#person-roles").fill("Guitarist")
+            click("Review person")
+            expect(ui("#status")).to_contain_text("Change or clear")
+            assert read(route) == shared
+            click("Inputs")
+            pick(v)
+            ui("#input-label").select_option("Vocal")
+            click("Review input")
+            expect(ui("#review")).to_be_visible()
+            other = context.new_page()
+            other.goto(url + "/#brunch/Gig/inputs")
+            other.locator('[data-node="brunch.vocal"]').click()
+            other.locator("#input-person").select_option("p-36daf2")
+            other.locator("#input-label").select_option("Backing vocal")
+            other.locator("#input-channel").select_option("1")
+            other.get_by_role("button", name="Review input", exact=True).click()
+            other.get_by_role("button", name="Apply", exact=True).click()
+            expect(other.locator("#revision")).to_contain_text("r5 /")
+            other.close()
+            click("Apply")
+            expect(ui("#status")).to_contain_text("Revision changed")
+            moved = read()["state"]["directory"]["assignments"]
+            assert moved[g] == both[g] and moved[v]["id"] == both[v]["id"]
+            assert (
+                moved[v]["line"]["device"] == "B"
+                and moved[v]["role"] == "Backup Singer"
+            )
+            assert moved[v]["line"]["label"] == "Backing vocal"
+            pick("desk")
+            page.route("**" + route, lambda r: r.fulfill(json=shared))
+            click("Check signed inputs")
+            expect(ui("#status")).to_contain_text("soundcheck changed")
+            expect(ui("[data-strip]")).to_have_count(0)
+            page.unroute("**" + route)
+            page.route(
+                "**" + route + "/readings", lambda r: r.fulfill(json=shared_trial)
+            )
+            click("Check signed inputs")
+            expect(ui("#status")).to_contain_text("another plan")
+            expect(ui("#input-reading")).to_have_count(0)
+            page.unroute("**" + route + "/readings")
+            pick(v)
+            cleared = apply("Review clear", "Clear assignment")
+            assert cleared == first and read(route, 409)["error"] == "UnboundLine"
+            ui("#input-person").select_option("p-36daf2")
+            ui("#input-label").select_option("Backing vocal")
+            ui("#input-channel").select_option("1")
+            ui("#input-monitor").select_option("meter")
+            fixed = apply("Review input", "Backup Singer")
+            assert fixed[v]["id"] != both[v]["id"] and fixed[g] == both[g]
+            split = read(route)
+            split_trial = read(route + "/readings")
+            assert split_trial["manifest"] == split["manifest"]
+            assert sorted(split_trial["trials"]) == ["A", "B"]
+            for device, affected in [("A", g), ("B", v)]:
+                blocks = split_trial["trials"][device]
+                assert [b["absent"] for b in blocks] == [
+                    [],
+                    [],
+                    [affected],
+                    [affected],
+                    [],
+                    [],
+                ]
+                assert [blocks[2]["left"], blocks[2]["right"]] == (
+                    [5 / 32, 5 / 32] if device == "A" else [1 / 32, 2 / 32]
+                )
+                assert blocks[1] == blocks[5]
+            assert json.loads(split["body"])["lines"] == [
+                fixed[g]["line"],
+                fixed[v]["line"],
+            ]
+            assert read(stage) == active and read(show) == original
+            page.goto("about:blank")
+        with service(store, directory_owner=True) as url:
+            page.set_viewport_size({"width": 375, "height": 812})
+            page.goto(url)
+            click("Gig")
+            click("Inputs")
+            click("Check signed inputs")
+            expect(ui("#inspect")).to_contain_text("Gig r7")
+            expect(ui("#input-reading strong")).to_have_text(
+                ["-14.5 dBFS", "-13.2 dBFS"]
+            )
+            click("Disconnect A")
+            expect(ui("[data-strip] strong")).to_have_text(["Missing", "Connected"])
+            click("Reconnect A")
+            expect(ui("[data-strip] strong")).to_have_text(["Connected", "Connected"])
+            expect(ui("[data-strip] span")).to_have_text(["Acoustic", "Backing vocal"])
+            expect(ui("#input-reading strong")).to_have_text(
+                ["-14.5 dBFS", "-13.2 dBFS"]
+            )
+            capture("rejoin")
+            pick(g)
+            expect(ui("#input-width")).to_have_value("2")
+            expect(ui("#input-label")).to_have_value("Acoustic")
+            capture("narrow")
+            assert (
+                read(route) == split
+                and read(show) == original
+                and read(stage)["snapshot"] == active["snapshot"]
+            )
+            assert read()["state"]["directory"]["assignments"] == fixed
+            cache = page.evaluate("JSON.stringify(localStorage)")
+            report["results"]["assignment_editor"] = 1
+            page.goto("about:blank")
+        with service(store) as url:
+            assert read(route, 403)["error"] == "PermissionDenied"
+            assert read(route + "/readings", 403)["error"] == "PermissionDenied"
+            assert read(show) == original
+            assert read(stage)["snapshot"] == active["snapshot"]
+        for word in [
+            "p-36daf2",
+            "p-c73b1d",
+            "Kit Example",
+            "Artist Liaison",
+            "kit@",
+            "555 0104",
+            "side entrance",
+            "harbor.invalid",
+        ]:
+            assert word not in json.dumps([cache, original, active, shared, split])
+        assert not errors, errors
+        (out / "input-readings.json").write_text(
+            json.dumps(
+                {"shared": shared_trial, "split": split_trial}, sort_keys=True, indent=2
+            )
+            + "\n"
+        )
+        (out / "inputs.json").write_text(
+            json.dumps(
+                {
+                    "shared": shared,
+                    "split": split,
+                    "trusted": trust,
+                    "show": original,
+                    "cue": active["snapshot"],
+                },
+                sort_keys=True,
+                indent=2,
+            )
+            + "\n"
+        )
+        report["results"]["assignment_private"] = 1
+    context.close()
+
+
 def check_directory(browser, out, report):
     """One live cue and one private, synthetic venue across three launches."""
     context = browser.new_context(
@@ -2950,6 +3216,7 @@ def main():
             check_revision(browser, out, report)
             check_gig(browser, out, report)
             check_directory(browser, out, report)
+            check_assignments(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -2977,6 +3244,8 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "assignment_editor",
+                "assignment_private",
                 "directory_editor",
                 "directory_retention",
                 "directory_stage",

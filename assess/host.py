@@ -51,6 +51,8 @@ def ui_source():
             *(STUDIO / "web").glob("*"),
             STUDIO / "serve.py",
             STUDIO / "test_ui.py",
+            ROOT / "native/InputsMain.swift",
+            *(ROOT / "native/Stage").glob("*.swift"),
             ROOT / "examples/bandplan/editor.py",
         ]
     )
@@ -291,6 +293,9 @@ def main():
         "notes_fields",
         "notes_pin",
         "notes_guard",
+        "assignment_routes",
+        "assignment_guard",
+        "assignment_replay",
         "directory_roles",
         "directory_venue",
         "directory_scope",

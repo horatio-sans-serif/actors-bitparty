@@ -1,0 +1,90 @@
+{
+  "dimension": "assignments",
+  "title": "Can the Brunch owner plan two mixer inputs and check a simulated reconnect without changing an active show?",
+  "criteria": [
+    {
+      "id": "assignment_routes",
+      "claim": "One performer can use both stable Brunch lines on different mono or stereo channels of one simulated four-input device. Changing and clearing bindings preserves the other line and the set.",
+      "metric": "proof.assignment_routes",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with the disposable Bitparty journal and original actor receipts in studio/src/assignment_checks.rs. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_guard",
+      "claim": "Deny unknown identities, unsaved and incompatible roles, edits that drop a bound role, overlapping channels, split players, shared devices, forged fields and unprivileged writes before they enter the queue.",
+      "metric": "proof.assignment_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with the disposable Bitparty journal and original actor receipts in studio/src/assignment_checks.rs. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_replay",
+      "claim": "Reject a stale edit and a queued edit that loses its owner grant. An exact retry and reopening restore the same assignment IDs, state and receipts, without new notices or replay effects.",
+      "metric": "proof.assignment_replay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with the disposable Bitparty journal and original actor receipts in studio/src/assignment_checks.rs. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_editor",
+      "claim": "Review, cancel, apply, reassign and clear lines at 1280 and 375 pixels. Show conflicts, protect the original after a competing edit and persist both labels after a restart.",
+      "metric": "proof.assignment_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with Chromium, the worker, the saved manifest and the same signed active cue in studio/test_ui.py. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_private",
+      "claim": "Sign only a complete, owner-requested soundcheck for the loaded manifest. Reject a mismatched plan. Preserve the signed show and cue and exclude people, tags and contacts from the plan.",
+      "metric": "proof.assignment_private",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with Chromium, the worker, the saved manifest and the same signed active cue in studio/test_ui.py. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_native",
+      "claim": "Swift authenticates the browser export against the pinned set and gig revision. Reject modified signatures, additional private fields, stale pins, overlapping channels and unsupported configurations.",
+      "metric": "proof.assignment_native",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with the pinned browser documents, Swift in-memory PCM receiver and deterministic channel samples in native/AssignmentChecks.swift. This is a software rehearsal."
+    },
+    {
+      "id": "assignment_rejoin",
+      "claim": "Use the actual mapped channels in the native synthetic receiver. Preserve both labeled strips, ramp on loss, require two authenticated blocks to rejoin and verify exact stereo output during shared and separate device drops.",
+      "metric": "proof.assignment_rejoin",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 7. Compare every assertion with the pinned browser documents, Swift in-memory PCM receiver and deterministic channel samples in native/AssignmentChecks.swift. This is a software rehearsal."
+    }
+  ]
+}

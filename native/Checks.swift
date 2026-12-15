@@ -249,6 +249,10 @@ func checkReverb(_ show: Show) throws {
   static func main() {
     do {
       let dir = URL(fileURLWithPath: CommandLine.arguments[1])
+      if CommandLine.arguments.count == 3 && CommandLine.arguments[2] == "--assignments" {
+        try checkAssignmentExport(dir)
+        return
+      }
       func load<T: Decodable>(_ file: String) throws -> T {
         try JSONDecoder().decode(
           T.self, from: Data(contentsOf: dir.appendingPathComponent(file + ".json")))

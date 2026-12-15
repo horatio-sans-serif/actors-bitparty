@@ -1,5 +1,6 @@
 //! Local JSON line adapter. Ingress grants come from the host, never from a command.
 mod actor;
+mod assignment;
 mod band;
 mod debug;
 mod directory;
@@ -114,6 +115,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             }
             if target == "gig" && h.directory != Access::Ordinary {
                 v["catalog"] = directory::catalog(h.directory, &v["state"]);
+                v["catalog"]["inputs"] = assignment::catalog();
             }
             if scope == "brunch" && target == "set" {
                 v["revisionReview"] = json!(1);
@@ -121,6 +123,20 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             v["diagnostics"] = h.diagnostics(scope)?;
             v["assertion"] = h.latest_check(scope, target)?;
             Ok(v)
+        }
+        Some("soundcheck") if scope == "brunch" && target == "gig" => {
+            if h.directory == Access::Ordinary {
+                return h.deny(scope, "PermissionDenied");
+            }
+            let gig = h.view(scope, target, 0)?;
+            let show = h.projection(scope, "set")?;
+            match assignment::soundcheck(&gig, &show["published"]) {
+                Ok(body) => Ok(signed(
+                    key,
+                    &json!({"manifest":host::hash(&body),"body":body}),
+                )),
+                Err(code) => h.deny(scope, code),
+            }
         }
         Some("receipt") => h.get_receipt(scope, request["id"].as_str().unwrap_or("")),
         Some("compare") => h.compare(

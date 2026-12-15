@@ -701,3 +701,6 @@ label[hidden] {
 .directory-form { display:grid; gap:14px; min-width:0; }
 .directory-note { color:var(--pine); }
 .gig-preview small:first-child { border:0; padding-top:0; color:var(--ink); line-height:1.4; }
+.input-meter { display:grid; gap:4px; font-variant-numeric:tabular-nums; }
+.input-meter meter { width:100%; height:9px; margin-bottom:4px; }
+.input-meter meter::-webkit-meter-optimum-value { background:var(--pine); }
