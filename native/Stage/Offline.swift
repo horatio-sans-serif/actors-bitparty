@@ -1,5 +1,16 @@
 import AVFAudio
+import AudioToolbox
 import Foundation
+
+extension AVAudioUnitReverb {
+  fileprivate func inspectUnit<T>(_ action: (AUAudioUnit) -> T) -> T {
+    if #available(macOS 27, iOS 27, *) {
+      return withAUAudioUnit { action($0) }
+    } else {
+      return action(auAudioUnit)
+    }
+  }
+}
 
 // The signed show selects the wet value. Only the rehearsal's built-in
 // medium hall may supply the rest of the state. Never load arbitrary units.
@@ -7,11 +18,11 @@ struct HallPreset: Codable {
   struct Component: Codable, Equatable {
     var type, subtype, manufacturer, version: UInt32
     init(_ unit: AVAudioUnitReverb) {
-      let id = unit.auAudioUnit.componentDescription
+      let (id, revision) = unit.inspectUnit { ($0.componentDescription, $0.componentVersion) }
       type = id.componentType
       subtype = id.componentSubType
       manufacturer = id.componentManufacturer
-      version = unit.auAudioUnit.componentVersion
+      version = revision
     }
   }
 
@@ -34,7 +45,7 @@ struct HallPreset: Codable {
 
   init(wet: Int) throws {
     let effect = try Self.reference(wet)
-    guard let values = effect.auAudioUnit.fullState else { throw Fault.payload }
+    guard let values = effect.inspectUnit({ $0.fullState }) else { throw Fault.payload }
     let blob = try PropertyListSerialization.data(
       fromPropertyList: values, format: .binary, options: 0)
     guard !blob.isEmpty, blob.count <= Self.limit else { throw Fault.budget }
@@ -56,15 +67,18 @@ struct HallPreset: Codable {
     // Property list key ordering can vary across instances. Check the actual
     // values against the trusted preset before passing anything to the unit.
     var format = PropertyListSerialization.PropertyListFormat.binary
-    guard Component(approved) == component, let reference = approved.auAudioUnit.fullState,
+    guard Component(approved) == component, let reference = approved.inspectUnit({ $0.fullState }),
       let saved = try PropertyListSerialization.propertyList(
         from: state, options: [], format: &format) as? [String: Any],
       format == .binary, NSDictionary(dictionary: reference).isEqual(to: saved)
     else { throw Fault.identity }
     let fresh = AVAudioUnitReverb()
     guard Component(fresh) == component else { throw Fault.identity }
-    fresh.auAudioUnit.fullState = saved
-    guard fresh.wetDryMix == Float(expected), let readback = fresh.auAudioUnit.fullState,
+    let applied = fresh.inspectUnit {
+      $0.fullState = saved
+      return $0.fullState
+    }
+    guard fresh.wetDryMix == Float(expected), let readback = applied,
       NSDictionary(dictionary: reference).isEqual(to: readback)
     else { throw Fault.payload }
     return fresh
@@ -122,7 +136,7 @@ struct Impulse: Sendable {
     for bus in [effect.inputFormat(forBus: 0), effect.outputFormat(forBus: 0)] {
       guard bus.channelCount == 2, bus.sampleRate == 48000 else { throw Fault.payload }
     }
-    let delayFrames = try HallPreset.validateDelay(effect.auAudioUnit.latency)
+    let delayFrames = try HallPreset.validateDelay(effect.inspectUnit { $0.latency })
     try engine.start()
     defer {
       source.stop()
