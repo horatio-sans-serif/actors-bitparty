@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T07:50:28.576Z",
-  "commit": "be55f15",
+  "at": "2026-12-15T08:07:25.523Z",
+  "commit": "6cca755",
   "values": {
     "proof": {
       "all": 41,
@@ -12,6 +12,10 @@
       "notes_fields": 1,
       "notes_pin": 1,
       "notes_guard": 1,
+      "directory_roles": 1,
+      "directory_venue": 1,
+      "directory_scope": 1,
+      "directory_history": 1,
       "gig_plan": 1,
       "gig_guard": 1,
       "gig_replay": 1,
@@ -110,6 +114,9 @@
       "gig_clock": 1,
       "gig_stage": 1,
       "gig_editor": 1,
+      "directory_stage": 1,
+      "directory_editor": 1,
+      "directory_retention": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
