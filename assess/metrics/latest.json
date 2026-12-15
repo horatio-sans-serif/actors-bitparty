@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T10:52:02.370Z",
-  "commit": "e32ed9d",
+  "at": "2026-12-15T11:15:13.935Z",
+  "commit": "3957168",
   "values": {
     "proof": {
       "all": 41,
@@ -78,6 +78,9 @@
       "history": 1,
       "pinned_change": 1,
       "reject_change": 1,
+      "logic_paths": 1,
+      "logic_guards": 1,
+      "logic_journal": 1,
       "undo_draft": 1,
       "undo_guard": 1,
       "undo_fields": 1,
@@ -125,6 +128,8 @@
       "lostReply": 1,
       "missingReply": 1,
       "heldReply": 1,
+      "logic_editor": 1,
+      "logic_recovery": 1,
       "proposalCause": 1,
       "proposalDiff": 1,
       "proposalRevoke": 1,
