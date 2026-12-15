@@ -1,0 +1,1892 @@
+{
+  "home": {
+    "draft": {
+      "edges": {
+        "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+        "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+        "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "d950c032-59c5-4a60-9194-0c9d2afed041"
+      },
+      "fields": {
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "visits",
+        "f3adcc01-079f-488a-818a-657381e0d062": "visits"
+      },
+      "links": [
+        {
+          "input": "Operand",
+          "output": "Value",
+          "source": "f3adcc01-079f-488a-818a-657381e0d062",
+          "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+        }
+      ],
+      "nodes": {
+        "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+        "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+        "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+        "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+        "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+      }
+    },
+    "execution": {
+      "changes": [
+        {
+          "after": 4,
+          "before": 0,
+          "field": "visits",
+          "id": "2cf57ffd-6974-420b-b0a4-4a7981b53126"
+        }
+      ],
+      "graph": "250e175127da492ebb744abd0c61642c67531aa6d00bb1aa0f37f1228d1ecfb7",
+      "input": 4,
+      "path": [
+        {
+          "arm": null,
+          "id": "0364c650-b496-4fa1-b77d-4d8a44114a18",
+          "value": 4
+        },
+        {
+          "arm": null,
+          "id": "f3adcc01-079f-488a-818a-657381e0d062",
+          "value": 0
+        },
+        {
+          "arm": null,
+          "id": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+          "value": 4
+        },
+        {
+          "arm": null,
+          "id": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+          "value": 4
+        },
+        {
+          "arm": null,
+          "id": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+          "value": 4
+        },
+        {
+          "arm": null,
+          "id": "d950c032-59c5-4a60-9194-0c9d2afed041",
+          "value": 4
+        }
+      ]
+    },
+    "memory": {
+      "visits": 4
+    },
+    "program": [
+      {
+        "id": "0364c650-b496-4fa1-b77d-4d8a44114a18",
+        "inputs": [],
+        "kind": "Input"
+      },
+      {
+        "field": "visits",
+        "id": "f3adcc01-079f-488a-818a-657381e0d062",
+        "inputs": [],
+        "kind": "ReadState"
+      },
+      {
+        "id": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "0364c650-b496-4fa1-b77d-4d8a44114a18",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          },
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "kind": "Add"
+      },
+      {
+        "field": "visits",
+        "id": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+            "target": "2cf57ffd-6974-420b-b0a4-4a7981b53126"
+          }
+        ],
+        "kind": "Reduce"
+      },
+      {
+        "id": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+            "target": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253"
+          }
+        ],
+        "kind": "Validate"
+      },
+      {
+        "id": "d950c032-59c5-4a60-9194-0c9d2afed041",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+            "target": "d950c032-59c5-4a60-9194-0c9d2afed041"
+          }
+        ],
+        "kind": "Return"
+      }
+    ],
+    "published": {
+      "edges": {
+        "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+        "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+        "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "d950c032-59c5-4a60-9194-0c9d2afed041"
+      },
+      "fields": {
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "visits",
+        "f3adcc01-079f-488a-818a-657381e0d062": "visits"
+      },
+      "links": [
+        {
+          "input": "Operand",
+          "output": "Value",
+          "source": "f3adcc01-079f-488a-818a-657381e0d062",
+          "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+        }
+      ],
+      "nodes": {
+        "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+        "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+        "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+        "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+        "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+        "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+      }
+    },
+    "result": 4,
+    "revision": 1,
+    "undo": [
+      {
+        "edges": {},
+        "nodes": {}
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+        },
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "d950c032-59c5-4a60-9194-0c9d2afed041"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      },
+      {
+        "edges": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "a29b0d6b-37ba-40a0-ad3c-4ecce8634253",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "2cf57ffd-6974-420b-b0a4-4a7981b53126",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "d950c032-59c5-4a60-9194-0c9d2afed041"
+        },
+        "fields": {
+          "f3adcc01-079f-488a-818a-657381e0d062": "visits"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "f3adcc01-079f-488a-818a-657381e0d062",
+            "target": "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2"
+          }
+        ],
+        "nodes": {
+          "0364c650-b496-4fa1-b77d-4d8a44114a18": "Input",
+          "2cf57ffd-6974-420b-b0a4-4a7981b53126": "Reduce",
+          "500c3b3b-9dc5-40c2-9a3d-bb0d76b2e8f2": "Add",
+          "a29b0d6b-37ba-40a0-ad3c-4ecce8634253": "Validate",
+          "d950c032-59c5-4a60-9194-0c9d2afed041": "Return",
+          "f3adcc01-079f-488a-818a-657381e0d062": "ReadState"
+        }
+      }
+    ]
+  },
+  "stale": {
+    "operation_id": "c387970e-b73e-40c1-aafe-0ed986c43010",
+    "scope_id": "brunch",
+    "target_actor_id": "logic",
+    "exchange_id": "brunch.exchange",
+    "graph_revision": 1,
+    "expected_revision": 14,
+    "authority_epoch": 1,
+    "schema_version": 1,
+    "action": "RunHandler",
+    "payload": {
+      "input": 5
+    }
+  },
+  "rejected": {
+    "digest": null,
+    "error": "VersionConflict",
+    "input": "08a9b659148f47431cecab169883f5da2fd8d973f400f534d2b1b0db602054e8",
+    "operation_id": "c387970e-b73e-40c1-aafe-0ed986c43010",
+    "phase": "rejected",
+    "revision": 15,
+    "scope": "brunch",
+    "status": "rejected",
+    "target": "logic"
+  },
+  "before": {
+    "draft": {
+      "edges": {
+        "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+        "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+        "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+        "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+      },
+      "links": [
+        {
+          "input": "Operand",
+          "output": "Value",
+          "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+        }
+      ],
+      "nodes": {
+        "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+        "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+        "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+        "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+        "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+        "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+      }
+    },
+    "execution": {
+      "changes": [
+        {
+          "after": 7,
+          "before": 0,
+          "field": "total",
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16"
+        }
+      ],
+      "graph": "0e5869bf9399900085a5651c8718a4c8d19e71ed045c30d919bc8ac9cc1b2b92",
+      "input": 7,
+      "path": [
+        {
+          "arm": null,
+          "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+          "value": 7
+        },
+        {
+          "arm": null,
+          "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "value": 0
+        },
+        {
+          "arm": null,
+          "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "value": 7
+        },
+        {
+          "arm": null,
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "value": 7
+        },
+        {
+          "arm": null,
+          "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "value": 7
+        },
+        {
+          "arm": null,
+          "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+          "value": 7
+        }
+      ]
+    },
+    "memory": {
+      "total": 7
+    },
+    "program": [
+      {
+        "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+        "inputs": [],
+        "kind": "Input"
+      },
+      {
+        "field": "total",
+        "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+        "inputs": [],
+        "kind": "ReadState"
+      },
+      {
+        "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "kind": "Add"
+      },
+      {
+        "field": "total",
+        "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "target": "ab78dda9-303b-4357-a917-3967859dfe16"
+          }
+        ],
+        "kind": "Reduce"
+      },
+      {
+        "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "target": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+          }
+        ],
+        "kind": "Validate"
+      },
+      {
+        "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+            "target": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+          }
+        ],
+        "kind": "Return"
+      }
+    ],
+    "published": {
+      "edges": {
+        "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+        "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+        "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+        "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+      },
+      "links": [
+        {
+          "input": "Operand",
+          "output": "Value",
+          "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+        }
+      ],
+      "nodes": {
+        "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+        "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+        "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+        "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+        "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+        "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+      }
+    },
+    "result": 7,
+    "revision": 1,
+    "undo": [
+      {
+        "edges": {},
+        "nodes": {}
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      {
+        "edges": {
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+        },
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      {
+        "edges": {
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      }
+    ]
+  },
+  "draft": {
+    "operation_id": "86ad0d64-ec8a-41a8-9f62-0e2c44b012b1",
+    "scope_id": "brunch",
+    "target_actor_id": "logic",
+    "exchange_id": "brunch.exchange",
+    "graph_revision": 1,
+    "expected_revision": 15,
+    "authority_epoch": 1,
+    "schema_version": 1,
+    "action": "TestHandler",
+    "payload": {
+      "input": 5,
+      "mapped": true
+    }
+  },
+  "prediction": {
+    "basedOn": 15,
+    "digest": "1b2a0f4117475dd77ee1ad380caae63f1c5c01fbd747166a82d38ff3cc13afae",
+    "effects": 0,
+    "input": "096c103785bdb2257e0ade04d1f93c01c8cc094906f91d0b86cfb57dc36db96b",
+    "state": {
+      "draft": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "execution": {
+        "changes": [
+          {
+            "after": 12,
+            "before": 7,
+            "field": "total",
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16"
+          }
+        ],
+        "graph": "0e5869bf9399900085a5651c8718a4c8d19e71ed045c30d919bc8ac9cc1b2b92",
+        "input": 5,
+        "path": [
+          {
+            "arm": null,
+            "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+            "value": 5
+          },
+          {
+            "arm": null,
+            "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "value": 7
+          },
+          {
+            "arm": null,
+            "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+            "value": 12
+          }
+        ]
+      },
+      "memory": {
+        "total": 7
+      },
+      "program": [
+        {
+          "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+          "inputs": [],
+          "kind": "Input"
+        },
+        {
+          "field": "total",
+          "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "inputs": [],
+          "kind": "ReadState"
+        },
+        {
+          "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            },
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "kind": "Add"
+        },
+        {
+          "field": "total",
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+              "target": "ab78dda9-303b-4357-a917-3967859dfe16"
+            }
+          ],
+          "kind": "Reduce"
+        },
+        {
+          "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "ab78dda9-303b-4357-a917-3967859dfe16",
+              "target": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+            }
+          ],
+          "kind": "Validate"
+        },
+        {
+          "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+              "target": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+            }
+          ],
+          "kind": "Return"
+        }
+      ],
+      "published": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "result": 12,
+      "revision": 1,
+      "undo": [
+        {
+          "edges": {},
+          "nodes": {}
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        }
+      ]
+    },
+    "status": "tested",
+    "steps": [
+      "outbox",
+      "edge.inbox",
+      "edge.outbox",
+      "target.inbox",
+      "would commit"
+    ]
+  },
+  "recorded": {
+    "actual": 12,
+    "command": {
+      "action": "TestHandler",
+      "authority_epoch": 1,
+      "exchange_id": "brunch.exchange",
+      "expected_revision": 15,
+      "graph_revision": 1,
+      "operation_id": "86ad0d64-ec8a-41a8-9f62-0e2c44b012b1",
+      "payload": {
+        "input": 5,
+        "mapped": true
+      },
+      "schema_version": 1,
+      "scope_id": "brunch",
+      "target_actor_id": "logic"
+    },
+    "effects": 0,
+    "elapsed_us": 1084,
+    "environment": "local-sandbox",
+    "epoch": 1,
+    "execution": {
+      "changes": [
+        {
+          "after": 12,
+          "before": 7,
+          "field": "total",
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16"
+        }
+      ],
+      "graph": "0e5869bf9399900085a5651c8718a4c8d19e71ed045c30d919bc8ac9cc1b2b92",
+      "input": 5,
+      "path": [
+        {
+          "arm": null,
+          "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+          "value": 5
+        },
+        {
+          "arm": null,
+          "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "value": 7
+        },
+        {
+          "arm": null,
+          "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "value": 12
+        },
+        {
+          "arm": null,
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "value": 12
+        },
+        {
+          "arm": null,
+          "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "value": 12
+        },
+        {
+          "arm": null,
+          "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+          "value": 12
+        }
+      ]
+    },
+    "expected": 12,
+    "graph": 1,
+    "input": "096c103785bdb2257e0ade04d1f93c01c8cc094906f91d0b86cfb57dc36db96b",
+    "operation": "86ad0d64-ec8a-41a8-9f62-0e2c44b012b1",
+    "output": "1b2a0f4117475dd77ee1ad380caae63f1c5c01fbd747166a82d38ff3cc13afae",
+    "result": "pass",
+    "revision": 15,
+    "runtime": "0.1.0",
+    "schema": "goatwand.assertion/1",
+    "scope": "brunch",
+    "seed": 42,
+    "steps": [
+      "outbox",
+      "edge.inbox",
+      "edge.outbox",
+      "target.inbox",
+      "would commit"
+    ],
+    "subject": "Draft handler",
+    "target": "logic",
+    "tick": 64,
+    "verified": "2026-12-15T11:30:24.338Z"
+  },
+  "invalid": {
+    "operation_id": "e8f4c5bc-d358-4497-a64d-08b1a92bd2f5",
+    "scope_id": "brunch",
+    "target_actor_id": "logic",
+    "exchange_id": "brunch.exchange",
+    "graph_revision": 1,
+    "expected_revision": 15,
+    "authority_epoch": 1,
+    "schema_version": 1,
+    "action": "RunHandler",
+    "payload": {
+      "input": 99
+    }
+  },
+  "fault": {
+    "error": "OutOfRange",
+    "fault": {
+      "code": "OutOfRange",
+      "id": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+    },
+    "status": "rejected",
+    "steps": [
+      "outbox",
+      "edge.inbox",
+      "edge.outbox",
+      "target.inbox"
+    ]
+  },
+  "command": {
+    "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+    "scope_id": "brunch",
+    "target_actor_id": "logic",
+    "exchange_id": "brunch.exchange",
+    "graph_revision": 1,
+    "expected_revision": 15,
+    "authority_epoch": 1,
+    "schema_version": 1,
+    "action": "RunHandler",
+    "payload": {
+      "input": 5
+    }
+  },
+  "preview": {
+    "basedOn": 15,
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e",
+    "effects": 0,
+    "input": "cba6ee41e735bcaa711f6c684f9c14a364529252d7f2ed31d734307c321c4b51",
+    "state": {
+      "draft": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "execution": {
+        "changes": [
+          {
+            "after": 12,
+            "before": 7,
+            "field": "total",
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16"
+          }
+        ],
+        "graph": "0e5869bf9399900085a5651c8718a4c8d19e71ed045c30d919bc8ac9cc1b2b92",
+        "input": 5,
+        "path": [
+          {
+            "arm": null,
+            "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+            "value": 5
+          },
+          {
+            "arm": null,
+            "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "value": 7
+          },
+          {
+            "arm": null,
+            "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+            "value": 12
+          }
+        ]
+      },
+      "memory": {
+        "total": 12
+      },
+      "program": [
+        {
+          "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+          "inputs": [],
+          "kind": "Input"
+        },
+        {
+          "field": "total",
+          "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "inputs": [],
+          "kind": "ReadState"
+        },
+        {
+          "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            },
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "kind": "Add"
+        },
+        {
+          "field": "total",
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+              "target": "ab78dda9-303b-4357-a917-3967859dfe16"
+            }
+          ],
+          "kind": "Reduce"
+        },
+        {
+          "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "ab78dda9-303b-4357-a917-3967859dfe16",
+              "target": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+            }
+          ],
+          "kind": "Validate"
+        },
+        {
+          "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+              "target": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+            }
+          ],
+          "kind": "Return"
+        }
+      ],
+      "published": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "result": 12,
+      "revision": 1,
+      "undo": [
+        {
+          "edges": {},
+          "nodes": {}
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        }
+      ]
+    },
+    "status": "tested",
+    "steps": [
+      "outbox",
+      "edge.inbox",
+      "edge.outbox",
+      "target.inbox",
+      "would commit"
+    ]
+  },
+  "paused": {
+    "revision": 15,
+    "pending": 1,
+    "unconfirmed": 0,
+    "digest": "930cbdd4176a43e0cb7e942398abd7633d26a361385e276e689a5471ff9ac056"
+  },
+  "pending": {
+    "digest": null,
+    "error": null,
+    "input": "cba6ee41e735bcaa711f6c684f9c14a364529252d7f2ed31d734307c321c4b51",
+    "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+    "phase": "target.inbox",
+    "revision": null,
+    "scope": "brunch",
+    "status": "accepted",
+    "target": "logic"
+  },
+  "receipt": {
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e",
+    "error": null,
+    "input": "cba6ee41e735bcaa711f6c684f9c14a364529252d7f2ed31d734307c321c4b51",
+    "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+    "phase": "committed",
+    "revision": 16,
+    "scope": "brunch",
+    "status": "committed",
+    "target": "logic"
+  },
+  "retry": {
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e",
+    "error": null,
+    "input": "cba6ee41e735bcaa711f6c684f9c14a364529252d7f2ed31d734307c321c4b51",
+    "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+    "phase": "committed",
+    "revision": 16,
+    "scope": "brunch",
+    "status": "committed",
+    "target": "logic"
+  },
+  "after_step": {
+    "revision": 16,
+    "pending": 0,
+    "unconfirmed": 1,
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e"
+  },
+  "after_resume": {
+    "revision": 16,
+    "pending": 0,
+    "unconfirmed": 0,
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e"
+  },
+  "steps": [
+    {
+      "action": "RunHandler",
+      "clock": 64,
+      "cursor": 156,
+      "error": null,
+      "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+      "revision": 15,
+      "step": "outbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 65,
+      "cursor": 157,
+      "error": null,
+      "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+      "revision": 15,
+      "step": "edge.inbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 66,
+      "cursor": 158,
+      "error": null,
+      "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+      "revision": 15,
+      "step": "edge.outbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 67,
+      "cursor": 159,
+      "error": null,
+      "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+      "revision": 15,
+      "step": "target.inbox"
+    },
+    {
+      "action": "RunHandler",
+      "after_hash": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e",
+      "before_hash": "930cbdd4176a43e0cb7e942398abd7633d26a361385e276e689a5471ff9ac056",
+      "clock": 68,
+      "cursor": 160,
+      "delivery": {
+        "changed": [
+          "execution",
+          "memory",
+          "result"
+        ],
+        "ordinal": 16,
+        "receipt": "55a7b2b1-dcef-4162-bc45-6c924e525b71",
+        "state": "confirmed"
+      },
+      "error": null,
+      "input_hash": "cba6ee41e735bcaa711f6c684f9c14a364529252d7f2ed31d734307c321c4b51",
+      "operation_id": "f89f761d-a9b3-44cb-8cc2-ec19ff52597e",
+      "pin": "9f18b28d6a7de850ab0dfffa9ba2d355ca10cfdeac6956597fd9af24ae308fb3",
+      "revision": 16,
+      "step": "committed"
+    }
+  ],
+  "replay": {
+    "digest": "100d2cd90f6b0143da30782915596750cbeaa71bf2635fc922a6f57b7972d38e",
+    "effects": 0,
+    "revision": 16,
+    "state": {
+      "draft": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "execution": {
+        "changes": [
+          {
+            "after": 12,
+            "before": 7,
+            "field": "total",
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16"
+          }
+        ],
+        "graph": "0e5869bf9399900085a5651c8718a4c8d19e71ed045c30d919bc8ac9cc1b2b92",
+        "input": 5,
+        "path": [
+          {
+            "arm": null,
+            "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+            "value": 5
+          },
+          {
+            "arm": null,
+            "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "value": 7
+          },
+          {
+            "arm": null,
+            "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+            "value": 12
+          },
+          {
+            "arm": null,
+            "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+            "value": 12
+          }
+        ]
+      },
+      "memory": {
+        "total": 12
+      },
+      "program": [
+        {
+          "id": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+          "inputs": [],
+          "kind": "Input"
+        },
+        {
+          "field": "total",
+          "id": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+          "inputs": [],
+          "kind": "ReadState"
+        },
+        {
+          "id": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "5986aa82-1b44-4114-80d9-1e5f4c399352",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            },
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "kind": "Add"
+        },
+        {
+          "field": "total",
+          "id": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+              "target": "ab78dda9-303b-4357-a917-3967859dfe16"
+            }
+          ],
+          "kind": "Reduce"
+        },
+        {
+          "id": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "ab78dda9-303b-4357-a917-3967859dfe16",
+              "target": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+            }
+          ],
+          "kind": "Validate"
+        },
+        {
+          "id": "63bfc695-8fe4-4e11-ab57-a325ac94375d",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+              "target": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+            }
+          ],
+          "kind": "Return"
+        }
+      ],
+      "published": {
+        "edges": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "63bfc695-8fe4-4e11-ab57-a325ac94375d"
+        },
+        "links": [
+          {
+            "input": "Operand",
+            "output": "Value",
+            "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+            "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          }
+        ],
+        "nodes": {
+          "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+          "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+          "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+          "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+          "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+          "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+        }
+      },
+      "result": 12,
+      "revision": 1,
+      "undo": [
+        {
+          "edges": {},
+          "nodes": {}
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        },
+        {
+          "edges": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "ab78dda9-303b-4357-a917-3967859dfe16",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "f7111e86-d1c4-4597-b9cd-70442f233c46"
+          },
+          "links": [
+            {
+              "input": "Operand",
+              "output": "Value",
+              "source": "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0",
+              "target": "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa"
+            }
+          ],
+          "nodes": {
+            "4bb58a35-b891-46ea-ae4f-f5d823b9fdaa": "Add",
+            "4c72c9fd-b6b5-44c6-a2e2-a20774f5f7e0": "ReadState",
+            "5986aa82-1b44-4114-80d9-1e5f4c399352": "Input",
+            "63bfc695-8fe4-4e11-ab57-a325ac94375d": "Return",
+            "ab78dda9-303b-4357-a917-3967859dfe16": "Reduce",
+            "f7111e86-d1c4-4597-b9cd-70442f233c46": "Validate"
+          }
+        }
+      ]
+    }
+  },
+  "home_after": "27a4c683a93aab8ee4af8daea80b2f4a56befeb55a323a8b5c940aaf70c77988"
+}
