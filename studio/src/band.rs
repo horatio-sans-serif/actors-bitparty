@@ -74,6 +74,11 @@ struct Slot {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Draft {
+    // Missing in old journals. The loaded document remains in published.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    candidate: Option<Value>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lock: Option<StageLock>,
     #[serde(default, skip_serializing_if = "Notes::empty")]
     notes: Notes,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
@@ -83,6 +88,12 @@ struct Draft {
     published: Option<Value>,
     active: Option<Value>,
     show_seq: i64,
+}
+#[derive(Clone, Copy, Serialize, Deserialize, PartialEq)]
+#[serde(rename_all = "lowercase")]
+enum StageLock {
+    Armed,
+    Live,
 }
 fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
     let words: Vec<Word> = words
@@ -114,6 +125,8 @@ fn slot(id: &str, song: &str) -> Slot {
 }
 pub fn initial() -> Value {
     let draft = Draft {
+        candidate: None,
+        lock: None,
         notes: Notes::default(),
         mix: Scene::new(),
         slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
@@ -223,6 +236,18 @@ enum Edit {
     },
     Publish {
         profile: Option<String>,
+        #[serde(rename = "basedOn")]
+        based_on: Option<String>,
+    },
+    Rebase {
+        loaded: String,
+        incoming: String,
+        sequence: i64,
+    },
+    SetArmed {
+        manifest: String,
+        sequence: i64,
+        armed: bool,
     },
     Cue {
         slot: String,
@@ -420,7 +445,7 @@ pub fn reduce(
             chart.chords.insert(word, chord);
             chart.revision += 1;
         }
-        Edit::Publish { profile } => {
+        Edit::Publish { profile, based_on } => {
             if d.slots.is_empty() {
                 return Err("EmptySet");
             }
@@ -463,7 +488,74 @@ pub fn reduce(
                 // A player without note support must never silently omit instructions.
                 body["schema"] = json!("bandplan.show/3");
             }
-            d.published = Some(json!({"manifest":hash(&body),"body":body}));
+            let publication = json!({"manifest":hash(&body),"body":body});
+            if let Some(loaded) = based_on {
+                if publication["body"].get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                if d.published.as_ref().is_none_or(|p| {
+                    p["manifest"] != loaded || p["body"]["epoch"] != c.authority_epoch
+                }) {
+                    return Err("VersionConflict");
+                }
+                d.candidate = Some(publication);
+            } else {
+                // Original v1 journals used Publish for both first load and later
+                // replacements. The external admission check permits first load only.
+                if d.candidate.is_some() || d.lock.is_some() {
+                    return Err("VersionConflict");
+                }
+                d.published = Some(publication);
+            }
+        }
+        Edit::SetArmed {
+            manifest,
+            sequence,
+            armed,
+        } => {
+            let loaded = d.published.as_ref().ok_or("BundleMismatch")?;
+            if loaded["manifest"] != manifest
+                || sequence != d.show_seq
+                || loaded["body"]["epoch"] != c.authority_epoch
+                || armed == d.lock.is_some()
+            {
+                return Err("VersionConflict");
+            }
+            if armed {
+                if loaded["body"].get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                d.lock = Some(StageLock::Armed);
+            } else {
+                d.lock = None;
+                d.active = None;
+            }
+        }
+        Edit::Rebase {
+            loaded,
+            incoming,
+            sequence,
+        } => {
+            if d.lock.is_some() {
+                return Err("ShowLocked");
+            }
+            let old = d.published.as_ref().ok_or("BundleMismatch")?;
+            let next = d.candidate.as_ref().ok_or("VersionConflict")?;
+            if d.show_seq != sequence
+                || old["manifest"] != loaded
+                || next["manifest"] != incoming
+                || hash(&old["body"]) != loaded
+                || hash(&next["body"]) != incoming
+                || old["body"]["epoch"] != c.authority_epoch
+                || next["body"]["epoch"] != c.authority_epoch
+                || next["body"]["revision"].as_i64() <= old["body"]["revision"].as_i64()
+                || next["body"]["inputs"].get("profile") != Some(&json!("brunch.synthetic/1"))
+            {
+                return Err("VersionConflict");
+            }
+            d.published = d.candidate.take();
+            // Replacing content never activates the new song. Sequence stays monotonic.
+            d.active = None;
         }
         Edit::Cue {
             slot,
@@ -485,6 +577,9 @@ pub fn reduce(
                 .find(|r| r["id"] == slot)
                 .ok_or("MissingSlot")?;
             d.show_seq += 1;
+            if d.lock.is_some() {
+                d.lock = Some(StageLock::Live);
+            }
             d.active = Some(
                 json!({"slot":row,"revision":preview,"manifest":manifest,"sequence":d.show_seq}),
             );

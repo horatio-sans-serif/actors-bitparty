@@ -57,6 +57,8 @@ let target = '',
   busy = false,
   offline = false,
   bundle,
+  incoming,
+  candidateError,
   preview = null,
   rootName,
   activeCommand,
@@ -77,6 +79,7 @@ const titles = {
   PolicyFault: 'The permission check failed.',
   BadSchema: 'Check the value and try again.',
   VersionConflict: 'Revision changed. Preview again.',
+  ShowLocked: 'End the rehearsal to change the loaded set.',
   PermissionDenied: 'Permission denied.',
   NoRoute: 'No route to this actor.',
   StaleEpoch: 'The controller changed.',
@@ -146,12 +149,29 @@ async function verify(record) {
   if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
   return { ...body, manifest: record.manifest };
 }
-async function pin() {
+async function pin(state) {
   const key = await api('/v1/key');
   if (!load('publicKey')) store('publicKey', key);
   const signed = await api('/v1/gigs/brunch/bundle');
-  bundle = await verify(signed);
+  const checked = await verify(signed);
+  if (checked.manifest !== state.published.manifest)
+    throw Error('Show changed. Refresh the preview.');
+  bundle = checked;
   store('bundle', signed);
+  incoming = null;
+  candidateError = false;
+  if (!state.candidate) return forget('candidate');
+  try {
+    const record = await api('/v1/gigs/brunch/candidate');
+    const next = await verify(record);
+    checkPair(bundle, next);
+    if (next.manifest !== state.candidate.manifest) throw Error('Revision changed.');
+    store('candidate', { base: bundle.manifest, record });
+    incoming = next;
+  } catch {
+    candidateError = true;
+    forget('candidate');
+  }
 }
 async function refresh() {
   let result;
@@ -175,6 +195,17 @@ async function refresh() {
       throw error;
     }
     const saved = load('controller');
+    incoming = null;
+    candidateError = false;
+    try {
+      const pending = load('candidate');
+      if (pending?.base === bundle.manifest && saved?.incoming) {
+        const checked = await verify(pending.record);
+        checkPair(bundle, checked);
+        if (checked.manifest !== saved.incoming) throw Error('Wrong proposal.');
+        incoming = checked;
+      } else if (saved?.incoming) candidateError = true;
+    } catch { candidateError = true; }
     let active = null;
     if (saved?.slot && load('activeShow')) {
       const old = await verify(load('activeShow'));
@@ -186,7 +217,7 @@ async function refresh() {
       revision: saved?.revision ?? bundle.revision,
       epoch: bundle.epoch,
       graph: 1,
-      state: { rows: bundle.rows, show_seq: saved?.sequence || 0, active },
+      state: { rows: bundle.rows, show_seq: saved?.sequence || 0, active, lock: saved?.lock },
       trace: [],
       pending: 0,
     };
@@ -198,12 +229,12 @@ async function refresh() {
   offline = false;
   if (scope === 'brunch' && target === 'set') {
     if (snapshot.state.published) {
-      await pin();
-      if (bundle.manifest !== snapshot.state.published.manifest)
-        throw Error('Show changed. Refresh the preview.');
+      await pin(snapshot.state);
       const active = snapshot.state.active;
       if (active?.manifest === bundle.manifest) store('activeShow', load('bundle'));
       store('controller', {
+        incoming: snapshot.state.candidate?.manifest,
+        lock: snapshot.state.lock,
         sequence: snapshot.state.show_seq,
         slot: active?.slot.id,
         manifest: active?.manifest,
@@ -284,6 +315,7 @@ function detail(c) {
     case 'Move':
       return 'Move the occurrence with its current settings.';
     case 'Publish':
+      if (p.basedOn) return 'Publish for review. The loaded show and current cue stay in place.';
       return (
         'Pin all ' +
         snapshot.state.rows.length +
@@ -291,6 +323,10 @@ function detail(c) {
       );
     case 'Cue':
       return 'Cue the selected occurrence from signed show r' + p.preview + '.';
+    case 'Rebase':
+      return 'Load this revision in maintenance. The current cue will clear. Choose the next song manually.';
+    case 'SetArmed':
+      return p.armed ? 'Lock this set for silent rehearsal.' : 'Clear the current cue and return to maintenance.';
     case 'Remove':
       return 'Remove this occurrence from the draft.';
     case 'AddActor':
@@ -425,6 +461,18 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     });
   }
   if (suggestion) roomComparison(suggestion, prediction);
+  if (cmd.action === 'Rebase') {
+    const p = cmd.payload;
+    if (offline || snapshot.state.lock || bundle?.manifest !== p.loaded || incoming?.manifest !== p.incoming ||
+        p.sequence !== snapshot.state.show_seq || prediction.basedOn !== cmd.expected_revision ||
+        prediction.state.published?.manifest !== p.incoming || prediction.state.active !== null ||
+        prediction.state.candidate || prediction.input !== await inputHash(cmd) ||
+        prediction.digest !== await inputHash(prediction.state) ||
+        await inputHash(prediction.state.published.body) !== p.incoming)
+      throw Error('The revision changed. Refresh and review again.');
+    $('change').textContent = 'Review set revision';
+    $('diff').replaceChildren(revisionPanel(bundle, incoming), el('p', detail(cmd)));
+  }
   $('actions').replaceChildren(
     button('Cancel', () => review.close()),
     actionButton(retry ? 'Retry original' : 'Apply', () => commit(cmd, retry), 'solid'),
@@ -452,6 +500,7 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
       }),
     );
   review.showModal();
+  $('diff').scrollTop = 0;
   $('actions').querySelector('button.solid').focus();
 }
 const actionButton = action;
@@ -795,7 +844,14 @@ function render() {
   if (tab === 'Handler') $('view').append(action('Add actor', palette, 'solid'));
   else if (tab === 'Structure' && scope === 'brunch' && !child)
     $('view').append(
-      action('Publish show', () => propose('Publish', { profile: 'brunch.synthetic/1' }), 'solid'),
+      action('Publish show', () => {
+        const payload = { profile: 'brunch.synthetic/1' };
+        if (snapshot.state.published) {
+          if (!snapshot.revisionReview) throw Error('The running Studio needs revision review support. The loaded show is unchanged.');
+          payload.basedOn = snapshot.state.published.manifest;
+        }
+        return propose('Publish', payload);
+      }, 'solid'),
     );
   liveScene = scene(surface, model, selected, pick, enter, [scope, tab, child].join('/'), list);
   if (!model.nodes.length) surface.append(el('p', 'Press Space to add the first actor.', 'empty'));
@@ -1734,6 +1790,97 @@ function testPanel() {
     );
   }
 }
+function checkPair(a, b) {
+  if (a?.set !== 'Brunch' || b?.set !== a.set || !Number.isSafeInteger(b.revision) ||
+      b.revision <= a.revision || b.epoch !== a.epoch || b.manifest === a.manifest ||
+      ![a, b].every((show) => Array.isArray(show.rows) && show.rows.length > 0 &&
+        show.rows.length <= 128 && new Set(show.rows.map((r) => r.id)).size === show.rows.length &&
+        show.rows.every((r) => typeof r.id === 'string' && r.id && r.chart?.title && /^[a-f0-9]{64}$/.test(r.pin))))
+    throw Error('Cannot verify the proposed revision.');
+}
+function revisionPanel(loaded, next) {
+  checkPair(loaded, next);
+  const panel = el('div', null, 'set-comparison');
+  const changes = [];
+  const positions = (show) => new Map(show.rows.map((item, i) => [item.id, { item, pos: i + 1 }]));
+  const before = positions(loaded), after = positions(next);
+  let removed = 0, added = 0;
+  for (const id of new Set([...before.keys(), ...after.keys()])) {
+    const a = before.get(id), b = after.get(id);
+    const title = (a ?? b).item.chart.title;
+    const group = el('section');
+    group.dataset.occurrence = id;
+    const change = (label, left, right) => {
+      if (left !== right) group.append(stat(label, left + ' → ' + right));
+    };
+    let label;
+    if (!b) {
+      removed++;
+      label = 'Removed · ' + a.pos;
+      const orphan = ['chart'];
+      if (a.item.notes) orphan.push('performer notes');
+      if (loaded.mix?.slots[id]) orphan.push('mixer override');
+      if (snapshot.state.active?.slot?.id === id) orphan.push('current cue');
+      group.append(el('p', 'Orphaned · ' + orphan.join(', '), 'alert'));
+    } else if (!a) {
+      added++;
+      label = 'Added · ' + b.pos;
+      group.append(stat('Tempo', b.item.bpm + ' BPM'));
+    } else {
+      label = 'Slot ' + a.pos;
+      change('Position', a.pos, b.pos);
+      const x = a.item, y = b.item;
+      change('Title', x.chart.title, y.chart.title);
+      change('Song', x.song, y.song);
+      if (x.pin !== y.pin) {
+        group.append(stat('Chart', 'r' + x.chart.revision + ' → r' + y.chart.revision));
+        const pins = el('details');
+        pins.append(el('summary', 'Chart fingerprints'), el('code', x.pin), el('code', y.pin));
+        group.append(pins);
+      }
+      change('Tempo', x.bpm, y.bpm);
+      change('Guitar reverb', x.guitar + '%', y.guitar + '%');
+      change('Vocal reverb', x.vocal + '%', y.vocal + '%');
+      change('Reverb source', x.guitarSource, y.guitarSource);
+      for (const role of ['guitar', 'singer']) {
+        for (const k of noteKeys(role)) {
+          change(noteNames[k], noteText(k, x.notes?.[role]?.[k]), noteText(k, y.notes?.[role]?.[k]));
+        }
+      }
+      for (const [line, name] of lines) {
+        const mix = (show) => resolveMix(show.mix?.defaults, show.mix?.slots[id], line);
+        const l = mix(loaded), r = mix(next);
+        const gain = (m) => m.db + ' dB · ' + m.gainSource;
+        const mute = (m) => (m.mute ? 'Muted' : 'On') + ' · ' + m.muteSource;
+        change(name + ' level', gain(l), gain(r));
+        change(name + ' mute', mute(l), mute(r));
+      }
+    }
+    if (!group.childElementCount) continue;
+    group.prepend(el('strong', label + ' · ' + title), el('code', id));
+    changes.push(group);
+  }
+  panel.append(
+    stat('Loaded → proposed', 'r' + loaded.revision + ' → r' + next.revision),
+    el('p', removed + ' removed · ' + added + ' added · ' + (changes.length - removed - added) + ' changed'),
+  );
+  if (JSON.stringify(loaded.mix?.defaults ?? {}) !== JSON.stringify(next.mix?.defaults ?? {}))
+    panel.append(el('p', 'Mixer defaults changed.'));
+  panel.append(...changes);
+  return panel;
+}
+function compareRevision() {
+  if (!offline && !snapshot.state.lock)
+    return propose('Rebase', { loaded: bundle.manifest, incoming: incoming.manifest, sequence: snapshot.state.show_seq });
+  $('change').textContent = 'Compare revisions';
+  $('diff').replaceChildren(
+    el('p', offline ? 'Reconnect to load a revision.' : 'End the rehearsal to change the loaded set.'),
+    revisionPanel(bundle, incoming),
+  );
+  $('actions').replaceChildren(button('Close', () => review.close()));
+  review.showModal();
+  $('diff').scrollTop = 0;
+}
 function rehearsal() {
   surface.className = 'perform';
   inspector.replaceChildren(el('h2', 'Brunch'));
@@ -1787,9 +1934,11 @@ function rehearsal() {
   $('view').append(
     action('Reconnect', refresh),
     action('Export show', async () => {
-      await verify(load('bundle'));
+      const signed = load('bundle');
+      if ((await verify(signed)).manifest !== bundle.manifest)
+        throw Error('The loaded set changed. Refresh before exporting.');
       const url = URL.createObjectURL(
-        new Blob([JSON.stringify(load('bundle'))], { type: 'application/json' }),
+        new Blob([JSON.stringify(signed)], { type: 'application/json' }),
       );
       const a = el('a');
       a.href = url;
@@ -1816,6 +1965,17 @@ function rehearsal() {
     stat('Verified show', 'r' + bundle.revision),
     stat('Controller sequence', snapshot.state.show_seq),
   );
+  const lock = snapshot.state.lock;
+  if (snapshot.revisionReview || incoming || lock || candidateError) {
+    inspector.append(stat('Rehearsal', lock === 'live' ? 'Live · silent' : lock === 'armed' ? 'Armed · silent' : 'Maintenance'));
+    if (candidateError) inspector.append(el('p', 'Cannot verify the proposed revision. The loaded show is unchanged.', 'alert'));
+    if (incoming) inspector.append(
+      stat('Proposed show', 'r' + incoming.revision),
+      action(lock || offline ? 'Compare revision' : 'Review revision', compareRevision, 'solid'),
+    );
+    if (!offline) inspector.append(action(lock ? 'End rehearsal' : 'Arm rehearsal', () =>
+      propose('SetArmed', { manifest: bundle.manifest, sequence: snapshot.state.show_seq, armed: !lock })));
+  }
   rows.forEach((r, i) => {
     const b = button(
       'Preview ' + (i + 1) + ' / ' + r.chart.title,

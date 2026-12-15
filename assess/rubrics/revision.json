@@ -1,0 +1,78 @@
+{
+  "dimension": "revision",
+  "title": "Can the operator safely switch to a reviewed set revision while the current show stays pinned?",
+  "criteria": [
+    {
+      "id": "revision_hold",
+      "claim": "Publishing another set leaves the loaded signed bundle, current song and live stage response intact. New commands cannot bypass review through the old publish request. Old receipts and legacy replay stay valid.",
+      "metric": "proof.revision_hold",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in studio/src/revision_checks.rs. All assertions required. Local software only."
+    },
+    {
+      "id": "revision_apply",
+      "claim": "A revision change applies only against the reviewed pair and sequence in maintenance. Confirm a stale, armed or live request fails. Reopen and replay yield the committed show exactly once.",
+      "metric": "proof.revision_apply",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in studio/src/revision_checks.rs. All assertions required. Local software only."
+    },
+    {
+      "id": "revisionReview",
+      "claim": "The Studio review compares stable IDs for moved, missing, changed and added occurrences, chart versions, effects, notes and mixer scenes. Cancel and a competing publication preserve the loaded show.",
+      "metric": "proof.revisionReview",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in studio/test_ui.py. All assertions required. Local software only."
+    },
+    {
+      "id": "revisionOffline",
+      "claim": "Reload offline with two verified revisions. Keep the original current and block changes, verify signed inputs, reconnect and explicitly apply. A stale preview cannot select the new song.",
+      "metric": "proof.revisionOffline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in studio/test_ui.py. All assertions required. Local software only."
+    },
+    {
+      "id": "revisionNative",
+      "claim": "Mac practice compares the same two signed exports using stable IDs. Confirm the orphan report and chart, notes, scene and position changes on the rendered review and select the retained occurrence by ID.",
+      "metric": "proof.revisionNative",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in native/desktop/RevisionReview.swift and native/desktop.py. All assertions required. Local software only."
+    },
+    {
+      "id": "revisionGuard",
+      "claim": "Refuse same or older revisions, another authority, stale selection, stale review and armed or live replacements. A missing current occurrence never silently transfers to another song.",
+      "metric": "proof.revisionGuard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §10 B1. Compare the Brunch fixture with the actual signed set revision, occurrence IDs, selected slot and sequence in native/desktop/RevisionReview.swift and native/desktop.py. All assertions required. Local software only."
+    }
+  ]
+}

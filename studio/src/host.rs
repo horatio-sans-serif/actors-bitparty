@@ -277,6 +277,9 @@ impl Host {
     pub fn deny(&self, scope: &str, code: &str) -> Result<Value> {
         rejected(&self.db, scope, "", code)
     }
+    pub fn deny_command(&self, c: &Command, code: &str) -> Result<Value> {
+        rejected(&self.db, &c.scope_id, &c.operation_id.to_string(), code)
+    }
     pub fn submit(&mut self, scope: &str, c: &Command, lane: Lane) -> Result<Value> {
         let op = c.operation_id.to_string();
         let raw = serde_json::to_string(c)?;

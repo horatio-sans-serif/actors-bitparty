@@ -414,7 +414,18 @@ def run(binary, out, store, trace, scenes=False):
             check("refresh", "Review to rejoin", 105, 107)
             check("rejoin", FOLLOW, 107, 107)
             director.send("SetTempo", slot="slot-glass", bpm=108)
-            director.send("Publish", profile="brunch.synthetic/1")
+            director.send(
+                "Publish", profile="brunch.synthetic/1", basedOn=director.manifest
+            )
+            held = director.snapshot("held-publication")
+            assert held["manifest"] == director.manifest and held["sequence"] == 107
+            incoming = director.request(READ + "/candidate")
+            director.send(
+                "Rebase",
+                loaded=director.manifest,
+                incoming=incoming["manifest"],
+                sequence=107,
+            )
             replacement = director.snapshot("replacement")
             write(out / "replacement-show.json", director.request(READ + "/bundle"))
             assert (

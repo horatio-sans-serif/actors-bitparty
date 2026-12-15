@@ -4,18 +4,19 @@ import Foundation
 enum Fault: Error {
   case signature, manifest, stale, slot, gap, sequence, identity, payload, budget, checksum
 }
-struct Word: Codable, Identifiable {
+struct Word: Codable, Identifiable, Equatable {
   let id: String
   let text: String
 }
-struct Chart: Codable {
+struct Chart: Codable, Equatable {
+  let revision: Int?
   let title: String
   let key: String
   let words: [Word]
   let chords: [String: String]
 }
 struct PerformerNotes: Codable {
-  struct Instrument: Codable {
+  struct Instrument: Codable, Equatable {
     let category, id: String?
     var label: String? {
       switch (category, id) {
@@ -27,7 +28,7 @@ struct PerformerNotes: Codable {
       }
     }
   }
-  struct Guitar: Codable {
+  struct Guitar: Codable, Equatable {
     let capo: Int?
     let tuning: String?
     let instrument: Instrument?
@@ -40,7 +41,7 @@ struct PerformerNotes: Codable {
       ].compactMap { $0 }.joined(separator: "  /  ")
     }
   }
-  struct Singer: Codable {
+  struct Singer: Codable, Equatable {
     let entrance, phrasing: String?
     var display: String {
       [entrance.map { "Entrance · " + $0 }, phrasing.map { "Phrasing · " + $0 }]
@@ -88,7 +89,7 @@ struct Occurrence: Codable, Identifiable {
   let notes: PerformerNotes?
 }
 struct MixerScenes: Codable {
-  struct Patch: Codable {
+  struct Patch: Codable, Equatable {
     let gainTenthsDb: Int?
     let mute: Bool?
   }
@@ -230,7 +231,18 @@ struct Player {
   }
   // The signed set is content only. Practicing it never advances the committed stage sequence.
   mutating func loadPractice(_ review: StudioReview) throws {
-    guard mode == .prepared, manifest == review.basedOn else { throw Fault.stale }
+    guard manifest == review.basedOn, owner == review.baseOwner else { throw Fault.stale }
+    if let comparison = review.comparison {
+      guard mode == .practice, comparison.current == active?.id,
+        epoch == review.source.epoch, owner == review.source.owner
+      else { throw Fault.stale }
+      self = review.source
+      mode = .practice
+      // Missing selections stay unselected until an explicit local choice.
+      active = show.rows.first { $0.id == comparison.current }
+      return
+    }
+    guard mode == .prepared else { throw Fault.stale }
     self = review.source
     mode = .practice
     active = show.rows[0]
@@ -324,9 +336,11 @@ struct Player {
 struct StudioReview {
   let source: Player
   let basedOn: String
+  let baseOwner: Data
+  let comparison: RevisionComparison?
   static let limit = 2 * 1024 * 1024
   init(_ bytes: Data, publisher: Data, current: Player) throws {
-    guard current.mode == .prepared, bytes.count <= Self.limit else { throw Fault.budget }
+    guard current.mode == .prepared || current.mode == .practice, bytes.count <= Self.limit else { throw Fault.budget }
     let doc = try JSONDecoder().decode(SignedDocument.self, from: bytes)
     let candidate = try Player(bundle: doc, trust: publisher)
     guard candidate.show.set == "Brunch", candidate.show.revision > 0,
@@ -339,6 +353,8 @@ struct StudioReview {
     else { throw Fault.manifest }
     source = candidate
     basedOn = current.manifest
+    baseOwner = current.owner
+    comparison = current.mode == .practice ? try RevisionComparison(old: current, next: candidate) : nil
   }
 
   static func select(_ url: URL, current: Player) throws -> StudioReview {
@@ -376,7 +392,8 @@ extension Player {
   mutating func join(
     _ proposal: StudioJoin, confirmed: StageFrame, check: LineCheck, effects: StudioEffects
   ) throws {
-    guard mode == .prepared, manifest == proposal.review.basedOn, proposal.frame == confirmed else {
+    guard mode == .prepared, proposal.review.comparison == nil, owner == proposal.review.baseOwner,
+      manifest == proposal.review.basedOn, proposal.frame == confirmed else {
       throw Fault.stale
     }
     guard check.ready(for: proposal.review.source) else { throw Fault.identity }

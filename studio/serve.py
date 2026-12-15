@@ -136,6 +136,8 @@ class Web(Handler):
                 self.server.worker.readers.release()
         if url.path == "/v1/gigs/brunch/bundle":
             return self.rpc({"op": "bundle", "scope": "brunch"})
+        if url.path == "/v1/gigs/brunch/candidate":
+            return self.rpc({"op": "candidate", "scope": "brunch"})
         if url.path == "/v1/key":
             return self.rpc({"op": "key", "scope": "brunch"})
         if match := re.fullmatch(

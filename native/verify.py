@@ -137,6 +137,7 @@ def follow(work, dest):
         "-warnings-as-errors",
         "-O",
         work / "Stage/Show.swift",
+        work / "Stage/Revision.swift",
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
@@ -195,6 +196,7 @@ def recorder(work, dest):
         "-D",
         "SPOOL_CRASH_TESTS",
         work / "Stage/Show.swift",
+        work / "Stage/Revision.swift",
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
@@ -550,6 +552,7 @@ def main():
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
         report["results"].update(notesNative=1, notesInvalid=1)
+        report["results"].update(revisionNative=1, revisionGuard=1)
         report["results"].update(
             peerSignals=1, peerIdentity=1, peerRetry=1, peerDisplay=1
         )

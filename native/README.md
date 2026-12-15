@@ -211,3 +211,11 @@ The recorder closes a generated show with an independent frame count. The receiv
 3. [The independent checker](../assess/rig.py) reads temporary references to the sealed objects and a synthetic summary without a key. The verifier saves only the aggregate counts in the archive audit. The summary and sealed fixtures are temporary.
 
 These tests exercise a single writer on local storage, a virtual interruption and synthetic signals. They cannot measure remote durability, battery loss, actual storage failure, a 20-minute network outage, recovery of lost keys or device capture.
+
+## Compare a new Studio export
+
+In silent Studio practice, **Review update** opens a signed file from the paired publisher. Choose a later revision of the same set and authority epoch. The review shows stable occurrence IDs, positions, removed and added songs, chart updates, tempo, effects, performer cues and mixer changes. Select Guitar or Vocal for the corresponding note changes. **Proposed set** expands the full incoming order.
+
+**Cancel** keeps the loaded set. **Apply revision** keeps the selected occurrence by ID even if it moved. When its ID disappeared, the player clears selection. Pick the next slot explicitly and press **Advance**. A replacement with the same title has a new identity. The reviewer rejects stale selections, older revisions and a different publisher. The file picker is unavailable during an armed, live or connected session. A connected player keeps its old show when the controller changes revisions. End that session, prepare again and review the new connection.
+
+This comparison works with local files and requires no network round trip. A file review compares the two supplied snapshots. It cannot discover an even newer publication while offline.

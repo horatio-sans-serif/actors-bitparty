@@ -46,6 +46,9 @@ def review(run, work, app, dest, browser):
         "scene-show.json",
         "notes-publisher.json",
         "notes-show.json",
+        "revision-loaded.json",
+        "revision-incoming.json",
+        "revision-publisher.json",
     ]:
         shutil.copy(browser / name, export)
     binary = mac / "Brunch"
@@ -171,6 +174,9 @@ def review(run, work, app, dest, browser):
     notes = dest / "notes"
     notes_trace = run(binary, "--review-notes", notes, log=dest / "notes.log")
     notes_result = check_notes(notes, notes_trace, export)
+    revisions = dest / "revision"
+    run(binary, "--review-revision", revisions, log=dest / "revision.log")
+    revision_result = check_revision(revisions, export)
     link = ROOT / "target/Brunch.app"
     if link.exists() and not link.is_symlink():
         raise FileExistsError(link)
@@ -189,7 +195,93 @@ def review(run, work, app, dest, browser):
         "senderAudit": audit,
         "checkedText": expected,
         "performerNotes": notes_result,
+        "revisionComparison": revision_result,
     }
+
+
+def check_revision(shots, export):
+    observations = json.loads((shots / "review.json").read_bytes())
+    docs = [
+        json.loads((export / ("revision-" + name + ".json")).read_bytes())
+        for name in ["loaded", "incoming"]
+    ]
+    key = json.loads((export / "revision-publisher.json").read_bytes())
+    for name, doc in zip(["loaded", "incoming"], docs):
+        if (
+            doc["publicKey"] != key
+            or hashlib.sha256(doc["body"].encode()).hexdigest() != observations[name]
+            or observations[name] != doc["manifest"]
+        ):
+            raise ValueError("A different revision reached the Mac")
+    a, b = [json.loads(doc["body"]) for doc in docs]
+    changes = observations["changes"]
+    old, new = ([row["id"] for row in show["rows"]] for show in [a, b])
+    if (
+        a["revision"] != 5
+        or b["revision"] != 17
+        or old[:2] != ["slot-cedar", "slot-glass"]
+        or new != [old[1], new[1], old[2]]
+        or new[1] in old
+        or [item["id"] for item in changes] != [*old, new[1]]
+        or [item["orphan"] for item in changes] != [True, False, False, False]
+        or observations["refused"]
+        != [
+            "armed",
+            "armedReview",
+            "live",
+            "liveReview",
+            "same",
+            "selection",
+            "publisher",
+            "replay",
+            "rollback",
+        ]
+    ):
+        raise ValueError("Revision mismatch or invalid update accepted")
+    expected = {
+        "review": [
+            "Review set revision",
+            "1 removed",
+            "1 added",
+            "2 changed",
+            "Orphaned",
+            "mixer override",
+            "Position 2",
+            "Guitar settings changed",
+            "Guitar mixer",
+            "Singer cues changed",
+            "No capo",
+            "Apply revision",
+            "Cancel",
+        ],
+        "orphan": [
+            "Current slot removed",
+            "Choose a song after applying",
+            "current selection",
+            "Apply revision",
+        ],
+        "applied": [
+            "Slot 1",
+            "Sea Glass",
+            "108 BPM",
+            "No capo",
+            "Pale blue morning",
+            "Review update",
+        ],
+        "copy": ["Slot 3", "Sea Glass", "96 BPM", "After four bars", "Review update"],
+    }
+    for name, labels in expected.items():
+        text = " ".join(
+            (shots / (name + ".txt"))
+            .read_text()
+            .translate(str.maketrans("АВРМ", "ABPM"))
+            .split()
+        )
+        if missing := [label for label in labels if label not in text]:
+            raise ValueError(f"Missing labels in {name} – {missing}")
+        if not (shots / (name + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(name)
+    return observations
 
 
 def check_notes(shots, trace, export):

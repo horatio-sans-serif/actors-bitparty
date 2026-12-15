@@ -1,4 +1,14 @@
 use super::*;
+#[path = "revision_checks.rs"]
+mod revision_checks;
+#[test]
+fn revision_hold() -> Result<()> {
+    revision_checks::hold()
+}
+#[test]
+fn revision_apply() -> Result<()> {
+    revision_checks::apply()
+}
 #[path = "notes_checks.rs"]
 mod notes;
 #[test]

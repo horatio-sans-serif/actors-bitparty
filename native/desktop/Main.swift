@@ -10,7 +10,7 @@ import Vision
       return
     }
     if CommandLine.arguments.count == 3
-      && ["--review", "--review-notes"].contains(CommandLine.arguments[1])
+      && ["--review", "--review-notes", "--review-revision"].contains(CommandLine.arguments[1])
     {
       do {
         try self.render(into: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
@@ -104,6 +104,45 @@ import Vision
           ].joined(separator: "|"))
         break
       }
+    }
+    if CommandLine.arguments[1] == "--review-revision" {
+      let files = try RevisionFiles(folder: dir.deletingLastPathComponent().appendingPathComponent("browser"))
+      let refused = try files.refusals(base: player, cue: records[0])
+      try files.load(&player)
+      guard player.active?.id == "slot-cedar" else { throw Fault.slot }
+      let lost = try files.review(player)
+      try capture("orphan", .guitar, proposal: lost)
+      try player.choose(slot: "slot-glass", inManifest: player.manifest)
+      let update = try files.review(player)
+      guard let comparison = update.comparison, comparison.from == 5, comparison.to == 17,
+        comparison.removed == 1, comparison.added == 1, !comparison.losesSelection,
+        comparison.changes.count == 4, let added = comparison.changes.last?.id,
+        let copy = player.show.rows.last?.id, copy != "slot-glass", added != "slot-cedar",
+        comparison.changes.map(\.id) == ["slot-cedar", "slot-glass", copy, added],
+        comparison.changes[1].fields.contains("Position 2 → 1"),
+        comparison.changes[1].fields.contains("Chart r1 → r2"),
+        comparison.changes[1].fields.contains("Guitar settings changed"),
+        comparison.changes[1].fields.contains(where: { $0.contains("Guitar mixer") && $0.contains("-18.0 dB") }),
+        comparison.changes[2].fields.contains("Singer cues changed"),
+        comparison.changes[2].fields.contains("Guitar reverb 15% → 50%")
+      else { throw Fault.manifest }
+      try capture("review", .guitar, proposal: update)
+      guard player.show.revision == 5, player.active?.bpm == 96 else { throw Fault.stale }
+      let before = player.manifest
+      try player.loadPractice(update)
+      guard player.mode == .practice, player.show.rows[0].id == player.active?.id,
+        player.show.rows[1].id == added, player.active?.bpm == 108, player.last == nil
+      else { throw Fault.slot }
+      try capture("applied", .guitar)
+      try player.choose(slot: copy, inManifest: player.manifest)
+      try capture("copy", .vocal)
+      let evidence: [String: Any] = [
+        "loaded":before, "incoming":player.manifest, "refused":refused,
+        "changes":comparison.changes.map { ["id":$0.id,"fields":$0.fields,"orphan":$0.orphan] as [String:Any] }
+      ]
+      try JSONSerialization.data(withJSONObject:evidence, options:[.sortedKeys]).write(
+        to:dir.appendingPathComponent("review.json"))
+      return
     }
     if CommandLine.arguments[1] == "--review-notes" {
       let input = dir.deletingLastPathComponent().appendingPathComponent("browser")

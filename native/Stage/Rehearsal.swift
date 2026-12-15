@@ -105,20 +105,27 @@ struct LocalRehearsal: View {
           }.keyboardShortcut(.cancelAction)
         }.disabled(contacting)
       } else if let review = proposal {
-        Text("Review Studio export    /    r\(review.source.show.revision)").foregroundStyle(accent)
-        ScrollView { setList(review.source.show) }
+        if let diff = review.comparison {
+          revisionPanel(diff, incoming: review.source.show)
+        } else {
+          Text("Review Studio export    /    r\(review.source.show.revision)").foregroundStyle(accent)
+          ScrollView { setList(review.source.show) }
+        }
+        if let notice { Text(notice).foregroundStyle(.orange) }
         Divider()
         HStack {
-          Button("Load for practice") {
+          Button(review.comparison == nil ? "Load for practice" : "Apply revision") {
             handle {
               try player?.loadPractice(review)
               let rows = review.source.show.rows
-              localChoice = rows[min(1, rows.count - 1)].id
+              if let i = rows.firstIndex(where: { $0.id == player?.active?.id }) {
+                localChoice = rows[(i + 1) % rows.count].id
+              } else { localChoice = rows[0].id }
               proposal = nil
               preview = nil
             }
           }.buttonStyle(PrimaryAction())
-          Button("Cancel") { proposal = nil }.keyboardShortcut(.cancelAction)
+          Button("Cancel") { proposal = nil; notice = nil }.keyboardShortcut(.cancelAction)
         }
       } else if let p = player {
         status(p)
@@ -227,7 +234,9 @@ struct LocalRehearsal: View {
           proposal = try StudioReview.select(url, current: current)
           notice = nil
         } catch {
-          notice = "Cannot verify this file. Choose a signed Brunch export from the paired editor."
+          notice = current.mode == .practice
+            ? "Cannot load this revision. Choose a newer export from the same paired editor."
+            : "Cannot verify this file. Choose a signed Brunch export from the paired editor."
         }
       }
   }
@@ -322,6 +331,36 @@ struct LocalRehearsal: View {
           }
         }
       #endif
+    }
+  }
+  @ViewBuilder private func revisionPanel(_ diff: RevisionComparison, incoming: Show) -> some View {
+    HStack {
+      Text("Review set revision").font(.title.weight(.semibold))
+      Spacer()
+      Text("r\(diff.from) → r\(diff.to)").font(.title2).foregroundStyle(accent)
+    }
+    Text("\(diff.removed) removed    /    \(diff.added) added    /    \(diff.changes.count - diff.removed - diff.added) changed")
+    if diff.losesSelection {
+      Text("Current slot removed. Choose a song after applying.").foregroundStyle(.orange)
+    }
+    ScrollView {
+      VStack(alignment: .leading, spacing: 12) {
+        if diff.defaultsChanged { Text("Mixer defaults changed") }
+        ForEach(diff.changes) { item in
+          Divider()
+          Text(verbatim: item.heading).font(.headline)
+          Text(verbatim: item.id).font(.system(.caption, design: .monospaced)).foregroundStyle(.secondary)
+          Text(verbatim: item.fields.joined(separator: "    /    "))
+            .foregroundStyle(item.orphan ? Color.orange : accent).fixedSize(horizontal: false, vertical: true)
+          if let old = player?.show.rows.first(where: { $0.id == item.id }),
+            let next = incoming.rows.first(where: { $0.id == item.id }),
+            stageNotes(old) != stageNotes(next)
+          {
+            Text(verbatim: (stageNotes(old) ?? "Unset") + " → " + (stageNotes(next) ?? "Unset"))
+          }
+        }
+        DisclosureGroup("Proposed set") { setList(incoming) }
+      }.frame(maxWidth: .infinity, alignment: .leading)
     }
   }
   private func stageNotes(_ row: Occurrence) -> String? {
@@ -452,6 +491,7 @@ struct LocalRehearsal: View {
           }
         }.buttonStyle(PrimaryAction()).keyboardShortcut(.return, modifiers: [])
         Spacer()
+        Button("Review update") { picking = true }
         Button("End") { endConfirmation = true }.confirmationDialog(
           "End local practice?", isPresented: $endConfirmation
         ) {

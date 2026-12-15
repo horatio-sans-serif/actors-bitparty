@@ -85,6 +85,9 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
     match request["op"].as_str() {
         Some("state") => {
             let mut v = h.view(scope, target, request["cursor"].as_i64().unwrap_or(0))?;
+            if scope == "brunch" && target == "set" {
+                v["revisionReview"] = json!(1);
+            }
             v["diagnostics"] = h.diagnostics(scope)?;
             v["assertion"] = h.latest_check(scope, target)?;
             Ok(v)
@@ -147,9 +150,13 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                 &json!({"manifest":host::hash(&body),"body":body}),
             ))
         }
-        Some("bundle") if scope == "brunch" => {
+        Some(op @ ("bundle" | "candidate")) if scope == "brunch" && target == "set" => {
             let current = h.projection(scope, "set")?;
-            let published = &current["published"];
+            let published = &current[if op == "candidate" {
+                "candidate"
+            } else {
+                "published"
+            }];
             Ok(if published.is_null() {
                 Value::Null
             } else {
@@ -165,6 +172,23 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             }
             if c.operation_id == Uuid::nil() || c.expected_revision < 0 {
                 return h.deny(scope, "BadSchema");
+            }
+            // Legacy Publish without a base is accepted only for the first show.
+            // Previously journaled commands keep their original reducer semantics.
+            // Check future revisions too so queued commands cannot bypass this rule.
+            if scope == "brunch"
+                && target == "set"
+                && c.action == "Publish"
+                && c.payload["basedOn"].is_null()
+                && (request["op"] != "send"
+                    || h.get_receipt(scope, &c.operation_id.to_string())?.is_null())
+            {
+                let current = h.view(scope, target, 0)?;
+                if !current["state"]["published"].is_null()
+                    || current["revision"] != c.expected_revision
+                {
+                    return h.deny_command(&c, "VersionConflict");
+                }
             }
             if request["op"] == "test" {
                 return h.predict(scope, target, &c);

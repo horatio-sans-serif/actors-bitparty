@@ -289,6 +289,8 @@ def main():
         "notes_fields",
         "notes_pin",
         "notes_guard",
+        "revision_hold",
+        "revision_apply",
         "quota_bytes",
         "quota_reserve",
         "quota_stage",

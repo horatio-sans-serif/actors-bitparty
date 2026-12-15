@@ -228,6 +228,7 @@ def run(browser, store, out, report):
             text("#status", "Revision changed")
             assert state()["state"]["active"]["slot"]["bpm"] == 104
             shot("06-stale")
+            apply("Review revision")
             click("Preview 2 / Sea Glass")
             text("#surface", "92 BPM")
             with page.expect_download() as download:
@@ -1734,6 +1735,270 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_revision(browser, out, report):
+    """Run the editor against two actual signed publications and a competing writer."""
+    with tempfile.TemporaryDirectory() as temp, service(temp) as url:
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+        )
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda exc: errors.append(str(exc)))
+        page.set_default_timeout(4800)
+        base = url + "/v1/workspaces/brunch"
+        headers = {"X-Studio": "1"}
+
+        def get(path):
+            response = page.request.get(url + path, headers=headers)
+            assert response.ok, response.status
+            return response.json()
+
+        def state():
+            return get("/v1/workspaces/brunch/actors/set")
+
+        def send(action, **payload):
+            uid = str(uuid.uuid4())
+            command = {
+                "operation_id": uid,
+                "scope_id": "brunch",
+                "target_actor_id": "set",
+                "exchange_id": "brunch.exchange",
+                "graph_revision": 1,
+                "authority_epoch": 1,
+                "schema_version": 1,
+                "expected_revision": state()["revision"],
+                "action": action,
+                "payload": payload,
+            }
+            response = page.request.post(
+                base + "/commands",
+                headers={**headers, "Origin": url},
+                data={"op": "send", "command": command},
+            )
+            assert response.ok and response.json()["status"] == "committed", (
+                response.text()
+            )
+            return uid
+
+        def click(name):
+            page.get_by_role("button", name=name, exact=True).click()
+
+        def apply(name):
+            before = state()["revision"]
+            click(name)
+            expect(page.locator("#review")).to_be_visible()
+            click("Apply")
+            expect(page.locator("#revision")).to_contain_text(
+                "r" + str(before + 1) + " /"
+            )
+            assert state()["revision"] == before + 1
+
+        def shot(name):
+            page.screenshot(path=out / ("revision-" + name + ".png"), full_page=True)
+
+        def export(name):
+            with page.expect_download() as download:
+                click("Export show")
+            path = out / ("revision-" + name + ".json")
+            download.value.save_as(path)
+            return json.loads(path.read_bytes())
+
+        def text(selector, value):
+            expect(page.locator(selector)).to_contain_text(value)
+
+        def inspect():
+            click(
+                "Compare revision"
+                if page.locator("#mode").inner_text() == "Offline"
+                or state()["state"].get("lock")
+                else "Review revision"
+            )
+            text("#diff", "1 removed · 1 added · 2 changed")
+            for id, expected in [
+                (
+                    "slot-cedar",
+                    [
+                        "Removed · 1",
+                        "Orphaned · chart, performer notes, mixer override",
+                    ],
+                ),
+                (
+                    "slot-glass",
+                    [
+                        "Position2 → 1",
+                        "r1 → r2",
+                        "Tempo96 → 108",
+                        "Capo 3 → No capo",
+                        "-12 dB · Safe default → -18 dB · Occurrence",
+                    ],
+                ),
+                (copy, ["r1 → r2", "After two bars → After four bars", "15% → 50%"]),
+                (added, ["Added · 2 · Cedar Street"]),
+            ]:
+                for value in expected:
+                    text(f'[data-occurrence="{id}"]', value)
+
+        (out / "revision-publisher.json").write_text(json.dumps(get("/v1/key")))
+        send("SaveNotes", layer="show", slot=None, role="guitar", notes={"capo": 3})
+        send(
+            "SaveScene",
+            layer="slot",
+            slot="slot-cedar",
+            line="brunch.vocal",
+            field="mute",
+            value=True,
+        )
+        send(
+            "SaveNotes",
+            layer="slot",
+            slot="slot-glass",
+            role="singer",
+            notes={"entrance": "After two bars"},
+        )
+        copy = send("Duplicate", slot="slot-glass")
+        page.goto(url)
+        text("#inspect", "Sea Glass")
+        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        apply("Publish show")
+        click("Rehearsal")
+        click("Guitar")
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        text("#surface", "Current / show r5")
+        old = export("loaded")
+        current = state()["state"]["active"]
+        assert current["slot"]["id"] == "slot-glass"
+        send("Remove", slot="slot-cedar")
+        added = send("Add", song="cedar")
+        send("Move", slot=added, before=copy)
+        send("InsertWord", song="glass", before="glass.w1", text="blue")
+        send("SetTempo", slot="slot-glass", bpm=108)
+        send("SetReverb", slot=copy, wet=50)
+        send(
+            "SaveNotes",
+            layer="slot",
+            slot="slot-glass",
+            role="guitar",
+            notes={"capo": 0},
+        )
+        send(
+            "SaveNotes",
+            layer="slot",
+            slot=copy,
+            role="singer",
+            notes={"entrance": "After four bars"},
+        )
+        send(
+            "SaveScene",
+            layer="slot",
+            slot="slot-glass",
+            line="brunch.guitar",
+            field="gainTenthsDb",
+            value=-180,
+        )
+        click("Structure")
+        click("Refresh")
+        expect(page.locator("#revision")).to_contain_text("r15 /")
+        apply("Publish show")
+        click("Rehearsal")
+        text("#surface", "Current / show r5")
+        assert export("held") == old
+        pending = state()["state"]["candidate"]["manifest"]
+        inspect()
+        shot("review")
+        click("Cancel")
+        assert state()["revision"] == 16 and state()["state"]["active"] == current
+        inspect()
+        send("Publish", profile="brunch.synthetic/1", basedOn=old["manifest"])
+        click("Apply")
+        text("#status", "Revision changed")
+        assert state()["revision"] == 17 and state()["state"]["active"] == current
+        incoming = get("/v1/gigs/brunch/candidate")
+        assert incoming["manifest"] != pending
+        assert get("/v1/gigs/brunch/bundle") == old
+        apply("Arm rehearsal")
+        text("#inspect", "Armed · silent")
+        inspect()
+        assert page.get_by_role("button", name="Apply", exact=True).count() == 0
+        click("Close")
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        text("#inspect", "Live · silent")
+        text("#surface", "Current / show r5")
+        assert state()["state"]["active"]["slot"] == current["slot"]
+        shot("held")
+        report["results"]["revisionReview"] = 1
+        report["observations"]["revisionReview"] = {
+            "loaded": old["manifest"],
+            "superseded": pending,
+            "incoming": incoming["manifest"],
+            "retained": "slot-glass",
+            "added": added,
+            "removed": "slot-cedar",
+            "copy": copy,
+        }
+        context.set_offline(True)
+        page.set_viewport_size({"width": 375, "height": 812})
+        page.reload()
+        text("#mode", "Offline")
+        text("#surface", "Current / show r5")
+        text("#surface", "Capo 3")
+        inspect()
+        assert page.evaluate(
+            "document.documentElement.scrollWidth<=375 && document.getElementById('diff').scrollWidth<=document.getElementById('diff').clientWidth"
+        )
+        shot("offline")
+        click("Close")
+        raw = page.evaluate("localStorage.getItem('studio/1/candidate')")
+        changed = json.loads(raw)
+        changed["record"]["body"] += " "
+        page.evaluate(
+            "s=>localStorage.setItem('studio/1/candidate',s)", json.dumps(changed)
+        )
+        page.reload()
+        text("#inspect", "Cannot verify the proposed revision")
+        text("#surface", "Current / show r5")
+        assert (
+            page.get_by_role("button", name="Compare revision", exact=True).count() == 0
+        )
+        page.evaluate("s=>localStorage.setItem('studio/1/candidate',s)", raw)
+        page.set_viewport_size({"width": 1280, "height": 850})
+        context.set_offline(False)
+        click("Reconnect")
+        text("#inspect", "Live · silent")
+        apply("End rehearsal")
+        click("Preview 2 / Sea Glass")
+        apply("Review revision")
+        text("#inspect", "Stale preview")
+        assert state()["state"]["active"] is None
+        click("Advance")
+        text("#status", "Revision changed")
+        assert state()["state"]["active"] is None
+        click("Preview 1 / Sea Glass")
+        click("Advance")
+        text("#surface", "Current / show r17")
+        text("#surface", "108 BPM")
+        text("#surface", "No capo")
+        assert export("incoming") == incoming
+        context.set_offline(True)
+        page.reload()
+        text("#surface", "Current / show r17")
+        text("#surface", "108 BPM")
+        text("#surface", "No capo")
+        shot("applied")
+        assert not errors, errors
+        report["observations"]["revisionOffline"] = {
+            "before": 5,
+            "after": 17,
+            "sequence": 3,
+            "rejectedCorruption": True,
+            "manifest": incoming["manifest"],
+        }
+        report["results"]["revisionOffline"] = 1
+        context.close()
+
+
 def check_notes(browser, out, report):
     with tempfile.TemporaryDirectory() as temp, service(temp) as url:
         context = browser.new_context(
@@ -2191,6 +2456,7 @@ def main():
             check_delivery(browser, out, report)
             check_capacity(browser, out, report)
             check_notes(browser, out, report)
+            check_revision(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -2218,6 +2484,8 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "revisionReview",
+                "revisionOffline",
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",
