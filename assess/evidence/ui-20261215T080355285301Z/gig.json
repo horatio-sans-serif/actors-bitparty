@@ -1,0 +1,406 @@
+{
+  "browserZone": "Asia/Tokyo",
+  "observations": [
+    {
+      "revision": 1,
+      "schedule": {
+        "durationMinutes": 90,
+        "endMs": 1805011200000,
+        "startMs": 1805005800000,
+        "venue": "harbor",
+        "zone": "America/New_York"
+      },
+      "actual": {
+        "endMs": null,
+        "startMs": null
+      }
+    },
+    {
+      "revision": 2,
+      "schedule": {
+        "durationMinutes": 110,
+        "endMs": 1805012400000,
+        "startMs": 1805005800000,
+        "venue": "harbor",
+        "zone": "America/New_York"
+      },
+      "actual": {
+        "endMs": null,
+        "startMs": null
+      }
+    },
+    {
+      "revision": 3,
+      "schedule": {
+        "durationMinutes": 50,
+        "endMs": 1825568400000,
+        "startMs": 1825565400000,
+        "venue": "harbor",
+        "zone": "America/New_York"
+      },
+      "actual": {
+        "endMs": null,
+        "startMs": null
+      }
+    },
+    {
+      "revision": 4,
+      "schedule": {
+        "durationMinutes": 50,
+        "endMs": 1825572000000,
+        "startMs": 1825569000000,
+        "venue": "harbor",
+        "zone": "America/New_York"
+      },
+      "actual": {
+        "endMs": null,
+        "startMs": null
+      }
+    },
+    {
+      "revision": 5,
+      "schedule": {
+        "durationMinutes": 50,
+        "endMs": 1825572000000,
+        "startMs": 1825569000000,
+        "venue": "harbor",
+        "zone": "America/New_York"
+      },
+      "actual": {
+        "endMs": 1825572480000,
+        "startMs": 1825569000000
+      }
+    },
+    {
+      "revision": 6,
+      "schedule": {
+        "durationMinutes": 50,
+        "endMs": 1825572000000,
+        "startMs": 1825569000000,
+        "venue": "patan",
+        "zone": "Asia/Kathmandu"
+      },
+      "actual": {
+        "endMs": 1825572480000,
+        "startMs": 1825569000000
+      }
+    },
+    {
+      "revision": 8,
+      "schedule": {
+        "durationMinutes": 70,
+        "endMs": 1825613700000,
+        "startMs": 1825609500000,
+        "venue": "patan",
+        "zone": "Asia/Kathmandu"
+      },
+      "actual": {
+        "endMs": 1825572480000,
+        "startMs": 1825569000000
+      }
+    }
+  ],
+  "final": {
+    "actual": {
+      "endMs": 1825572480000,
+      "startMs": 1825569000000
+    },
+    "id": "brunch",
+    "schedule": {
+      "durationMinutes": 70,
+      "endMs": 1825613700000,
+      "startMs": 1825609500000,
+      "venue": "patan",
+      "zone": "Asia/Kathmandu"
+    },
+    "title": "Brunch",
+    "venues": [
+      {
+        "contact": null,
+        "id": "harbor",
+        "name": "Harbor Hall",
+        "type": "Other",
+        "zone": "America/New_York"
+      },
+      {
+        "contact": null,
+        "id": "cedar",
+        "name": "Cedar Room",
+        "type": "Bar",
+        "zone": "America/Los_Angeles"
+      },
+      {
+        "contact": null,
+        "id": "garden",
+        "name": "Garden Court",
+        "type": "Backyard Party",
+        "zone": "Europe/London"
+      },
+      {
+        "contact": null,
+        "id": "patan",
+        "name": "Patan Loft",
+        "type": "Other",
+        "zone": "Asia/Kathmandu"
+      }
+    ]
+  },
+  "replay": {
+    "digest": "5a745948af4efb2378ea13fe2922d195aa870cc1172fef68677ce3e730307ba4",
+    "effects": 0,
+    "revision": 8,
+    "state": {
+      "actual": {
+        "endMs": 1825572480000,
+        "startMs": 1825569000000
+      },
+      "id": "brunch",
+      "schedule": {
+        "durationMinutes": 70,
+        "endMs": 1825613700000,
+        "startMs": 1825609500000,
+        "venue": "patan",
+        "zone": "Asia/Kathmandu"
+      },
+      "title": "Brunch",
+      "venues": [
+        {
+          "contact": null,
+          "id": "harbor",
+          "name": "Harbor Hall",
+          "type": "Other",
+          "zone": "America/New_York"
+        },
+        {
+          "contact": null,
+          "id": "cedar",
+          "name": "Cedar Room",
+          "type": "Bar",
+          "zone": "America/Los_Angeles"
+        },
+        {
+          "contact": null,
+          "id": "garden",
+          "name": "Garden Court",
+          "type": "Backyard Party",
+          "zone": "Europe/London"
+        },
+        {
+          "contact": null,
+          "id": "patan",
+          "name": "Patan Loft",
+          "type": "Other",
+          "zone": "Asia/Kathmandu"
+        }
+      ]
+    }
+  },
+  "show": {
+    "body": "{\"epoch\":1,\"inputs\":{\"format\":\"pcm24\",\"frames\":96,\"lines\":[{\"channel\":1,\"id\":\"brunch.guitar\",\"role\":\"Guitar\",\"source\":\"A\",\"strip\":1},{\"channel\":1,\"id\":\"brunch.vocal\",\"role\":\"Vocal\",\"source\":\"B\",\"strip\":2}],\"mixer\":\"desk\",\"profile\":\"brunch.synthetic/1\",\"rate\":48000},\"revision\":1,\"rows\":[{\"bpm\":104,\"chart\":{\"bpm\":104,\"chords\":{\"cedar.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Cedar Street\",\"words\":[{\"id\":\"cedar.w0\",\"text\":\"Open\"},{\"id\":\"cedar.w1\",\"text\":\"windows\"},{\"id\":\"cedar.w2\",\"text\":\"catch\"},{\"id\":\"cedar.w3\",\"text\":\"the\"},{\"id\":\"cedar.w4\",\"text\":\"rain\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-cedar\",\"pin\":\"67cc02c67dbb70fba29fb46178e324e557ea2af59edad4994bd7ec24230fd8cd\",\"song\":\"cedar\",\"vocal\":8},{\"bpm\":96,\"chart\":{\"bpm\":96,\"chords\":{\"glass.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Sea Glass\",\"words\":[{\"id\":\"glass.w0\",\"text\":\"Pale\"},{\"id\":\"glass.w1\",\"text\":\"morning\"},{\"id\":\"glass.w2\",\"text\":\"at\"},{\"id\":\"glass.w3\",\"text\":\"the\"},{\"id\":\"glass.w4\",\"text\":\"pier\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-glass\",\"pin\":\"28621711eb625167b48fde01f6d65c854907fa196cdc6a5bf5ac63d3ed360a59\",\"song\":\"glass\",\"vocal\":8}],\"schema\":\"bandplan.show/1\",\"scope\":\"brunch\",\"set\":\"Brunch\"}",
+    "manifest": "3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33",
+    "publicKey": [
+      152,
+      84,
+      191,
+      19,
+      185,
+      186,
+      181,
+      167,
+      48,
+      31,
+      18,
+      178,
+      204,
+      135,
+      49,
+      79,
+      254,
+      87,
+      47,
+      243,
+      27,
+      182,
+      207,
+      254,
+      92,
+      148,
+      68,
+      129,
+      133,
+      203,
+      83,
+      62
+    ],
+    "signature": [
+      191,
+      187,
+      77,
+      55,
+      242,
+      214,
+      228,
+      105,
+      178,
+      18,
+      82,
+      170,
+      85,
+      137,
+      165,
+      121,
+      158,
+      142,
+      226,
+      167,
+      200,
+      219,
+      154,
+      202,
+      141,
+      43,
+      43,
+      243,
+      200,
+      174,
+      246,
+      247,
+      169,
+      69,
+      95,
+      224,
+      16,
+      221,
+      240,
+      249,
+      91,
+      255,
+      177,
+      110,
+      98,
+      221,
+      124,
+      56,
+      51,
+      180,
+      63,
+      127,
+      202,
+      94,
+      206,
+      193,
+      38,
+      69,
+      78,
+      219,
+      20,
+      0,
+      220,
+      11
+    ]
+  },
+  "stage": {
+    "body": "{\"challenge\":\"d2574c40-05ec-4599-bc51-37be239a48f4\",\"epoch\":1,\"manifest\":\"3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33\",\"revision\":1,\"schema\":\"bandplan.stage/1\",\"sequence\":1,\"slot\":\"slot-glass\"}",
+    "manifest": "d974487fb76ff017d072fea17af5b9a9747c9b823c5237009b2893b7ce94a24e",
+    "publicKey": [
+      152,
+      84,
+      191,
+      19,
+      185,
+      186,
+      181,
+      167,
+      48,
+      31,
+      18,
+      178,
+      204,
+      135,
+      49,
+      79,
+      254,
+      87,
+      47,
+      243,
+      27,
+      182,
+      207,
+      254,
+      92,
+      148,
+      68,
+      129,
+      133,
+      203,
+      83,
+      62
+    ],
+    "signature": [
+      181,
+      253,
+      159,
+      181,
+      65,
+      135,
+      120,
+      155,
+      77,
+      90,
+      172,
+      236,
+      150,
+      131,
+      117,
+      154,
+      24,
+      0,
+      118,
+      238,
+      224,
+      81,
+      195,
+      24,
+      134,
+      104,
+      240,
+      126,
+      221,
+      104,
+      188,
+      237,
+      212,
+      224,
+      248,
+      42,
+      212,
+      157,
+      72,
+      20,
+      232,
+      59,
+      98,
+      5,
+      109,
+      49,
+      36,
+      61,
+      66,
+      92,
+      17,
+      139,
+      151,
+      97,
+      249,
+      173,
+      155,
+      150,
+      202,
+      147,
+      128,
+      130,
+      120,
+      1
+    ]
+  }
+}
