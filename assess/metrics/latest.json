@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T09:44:39.479Z",
-  "commit": "1f25eda",
+  "at": "2026-12-15T09:58:02.026Z",
+  "commit": "33baf27",
   "values": {
     "proof": {
       "all": 41,
@@ -21,6 +21,9 @@
       "setnote_target": 1,
       "setnote_repair": 1,
       "setnote_guard": 1,
+      "gignote_target": 1,
+      "gignote_guard": 1,
+      "gignote_undo": 1,
       "section_order": 1,
       "section_repeat": 1,
       "section_guard": 1,
@@ -135,6 +138,8 @@
       "directory_stage": 1,
       "directory_editor": 1,
       "directory_retention": 1,
+      "gignote_editor": 1,
+      "gignote_private": 1,
       "assignment_editor": 1,
       "assignment_private": 1,
       "metadata_editor": 1,
