@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T04:36:10.508Z",
-  "commit": "cad153e",
+  "at": "2026-12-15T04:45:16.640Z",
+  "commit": "2f7682e",
   "values": {
     "proof": {
       "all": 41,
@@ -46,6 +46,9 @@
       "missingReply": 1,
       "heldReply": 1,
       "ipad": 1,
+      "unitPreset": 1,
+      "unitRestart": 1,
+      "unitGuard": 1,
       "finalAudit": 1,
       "signedInputs": 1,
       "inputProbe": 1,
