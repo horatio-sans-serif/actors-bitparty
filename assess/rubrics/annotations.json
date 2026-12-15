@@ -1,0 +1,66 @@
+{
+  "dimension": "annotations",
+  "title": "Can an editor keep a Studio note attached through a song revision without publishing it?",
+  "criteria": [
+    {
+      "id": "annotation_target",
+      "claim": "Order Studio notes and cues by stable ID and display order. Resolve song, field, section, part, line and word IDs within the chart, including after insertion. Compare every target to the fixture.",
+      "metric": "proof.annotation_target",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare with the actor fixture and original chart IDs in studio/src/annotation_checks.rs."
+    },
+    {
+      "id": "annotation_copy",
+      "claim": "Shared visits use the same records. Copies and detached visits have fresh IDs, remapped targets and independent edits. Reopen, retry, undo and replay with exact equality.",
+      "metric": "proof.annotation_copy",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare with the actor fixture and original chart IDs in studio/src/annotation_checks.rs."
+    },
+    {
+      "id": "annotation_guard",
+      "claim": "Reject stale, malformed, mis-scoped or unresolved writes. A removed target requires deliberate repair or removal. Keep annotation contents out of chart pins and stage files.",
+      "metric": "proof.annotation_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare with the actor fixture and original chart IDs in studio/src/annotation_checks.rs."
+    },
+    {
+      "id": "annotation_editor",
+      "claim": "Review, cancel, save, repair and undo real chart annotations. Check the same text, target and position in Chromium at desktop and phone widths.",
+      "metric": "proof.annotation_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare with the synthetic Studio session and saved state in studio/test_ui.py."
+    },
+    {
+      "id": "annotation_recovery",
+      "claim": "Recover a lost Studio receipt without duplicating a note. Confirm that the browser pending record, loaded cue, signed proposal and offline stage view omit the private text.",
+      "metric": "proof.annotation_recovery",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6. Compare with the synthetic Studio session and saved state in studio/test_ui.py."
+    }
+  ]
+}

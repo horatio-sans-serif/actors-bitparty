@@ -2,7 +2,7 @@
 //! one section. Each word belongs to one line, with punctuation stored in gaps.
 use super::{Chart, Word};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 type Outcome<T> = Result<T, &'static str>;
 
@@ -255,15 +255,23 @@ impl Ids<'_> {
             },
         })
     }
-    fn copy(&mut self, chart: &mut Chart, mut section: Section) -> Outcome<Section> {
-        section.id = self.next();
+    fn copy(
+        &mut self,
+        chart: &mut Chart,
+        mut section: Section,
+        remap: &mut BTreeMap<String, String>,
+    ) -> Outcome<Section> {
+        let new_id = self.next();
+        remap.insert(std::mem::replace(&mut section.id, new_id.clone()), new_id);
         for part in &mut section.parts {
-            part.id = self.next();
+            let new_id = self.next();
+            remap.insert(std::mem::replace(&mut part.id, new_id.clone()), new_id);
             for cue in &mut part.cues {
                 cue.id = self.next();
             }
             for line in &mut part.lines {
-                line.id = self.next();
+                let new_id = self.next();
+                remap.insert(std::mem::replace(&mut line.id, new_id.clone()), new_id);
                 for word in &mut line.words {
                     let text = chart
                         .words
@@ -280,7 +288,7 @@ impl Ids<'_> {
                         id: id.clone(),
                         text,
                     });
-                    *word = id;
+                    remap.insert(std::mem::replace(word, id.clone()), id);
                 }
             }
         }
@@ -318,6 +326,14 @@ fn remove<T>(items: &mut Vec<T>, target: &str, id: fn(&T) -> &str) -> Outcome<()
     Ok(())
 }
 impl Arrangement {
+    pub(super) fn contains(&self, kind: &str, id: &str) -> bool {
+        self.sections.iter().any(|s| match kind {
+            "section" => s.id == id,
+            "part" => s.parts.iter().any(|p| p.id == id),
+            "line" => s.parts.iter().flat_map(|p| &p.lines).any(|l| l.id == id),
+            _ => false,
+        })
+    }
     fn section(&mut self, visit: &str) -> Outcome<&mut Section> {
         let target = &self.order[index(&self.order, visit, |v| &v.id)?].section;
         self.sections
@@ -417,7 +433,8 @@ pub(super) fn edit(
     revision: i64,
     change: Change,
     operation: &str,
-) -> Outcome<()> {
+) -> Outcome<BTreeMap<String, String>> {
+    let mut remap = BTreeMap::new();
     use Change::*;
     if chart.revision != revision {
         return Err("VersionConflict");
@@ -466,7 +483,7 @@ pub(super) fn edit(
             let section = match mode.as_str() {
                 "shared" => a.order[i].section.clone(),
                 "copy" => {
-                    let copy = ids.copy(chart, a.section(&visit)?.clone())?;
+                    let copy = ids.copy(chart, a.section(&visit)?.clone(), &mut remap)?;
                     let id = copy.id.clone();
                     a.sections.push(copy);
                     id
@@ -491,7 +508,7 @@ pub(super) fn edit(
             {
                 return Err("BadSchema");
             }
-            let copy = ids.copy(chart, a.section(&visit)?.clone())?;
+            let copy = ids.copy(chart, a.section(&visit)?.clone(), &mut remap)?;
             a.order[i].section = copy.id.clone();
             a.sections.push(copy);
         }
@@ -631,5 +648,5 @@ pub(super) fn edit(
         return Err("BadSchema");
     }
     chart.revision = revision.checked_add(1).ok_or("InvalidSnapshot")?;
-    Ok(())
+    Ok(remap)
 }

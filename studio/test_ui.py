@@ -1737,6 +1737,215 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_annotations(browser, out, report):
+    """An editor attaches a private cue and recovers a lost response."""
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+    )
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4700)
+    ui = page.locator
+    note = "Try the quiet pickup"
+
+    def get(path="/v1/workspaces/brunch/actors/set"):
+        response = ctx.request.get(url + path, headers={"X-Studio": "1"})
+        assert response.ok
+        return response.json()
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def check(selector, text):
+        expect(ui(selector)).to_contain_text(text)
+
+    def capture(label):
+        assert page.evaluate("""()=>document.documentElement.scrollWidth<=innerWidth &&
+          ['#inspect','#diff'].every(q=>{const e=document.querySelector(q);return e.scrollWidth<=e.clientWidth+1;})"""), (
+            label
+        )
+        page.screenshot(path=out / ("annotations-" + label + ".png"), full_page=True)
+
+    def apply(button, text):
+        rev = get()["revision"]
+        click(button)
+        check("#diff", text)
+        assert get()["revision"] == rev
+        click("Apply")
+        check("#revision", f"r{rev + 1} /")
+
+    def notes():
+        return get()["state"].get("studioAnnotations", [])
+
+    def private():
+        assert note not in page.evaluate(
+            "JSON.stringify([localStorage,sessionStorage])"
+        )
+
+    with tempfile.TemporaryDirectory() as storage, service(storage) as url:
+        page.goto(url)
+        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        apply("Publish show", "Pin all")
+        click("Rehearsal")
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        check("#surface", "Current / show r1")
+        old = get("/v1/gigs/brunch/bundle")
+        active = get()["state"]["active"]
+        click("Structure")
+        ui('[data-node="slot-glass"]').click()
+        click("Open chart")
+        click("Studio annotations")
+        ui("#annotation-category").select_option("word")
+        ui("#annotation-target").select_option("glass.w2")
+        ui("#annotation-kind").select_option("cue")
+        ui("#annotation-order").fill("12")
+        ui("#annotation-text").fill(note)
+        capture("editor")
+        click("Review annotation")
+        check("#diff", "Word · 3 · at")
+        check("#diff", note)
+        click("Cancel")
+        assert notes() == []
+
+        def drop_reply(route):
+            assert route.fetch().json()["status"] == "committed"
+            route.abort()
+
+        click("Review annotation")
+        check("#diff", "Studio only")
+        page.route("**/commands", drop_reply, times=1)
+        click("Apply")
+        check("#status", "No receipt")
+        private()
+        page.reload()
+        click("Reconcile")
+        check("#status", "committed at r3")
+        assert len(notes()) == 1 and get()["revision"] == 3
+        saved = notes()[0]
+        assert saved == {
+            "id": saved["id"],
+            "song": "glass",
+            "kind": "cue",
+            "text": note,
+            "scope": "studio",
+            "order": 12,
+            "target": {"kind": "word", "id": "glass.w2"},
+        }
+        ui("#anchor").select_option("glass.w2")
+        ui("#word").fill("blue")
+        apply("Insert word", "Live changes")
+        assert notes() == [saved] and "annotationOrphans" not in get()["state"]
+        page.set_viewport_size({"width": 375, "height": 812})
+        ui("#anchor").select_option("glass.w2")
+        apply("Delete word", "Needs a new target")
+        check("#inspect", "Choose a new target")
+        assert get()["state"]["annotationOrphans"] == [saved["id"]]
+        click("Studio annotations")
+        expect(ui("#annotation-target")).to_have_value("")
+        ui("#annotation-target").select_option("glass.w3")
+        ui("#annotation-text").scroll_into_view_if_needed()
+        capture("repair")
+        click("Review annotation")
+        check("#diff", "Needs a new target")
+        check("#diff", "Word · 4 · the")
+        capture("review")
+        click("Cancel")
+        apply("Review annotation", "Word · 4 · the")
+        repaired = notes()[0]
+        assert repaired == {**saved, "target": {"kind": "word", "id": "glass.w3"}}
+        click("Studio annotations")
+        ui("#annotation-item").select_option(saved["id"])
+        apply("Remove annotation", "Remove · cue")
+        assert not notes()
+        apply("Undo last edit", note)
+        assert notes() == [repaired]
+        private()
+        report["results"]["annotation_editor"] = 1
+        click("Structure")
+        apply("Publish show", "loaded show")
+        candidate = get("/v1/gigs/brunch/candidate")
+        assert get("/v1/gigs/brunch/bundle") == old
+        latest = get()
+        assert latest["state"]["active"] == active
+        assert latest["revision"] == 9
+        for obj in [old, candidate, active, latest["state"]["rows"]]:
+            assert not any(
+                k in json.dumps(obj)
+                for k in [saved["id"], note, "studioAnnotations", "annotationOrphans"]
+            )
+        trace = get(
+            "/v1/workspaces/brunch/actors/set/replay?cursor=" + str(latest["cursor"])
+        )
+        assert trace["state"] == latest["state"] and trace["effects"] == 0
+        click("Rehearsal")
+        check("#surface", "Current / show r1")
+        get_key = get("/v1/key")
+        ctx.set_offline(True)
+        page.reload()
+        check("#mode", "Offline")
+        click("Guitar")
+        check("#surface", "morning")
+        click("Vocal")
+        check("#surface", "morning")
+        expect(ui("body")).not_to_contain_text(note)
+        private()
+        assert not errors, errors
+        (out / "annotations.json").write_text(
+            json.dumps(
+                {
+                    "loaded": old,
+                    "incoming": candidate,
+                    "trusted": get_key,
+                    "first": saved,
+                    "last": repaired,
+                },
+                indent=2,
+            )
+        )
+        ctx.set_offline(False)
+        page.set_viewport_size({"width": 1280, "height": 850})
+        page.reload()
+        check("#surface", "Current / show r1")
+        click("Structure")
+        ui('[data-node="slot-glass"]').click()
+        click("Open chart")
+        click("Song sections")
+        apply("Use current line", "Verse")
+        apply("Repeat shared", "Shared × 2")
+        assert notes() == [repaired]
+        apply("Repeat copy", "Word · the · 3")
+        records = notes()
+        assert len(records) == 2 and repaired in records
+        copy = next(a for a in records if a["id"] != saved["id"])
+        assert copy["target"] != repaired["target"]
+        click("Back to chart")
+        click("Studio annotations")
+        expect(ui("#annotation-item option")).to_have_count(3)
+        assert len(set(ui("#annotation-item option").all_text_contents())) == 3
+        ui("#annotation-item").select_option(copy["id"])
+        expect(ui("#annotation-target")).to_have_value(copy["target"]["id"])
+        ui("#annotation-text").fill("Short pickup")
+        click("Review annotation")
+        check("#diff", "Short pickup")
+        check("#diff", "Word · the · 3")
+        capture("copy")
+        click("Apply")
+        check("#revision", "r13 /")
+        assert repaired in notes() and {**copy, "text": "Short pickup"} in notes()
+        assert (
+            get("/v1/gigs/brunch/candidate") == candidate
+            and get()["state"]["active"] == active
+        )
+        private()
+        assert "Short pickup" not in page.evaluate("JSON.stringify(localStorage)")
+        assert not errors, errors
+        report["results"]["annotation_recovery"] = 1
+    ctx.close()
+
+
 def check_sections(browser, out, report):
     """Drive the real section editor and both offline roles on a local worker."""
     ctx = browser.new_context(
@@ -3785,6 +3994,7 @@ def main():
             check_assignments(browser, out, report)
             check_metadata(browser, out, report)
             check_sections(browser, out, report)
+            check_annotations(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -3812,6 +4022,8 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "annotation_editor",
+                "annotation_recovery",
                 "section_editor",
                 "section_offline",
                 "metadata_editor",

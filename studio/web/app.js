@@ -74,6 +74,7 @@ const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
   LastItem: 'Keep at least one item or remove its parent.',
+  MissingAnnotation: 'That annotation no longer exists. Refresh the chart.',
   UseSections: 'Edit words under Song sections.',
   TrialUnavailable: 'The native test could not run. Your input plan is saved.',
   RoleInUse: 'Change or clear the assigned input before removing this role.',
@@ -99,7 +100,7 @@ const titles = {
   NoRoute: 'No route to this actor.',
   StaleEpoch: 'The controller changed.',
   PortMismatch: 'These ports cannot connect.',
-  MissingAnchor: 'Reattach each missing chord first.',
+  MissingAnchor: 'Reattach each missing chord or Studio annotation first.',
   WaitCycle: 'That wire creates a cycle.',
   PortOccupied: 'This port already has a wire.',
   NotPublished: 'Publish a handler first.',
@@ -513,7 +514,7 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Live changes', 'None'),
   );
   const songEdit = cmd.action === 'UndoDraft' ? snapshot.undo?.action : cmd.action;
-  if (['EditMetadata', 'EditSection'].includes(songEdit) ||
+  if (['EditMetadata', 'EditSection', 'EditAnnotation'].includes(songEdit) ||
       (cmd.action === 'AttachChord' && snapshot.state.charts[cmd.payload.song]?.arrangement)) {
     const next = prediction.state;
     if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
@@ -535,6 +536,19 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
   if (cmd.action === 'UndoDraft') {
     if (snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
     undoPreview(snapshot.state, prediction.state, snapshot.undo);
+  }
+  if (target === 'set' && (snapshot.state.studioAnnotations || prediction.state.studioAnnotations)) {
+    const annotation = await import('./annotations.js');
+    const delta = annotation.changes(snapshot.state, prediction.state, songLabels);
+    if (songEdit === 'EditAnnotation') {
+      if (!delta.childElementCount || JSON.stringify(snapshot.state.rows) !== JSON.stringify(prediction.state.rows))
+        throw Error('Invalid Studio annotation preview.');
+      if (cmd.action === 'EditAnnotation') {
+        $('change').textContent = 'Review annotation';
+        $('diff').replaceChildren();
+      }
+    }
+    if (delta.childElementCount) $('diff').append(delta);
   }
   if (cmd.action === 'SaveNotes' || (cmd.action === 'UndoDraft' && snapshot.undo.action === 'SaveNotes')) {
     const old = snapshot.state, next = prediction.state;
@@ -668,7 +682,7 @@ async function submit(cmd, retry) {
   if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
     throw Error('Check the pending command before sending another change.');
   // A lost response needs the operation ID and original digest, never the note.
-  if (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string') {
+  if (cmd.action === 'EditAnnotation' || (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string')) {
     const saved = { ...record, cmd: { ...cmd, payload: null }, receiptOnly: true };
     store(pendingKey(), { ...saved, checksum: await inputHash(saved) });
   } else store(pendingKey(), record);
@@ -740,7 +754,7 @@ async function reconcile(drop = false) {
   // comparison and a fresh, explicit review if no receipt exists.
   const cmd = saved.cmd ?? saved;
   const { checksum, ...fields } = saved;
-  if (saved.receiptOnly && (cmd.action !== 'EditMetadata' || cmd.payload !== null ||
+  if (saved.receiptOnly && (!['EditMetadata','EditAnnotation'].includes(cmd.action) || cmd.payload !== null ||
       checksum !== await inputHash(fields)))
     throw Error('Damaged song receipt. Nothing sent.');
   const input = saved.receiptOnly ? saved.input : await inputHash(cmd);
@@ -1391,6 +1405,14 @@ function inspect() {
       selected = r.chart.arrangement?.order[0].id || 'guitar';
       render();
     }, 'solid'));
+    if (snapshot.songAnnotations) {
+      const missing = s.studioAnnotations?.filter(a => a.song === r.song && s.annotationOrphans?.includes(a.id)).length;
+      if (missing) inspector.append(el('p', 'Choose a new target for ' + missing + ' Studio annotation' + (missing === 1 ? '' : 's') + '.', 'alert'));
+      inspector.append(action('Studio annotations', async () => {
+        const editor = await import('./annotations.js');
+        editor.edit(s, r.song, songLabels, { inspector, field, input, select, action, row, propose, inspect });
+      }));
+    }
     if (!r.chart.arrangement) {
       const anchors = select(
         'anchor',

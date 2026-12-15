@@ -1566,3 +1566,18 @@ fn expiry_wait() -> Result<()> {
     assert_eq!(count(&h, "intents")?, 2);
     Ok(())
 }
+
+#[path = "annotation_checks.rs"]
+mod annotation_checks;
+#[test]
+fn annotation_target() -> Result<()> {
+    annotation_checks::target()
+}
+#[test]
+fn annotation_copy() -> Result<()> {
+    annotation_checks::copy()
+}
+#[test]
+fn annotation_guard() -> Result<()> {
+    annotation_checks::guard()
+}

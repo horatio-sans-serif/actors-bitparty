@@ -35,6 +35,7 @@ ASSETS = {
             "inputs.js",
             "metadata.js",
             "sections.js",
+            "annotations.js",
         )
     },
 }

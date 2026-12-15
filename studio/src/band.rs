@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 #[path = "notes.rs"]
 mod notes;
 use notes::Notes;
+#[path = "annotations.rs"]
+mod annotations;
 #[path = "metadata.rs"]
 mod metadata;
 #[path = "sections.rs"]
@@ -110,6 +112,12 @@ struct Draft {
         skip_serializing_if = "BTreeMap::is_empty"
     )]
     studio_notes: BTreeMap<String, String>,
+    #[serde(
+        default,
+        rename = "studioAnnotations",
+        skip_serializing_if = "Vec::is_empty"
+    )]
+    annotations: Vec<annotations::Annotation>,
     published: Option<Value>,
     active: Option<Value>,
     show_seq: i64,
@@ -161,6 +169,7 @@ pub fn initial() -> Value {
         mix: Scene::new(),
         slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
         studio_notes: BTreeMap::new(),
+        annotations: Vec::new(),
         charts: BTreeMap::from([
             (
                 "cedar".into(),
@@ -204,6 +213,15 @@ fn project(d: &Draft) -> Value {
         }
     }
     v["orphans"] = json!(orphans);
+    let missing: Vec<_> = d
+        .annotations
+        .iter()
+        .filter(|a| !a.attached(&d.charts[&a.song]))
+        .map(|a| &a.id)
+        .collect();
+    if !missing.is_empty() {
+        v["annotationOrphans"] = json!(missing);
+    }
     v
 }
 
@@ -249,6 +267,11 @@ enum Edit {
     SetTempo {
         slot: String,
         bpm: u16,
+    },
+    EditAnnotation {
+        song: String,
+        revision: i64,
+        change: annotations::Change,
     },
     EditSection {
         song: String,
@@ -315,6 +338,7 @@ pub fn reversible(c: &Command) -> bool {
                 | "ResetReverb"
                 | "SetTempo"
                 | "EditSection"
+                | "EditAnnotation"
                 | "EditMetadata"
                 | "InsertWord"
                 | "RemoveWord"
@@ -359,6 +383,7 @@ pub fn reduce(
             d.slots = prior.slots;
             d.charts = prior.charts;
             d.studio_notes = prior.studio_notes;
+            d.annotations = prior.annotations;
             d.mix = prior.mix;
             d.notes = prior.notes;
         }
@@ -441,16 +466,24 @@ pub fn reduce(
             let i = index(&d, &slot)?;
             d.slots[i].tempo = Some(bpm);
         }
+        Edit::EditAnnotation {
+            song,
+            revision,
+            change,
+        } => annotations::edit(&mut d, song, revision, change, &new_id)?,
         Edit::EditSection {
             song,
             revision,
             change,
-        } => sections::edit(
-            d.charts.get_mut(&song).ok_or("MissingChart")?,
-            revision,
-            change,
-            &new_id,
-        )?,
+        } => {
+            let ids = sections::edit(
+                d.charts.get_mut(&song).ok_or("MissingChart")?,
+                revision,
+                change,
+                &new_id,
+            )?;
+            annotations::copy(&mut d.annotations, &song, ids, &new_id)?;
+        }
         Edit::EditMetadata {
             song,
             revision,
@@ -518,7 +551,9 @@ pub fn reduce(
             if d.slots.is_empty() {
                 return Err("EmptySet");
             }
-            if state["orphans"].as_array().is_none_or(|v| !v.is_empty()) {
+            if state.get("annotationOrphans").is_some()
+                || state["orphans"].as_array().is_none_or(|v| !v.is_empty())
+            {
                 return Err("MissingAnchor");
             }
             let mut body = json!({"schema":"bandplan.show/1","scope":c.scope_id,"set":"Brunch","revision":c.expected_revision+1,
