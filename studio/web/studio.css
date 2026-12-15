@@ -30,6 +30,7 @@ body {
 }
 button,
 select,
+textarea,
 input {
   font: inherit;
   color: inherit;
@@ -67,6 +68,7 @@ button.active,
 }
 button:focus-visible,
 input:focus-visible,
+textarea:focus-visible,
 select:focus-visible,
 #surface:focus-visible {
   outline: 3px solid #c5811b;
@@ -327,6 +329,7 @@ label {
   font-size: 13px;
   color: var(--muted);
 }
+label textarea,
 label input,
 label select {
   color: var(--ink);
@@ -704,3 +707,10 @@ label[hidden] {
 .input-meter { display:grid; gap:4px; font-variant-numeric:tabular-nums; }
 .input-meter meter { width:100%; height:9px; margin-bottom:4px; }
 .input-meter meter::-webkit-meter-optimum-value { background:var(--pine); }
+.song-fields { display:grid; gap:12px; grid-template-columns:1fr 1fr; }
+.song-fields label { grid-column:1/-1; min-width:0; }
+.song-fields label:has(#song-key, #song-bpm) { grid-column:auto; }
+.song-fields textarea { resize:vertical; line-height:1.4; }
+.song-fields :is(input,textarea) { scroll-margin:60px; }
+#diff .song-changes { display:grid; gap:10px; min-width:0; }
+.song-changes strong { white-space:pre-wrap; text-align:right; min-width:0; }

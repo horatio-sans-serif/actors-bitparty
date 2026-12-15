@@ -26,7 +26,15 @@ ASSETS = {
     "/studio.css": ("studio.css", "text/css"),
     **{
         "/" + s: (s, "text/javascript")
-        for s in ("app.js", "scene.js", "sw.js", "gig.js", "directory.js", "inputs.js")
+        for s in (
+            "app.js",
+            "scene.js",
+            "sw.js",
+            "gig.js",
+            "directory.js",
+            "inputs.js",
+            "metadata.js",
+        )
     },
 }
 

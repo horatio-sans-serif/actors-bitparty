@@ -8,6 +8,8 @@ use std::collections::BTreeMap;
 #[path = "notes.rs"]
 mod notes;
 use notes::Notes;
+#[path = "metadata.rs"]
+mod metadata;
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Word {
@@ -16,6 +18,18 @@ struct Word {
 }
 #[derive(Clone, Serialize, Deserialize)]
 struct Chart {
+    #[serde(
+        default,
+        rename = "originalArtist",
+        skip_serializing_if = "Option::is_none"
+    )]
+    artist: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    year: Option<u16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    copyright: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    provenance: Option<String>,
     title: String,
     bpm: u16,
     key: String,
@@ -85,6 +99,13 @@ struct Draft {
     mix: Scene,
     slots: Vec<Slot>,
     charts: BTreeMap<String, Chart>,
+    // Only Chart can travel to stage. Keep author notes out of every row and pin.
+    #[serde(
+        default,
+        rename = "studioNotes",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    studio_notes: BTreeMap<String, String>,
     published: Option<Value>,
     active: Option<Value>,
     show_seq: i64,
@@ -105,6 +126,10 @@ fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
         })
         .collect();
     Chart {
+        artist: None,
+        year: None,
+        copyright: None,
+        provenance: None,
         title: name.into(),
         bpm,
         key: "G".into(),
@@ -130,6 +155,7 @@ pub fn initial() -> Value {
         notes: Notes::default(),
         mix: Scene::new(),
         slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
+        studio_notes: BTreeMap::new(),
         charts: BTreeMap::from([
             (
                 "cedar".into(),
@@ -219,6 +245,11 @@ enum Edit {
         slot: String,
         bpm: u16,
     },
+    EditMetadata {
+        song: String,
+        revision: i64,
+        patch: BTreeMap<String, Value>,
+    },
     InsertWord {
         song: String,
         before: String,
@@ -273,6 +304,7 @@ pub fn reversible(c: &Command) -> bool {
                 | "SetReverb"
                 | "ResetReverb"
                 | "SetTempo"
+                | "EditMetadata"
                 | "InsertWord"
                 | "RemoveWord"
                 | "AttachChord"
@@ -315,6 +347,7 @@ pub fn reduce(
             }
             d.slots = prior.slots;
             d.charts = prior.charts;
+            d.studio_notes = prior.studio_notes;
             d.mix = prior.mix;
             d.notes = prior.notes;
         }
@@ -397,6 +430,11 @@ pub fn reduce(
             let i = index(&d, &slot)?;
             d.slots[i].tempo = Some(bpm);
         }
+        Edit::EditMetadata {
+            song,
+            revision,
+            patch,
+        } => metadata::edit(&mut d, song, revision, patch)?,
         Edit::InsertWord { song, before, text } => {
             let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
             if text.trim().is_empty() || text.len() > 80 || chart.words.len() >= 256 {

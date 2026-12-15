@@ -447,6 +447,7 @@ def main():
             HERE / "RecorderChecks.swift",
             HERE / "ControllerChecks.swift",
             HERE / "AssignmentChecks.swift",
+            HERE / "MetadataChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
             work / "checks",
@@ -555,6 +556,24 @@ def main():
         ):
             raise RuntimeError("Mismatched input soundcheck")
         report["results"].update(assignment_native=1, assignment_rejoin=1)
+        song = json.loads(
+            run(
+                work / "checks",
+                browser / "metadata.json",
+                "--metadata",
+                log=dest / "metadata.ndjson",
+            )
+        )
+        sample = json.loads((browser / "metadata.json").read_bytes())
+        if (
+            song["case"] != "metadata_native"
+            or sample["before"] != sample["after"]
+            or song["values"]["loaded"] != sample["before"]["show"]["manifest"]
+            or song["values"]["next"] != sample["candidate"]["manifest"]
+            or song["values"]["invalid"] != 10
+        ):
+            raise RuntimeError("Mismatched song revisions")
+        report["results"]["metadata_native"] = 1
         report["processRecovery"] = recorder(work, dest)
         report["results"].update(
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1

@@ -71,6 +71,16 @@ struct RevisionComparison {
       } else if x.chart != y.chart {
         throw Fault.manifest
       }
+      func field(_ name: String, _ left: String?, _ right: String?) {
+        if left != right { fields.append("\(name) \(left ?? "—") → \(right ?? "—")") }
+      }
+      field("Title", x.chart.title, y.chart.title)
+      field("Original artist", x.chart.originalArtist, y.chart.originalArtist)
+      field("Key", x.chart.key, y.chart.key)
+      field("Chart BPM", x.chart.bpm.map(String.init), y.chart.bpm.map(String.init))
+      field("Year", x.chart.year.map(String.init), y.chart.year.map(String.init))
+      field("Copyright", x.chart.copyright, y.chart.copyright)
+      field("Source", x.chart.provenance, y.chart.provenance)
       if x.bpm != y.bpm { fields.append("Tempo \(x.bpm) → \(y.bpm) BPM") }
       if x.guitar != y.guitar { fields.append("Guitar reverb \(x.guitar)% → \(y.guitar)%") }
       if x.vocal != y.vocal { fields.append("Vocal reverb \(x.vocal)% → \(y.vocal)%") }

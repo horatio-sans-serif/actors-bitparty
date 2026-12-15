@@ -9,11 +9,37 @@ struct Word: Codable, Identifiable, Equatable {
   let text: String
 }
 struct Chart: Codable, Equatable {
-  let revision: Int?
+  let revision, bpm, year: Int?
+  let originalArtist, copyright, provenance: String?
   let title: String
   let key: String
   let words: [Word]
   let chords: [String: String]
+
+  func validate(_ raw: Any?) throws {
+    func text(_ value: String?, _ limit: Int) -> Bool {
+      guard let value else { return true }
+      return !value.isEmpty && value.utf8.count <= limit
+        && value == value.trimmingCharacters(in: .whitespacesAndNewlines)
+        && !value.unicodeScalars.contains { scalar in
+          switch scalar.value {
+          case 0...31, 127...159, 0x200b...0x200f, 0x2028...0x202e, 0x2060...0x2069, 0xfeff: return true
+          default: return false
+          }
+        }
+    }
+    guard let fields = raw as? [String: Any],
+      Set(fields.keys).isSubset(of: [
+        "title", "bpm", "key", "revision", "words", "chords", "originalArtist", "year",
+        "copyright", "provenance",
+      ]), !fields.values.contains(where: { $0 is NSNull }),
+      text(title, 120), text(originalArtist, 120), text(copyright, 240), text(provenance, 240),
+      text(key, 16), key.range(of: #"^[A-G][#b♯♭]?(m| major| minor)?$"#, options: .regularExpression) != nil,
+      year.map({ (1000...9999).contains($0) }) ?? true,
+      bpm.map({ (20...400).contains($0) }) ?? true,
+      revision.map({ $0 > 0 }) ?? true
+    else { throw Fault.manifest }
+  }
 }
 struct PerformerNotes: Codable {
   struct Instrument: Codable, Equatable {
@@ -153,7 +179,15 @@ struct SignedDocument: Codable {
       rows.count <= 128,
       rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
     else { throw Fault.manifest }
-    for (row, fields) in zip(show.rows, rows) where fields["notes"] != nil {
+    guard raw?["studioNotes"] == nil else { throw Fault.manifest }
+    var songs: [String: Occurrence] = [:]
+    for (row, fields) in zip(show.rows, rows) {
+      try row.chart.validate(fields["chart"])
+      if let prior = songs[row.song], prior.pin != row.pin || prior.chart != row.chart {
+        throw Fault.manifest
+      }
+      songs[row.song] = row
+      if fields["notes"] == nil { continue }
       guard let notes = row.notes else { throw Fault.manifest }
       try notes.validate(raw: fields["notes"])
     }

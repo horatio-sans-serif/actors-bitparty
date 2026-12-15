@@ -1737,6 +1737,280 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_metadata(browser, out, report):
+    """Compare actual signed set, cue and soundcheck across one shared edit."""
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda exc: errors.append(str(exc)))
+    page.set_default_timeout(4200)
+    ui = page.locator
+    headers = {"X-Studio": "1"}
+    root = "/v1/workspaces/brunch"
+    set_path = root + "/actors/set"
+    challenge = "/v1/gigs/brunch/stage?challenge=" + str(uuid.uuid4())
+    note = "Studio sample 47"
+
+    def read(path=set_path):
+        response = context.request.get(url + path, headers=headers)
+        assert response.ok, (response.status, path)
+        return response.json()
+
+    def send(action, target="set", **payload):
+        actor = read(root + "/actors/" + target)
+        command = {
+            "operation_id": str(uuid.uuid4()),
+            "scope_id": "brunch",
+            "exchange_id": "brunch.exchange",
+            "target_actor_id": target,
+            "authority_epoch": actor["epoch"],
+            "graph_revision": actor["graph"],
+            "schema_version": 1,
+            "expected_revision": actor["revision"],
+            "action": action,
+            "payload": payload,
+        }
+        response = context.request.post(
+            url + root + "/commands",
+            headers={**headers, "Origin": url},
+            data={"op": "send", "target": target, "command": command},
+        )
+        assert response.ok and response.json()["status"] == "committed", (
+            response.text()[:170]
+        )
+        return command["operation_id"]
+
+    def signed():
+        return {
+            "show": read("/v1/gigs/brunch/bundle"),
+            "cue": read(challenge)["snapshot"],
+            "plan": read("/v1/gigs/brunch/soundcheck"),
+        }
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+        ['#inspect','#diff'].every(q=>{const n=document.querySelector(q);return n.scrollWidth<=n.clientWidth+1;})"""), (
+            name
+        )
+        page.screenshot(path=out / ("metadata-" + name + ".png"), full_page=True)
+
+    def apply(name, fragment):
+        rev = read()["revision"]
+        click(name)
+        expect(ui("#diff")).to_contain_text(fragment)
+        assert read()["revision"] == rev
+        click("Apply")
+        expect(ui("#revision")).to_contain_text(f"r{rev + 1} /")
+
+    with tempfile.TemporaryDirectory() as store:
+        with service(store, directory_owner=True) as url:
+            copy = send("Duplicate", slot="slot-glass")
+            send("SetTempo", slot=copy, bpm=92)
+            send("SetReverb", slot=copy, wet=50)
+            person = "p-c73b1d"
+            send("SavePerson", "gig", id=person, roles=["Guitarist", "Singer"])
+            for line, role, label, channel, width in [
+                ("guitar", "Guitarist", "Acoustic", 1, 2),
+                ("vocal", "Singer", "Lead vocal", 3, 1),
+            ]:
+                send(
+                    "BindLine",
+                    "gig",
+                    line="brunch." + line,
+                    person=person,
+                    role=role,
+                    label=label,
+                    device="A",
+                    channel=channel,
+                    width=width,
+                    monitor="meter",
+                )
+            page.goto(url)
+            page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            apply("Publish show", "Pin all 3")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            expect(ui("#surface")).to_contain_text("Current / show r4")
+            original = signed()
+            click("Structure")
+            ui('[data-node="slot-glass"]').click()
+            click("Open chart")
+            click("Edit shared song")
+            expect(ui("#inspect")).to_contain_text("2, 3")
+            ui("#song-key").fill("Z")
+            click("Review song")
+            assert not ui("#review").is_visible()
+            patch = {
+                "title": "Sea Glass Suite",
+                "originalArtist": "Écho Trio",
+                "year": 2026,
+                "key": "B♭ minor",
+                "bpm": 108,
+                "copyright": "© Demo Ensemble",
+                "provenance": "Studio sketch 4",
+                "notes": note + "\nDo not project",
+            }
+            for key, value in patch.items():
+                ui("#song-" + key).fill(str(value))
+            capture("song")
+            ui("#song-title").press("Enter")
+            for fragment in [
+                "Sea Glass → Sea Glass Suite",
+                "96 → 108",
+                "Slot 2 · Chart",
+                "108 BPM · 15% guitar",
+                "Slot 3 · Override",
+                "92 BPM · 50% guitar",
+                note,
+            ]:
+                expect(ui("#diff")).to_contain_text(fragment)
+            capture("review")
+            click("Cancel")
+            assert read()["revision"] == 5
+            page.set_viewport_size({"width": 375, "height": 812})
+            ui("#song-notes").scroll_into_view_if_needed()
+            capture("narrow")
+
+            # Lose one request before delivery, then lose only the reply.
+            # Neither branch may persist note text or silently repeat a write.
+            def lose_response(route):
+                assert route.fetch().json()["status"] == "committed"
+                route.abort()
+
+            for delivered in (False, True):
+                click("Review song")
+                expect(ui("#diff")).to_contain_text("92 BPM")
+                page.route(
+                    "**/commands",
+                    lose_response if delivered else lambda route: route.abort(),
+                    times=1,
+                )
+                click("Apply")
+                expect(ui("#status")).to_have_text(
+                    "No receipt. Reconcile before another change."
+                )
+                assert read()["revision"] == 5 + delivered, (
+                    delivered,
+                    read()["revision"],
+                )
+                assert note not in page.evaluate("JSON.stringify(localStorage)")
+                page.reload()
+                click("Reconcile")
+                expect(ui("#retry")).to_be_hidden()
+                if not delivered:
+                    expect(ui("#status")).to_contain_text("Review the song again")
+                else:
+                    expect(ui("#status")).to_contain_text("committed at r6")
+                assert read()["revision"] == 5 + delivered, (
+                    delivered,
+                    read()["revision"],
+                )
+                expect(ui("#inspect")).to_contain_text("Edit shared song")
+                if not delivered:
+                    click("Edit shared song")
+                    for key, value in patch.items():
+                        ui("#song-" + key).fill(str(value))
+            after = read()["state"]
+            assert after["studioNotes"] == {"glass": patch["notes"]}
+            assert [r["bpm"] for r in after["rows"]] == [104, 108, 92]
+            assert [r["guitar"] for r in after["rows"]] == [15, 15, 50]
+            assert original == signed()
+            click("Edit shared song")
+            ui("#song-year").fill("")
+            apply("Review song", "2026 → —")
+            assert "year" not in read()["state"]["charts"]["glass"]
+            apply("Undo last edit", "— → 2026")
+            click("Edit shared song")
+            ui("#song-title").fill("Lost update")
+            click("Review song")
+            expect(ui("#diff")).to_contain_text("Lost update")
+            send("EditMetadata", song="glass", revision=4, patch={"notes": note})
+            click("Apply")
+            expect(ui("#status")).to_contain_text("Revision changed")
+            click("Edit shared song")
+            expect(ui("#song-title")).to_have_value(patch["title"])
+            expect(ui("#song-notes")).to_have_value(note)
+            expect(ui("#song-year")).to_have_value("2026")
+            report["results"]["metadata_editor"] = 1
+            click("Structure")
+            apply("Publish show", "loaded show")
+            incoming = read("/v1/gigs/brunch/candidate")
+            current = read()
+            assert original == signed()
+            assert current["state"]["active"] == after["active"]
+            assert current["state"]["published"] == after["published"]
+            rows = json.loads(incoming["body"])["rows"]
+            assert rows[0] == after["rows"][0]
+            assert (
+                rows[1]["chart"] == rows[2]["chart"]
+                and rows[1]["pin"] == rows[2]["pin"]
+            )
+            assert rows[1]["chart"]["revision"] == 5
+            for k, v in patch.items():
+                if k != "notes":
+                    assert rows[1]["chart"][k] == v
+            assert note not in json.dumps(
+                [
+                    original,
+                    incoming,
+                    current["trace"],
+                    page.evaluate("JSON.stringify(localStorage)"),
+                ]
+            )
+            export = {
+                "trusted": read("/v1/key"),
+                "copy": copy,
+                "before": original,
+                "after": signed(),
+                "candidate": incoming,
+            }
+            click("Rehearsal")
+            context.set_offline(True)
+            page.reload()
+            expect(ui("#mode")).to_have_text("Offline")
+            expect(ui("#surface")).to_contain_text("Current / show r4")
+            expect(ui("#surface")).to_contain_text("96 BPM")
+            click("Compare revision")
+            for slot in ["slot-glass", copy]:
+                group = ui(f'[data-occurrence="{slot}"]')
+                for value in [
+                    "Sea Glass → Sea Glass Suite",
+                    "G → B♭ minor",
+                    "Écho Trio",
+                    "Chart BPM96 → 108",
+                    "2026",
+                    "© Demo Ensemble",
+                    "Studio sketch 4",
+                ]:
+                    expect(group).to_contain_text(value)
+            expect(ui(f'[data-occurrence="{copy}"]')).not_to_contain_text("Tempo92")
+            expect(ui("body")).not_to_contain_text(note)
+            capture("offline")
+            page.goto("about:blank")
+            context.set_offline(False)
+        with service(store, directory_owner=True) as url:
+            assert signed() == original
+            assert read("/v1/gigs/brunch/candidate") == incoming
+            assert read()["state"] == current["state"]
+            assert (
+                read(set_path + "/replay?cursor=" + str(current["cursor"]))["state"]
+                == current["state"]
+            )
+            assert not errors, errors
+            (out / "metadata.json").write_text(
+                json.dumps(export, indent=2, sort_keys=True) + "\n"
+            )
+            report["results"]["metadata_stage"] = 1
+    context.close()
+
+
 def check_assignments(browser, out, report):
     """Export the two reviewed synthetic soundchecks for independent Swift playout."""
     context = browser.new_context(
@@ -3217,6 +3491,7 @@ def main():
             check_gig(browser, out, report)
             check_directory(browser, out, report)
             check_assignments(browser, out, report)
+            check_metadata(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -3244,6 +3519,8 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "metadata_editor",
+                "metadata_stage",
                 "assignment_editor",
                 "assignment_private",
                 "directory_editor",

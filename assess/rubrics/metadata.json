@@ -1,0 +1,78 @@
+{
+  "dimension": "metadata",
+  "title": "Can an editor revise a shared song without changing the loaded show or disclosing Studio notes?",
+  "criteria": [
+    {
+      "id": "metadata_patch",
+      "claim": "Change a shared song once. Both occurrences share a new chart pin, while one retains its 92 BPM override. Mixes, anchors and the other song stay unchanged. Clear optional fields without erasing omitted fields.",
+      "metric": "proof.metadata_patch",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in studio/src/metadata_checks.rs with a disposable Bitparty journal."
+    },
+    {
+      "id": "metadata_guard",
+      "claim": "Reject malformed or empty patches, stale song and set revisions, wrong targets, controls and out-of-range values without changing the draft.",
+      "metric": "proof.metadata_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in studio/src/metadata_checks.rs with a disposable Bitparty journal."
+    },
+    {
+      "id": "metadata_history",
+      "claim": "Recover after restart, replay and exact retry. Undo advances the chart revision and restores Studio notes without moving the active cue or loaded show. Preserve the original fixture digest.",
+      "metric": "proof.metadata_history",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in studio/src/metadata_checks.rs with a disposable Bitparty journal."
+    },
+    {
+      "id": "metadata_editor",
+      "claim": "Use Studio to review, cancel, apply and undo changes. Show affected copies and tempo sources, reject competing edits, verify fresh state and check layout at 1280 and 375 pixels.",
+      "metric": "proof.metadata_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in studio/test_ui.py with Chromium and the signed worker responses."
+    },
+    {
+      "id": "metadata_stage",
+      "claim": "After publishing a second version, the loaded show, cue and signed input plan match the originals. No Studio note enters the stage documents or offline rehearsal. Review changes by slot while offline.",
+      "metric": "proof.metadata_stage",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in studio/test_ui.py with Chromium and the signed worker responses."
+    },
+    {
+      "id": "metadata_native",
+      "claim": "Swift authenticates both browser exports, reports public field changes for each occurrence, retains the override and rejects invalid metadata and private notes even when signed.",
+      "metric": "proof.metadata_native",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare all assertions in native/MetadataChecks.swift with the signed Chromium exports and synthetic negative fixtures."
+    }
+  ]
+}

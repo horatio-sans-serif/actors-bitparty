@@ -1,4 +1,18 @@
 use super::*;
+#[path = "metadata_checks.rs"]
+mod metadata_checks;
+#[test]
+fn metadata_patch() -> Result<()> {
+    metadata_checks::patch()
+}
+#[test]
+fn metadata_guard() -> Result<()> {
+    metadata_checks::guard()
+}
+#[test]
+fn metadata_history() -> Result<()> {
+    metadata_checks::history()
+}
 #[path = "assignment_checks.rs"]
 mod assignment_checks;
 #[test]

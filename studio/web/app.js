@@ -162,6 +162,12 @@ async function authenticated(record) {
 async function verify(record) {
   const body = await authenticated(record);
   if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
+  const pins = new Map();
+  for (const { song, chart, pin } of body.rows) {
+    if ((pins.has(song) && pins.get(song) !== pin) || await inputHash(chart) !== pin)
+      throw Error('The chart does not match the signed set.');
+    pins.set(song, pin);
+  }
   return { ...body, manifest: record.manifest };
 }
 async function pin(state) {
@@ -372,6 +378,27 @@ function detail(c) {
       );
   }
 }
+const songLabels = {
+  title: 'Title', originalArtist: 'Original artist', key: 'Key', bpm: 'Chart BPM', year: 'Year',
+  copyright: 'Copyright', provenance: 'Source', notes: 'Studio notes',
+};
+function songDiff(current, next, song) {
+  const a = current.charts[song], b = next.charts[song];
+  const group = el('section', null, 'song-changes');
+  group.append(stat('Chart', 'r' + a.revision + ' → r' + b.revision));
+  for (const [k, label] of Object.entries(songLabels)) {
+    const left = k === 'notes' ? current.studioNotes?.[song] : a[k];
+    const right = k === 'notes' ? next.studioNotes?.[song] : b[k];
+    if (left !== right) group.append(stat(label, (left ?? '—') + ' → ' + (right ?? '—')));
+  }
+  next.rows.forEach((r, i) => {
+    if (r.song !== song) return;
+    const source = next.slots[i].tempo == null ? 'Chart' : 'Override';
+    group.append(stat('Slot ' + (i + 1) + ' · ' + source, r.bpm + ' BPM · ' + r.guitar + '% guitar'));
+  });
+  group.append(el('small', 'The loaded show and cue stay unchanged. Studio notes stay off stage.'));
+  return group;
+}
 function undoPreview(current, proposed, original) {
   const info = $('diff');
   $('change').textContent = 'Undo draft edit';
@@ -424,6 +451,10 @@ function undoPreview(current, proposed, original) {
   for (const [song, chart] of Object.entries(proposed.charts)) {
     const old = current.charts[song];
     if (old.revision === chart.revision) continue;
+    if (original.action === 'EditMetadata') {
+      info.append(songDiff(current, proposed, song));
+      continue;
+    }
     info.append(el('strong', chart.title));
     changed('Chart revision', old.revision, chart.revision);
     const phrase = (c) =>
@@ -471,6 +502,18 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Test path', '3 hops'),
     stat('Live changes', 'None'),
   );
+  if (cmd.action === 'EditMetadata' || (cmd.action === 'UndoDraft' && snapshot.undo?.action === 'EditMetadata')) {
+    const next = prediction.state;
+    if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
+        prediction.input !== await inputHash(cmd) || prediction.digest !== await inputHash(next) ||
+        ['published', 'candidate', 'active', 'slots', 'show_seq', 'lock'].some(
+          (k) => JSON.stringify(next[k]) !== JSON.stringify(snapshot.state[k])))
+      throw Error('The song preview changed. Refresh before editing.');
+    if (cmd.action === 'EditMetadata') {
+      $('change').textContent = 'Review shared song';
+      $('diff').replaceChildren(songDiff(snapshot.state, next, cmd.payload.song));
+    }
+  }
   if (cmd.action === 'UndoDraft') {
     if (snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
     undoPreview(snapshot.state, prediction.state, snapshot.undo);
@@ -606,7 +649,11 @@ async function submit(cmd, retry) {
   const prior = load(pendingKey());
   if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
     throw Error('Check the pending command before sending another change.');
-  store(pendingKey(), record);
+  // A lost response needs the operation ID and original digest, never the note.
+  if (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string') {
+    const saved = { ...record, cmd: { ...cmd, payload: null }, receiptOnly: true };
+    store(pendingKey(), { ...saved, checksum: await inputHash(saved) });
+  } else store(pendingKey(), record);
   let receipt;
   try {
     receipt = await send({ op: 'send', command: cmd });
@@ -670,7 +717,11 @@ async function reconcile(drop = false) {
   // Older clients persisted only the command. They still require receipt
   // comparison and a fresh, explicit review if no receipt exists.
   const cmd = saved.cmd ?? saved;
-  const input = await inputHash(cmd);
+  const { checksum, ...fields } = saved;
+  if (saved.receiptOnly && (cmd.action !== 'EditMetadata' || cmd.payload !== null ||
+      checksum !== await inputHash(fields)))
+    throw Error('Damaged song receipt. Nothing sent.');
+  const input = saved.receiptOnly ? saved.input : await inputHash(cmd);
   if (
     cmd.scope_id !== scope ||
     cmd.target_actor_id !== target ||
@@ -684,6 +735,11 @@ async function reconcile(drop = false) {
     receipt = await api('/v1/receipts/' + cmd.operation_id + '?scope=' + scope);
   } catch (e) {
     if (e.status !== 404 || e.data !== null) throw e;
+    if (saved.receiptOnly) {
+      forget(pendingKey());
+      await refresh();
+      throw Error('No receipt. Studio did not save a local note. Review the song again.');
+    }
     if (drop) {
       forget(pendingKey());
       say('No receipt. Local retry removed.');
@@ -1044,6 +1100,8 @@ function notesInspector(s, r) {
 }
 function validScenes(body) {
   if (!Array.isArray(body.rows) || !body.rows.every(recordOf)) return false;
+  if (Object.hasOwn(body, 'studioNotes') || body.rows.some((r) => !recordOf(r.chart) ||
+      Object.hasOwn(r.chart, 'notes') || Object.hasOwn(r.chart, 'studioNotes'))) return false;
   const v3 = body.schema === 'bandplan.show/3';
   const withNotes = body.rows.filter((r) => Object.hasOwn(r, 'notes'));
   if (v3 !== (withNotes.length > 0) || !withNotes.every((r) => validNotes(r.notes))) return false;
@@ -1289,6 +1347,12 @@ function inspect() {
       }),
     );
   if (child) {
+    if (snapshot.songMetadata) inspector.append(
+      action('Edit shared song', async () => {
+        const editor = await import('./metadata.js');
+        editor.edit(s, r.song, songLabels, { inspector, el, field, input, action, stat, propose, inspect });
+      }),
+    );
     const anchors = select(
       'anchor',
       r.chart.words.map((w) => [w.id, w.text]),
@@ -1894,7 +1958,9 @@ function revisionPanel(loaded, next) {
       label = 'Slot ' + a.pos;
       change('Position', a.pos, b.pos);
       const x = a.item, y = b.item;
-      change('Title', x.chart.title, y.chart.title);
+      for (const [key, name] of Object.entries(songLabels)) {
+        if (key !== 'notes') change(name, x.chart[key] ?? '—', y.chart[key] ?? '—');
+      }
       change('Song', x.song, y.song);
       if (x.pin !== y.pin) {
         group.append(stat('Chart', 'r' + x.chart.revision + ' → r' + y.chart.revision));
