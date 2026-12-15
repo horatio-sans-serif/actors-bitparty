@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T04:55:07.298Z",
-  "commit": "3ae62f0",
+  "at": "2026-12-15T05:02:41.810Z",
+  "commit": "4f4ce39",
   "values": {
     "proof": {
       "all": 41,
@@ -103,6 +103,10 @@
       "uploadCrash": 1,
       "restartBytes": 1,
       "finalRetry": 1,
+      "activationIdentity": 1,
+      "activationClock": 1,
+      "activationSkew": 1,
+      "activationLatency": 1,
       "studioResponses": 1,
       "studioHolds": 1,
       "sceneFanout": 1,
