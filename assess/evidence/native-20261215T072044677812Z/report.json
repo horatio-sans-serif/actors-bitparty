@@ -1,0 +1,589 @@
+{
+  "commit": "682ee30befe5d1d9cdb505b9bc333d88b6fb3b48",
+  "fingerprint": "34f07eba9db60723f994319819bad5629f42c49158afea424ba4bda6e12adc61",
+  "native": "92419c20094c190a1096ba18b2dc8b98bcafe60ed0bd8ea8db660b08b4959872",
+  "ui": "f1986fd72dcca6d1057c670e28bea22dc916cec8c4f6bed6c8b3e6a1b90a28f6",
+  "started": "2026-12-15T07:20:44.677812+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "hardware": "Mac15,5",
+  "command": "python3.12 -B native/verify.py",
+  "class": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
+  "completed": false,
+  "results": {
+    "ipad": 1,
+    "unitPreset": 1,
+    "unitRestart": 1,
+    "unitGuard": 1,
+    "finalAudit": 1,
+    "signedInputs": 1,
+    "inputProbe": 1,
+    "inputGuard": 1,
+    "checkBinding": 1,
+    "studioPreflight": 1,
+    "studioBinding": 1,
+    "cues": 1,
+    "signedCues": 1,
+    "reconnect": 1,
+    "handoff": 1,
+    "media": 1,
+    "mix": 1,
+    "streamOrder": 1,
+    "streamGuard": 1,
+    "streamLoss": 1,
+    "streamReturn": 1,
+    "clockEstimate": 1,
+    "clockAlign": 1,
+    "clockBuffer": 1,
+    "clockHold": 1,
+    "rejoinIdentity": 1,
+    "rejoinIsolation": 1,
+    "rejoinTiming": 1,
+    "rejoinRamp": 1,
+    "previewBinding": 1,
+    "previewHold": 1,
+    "previewFade": 1,
+    "previewSteady": 1,
+    "recorderStart": 1,
+    "recorderQueue": 1,
+    "recorderLoss": 1,
+    "recorderMaster": 1,
+    "storageFloor": 1,
+    "drainEstimate": 1,
+    "sealedCapacity": 1,
+    "longRecording": 1,
+    "reverb": 1,
+    "archive": 1,
+    "finalRead": 1,
+    "finalGap": 1,
+    "finalGuard": 1,
+    "program": 1,
+    "programLevels": 1,
+    "playback": 1,
+    "deskLoss": 1,
+    "deskMute": 1,
+    "deskClip": 1,
+    "sceneGuard": 1,
+    "sceneLevels": 1,
+    "saveCrash": 1,
+    "uploadCrash": 1,
+    "restartBytes": 1,
+    "finalRetry": 1,
+    "activationIdentity": 1,
+    "activationClock": 1,
+    "activationSkew": 1,
+    "activationLatency": 1,
+    "studioResponses": 1,
+    "studioHolds": 1,
+    "sceneFanout": 1,
+    "sceneOutput": 1,
+    "sceneHold": 1,
+    "fanout": 1,
+    "hold": 1,
+    "pin": 1,
+    "browserFollow": 1
+  },
+  "recall": {
+    "saved": {
+      "manifest": "29c2054ab84c9f74bbf6536d1bbfd84b373a60c47c2a4f1982e8492303a23fab",
+      "presets": [
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "a7ab26b82d98d52e33883bb5f8447c1198bea1b925697caa6cf3e5e9f06c3876",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "cd178ef42410c03a820f5384ec020efe0ddab59c48aeb73a855c39d212948e61",
+          "state": "830524453e85924dc264ec71def2596140fa1ea49520e00116eaa634a98b99b7",
+          "version": 67072,
+          "wet": 8
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "0e958b4fa1fefd7db547ca0a3b924b649bbbfc7318510752e55a4eccdcb0a8dd",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "454e3d1d61ee295d029294e4fff8dce9f72a1a107c8a1b704a368c93cb47cabe",
+          "state": "51da8bc5d44303fb1a3f1c72a7fbbce851d8f750d186fd2ec42a500a12e4244c",
+          "version": 67072,
+          "wet": 15
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "7f418157d417569a836f351c510e320263fbdede345c938c99c586cbfdb914b0",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "24ac8556d1494f93c39a1f3c0dce696a2325614035868fe173bcca259f59ae33",
+          "state": "0e7fc07dde8dc7f014621dfc70ceba7328aeac81f10337328f3d40399e2dfed6",
+          "version": 67072,
+          "wet": 50
+        }
+      ],
+      "process": 56086
+    },
+    "reopened": {
+      "manifest": "29c2054ab84c9f74bbf6536d1bbfd84b373a60c47c2a4f1982e8492303a23fab",
+      "presets": [
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "a7ab26b82d98d52e33883bb5f8447c1198bea1b925697caa6cf3e5e9f06c3876",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "cd178ef42410c03a820f5384ec020efe0ddab59c48aeb73a855c39d212948e61",
+          "state": "830524453e85924dc264ec71def2596140fa1ea49520e00116eaa634a98b99b7",
+          "version": 67072,
+          "wet": 8
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "0e958b4fa1fefd7db547ca0a3b924b649bbbfc7318510752e55a4eccdcb0a8dd",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "454e3d1d61ee295d029294e4fff8dce9f72a1a107c8a1b704a368c93cb47cabe",
+          "state": "51da8bc5d44303fb1a3f1c72a7fbbce851d8f750d186fd2ec42a500a12e4244c",
+          "version": 67072,
+          "wet": 15
+        },
+        {
+          "bytes": 326,
+          "channels": 2,
+          "component": [
+            1635083896,
+            1836213622,
+            1634758764
+          ],
+          "frames": 48000,
+          "label": "Medium Hall",
+          "left": "7f418157d417569a836f351c510e320263fbdede345c938c99c586cbfdb914b0",
+          "rate": 48000,
+          "reportedDelayFrames": 0,
+          "right": "24ac8556d1494f93c39a1f3c0dce696a2325614035868fe173bcca259f59ae33",
+          "state": "0e7fc07dde8dc7f014621dfc70ceba7328aeac81f10337328f3d40399e2dfed6",
+          "version": 67072,
+          "wet": 50
+        }
+      ],
+      "process": 56087
+    },
+    "guard": {
+      "cue": 1,
+      "delayRejected": 4,
+      "heldWet": [
+        15,
+        8
+      ],
+      "refused": [
+        "type",
+        "subtype",
+        "manufacturer",
+        "version",
+        "label",
+        "wet",
+        "rate",
+        "channels",
+        "size",
+        "digest",
+        "malformed",
+        "other-preset"
+      ]
+    }
+  },
+  "archiveAudit": {
+    "complete": {
+      "frames": 57600000,
+      "seconds": 1200.0,
+      "gaps": [],
+      "within_numeric_limits": true
+    },
+    "gap": {
+      "frames": 720000,
+      "seconds": 15.0,
+      "gaps": [
+        [
+          240000,
+          480000
+        ]
+      ],
+      "within_numeric_limits": false
+    }
+  },
+  "outage": {
+    "sealedBytes": 345606720,
+    "plannedFreeBytes": 414728064,
+    "bitsPerSecond": 2304044.8,
+    "assumedRates": {
+      "bitsPerSecond": [
+        0,
+        1000000,
+        2304044,
+        2304045,
+        3000000,
+        5000000
+      ],
+      "seconds": [
+        -1,
+        -1,
+        -1,
+        13824268800,
+        3973,
+        1026
+      ]
+    },
+    "simulated": true
+  },
+  "processRecovery": [
+    {
+      "remaining": 0,
+      "finalSHA256": "232eb54b136fc6f51635da02052dae437bbc2800f548d5108fbb911dd1750027",
+      "pendingOnOpen": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 4320000,
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "phase": "save",
+      "exit": -9,
+      "earlyObjects": 0,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": true
+    },
+    {
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "finalSHA256": "ed6fd10a07529f4709e8e89f4dd4fdaf3d59d928bdf17db0ee01c99b60f8acdb",
+      "pendingOnOpen": [
+        1,
+        2
+      ],
+      "remaining": 0,
+      "bytes": 4320000,
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "phase": "staged",
+      "exit": -9,
+      "earlyObjects": 1,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "pendingOnOpen": [
+        1,
+        2
+      ],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "finalSHA256": "b3ac15c9a165a1cb8a77657a722f31836f94cf3a9308ef9a379a68b3eecadcc5",
+      "remaining": 0,
+      "bytes": 4320000,
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "phase": "published",
+      "exit": -9,
+      "earlyObjects": 2,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "remaining": 0,
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 4320000,
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "finalSHA256": "4c567da7342731d3627818f7356259d0c8689f2d632225cb4519da59212ca3b5",
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "pendingOnOpen": [
+        1
+      ],
+      "phase": "confirmed",
+      "exit": -9,
+      "earlyObjects": 2,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    },
+    {
+      "sequence": [
+        0,
+        1,
+        2
+      ],
+      "remaining": 0,
+      "pendingOnOpen": [],
+      "sha256": "7bfc63ec5da8ba8b3f9e97c7f9cf9b54f52e0dfeb3304834d26099e66a9e1152",
+      "bytes": 4320000,
+      "finalSHA256": "d3eaf3ea2a3c923c02899e926254899174ea5afaad86e01043c9ccac217854a3",
+      "startFrames": [
+        0,
+        240000,
+        480000
+      ],
+      "phase": "finalized",
+      "exit": -9,
+      "earlyObjects": 4,
+      "existingUnchanged": true,
+      "secondOpenPending": 0,
+      "wrongKeyRejected": true,
+      "tamperedOrphanRejected": null
+    }
+  ],
+  "follow": {
+    "all_max_us": 53246,
+    "all_p95_us": 5881,
+    "browser_us": 53246,
+    "deliveries": 300,
+    "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report",
+    "preparedPresets": 9,
+    "roles": [
+      "guitar",
+      "vocal",
+      "mixer"
+    ],
+    "transitions": 100,
+    "verifiedResponses": 600,
+    "activation": {
+      "wired": false,
+      "transitions": 100,
+      "domain": "Mac monotonic uptime, prewarmed Swift models on loopback, one cue at a time",
+      "clockChecks": 6,
+      "maxClockRoundTrip_ns": 244041,
+      "skewUpper_ns": {
+        "p50": 200625,
+        "p95": 356667,
+        "max": 556834
+      },
+      "dispatchToBound_ns": {
+        "p50": 2217833,
+        "p95": 5633750,
+        "max": 52932875
+      },
+      "afterBinding_ns": {
+        "p50": 250000,
+        "p95": 306333,
+        "max": 372583
+      },
+      "dispatchToReport_ns": {
+        "p50": 2470208,
+        "p95": 5880541,
+        "max": 53245958
+      },
+      "widestCue": 28,
+      "slowestCue": 1,
+      "withinSkew": true,
+      "withinLatency": true
+    },
+    "scenes": {
+      "all_max_us": 52446,
+      "all_p95_us": 6772,
+      "browser_us": 52446,
+      "deliveries": 300,
+      "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report",
+      "holdChecked": true,
+      "muted": 33,
+      "preparedPresets": 9,
+      "rendered": 100,
+      "roles": [
+        "guitar",
+        "vocal",
+        "mixer"
+      ],
+      "sceneChecks": 300,
+      "transitions": 100,
+      "verifiedResponses": 600,
+      "activation": {
+        "wired": false,
+        "transitions": 100,
+        "domain": "Mac monotonic uptime, prewarmed Swift models on loopback, one cue at a time",
+        "clockChecks": 6,
+        "maxClockRoundTrip_ns": 435375,
+        "skewUpper_ns": {
+          "p50": 199583,
+          "p95": 354625,
+          "max": 443917
+        },
+        "dispatchToBound_ns": {
+          "p50": 2373583,
+          "p95": 6453833,
+          "max": 51874708
+        },
+        "afterBinding_ns": {
+          "p50": 338417,
+          "p95": 498667,
+          "max": 582625
+        },
+        "dispatchToReport_ns": {
+          "p50": 2732541,
+          "p95": 6771292,
+          "max": 52445500
+        },
+        "widestCue": 87,
+        "slowestCue": 1,
+        "withinSkew": true,
+        "withinLatency": true
+      }
+    }
+  },
+  "artifacts": [
+    "assess/evidence/native-20261215T072044677812Z/archive-audit.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/notes-publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/notes-show.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/revision-incoming.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/revision-loaded.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/revision-publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/scene-publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/scene-show.json",
+    "assess/evidence/native-20261215T072044677812Z/browser/show.json",
+    "assess/evidence/native-20261215T072044677812Z/build.json",
+    "assess/evidence/native-20261215T072044677812Z/cues.json",
+    "assess/evidence/native-20261215T072044677812Z/desktop.log",
+    "assess/evidence/native-20261215T072044677812Z/follow/advance.png",
+    "assess/evidence/native-20261215T072044677812Z/follow/challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/current-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/current.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/data.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/first.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/held-publication-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/held-publication.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/latest-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/latest.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/replacement-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/replacement-show.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/replacement.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/advance.png",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/current-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/current.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/data.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/first.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/held-publication-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/held-publication.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/latest-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/latest.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/publisher.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/replacement-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/replacement-show.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/replacement.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/show.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/slot-two-challenge.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/slot-two.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/snapshot.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/scenes/trace.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/follow/show.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/snapshot.json",
+    "assess/evidence/native-20261215T072044677812Z/follow/trace.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/follow.log",
+    "assess/evidence/native-20261215T072044677812Z/hall-reopen.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/hall-save.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/mac-signature.log",
+    "assess/evidence/native-20261215T072044677812Z/measurements.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/probe.log",
+    "assess/evidence/native-20261215T072044677812Z/process-recovery.ndjson",
+    "assess/evidence/native-20261215T072044677812Z/receipts.json",
+    "assess/evidence/native-20261215T072044677812Z/recorder-compile.log",
+    "assess/evidence/native-20261215T072044677812Z/recorder-test.log",
+    "assess/evidence/native-20261215T072044677812Z/review.log",
+    "assess/evidence/native-20261215T072044677812Z/rust.log",
+    "assess/evidence/native-20261215T072044677812Z/screens/01-start.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/01-start.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/26-effect-held.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/26-effect-held.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/27-effect-ready.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/27-effect-ready.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/28-effect-applied.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/28-effect-applied.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/29-recorder.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/29-recorder.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/30-complete.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/30-complete.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/31-gap.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/31-gap.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/40-storage.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/40-storage.txt",
+    "assess/evidence/native-20261215T072044677812Z/screens/41-space-held.png",
+    "assess/evidence/native-20261215T072044677812Z/screens/41-space-held.txt",
+    "assess/evidence/native-20261215T072044677812Z/senders.json",
+    "assess/evidence/native-20261215T072044677812Z/show.json",
+    "assess/evidence/native-20261215T072044677812Z/swift.log",
+    "assess/evidence/native-20261215T072044677812Z/trusted.json"
+  ],
+  "digest": "2f203a9e2f1ea2f9f1c29b9799f5e144659e0a71f51b2e7ce3b4b145c5b34f99",
+  "finished": "2026-12-15T07:22:23.258981+00:00"
+}

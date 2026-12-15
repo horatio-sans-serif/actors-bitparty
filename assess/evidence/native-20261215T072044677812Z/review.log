@@ -1,0 +1,15 @@
+01-start|Guitar|Prepared|0|1920|1480
+Meter observations 26-effect-held 2 true
+26-effect-held|Mixer|Following controller|104|1920|1480
+Meter observations 27-effect-ready 2 true
+27-effect-ready|Mixer|Following controller|104|1920|1480
+Meter observations 28-effect-applied 1 true
+28-effect-applied|Mixer|Following controller|92|1920|1480
+29-recorder|Mixer|Following controller|92|1920|1480
+Meter observations 30-complete 2 true
+30-complete|Mixer|Following controller|92|1920|1480
+Meter observations 31-gap 2 true
+31-gap|Mixer|Following controller|92|1920|1480
+40-storage|Mixer|Following controller|92|1920|1480
+41-space-held|Mixer|Following controller|92|1920|1480
+Review failed e5rtError("e5rt_execution_stream_operation_create_precompiled_compute_operation_with_options call failed", 13)
