@@ -1,6 +1,7 @@
 //! Local JSON line adapter. Ingress grants come from the host, never from a command.
 mod actor;
 mod band;
+mod debug;
 mod host;
 mod logic;
 #[cfg(test)]
@@ -81,6 +82,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
         Some("state") => {
             let mut v = h.view(scope, target, request["cursor"].as_i64().unwrap_or(0))?;
             v["diagnostics"] = h.diagnostics(scope)?;
+            v["assertion"] = h.latest_check(scope, target)?;
             Ok(v)
         }
         Some("receipt") => h.get_receipt(scope, request["id"].as_str().unwrap_or("")),
@@ -144,7 +146,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                 signed(key, published)
             })
         }
-        Some("send") | Some("test") => {
+        Some("send" | "test" | "assert") => {
             let Ok(c) = serde_json::from_value::<Command>(cmd.clone()) else {
                 return h.deny(scope, "BadSchema");
             };
@@ -156,6 +158,12 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             }
             if request["op"] == "test" {
                 return h.predict(scope, target, &c);
+            }
+            if request["op"] == "assert" {
+                let Some(expected) = request["expected"].as_i64() else {
+                    return h.deny(scope, "BadSchema");
+                };
+                return h.check(scope, target, &c, expected);
             }
             let lane = if c.action == "Cue" {
                 Lane::Stage
@@ -181,15 +189,13 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                     h.control(scope, false, None)?;
                     h.drain(scope)?;
                 }
-                Some("break") => {
-                    let Some(action) = request["action"]
-                        .as_str()
-                        .filter(|a| !a.is_empty() && a.len() < 80)
-                    else {
+                Some("break") if view["paused"] == false => {
+                    let Some(rule) = debug::compile(target, &request) else {
                         return h.deny(scope, "BadSchema");
                     };
-                    h.control(scope, false, Some(action))?;
+                    h.control(scope, false, Some(&rule))?;
                 }
+                Some("clear") if view["paused"] == false => h.control(scope, false, None)?,
                 _ => return h.deny(scope, "BadSchema"),
             }
             h.view(scope, target, 0)

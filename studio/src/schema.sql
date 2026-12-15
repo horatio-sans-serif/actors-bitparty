@@ -31,3 +31,8 @@ CREATE TABLE IF NOT EXISTS audit(
 CREATE TABLE IF NOT EXISTS waits(
  scope TEXT NOT NULL, op TEXT NOT NULL, dependency TEXT NOT NULL, deadline INTEGER NOT NULL,
  PRIMARY KEY(scope,op), FOREIGN KEY(scope,op) REFERENCES work(scope,op));
+CREATE TABLE IF NOT EXISTS assertions(
+ seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, op TEXT NOT NULL, target TEXT NOT NULL,
+ digest TEXT NOT NULL, record TEXT NOT NULL, UNIQUE(scope,op),
+ FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
+CREATE INDEX IF NOT EXISTS recent_assertion ON assertions(scope,target,seq);

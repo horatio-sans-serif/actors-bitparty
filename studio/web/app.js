@@ -361,8 +361,8 @@ $('retry').onclick = () =>
       else throw e;
     }
   });
-async function control(mode, action) {
-  await send({ op: 'control', mode, action });
+async function control(mode, action, equals) {
+  await send({ op: 'control', mode, action, equals });
   if (lastTest?.outcome === 'accepted') {
     const r = await api('/v1/receipts/' + lastTest.id + '?scope=' + scope);
     lastTest.outcome = r.status;
@@ -805,16 +805,57 @@ function tracePanel() {
     scope === 'home'
       ? ['SetTarget', 'ReadSensor']
       : ['SetReverb', 'Duplicate', 'Move', 'Publish', 'Cue', 'SetTempo'];
+  const [armedAction, armedValue] = (snapshot.breakpoint || '').split('=');
   const predicate = select(
     'breakpoint',
     choices.map((n) => [n, n]),
-    snapshot.breakpoint,
+    armedAction || choices[0],
   );
+  const match = input('break-value', armedValue ?? '', 'number');
+  match.placeholder = 'Any value';
+  const condition = field('', match);
+  const fields = {
+    SetReverb: ['Guitar reverb equals (%)', 0, 100],
+    SetTempo: ['Tempo equals (BPM)', 20, 400],
+    SetTarget: ['Target equals (°C)', 5, 32],
+    ReadSensor: ['Reading equals (°C)', -40, 60],
+  };
+  function chooseField() {
+    const meta = fields[predicate.value];
+    condition.hidden = !meta;
+    match.disabled = !meta || snapshot.paused;
+    if (meta) {
+      condition.replaceChildren(document.createTextNode(meta[0]), match);
+      match.min = meta[1];
+      match.max = meta[2];
+    }
+  }
+  predicate.disabled = snapshot.paused;
+  predicate.onchange = () => {
+    match.value = '';
+    chooseField();
+  };
+  chooseField();
   inspector.append(
     el('h2', 'Trace'),
     field('Break before commit', predicate),
-    action('Set breakpoint', () => control('break', predicate.value), '', snapshot.paused),
+    condition,
+    action(
+      'Set breakpoint',
+      () => {
+        if (!match.reportValidity()) return;
+        return control(
+          'break',
+          predicate.value,
+          !match.disabled && match.value !== '' ? match.valueAsNumber : undefined,
+        );
+      },
+      '',
+      snapshot.paused,
+    ),
   );
+  if (snapshot.breakpoint && !snapshot.paused)
+    inspector.append(action('Clear breakpoint', () => control('clear')));
   if (!rows.length) {
     inspector.append(el('p', 'No commands recorded.'));
     return;
@@ -867,32 +908,43 @@ function testPanel() {
     r = s.rows?.find((t) => t.id === selected) ?? s.rows?.at(-1);
   const value = input('test-value', scope === 'home' ? 22 : 50, 'number');
   const expected = input('test-expected', value.value, 'number');
-  const output = el('p');
+  const output = el('div');
   output.id = 'assertion';
+  output.setAttribute('aria-live', 'polite');
+  const prior = snapshot.assertion;
+  if (prior && (!r || prior.command.payload.slot === r.id)) {
+    value.value = prior.command.payload.degrees ?? prior.command.payload.wet;
+    expected.value = prior.expected;
+  }
+  value.oninput = expected.oninput = testPanelRefresh;
+  if (r) inspector.append(stat('Selected', s.rows.indexOf(r) + 1 + ' · ' + r.chart.title));
+  value.required = expected.required = true;
+  value.min = scope === 'home' ? 5 : 0;
+  value.max = scope === 'home' ? 32 : 100;
   inspector.append(
     field(scope === 'home' ? 'Target (°C)' : 'Guitar reverb (%)', value),
     field('Expected value', expected),
     action(
       'Run assertion',
       async () => {
+        if (!value.reportValidity() || !expected.reportValidity()) return;
         const cmd =
           scope === 'home'
             ? envelope('SetTarget', { degrees: value.valueAsNumber })
             : envelope('SetReverb', { slot: r.id, wet: value.valueAsNumber });
-        const p = await send({ op: 'test', command: cmd });
-        const actual =
-          scope === 'home' ? p.state.target : p.state.rows.find((t) => t.id === r.id).guitar;
-        const record = {
-          cmd,
-          actual,
-          expected: expected.valueAsNumber,
-          pass: actual === expected.valueAsNumber,
-          revision: p.basedOn,
-          steps: p.steps,
-          digest: p.digest,
-          effects: p.effects,
-        };
-        store(testKey() + '/assertion', record);
+        output.textContent = 'Checking…';
+        try {
+          const record = await send({
+            op: 'assert',
+            command: cmd,
+            expected: expected.valueAsNumber,
+          });
+          if (record.operation !== cmd.operation_id) throw Error('No matching test record.');
+          snapshot.assertion = record;
+        } catch (error) {
+          output.textContent = 'Test unavailable. Refresh before retrying.';
+          throw error;
+        }
         testPanelRefresh();
       },
       'solid',
@@ -901,15 +953,43 @@ function testPanel() {
     output,
   );
   function testPanelRefresh() {
-    const x = load(testKey() + '/assertion');
+    const x = snapshot.assertion;
     if (!x) return;
+    const current =
+      x.revision === snapshot.revision && x.graph === snapshot.graph && x.epoch === snapshot.epoch;
+    const same = !r || x.command.payload.slot === r.id;
+    const unchanged =
+      expected.valueAsNumber === x.expected &&
+      value.valueAsNumber === (x.command.payload.degrees ?? x.command.payload.wet);
+    const label = !current
+      ? 'Earlier revision'
+      : !same
+        ? 'Other slot'
+        : !unchanged
+          ? 'Values changed'
+          : x.result === 'pass'
+            ? 'Passed'
+            : 'Failed';
+    const details = el('details');
+    details.append(
+      el('summary', 'Test record'),
+      el('code', x.operation),
+      stat('Graph', 'r' + x.graph),
+      stat('Tick', x.tick),
+      stat('Seed', x.seed),
+      el('p', x.steps.join(' → ')),
+      el('code', x.verified),
+      el('code', x.output),
+    );
+    output.dataset.status = label;
     output.replaceChildren(
-      el('strong', x.pass ? 'Passed' : 'Failed'),
+      el('strong', label),
+      stat('Tested', x.subject),
       stat('Observed', x.actual),
       stat('Expected', x.expected),
       stat('External effects', x.effects),
       stat('Tested revision', 'r' + x.revision),
-      el('code', x.cmd.operation_id),
+      details,
     );
   }
   testPanelRefresh();

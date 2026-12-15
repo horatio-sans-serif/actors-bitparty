@@ -97,7 +97,16 @@ def main():
     raw.write_text(p.stdout)
     assert before == source()
     results = {}
-    for case in ["atomic", "authority", "load", "replay", "lanes", "domain"]:
+    for case in [
+        "atomic",
+        "authority",
+        "load",
+        "replay",
+        "lanes",
+        "domain",
+        "condition",
+        "assertions",
+    ]:
         status = re.search(
             r"^test tests::" + case + r" \.\.\. .*?^(ok|FAILED)$",
             p.stdout,
@@ -154,7 +163,7 @@ def main():
         }
     (dest / "report.json").write_text(json.dumps(report, indent=2) + "\n")
     print(dest, results, report.get("load"))
-    if p.returncode or len(results) != 6 or not all(results.values()):
+    if p.returncode or len(results) != 8 or not all(results.values()):
         print(p.stdout[-1300:])
         raise SystemExit(1)
 

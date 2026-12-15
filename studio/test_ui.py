@@ -389,6 +389,110 @@ def run(browser, store, out, report):
             )
             page.select_option("#scope", "brunch")
             text("#inspect", "Sea Glass")
+            # Keep the signed export and the 104/96/92 regression on their original revisions.
+            page.locator(f'[data-node="{copy}"]').click()
+            click("Trace")
+            page.fill("#break-value", "50")
+            click("Set breakpoint")
+            text("#track", "SetReverb=50")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "49")
+            apply("Review mix")
+            before = state()
+            assert before["state"]["rows"][1]["guitar"] == 49 and not before["paused"]
+            assert before["breakpoint"] == "SetReverb=50"
+            page.fill("#wet", "50")
+            apply("Review mix")
+            text("#mode", "Paused")
+            click("Trace")
+            text("#inspect", "target.inbox")
+            expect(page.locator("#break-value")).to_have_value("50")
+            paused = state()
+            assert paused["revision"] == before["revision"] and paused["pending"] == 1
+            assert (
+                paused["state"] == before["state"]
+                and paused["trace"][-1]["step"] == "target.inbox"
+            )
+            shot("13-condition")
+            click("Step")
+            text("#inspect", "committed")
+            click("Resume")
+            text("#mode", "Local sandbox")
+            done = state()
+            assert done["revision"] == before["revision"] + 1 and done["pending"] == 0
+            assert done["state"]["rows"][1]["guitar"] == 50
+            passed(
+                "breakDisplay",
+                {
+                    "condition": paused["breakpoint"],
+                    "earlier": before["revision"],
+                    "after": done["revision"],
+                    "trace": done["trace"][-5:],
+                },
+            )
+            click("Tests")
+            page.locator(f'[data-node="{copy}"]').click()
+            text("#assertion", "Earlier revision")
+            page.fill("#test-expected", "49")
+            click("Run assertion")
+            text("#assertion", "Failed")
+            failure = state()["assertion"]
+            assert (failure["actual"], failure["expected"], failure["result"]) == (
+                50,
+                49,
+                "fail",
+            )
+            # A new browser profile cannot inherit this page's cache or latest-change object.
+            new = browser.new_page()
+            try:
+                new.goto(url + "/#brunch/Tests")
+                new.locator(f'[data-node="{copy}"]').click()
+                expect(new.locator("#assertion")).to_contain_text("Failed")
+                new.evaluate("""() => localStorage.setItem('studio/1/brunch/set/test/assertion',
+                    JSON.stringify({pass:true,actual:49,expected:49,cmd:{operation_id:'invented'}}))""")
+                new.reload()
+                new.locator(f'[data-node="{copy}"]').click()
+                expect(new.locator("#assertion")).to_contain_text("Failed")
+                new.screenshot(path=out / "14-failure.png", full_page=True)
+            finally:
+                new.close()
+            page.fill("#test-expected", "50")
+            text("#assertion", "Values changed")
+            click("Run assertion")
+            text("#assertion", "Passed")
+            result = state()
+            assert (
+                result["assertion"]["effects"] == 0
+                and result["assertion"]["result"] == "pass"
+            )
+            assert {k: v for k, v in result.items() if k != "assertion"} == {
+                k: v for k, v in done.items() if k != "assertion"
+            }
+            fresh = browser.new_page()
+            try:
+                fresh.goto(url + "/#brunch/Tests")
+                expect(fresh.locator("#assertion")).to_contain_text("Other slot")
+                fresh.locator(f'[data-node="{copy}"]').click()
+                expect(fresh.locator("#assertion")).to_contain_text("Passed")
+                fresh.locator("#assertion summary").click()
+                expect(fresh.locator("#assertion")).to_contain_text(
+                    result["assertion"]["operation"]
+                )
+                fresh.screenshot(path=out / "15-persisted.png", full_page=True)
+            finally:
+                fresh.close()
+            passed(
+                "recoverTests",
+                {
+                    "earlier": done["assertion"],
+                    "failed": failure,
+                    "passed": result["assertion"],
+                    "revision": done["revision"],
+                    "newProfiles": 2,
+                },
+            )
+            click("Structure")
             page.set_viewport_size({"width": 390, "height": 850})
             shot("12-mobile")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
@@ -441,7 +545,15 @@ def main():
                 "threshold": 1,
                 "result": "pass" if report["results"].get(name) == 1 else "not_run",
             }
-            for name in ("duplicate", "pinned", "anchors", "shared", "proposal")
+            for name in (
+                "duplicate",
+                "pinned",
+                "anchors",
+                "shared",
+                "proposal",
+                "breakDisplay",
+                "recoverTests",
+            )
         ]
         report.update(
             artifacts=[str(p.relative_to(ROOT)) for p in files],

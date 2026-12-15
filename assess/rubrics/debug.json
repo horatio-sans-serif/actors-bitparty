@@ -1,0 +1,54 @@
+{
+  "dimension": "debug",
+  "title": "Local debug fixture",
+  "criteria": [
+    {
+      "id": "condition",
+      "claim": "A validated value condition lets a different mix commit, pauses the matching edit at the target inbox, survives restart, rejects rearming a paused workspace and isolates the thermostat",
+      "metric": "proof.condition",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "assertions",
+      "claim": "The host records passing and failing predictions with the observed value and revision. Exact retry returns the same result, a conflicting retry is rejected and no live receipt, event or effect is produced",
+      "metric": "proof.assertions",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "recoverTests",
+      "claim": "Independent Chromium page reads the host's previous failure and pass, ignores a fabricated cached pass, identifies stale evidence after an edit and retests without changing the set",
+      "metric": "proof.recoverTests",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "breakDisplay",
+      "claim": "Chromium selects a specific reverb breakpoint, observes a different value commit, then steps the matching one through the target inbox with no early effect",
+      "metric": "proof.breakDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

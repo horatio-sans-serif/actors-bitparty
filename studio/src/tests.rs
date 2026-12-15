@@ -453,3 +453,117 @@ fn domain() -> Result<()> {
     assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], view["state"]);
     Ok(())
 }
+
+#[test]
+fn condition() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let key = signing_key(&tmp.0)?;
+    let rule =
+        json!({"op":"control","scope":"brunch","mode":"break","action":"SetReverb","equals":50});
+    for (field, value) in [
+        ("action", json!("SetTarget")),
+        ("action", json!("SetReverb=5")),
+        ("equals", json!(false)),
+        ("equals", json!(101)),
+        ("equals", json!(-1)),
+        ("equals", json!("50")),
+        ("equals", Value::Null),
+    ] {
+        let mut bad = rule.clone();
+        bad[field] = value;
+        assert_eq!(respond(&mut h, &key, bad)?["error"], "BadSchema");
+    }
+    assert_eq!(
+        respond(&mut h, &key, rule.clone())?["breakpoint"],
+        "SetReverb=50"
+    );
+    assert_eq!(
+        send(
+            &mut h,
+            &cmd("SetReverb", json!({"slot":"slot-glass","wet":49}), 0)
+        )?["status"],
+        "committed"
+    );
+    let matched = cmd("SetReverb", json!({"slot":"slot-glass","wet":50}), 1);
+    assert_eq!(send(&mut h, &matched)?["phase"], "target.inbox");
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let view = h.view("brunch", "set", 0)?;
+    assert_eq!(view["paused"], true);
+    assert_eq!(view["breakpoint"], "SetReverb=50");
+    assert_eq!(view["pending"], 1);
+    assert_eq!(view["state"]["rows"][1]["guitar"], 49);
+    assert_eq!(h.view("home", "room", 0)?["paused"], false);
+    assert_eq!(respond(&mut h, &key, rule)?["error"], "BadSchema");
+    assert_eq!(h.view("brunch", "set", 0)?["paused"], true);
+    let after = respond(
+        &mut h,
+        &key,
+        json!({"op":"control","scope":"brunch","mode":"step"}),
+    )?;
+    assert_eq!(after["state"]["rows"][1]["guitar"], 50);
+    assert_eq!(after["pending"], 0);
+    assert_eq!(after["paused"], true);
+    assert_eq!(after["revision"], 2);
+    assert_eq!(count(&h, "events")?, 2);
+    Ok(())
+}
+
+#[test]
+fn assertions() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let key = signing_key(&tmp.0)?;
+    let c = edit();
+    let request = json!({"op":"assert","scope":"brunch","command":c,"expected":49});
+    let before = h.view("brunch", "set", 0)?;
+    let record = respond(&mut h, &key, request.clone())?;
+    assert_eq!(record["result"], "fail");
+    assert_eq!(record["actual"], 50);
+    assert_eq!(record["expected"], 49);
+    assert_eq!(record["revision"], 0);
+    assert_eq!(record["steps"].as_array().unwrap().len(), 5);
+    assert_eq!(record["effects"], 0);
+    assert_eq!(record["input"], hash(&json!(c)));
+    assert_eq!(record["output"], h.predict("brunch", "set", &c)?["digest"]);
+    assert_eq!(h.view("brunch", "set", 0)?, before);
+    assert!(h.latest_check("home", "room")?.is_null());
+    assert!(h.latest_check("brunch", "logic")?.is_null());
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    assert_eq!(h.latest_check("brunch", "set")?, record);
+    assert_eq!(respond(&mut h, &key, request.clone())?, record);
+    assert_eq!(count(&h, "assertions")?, 1);
+    let mut altered = request.clone();
+    altered["expected"] = json!(50);
+    assert_eq!(
+        respond(&mut h, &key, altered)?["error"],
+        "OperationConflict"
+    );
+    assert_eq!(
+        h.submit("brunch", &c, Lane::Interactive)?["error"],
+        "OperationConflict"
+    );
+    let ok = edit();
+    let saved = h.check("brunch", "set", &ok, 50)?;
+    assert_eq!(saved["result"], "pass");
+    assert_eq!(h.latest_check("brunch", "set")?, saved);
+    for table in ["work", "trace", "events", "intents"] {
+        assert_eq!(count(&h, table)?, 0);
+    }
+    let committed = edit();
+    assert_eq!(send(&mut h, &committed)?["status"], "committed");
+    assert_eq!(
+        h.check("brunch", "set", &committed, 50)?["error"],
+        "OperationConflict"
+    );
+    assert_eq!(respond(&mut h, &key, request)?, record);
+    assert_eq!(
+        h.check("brunch", "set", &edit(), 50)?["error"],
+        "VersionConflict"
+    );
+    assert_eq!(h.latest_check("brunch", "set")?, saved);
+    assert_eq!(count(&h, "assertions")?, 2);
+    Ok(())
+}

@@ -143,6 +143,14 @@ impl Host {
         let digest = hash(&serde_json::to_value(c)?);
         let target = &c.target_actor_id;
         let tx = self.db.transaction()?;
+        if tx.query_row(
+            "SELECT EXISTS(SELECT 1 FROM assertions WHERE scope=? AND op=?)",
+            [scope, &op],
+            |r| r.get::<_, bool>(0),
+        )? {
+            tx.rollback()?;
+            return rejected(&self.db, scope, &op, "OperationConflict");
+        }
         let prev = tx
             .query_row(
                 "SELECT digest FROM work WHERE scope=? AND op=?",
@@ -261,7 +269,12 @@ impl Host {
             "SELECT w.input,w.phase,a.state,a.rev,a.epoch,a.graph FROM work w JOIN actors a ON a.id=w.target AND a.scope=w.scope WHERE w.seq=? AND w.scope=?",
             params![seq,scope], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?)))?;
         let c: Command = serde_json::from_str(&raw)?;
-        if !manual && phase == 3 && condition.as_deref() == Some(&c.action) {
+        if !manual
+            && phase == 3
+            && condition
+                .as_deref()
+                .is_some_and(|rule| crate::debug::matches(rule, &c))
+        {
             tx.execute("UPDATE control SET paused=1 WHERE scope=?", [scope])?;
             tx.commit()?;
             return Ok(false);

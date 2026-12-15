@@ -1,4 +1,4 @@
-const cacheName = 'goatwand-studio-shell-v1';
+const cacheName = 'goatwand-studio-shell-v2';
 const files = ['/', '/icon.svg', '/studio.css', '/app.js', '/scene.js'];
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -8,7 +8,14 @@ self.addEventListener('install', (e) =>
     })(),
   ),
 );
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) =>
+  e.waitUntil(
+    (async () => {
+      await caches.delete('goatwand-studio-shell-v1');
+      await self.clients.claim();
+    })(),
+  ),
+);
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (
@@ -17,5 +24,7 @@ self.addEventListener('fetch', (e) => {
     !files.includes(url.pathname)
   )
     return;
-  e.respondWith(fetch(e.request).catch(() => caches.match(url.pathname)));
+  e.respondWith(
+    fetch(e.request).catch(async () => (await caches.open(cacheName)).match(url.pathname)),
+  );
 });

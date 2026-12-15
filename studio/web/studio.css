@@ -560,3 +560,33 @@ dialog::backdrop {
 .list > button.selected {
   background: var(--wash);
 }
+
+label[hidden] {
+  display: none;
+}
+#assertion:not(:empty) {
+  border-top: 1px solid var(--rule);
+  padding-top: 16px;
+  display: grid;
+  gap: 10px;
+}
+#assertion > strong {
+  color: var(--muted);
+}
+#assertion[data-status='Passed'] > strong {
+  color: var(--pine);
+}
+#assertion[data-status='Failed'] > strong {
+  color: #ac3024;
+}
+#assertion summary {
+  cursor: pointer;
+  color: var(--pine);
+}
+#assertion details > :not(summary) {
+  display: block;
+  margin-top: 10px;
+}
+#assertion details > .row {
+  display: flex;
+}

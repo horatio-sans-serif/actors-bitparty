@@ -170,13 +170,15 @@ class Web(Handler):
             body = json.loads(raw)
             if len(raw) != int(length[0]) or not isinstance(body, dict):
                 raise ValueError
-            if body.get("op") not in ("send", "test", "control"):
+            if body.get("op") not in ("send", "test", "control", "assert"):
                 raise ValueError
             allowed = (
-                {"op", "target", "mode", "action"}
+                {"op", "target", "mode", "action", "equals"}
                 if body["op"] == "control"
                 else {"op", "target", "command"}
             )
+            if body["op"] == "assert":
+                allowed.add("expected")
             if body.keys() - allowed:
                 raise ValueError
         except (ValueError, RecursionError, UnicodeError):
