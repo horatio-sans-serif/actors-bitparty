@@ -49,6 +49,7 @@ def review(run, work, app, dest, browser):
         "revision-loaded.json",
         "revision-incoming.json",
         "revision-publisher.json",
+        "sections.json",
     ]:
         shutil.copy(browser / name, export)
     binary = mac / "Brunch"
@@ -171,6 +172,12 @@ def review(run, work, app, dest, browser):
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = check_screens(shots, paired.exists(), storage=True)
+    sections = dest / "sections"
+    section_result = check_sections(
+        sections,
+        run(binary, "--review-sections", sections, log=dest / "sections.log"),
+        export,
+    )
     notes = dest / "notes"
     notes_trace = run(binary, "--review-notes", notes, log=dest / "notes.log")
     notes_result = check_notes(notes, notes_trace, export)
@@ -195,8 +202,58 @@ def review(run, work, app, dest, browser):
         "senderAudit": audit,
         "checkedText": expected,
         "performerNotes": notes_result,
+        "sections": section_result,
         "revisionComparison": revision_result,
     }
+
+
+def check_sections(folder, trace, browser):
+    sample = json.loads((browser / "sections.json").read_bytes())
+    doc = sample["incoming"]
+    if (
+        "Verified sections " + doc["manifest"] not in trace
+        or hashlib.sha256(doc["body"].encode()).hexdigest() != doc["manifest"]
+        or doc["publicKey"] != sample["trusted"]
+    ):
+        raise ValueError("Wrong arrangement in desktop player")
+    for role in ("guitar", "vocal"):
+        raw = (
+            (folder / (role + ".txt"))
+            .read_text()
+            .translate(str.maketrans("Саро", "Capo"))
+        )
+        text = " ".join(raw.replace("•", " ").replace("·", " ").split())
+        cue = "Bar 3 Beat 2 Dm Hold" if role == "guitar" else "Bar 3 Beat 2 Hold"
+        expected = [
+            "Sea Glass",
+            "96 BPM",
+            "1 Verse",
+            "Pale blue at the pier",
+            cue,
+            "2 Chorus",
+            "Bright, come home!",
+            "3 Chorus",
+            "Bright, come home!",
+            "4 Chorus",
+            "Light, come home!",
+            "92 BPM",
+            "Guitar 50%",
+        ]
+        offset = 0
+        for phrase in expected:
+            pos = text.find(phrase, offset)
+            if pos < 0:
+                raise ValueError(f"Missing or misplaced {role} text {phrase}")
+            offset = pos + len(phrase)
+        if (
+            ("Capo 3" in text) != (role == "guitar")
+            or ("Dm" in text) != (role == "guitar")
+            or ("G" in raw.splitlines()) != (role == "guitar")
+        ):
+            raise ValueError("Role-specific chords or capo differ")
+        if not (folder / (role + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("No native chart image")
+    return {"manifest": doc["manifest"], "roles": ["guitar", "vocal"], "visits": 4}
 
 
 def check_revision(shots, export):

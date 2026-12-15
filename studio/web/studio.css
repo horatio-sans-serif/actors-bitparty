@@ -714,3 +714,27 @@ label[hidden] {
 .song-fields :is(input,textarea) { scroll-margin:60px; }
 #diff .song-changes { display:grid; gap:10px; min-width:0; }
 .song-changes strong { white-space:pre-wrap; text-align:right; min-width:0; }
+.section-fields, .score, .score-review { display:grid; gap:12px; min-width:0; }
+.section-fields label, #inspect .row > label { min-width:0; }
+#inspect .row > label { flex:1; }
+#inspect :is(input, select, button) { scroll-margin:52px; }
+.score { width:100%; font-size:18px; }
+.score section { min-width:0; }
+.score h4, .score-review h4 { font-size:14px; color:var(--pine); font-weight:600; margin:0; }
+.score-review p { white-space:pre-wrap; overflow-wrap:anywhere; }
+.lyric { white-space:pre; overflow-x:auto; padding:5px 0; }
+.lyric:has([data-chord]) { padding-top:1.25em; }
+.lyric [data-chord] { position:relative; }
+.lyric [data-chord]::before { content:attr(data-chord); position:absolute; top:-1.2em; left:0; font-weight:650; font-size:.82em; color:var(--amber); }
+.bar-cue { font-size:.87em; padding:6px 0; overflow-wrap:anywhere; }
+#surface.perform:has(.score) { justify-content:flex-start; gap:14px; }
+.perform .score { font-size:clamp(21px,2.5vw,42px); gap:20px; flex:none; }
+.perform .score h4, .perform .lyric [data-chord]::before { color:#ffc577; }
+.perform .score h4 { font-size:.72em; }
+@media(min-width: 781px) {
+  #surface.perform:has(.score) { gap:8px; padding:24px 5%; }
+  .perform:has(.score) h1 { font-size:clamp(32px,3vw,52px); }
+  .perform .score { gap:9px; font-size:clamp(23px,2.1vw,36px); }
+  .perform .score .lyric { padding-bottom:1px; }
+  .perform .score .bar-cue { padding:1px 0; }
+}

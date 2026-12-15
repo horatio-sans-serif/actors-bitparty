@@ -10,6 +10,8 @@ mod notes;
 use notes::Notes;
 #[path = "metadata.rs"]
 mod metadata;
+#[path = "sections.rs"]
+mod sections;
 
 #[derive(Clone, Serialize, Deserialize)]
 struct Word {
@@ -34,6 +36,8 @@ struct Chart {
     bpm: u16,
     key: String,
     revision: i64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    arrangement: Option<sections::Arrangement>,
     words: Vec<Word>,
     chords: BTreeMap<String, String>,
 }
@@ -126,6 +130,7 @@ fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
         })
         .collect();
     Chart {
+        arrangement: None,
         artist: None,
         year: None,
         copyright: None,
@@ -245,6 +250,11 @@ enum Edit {
         slot: String,
         bpm: u16,
     },
+    EditSection {
+        song: String,
+        revision: i64,
+        change: sections::Change,
+    },
     EditMetadata {
         song: String,
         revision: i64,
@@ -304,6 +314,7 @@ pub fn reversible(c: &Command) -> bool {
                 | "SetReverb"
                 | "ResetReverb"
                 | "SetTempo"
+                | "EditSection"
                 | "EditMetadata"
                 | "InsertWord"
                 | "RemoveWord"
@@ -430,6 +441,16 @@ pub fn reduce(
             let i = index(&d, &slot)?;
             d.slots[i].tempo = Some(bpm);
         }
+        Edit::EditSection {
+            song,
+            revision,
+            change,
+        } => sections::edit(
+            d.charts.get_mut(&song).ok_or("MissingChart")?,
+            revision,
+            change,
+            &new_id,
+        )?,
         Edit::EditMetadata {
             song,
             revision,
@@ -437,6 +458,9 @@ pub fn reduce(
         } => metadata::edit(&mut d, song, revision, patch)?,
         Edit::InsertWord { song, before, text } => {
             let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
+            if chart.arrangement.is_some() {
+                return Err("UseSections");
+            }
             if text.trim().is_empty() || text.len() > 80 || chart.words.len() >= 256 {
                 return Err("BadSchema");
             }
@@ -450,6 +474,9 @@ pub fn reduce(
         }
         Edit::RemoveWord { song, word } => {
             let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
+            if chart.arrangement.is_some() {
+                return Err("UseSections");
+            }
             let pos = chart
                 .words
                 .iter()
@@ -468,7 +495,11 @@ pub fn reduce(
             if !chart.words.iter().any(|w| w.id == word) {
                 return Err("MissingAnchor");
             }
-            if chord.is_empty() || chord.len() > 16 {
+            if chord.is_empty()
+                || chord.len() > 16
+                || (chart.arrangement.is_some()
+                    && (!sections::clean(&chord, 16) || chord.trim() != chord))
+            {
                 return Err("BadSchema");
             }
             if let Some(old) = orphan {
@@ -525,6 +556,18 @@ pub fn reduce(
                 }
                 // A player without note support must never silently omit instructions.
                 body["schema"] = json!("bandplan.show/3");
+            }
+            if d.slots
+                .iter()
+                .any(|s| d.charts[&s.song].arrangement.is_some())
+            {
+                if body.get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                body["schema"] = json!("bandplan.show/4");
+                if body.to_string().len() >= 1_048_576 {
+                    return Err("QueueFull");
+                }
             }
             let publication = json!({"manifest":hash(&body),"body":body});
             if let Some(loaded) = based_on {

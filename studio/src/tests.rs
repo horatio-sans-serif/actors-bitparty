@@ -1,4 +1,18 @@
 use super::*;
+#[path = "section_checks.rs"]
+mod section_checks;
+#[test]
+fn section_order() -> Result<()> {
+    section_checks::order()
+}
+#[test]
+fn section_repeat() -> Result<()> {
+    section_checks::repeat()
+}
+#[test]
+fn section_guard() -> Result<()> {
+    section_checks::guard()
+}
 #[path = "metadata_checks.rs"]
 mod metadata_checks;
 #[test]

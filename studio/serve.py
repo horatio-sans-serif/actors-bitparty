@@ -34,6 +34,7 @@ ASSETS = {
             "directory.js",
             "inputs.js",
             "metadata.js",
+            "sections.js",
         )
     },
 }
@@ -52,6 +53,7 @@ def build_input_trial():
             native / "Stage" / (name + ".swift")
             for name in (
                 "Show",
+                "Sections",
                 "Revision",
                 "Readiness",
                 "Media",

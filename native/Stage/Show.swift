@@ -14,6 +14,7 @@ struct Chart: Codable, Equatable {
   let title: String
   let key: String
   let words: [Word]
+  let arrangement: Arrangement?
   let chords: [String: String]
 
   func validate(_ raw: Any?) throws {
@@ -31,7 +32,7 @@ struct Chart: Codable, Equatable {
     guard let fields = raw as? [String: Any],
       Set(fields.keys).isSubset(of: [
         "title", "bpm", "key", "revision", "words", "chords", "originalArtist", "year",
-        "copyright", "provenance",
+        "copyright", "provenance", "arrangement",
       ]), !fields.values.contains(where: { $0 is NSNull }),
       text(title, 120), text(originalArtist, 120), text(copyright, 240), text(provenance, 240),
       text(key, 16), key.range(of: #"^[A-G][#b♯♭]?(m| major| minor)?$"#, options: .regularExpression) != nil,
@@ -39,6 +40,7 @@ struct Chart: Codable, Equatable {
       bpm.map({ (20...400).contains($0) }) ?? true,
       revision.map({ $0 > 0 }) ?? true
     else { throw Fault.manifest }
+    try arrangement?.validate(self,raw:fields["arrangement"])
   }
 }
 struct PerformerNotes: Codable {
@@ -177,7 +179,8 @@ struct SignedDocument: Codable {
     let raw = try JSONSerialization.jsonObject(with: bytes) as? [String: Any]
     guard let rows = raw?["rows"] as? [[String: Any]], rows.count == show.rows.count,
       rows.count <= 128,
-      rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
+      show.rows.contains(where: { $0.chart.arrangement != nil }) == (show.schema == "bandplan.show/4"),
+      show.schema == "bandplan.show/4" || rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
     else { throw Fault.manifest }
     guard raw?["studioNotes"] == nil else { throw Fault.manifest }
     var songs: [String: Occurrence] = [:]
@@ -194,7 +197,7 @@ struct SignedDocument: Codable {
     switch show.schema {
     case "bandplan.show/1":
       guard raw?["mix"] == nil else { throw Fault.manifest }
-    case "bandplan.show/2", "bandplan.show/3":
+    case "bandplan.show/2", "bandplan.show/3", "bandplan.show/4":
       guard show.inputs == .duo else { throw Fault.manifest }
       if show.schema == "bandplan.show/2" || raw?["mix"] != nil {
         guard let mix = show.mix else { throw Fault.manifest }

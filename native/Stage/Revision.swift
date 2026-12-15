@@ -74,6 +74,9 @@ struct RevisionComparison {
       func field(_ name: String, _ left: String?, _ right: String?) {
         if left != right { fields.append("\(name) \(left ?? "—") → \(right ?? "—")") }
       }
+      if x.chart.arrangement != y.chart.arrangement || (y.chart.arrangement != nil && x.chart.words != y.chart.words) {
+        fields.append("Arrangement · " + (y.chart.arrangement?.summary ?? "Single line"))
+      }
       field("Title", x.chart.title, y.chart.title)
       field("Original artist", x.chart.originalArtist, y.chart.originalArtist)
       field("Key", x.chart.key, y.chart.key)

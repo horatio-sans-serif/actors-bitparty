@@ -137,6 +137,7 @@ def follow(work, dest):
         "-warnings-as-errors",
         "-O",
         work / "Stage/Show.swift",
+        work / "Stage/Sections.swift",
         work / "Stage/Revision.swift",
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
@@ -196,6 +197,7 @@ def recorder(work, dest):
         "-D",
         "SPOOL_CRASH_TESTS",
         work / "Stage/Show.swift",
+        work / "Stage/Sections.swift",
         work / "Stage/Revision.swift",
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
@@ -448,6 +450,7 @@ def main():
             HERE / "ControllerChecks.swift",
             HERE / "AssignmentChecks.swift",
             HERE / "MetadataChecks.swift",
+            HERE / "SectionChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
             work / "checks",
@@ -574,6 +577,24 @@ def main():
         ):
             raise RuntimeError("Mismatched song revisions")
         report["results"]["metadata_native"] = 1
+        sections = json.loads(
+            run(
+                work / "checks",
+                browser / "sections.json",
+                "--sections",
+                log=dest / "sections.ndjson",
+            )
+        )
+        if (
+            sections["case"] != "section_native"
+            or sections["values"]["manifest"]
+            != json.loads((browser / "sections.json").read_bytes())["incoming"][
+                "manifest"
+            ]
+            or len(sections["values"]["invalid"]) != 12
+        ):
+            raise RuntimeError("Missing native section validation")
+        report["results"]["section_native"] = 1
         report["processRecovery"] = recorder(work, dest)
         report["results"].update(
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1
@@ -593,7 +614,7 @@ def main():
         report["results"].update(sceneFanout=1, sceneOutput=1, sceneHold=1)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
-        report["results"].update(notesNative=1, notesInvalid=1)
+        report["results"].update(notesNative=1, notesInvalid=1,section_display=1)
         report["results"].update(revisionNative=1, revisionGuard=1)
         report["results"].update(
             peerSignals=1, peerIdentity=1, peerRetry=1, peerDisplay=1

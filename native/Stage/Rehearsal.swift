@@ -147,6 +147,9 @@ struct LocalRehearsal: View {
               studio: p.session?.signal, drill: reviewDrill, recorder: reviewRecorder
             )
             .id("\(p.manifest)/\(p.epoch)/\(slot.id)")
+          } else if slot.chart.arrangement != nil {
+            SectionScore(visits: slot.chart.score(guitar: role == .guitar), accent: accent)
+              .id(slot.pin + role.rawValue)
           } else if role == .guitar {
             ScrollView(.horizontal) {
               HStack(alignment: .bottom, spacing: 10) {
@@ -1084,5 +1087,41 @@ extension MixerPanel {
         recorder?.finish(nil, id: id, problem: error as? RecorderTrial.Space)
       }
     }
+  }
+}
+
+private struct SectionScore: View {
+  let visits: [ScoreVisit]
+  let accent: Color
+
+  var body: some View {
+    ScrollView([.horizontal, .vertical]) {
+      VStack(alignment: .leading, spacing: 8) {
+        ForEach(visits) { visit in
+          VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: visit.title).font(.title3.bold()).foregroundStyle(accent)
+            ForEach(visit.rows) { row in
+              if row.cue {
+                Text(verbatim: row.text).font(.title2)
+              } else if row.pieces.contains(where: { $0.chord != nil }) {
+                HStack(spacing: 0) {
+                  Text(verbatim: row.prefix)
+                  ForEach(row.pieces) { piece in
+                    Text(verbatim: piece.text).overlay(alignment: .topLeading) {
+                      if let chord = piece.chord {
+                        Text(verbatim: chord).font(.title2.bold()).foregroundStyle(accent)
+                          .fixedSize().offset(y: -26)
+                      }
+                    }
+                  }
+                }.padding(.top, 26)
+              } else {
+                Text(verbatim: row.text)
+              }
+            }
+          }
+        }
+      }.font(.system(size: 30, weight: .medium)).fixedSize().padding(.vertical, 3)
+    }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
   }
 }

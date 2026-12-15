@@ -1,0 +1,90 @@
+{
+  "dimension": "sections",
+  "title": "Can a musician reuse a section or edit a separate copy and see the correct chart offline?",
+  "criteria": [
+    {
+      "id": "section_order",
+      "claim": "Import the legacy line without changing word IDs. Reorder sections, lyric and instrumental parts, lines and bar/beat cues by ID. Preserve exact punctuation, Unicode words and spacing.",
+      "metric": "proof.section_order",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in studio/src/section_checks.rs with the synthetic journal and authored IDs."
+    },
+    {
+      "id": "section_repeat",
+      "claim": "Shared repeats follow a change. Independent copies remap section, part, line, word and cue IDs and copy chords. Detaching one visit preserves its position ID. Undo and replay survive reopening.",
+      "metric": "proof.section_repeat",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in studio/src/section_checks.rs with the synthetic journal and authored IDs."
+    },
+    {
+      "id": "section_guard",
+      "claim": "Deny stale edits, invalid anchors, wrong part types and invalid counts. Preserve a deleted chord target as an orphan and refuse publication until reattachment. Older journals retain their digests.",
+      "metric": "proof.section_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in studio/src/section_checks.rs with the synthetic journal and authored IDs."
+    },
+    {
+      "id": "section_editor",
+      "claim": "Use the section scene and inspector to order, share, copy and change lyrics at 1280 and 375 pixels. Preview, cancel, apply and undo. Keep stable anchors and resolve a blocked publication.",
+      "metric": "proof.section_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in studio/test_ui.py against signed publications and the rendered browser at both widths."
+    },
+    {
+      "id": "section_offline",
+      "claim": "Load an earlier show, review a new arrangement by slot, and activate it only on request. Reopen offline and verify ordered text, chords, instrumental cues, performer notes and mixer overrides. Reject malformed signed section graphs.",
+      "metric": "proof.section_offline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in studio/test_ui.py against signed publications and the rendered browser at both widths."
+    },
+    {
+      "id": "section_native",
+      "claim": "Verify the browser export in Swift. Check both playback roles, every shared and independent line, legacy compatibility and refusal of signed invalid graphs and schema downgrades.",
+      "metric": "proof.section_native",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in native/SectionChecks.swift with Chromium exports and freshly signed invalid controls."
+    },
+    {
+      "id": "section_display",
+      "claim": "Display the verified arrangement in the native Mac rehearsal. Read the expected lyrics, section names, cue and correct role from each captured frame.",
+      "metric": "proof.section_display",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10. Compare every check in native/desktop.py against the captured Mac views and local Vision text."
+    }
+  ]
+}

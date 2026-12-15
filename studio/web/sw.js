@@ -1,9 +1,12 @@
-const cacheName = 'goatwand-studio-shell-v19';
+const cacheName = 'goatwand-studio-shell-v20';
 const files = ['/', '/icon.svg', '/studio.css', '/app.js', '/scene.js'];
 self.addEventListener('install', (e) =>
   e.waitUntil(
     (async () => {
       await (await caches.open(cacheName)).addAll(files);
+      // A previous Studio launcher may serve this shell without the new module.
+      const section = await fetch('/sections.js');
+      if (section.ok) await (await caches.open(cacheName)).put('/sections.js', section);
       await self.skipWaiting();
     })(),
   ),
@@ -11,6 +14,7 @@ self.addEventListener('install', (e) =>
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
+      await caches.delete('goatwand-studio-shell-v19');
       await caches.delete('goatwand-studio-shell-v18');
       await caches.delete('goatwand-studio-shell-v17');
       await caches.delete('goatwand-studio-shell-v16');
@@ -33,7 +37,7 @@ self.addEventListener('fetch', (e) => {
   if (
     e.request.method !== 'GET' ||
     url.origin !== self.location.origin ||
-    !files.includes(url.pathname)
+    (!files.includes(url.pathname) && url.pathname !== '/sections.js')
   )
     return;
   e.respondWith(

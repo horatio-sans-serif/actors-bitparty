@@ -249,6 +249,10 @@ func checkReverb(_ show: Show) throws {
   static func main() {
     do {
       let dir = URL(fileURLWithPath: CommandLine.arguments[1])
+      if CommandLine.arguments.count == 3 && CommandLine.arguments[2] == "--sections" {
+        try checkSections(dir)
+        return
+      }
       if CommandLine.arguments.count == 3 && CommandLine.arguments[2] == "--metadata" {
         try checkMetadataExport(dir)
         return

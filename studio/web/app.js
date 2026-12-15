@@ -45,7 +45,8 @@ function say(msg, err = false) {
   $('status').classList.toggle('error', err);
 }
 const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
-let gig, directory, inputs;
+let gig, directory, inputs, sections;
+let editingSections = false;
 let inputView = false;
 let scope = 'brunch',
   tab = 'Structure',
@@ -72,6 +73,8 @@ const forget = (k) => localStorage.removeItem('studio/1/' + k);
 const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
+  LastItem: 'Keep at least one item or remove its parent.',
+  UseSections: 'Edit words under Song sections.',
   TrialUnavailable: 'The native test could not run. Your input plan is saved.',
   RoleInUse: 'Change or clear the assigned input before removing this role.',
   NoInputProfile: 'Publish the simulated show first.',
@@ -161,6 +164,7 @@ async function authenticated(record) {
 }
 async function verify(record) {
   const body = await authenticated(record);
+  if (body.schema === 'bandplan.show/4') sections ??= await import('./sections.js');
   if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
   const pins = new Map();
   for (const { song, chart, pin } of body.rows) {
@@ -198,6 +202,7 @@ async function refresh() {
   let result;
   try {
     result = await read();
+    if (result.songSections) sections ??= await import('./sections.js');
     if (target === 'gig' && !gig) gig = await import('./gig.js');
     if (inputView && !result.catalog?.inputs) inputView = false;
     if (inputView && !inputs) inputs = await import('./inputs.js');
@@ -280,6 +285,7 @@ async function refresh() {
   render();
 }
 function go(next, root = scope, sub = '', focus = '') {
+  editingSections = false;
   scope = root;
   tab = next;
   if (scope === 'home' && ['Rehearsal', 'Gig'].includes(tab)) tab = 'Structure';
@@ -451,6 +457,10 @@ function undoPreview(current, proposed, original) {
   for (const [song, chart] of Object.entries(proposed.charts)) {
     const old = current.charts[song];
     if (old.revision === chart.revision) continue;
+    if (original.action === 'EditSection' || (original.action === 'AttachChord' && chart.arrangement)) {
+      info.append(sections.comparison(old, chart, proposed.orphans.filter(o => o.song === song)));
+      continue;
+    }
     if (original.action === 'EditMetadata') {
       info.append(songDiff(current, proposed, song));
       continue;
@@ -502,13 +512,21 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Test path', '3 hops'),
     stat('Live changes', 'None'),
   );
-  if (cmd.action === 'EditMetadata' || (cmd.action === 'UndoDraft' && snapshot.undo?.action === 'EditMetadata')) {
+  const songEdit = cmd.action === 'UndoDraft' ? snapshot.undo?.action : cmd.action;
+  if (['EditMetadata', 'EditSection'].includes(songEdit) ||
+      (cmd.action === 'AttachChord' && snapshot.state.charts[cmd.payload.song]?.arrangement)) {
     const next = prediction.state;
     if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
         prediction.input !== await inputHash(cmd) || prediction.digest !== await inputHash(next) ||
         ['published', 'candidate', 'active', 'slots', 'show_seq', 'lock'].some(
           (k) => JSON.stringify(next[k]) !== JSON.stringify(snapshot.state[k])))
       throw Error('The song preview changed. Refresh before editing.');
+    if (cmd.action === 'EditSection' || cmd.action === 'AttachChord') {
+      const { song } = cmd.payload;
+      $('change').textContent = 'Review arrangement';
+      $('diff').replaceChildren(sections.comparison(snapshot.state.charts[song], next.charts[song],
+        next.orphans.filter(o => o.song === song)));
+    }
     if (cmd.action === 'EditMetadata') {
       $('change').textContent = 'Review shared song';
       $('diff').replaceChildren(songDiff(snapshot.state, next, cmd.payload.song));
@@ -682,6 +700,10 @@ async function finishCommand(record, receipt) {
   const failed = ['rejected', 'expired'].includes(receipt.status);
   if (!failed && ['Add', 'AddActor', 'Duplicate'].includes(cmd.action))
     selected = cmd.operation_id;
+  if (!failed && cmd.action === 'EditSection' && editingSections) {
+    const order = trial?.prediction.state.charts[cmd.payload.song]?.arrangement?.order;
+    selected = order?.find(v => v.id.startsWith(cmd.operation_id + '.'))?.id ?? selected;
+  }
   if (cmd.action === 'Cue' && !failed) {
     preview = null;
     forget('preview');
@@ -774,6 +796,7 @@ async function control(mode, action, equals) {
   say('Domain ' + (snapshot.paused ? 'paused' : 'running') + '. ' + snapshot.pending + ' pending.');
 }
 function words(chart) {
+  if (chart.arrangement) return sections.display(chart);
   const line = el('div', null, 'words');
   for (const word of chart.words) {
     const span = el('span');
@@ -797,6 +820,8 @@ const renderers = {
   'bandplan.set/1': (s) => {
     if (child) {
       const item = s.rows.find((r) => r.id === child);
+      if (item && editingSections && item.chart.arrangement)
+        return sections.model(item.chart);
       if (item)
         return tree(
           {
@@ -915,6 +940,7 @@ function render() {
     $('crumb').append(
       el('span', '/ ' + (snapshot.state.rows.find((r) => r.id === child)?.chart.title || 'Chart')),
     );
+  if (editingSections) $('crumb').append(el('span', '/ Sections'));
   if (inputView) $('crumb').replaceChildren(action('Gig', () => go('Gig')), el('span', '/ Inputs'));
   else if (target === 'gig') $('crumb').append(el('span', tab === 'Trace' ? '/ Gig trace' : '/ Gig'));
   $('view').replaceChildren();
@@ -960,7 +986,7 @@ function render() {
         return propose('Publish', payload);
       }, 'solid'),
     );
-  liveScene = scene(surface, model, selected, pick, enter, [scope, tab, inputView ? 'inputs' : child].join('/'), list);
+  liveScene = scene(surface, model, selected, pick, enter, [scope, tab, inputView ? 'inputs' : editingSections ? child + '/sections' : child].join('/'), list);
   if (!model.nodes.length) surface.append(el('p', 'Press Space to add the first actor.', 'empty'));
   const event = snapshot.trace.at(-1);
   track.append(el('strong', event ? event.action : 'No commands yet'));
@@ -1102,14 +1128,17 @@ function validScenes(body) {
   if (!Array.isArray(body.rows) || !body.rows.every(recordOf)) return false;
   if (Object.hasOwn(body, 'studioNotes') || body.rows.some((r) => !recordOf(r.chart) ||
       Object.hasOwn(r.chart, 'notes') || Object.hasOwn(r.chart, 'studioNotes'))) return false;
+  const v4 = body.schema === 'bandplan.show/4';
+  const withSections = body.rows.filter(r => Object.hasOwn(r.chart, 'arrangement'));
+  if (v4 !== (withSections.length > 0) || !withSections.every(r => sections.valid(r.chart))) return false;
   const v3 = body.schema === 'bandplan.show/3';
   const withNotes = body.rows.filter((r) => Object.hasOwn(r, 'notes'));
-  if (v3 !== (withNotes.length > 0) || !withNotes.every((r) => validNotes(r.notes))) return false;
+  if ((!v4 && v3 !== (withNotes.length > 0)) || !withNotes.every((r) => validNotes(r.notes))) return false;
   if (body.schema === 'bandplan.show/1') return !Object.hasOwn(body, 'mix');
   const record = recordOf;
   const mix = body.mix;
   if (
-    (!v3 && body.schema !== 'bandplan.show/2') ||
+    (!v3 && !v4 && body.schema !== 'bandplan.show/2') ||
     body.inputs?.profile !== 'brunch.synthetic/1' ||
     body.inputs.mixer !== 'desk' ||
     body.inputs.format !== 'pcm24' ||
@@ -1132,7 +1161,7 @@ function validScenes(body) {
     body.rows.length > 128 ||
     new Set(body.rows.map((r) => r.id)).size !== body.rows.length
   ) return false;
-  if (v3 && !Object.hasOwn(body, 'mix')) return true;
+  if ((v3 || v4) && !Object.hasOwn(body, 'mix')) return true;
   if (
     !record(mix) ||
     Object.keys(mix).length !== 2 ||
@@ -1280,12 +1309,16 @@ function inspect() {
     return;
   }
   const index = s.rows.indexOf(r);
+  if (child && editingSections) return sections.inspect(s, r, selected, {
+    inspector, action, field, input, select, stat, row, propose,
+    close: () => { editingSections = false; selected = 'guitar'; render(); },
+  });
   if (!child && mixerSlot === r.id) return mixerInspector(s, r);
   if (!child && notesSlot === r.id) return notesInspector(s, r);
   inspector.append(
     el('h2', r.chart.title),
     stat('Occurrence', index + 1 + ' of ' + s.rows.length),
-    words(r.chart),
+    child && r.chart.arrangement ? el('small', sections.summary(r.chart)) : words(r.chart),
   );
   if (!child) {
     inspector.append(
@@ -1353,35 +1386,42 @@ function inspect() {
         editor.edit(s, r.song, songLabels, { inspector, el, field, input, action, stat, propose, inspect });
       }),
     );
-    const anchors = select(
-      'anchor',
-      r.chart.words.map((w) => [w.id, w.text]),
-      r.chart.words.find((w) => r.chart.chords[w.id])?.id,
-    );
-    const text = input('word', '');
-    inspector.append(
-      el('h3', 'Chart words'),
-      field('Selected word', anchors),
-      field('Insert before', text),
-      row(
-        action('Insert word', () =>
-          propose('InsertWord', { song: r.song, before: anchors.value, text: text.value }),
-        ),
-        action('Delete word', () => propose('RemoveWord', { song: r.song, word: anchors.value })),
-      ),
-    );
-    for (const orphan of s.orphans.filter((o) => o.song === r.song)) {
+    if (snapshot.songSections) inspector.append(action('Song sections', () => {
+      editingSections = true;
+      selected = r.chart.arrangement?.order[0].id || 'guitar';
+      render();
+    }, 'solid'));
+    if (!r.chart.arrangement) {
+      const anchors = select(
+        'anchor',
+        r.chart.words.map((w) => [w.id, w.text]),
+        r.chart.words.find((w) => r.chart.chords[w.id])?.id,
+      );
+      const text = input('word', '');
       inspector.append(
-        el('p', orphan.chord + ' needs a new anchor.', 'alert'),
-        action('Reattach ' + orphan.chord, () =>
-          propose('AttachChord', {
-            song: r.song,
-            word: anchors.value,
-            chord: orphan.chord,
-            orphan: orphan.id,
-          }),
+        el('h3', 'Chart words'),
+        field('Selected word', anchors),
+        field('Insert before', text),
+        row(
+          action('Insert word', () =>
+            propose('InsertWord', { song: r.song, before: anchors.value, text: text.value }),
+          ),
+          action('Delete word', () => propose('RemoveWord', { song: r.song, word: anchors.value })),
         ),
       );
+      for (const orphan of s.orphans.filter((o) => o.song === r.song)) {
+        inspector.append(
+          el('p', orphan.chord + ' needs a new anchor.', 'alert'),
+          action('Reattach ' + orphan.chord, () =>
+            propose('AttachChord', {
+              song: r.song,
+              word: anchors.value,
+              chord: orphan.chord,
+              orphan: orphan.id,
+            }),
+          ),
+        );
+      }
     }
     const bpm = input('tempo', r.bpm, 'number');
     inspector.append(
@@ -1964,6 +2004,12 @@ function revisionPanel(loaded, next) {
       change('Song', x.song, y.song);
       if (x.pin !== y.pin) {
         group.append(stat('Chart', 'r' + x.chart.revision + ' → r' + y.chart.revision));
+        if (x.chart.arrangement || y.chart.arrangement) {
+          const parts = el('details');
+          parts.append(el('summary', 'Arrangement · ' + sections.summary(y.chart)),
+            sections.comparison(x.chart, y.chart, []));
+          group.append(parts);
+        }
         const pins = el('details');
         pins.append(el('summary', 'Chart fingerprints'), el('code', x.pin), el('code', y.pin));
         group.append(pins);
@@ -2050,6 +2096,7 @@ function rehearsal() {
           );
         }
     } else if (role === 'Guitar') surface.append(words(shown.chart));
+    else if (shown.chart.arrangement) surface.append(sections.display(shown.chart, false));
     else surface.append(el('p', shown.chart.words.map((w) => w.text).join(' ')));
     if (preview)
       surface.append(
@@ -2162,6 +2209,12 @@ document.addEventListener('keydown', (e) => {
     return;
   if (e.key === 'Escape' && inputView) {
     run(() => go('Gig'));
+    return;
+  }
+  if (e.key === 'Escape' && editingSections) {
+    editingSections = false;
+    selected = 'guitar';
+    render();
     return;
   }
   if (e.key === 'Escape' && child) {
