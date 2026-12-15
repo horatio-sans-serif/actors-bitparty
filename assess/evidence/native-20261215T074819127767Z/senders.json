@@ -1,0 +1,44 @@
+{
+  "afterRetry" : "Armed",
+  "bytes" : [
+    328,
+    328
+  ],
+  "frames" : 96,
+  "manifest" : "98dc5e79a66f9363d8ee24586cc2ee0c24dcc5dd953509f1c1b49fc0688c959c",
+  "master" : 0,
+  "mixer" : 65444,
+  "peaks" : [
+    0.25,
+    0.5
+  ],
+  "rejected" : [
+    "missing",
+    "duplicate",
+    "swapped",
+    "crossed-packets",
+    "corrupt",
+    "same-peak",
+    "publisher",
+    "revision",
+    "epoch",
+    "manifest",
+    "attempt",
+    "wrong-child",
+    "pending",
+    "replay",
+    "late",
+    "wrong-result",
+    "reassigned",
+    "timeout"
+  ],
+  "revision" : 5,
+  "senders" : [
+    65446,
+    65447
+  ],
+  "sources" : [
+    "A",
+    "B"
+  ]
+}
