@@ -2,6 +2,30 @@ use super::*;
 #[path = "writer_profile.rs"]
 mod writer;
 
+#[path = "snapshot_checks.rs"]
+mod snapshots;
+
+#[test]
+fn snapshot_count() -> Result<()> {
+    snapshots::count_boundary()
+}
+#[test]
+fn snapshot_age() -> Result<()> {
+    snapshots::age()
+}
+#[test]
+fn snapshot_tail() -> Result<()> {
+    snapshots::tail()
+}
+#[test]
+fn snapshot_refusal() -> Result<()> {
+    snapshots::refusal()
+}
+#[test]
+fn snapshot_atomic() -> Result<()> {
+    snapshots::atomic()
+}
+
 #[test]
 fn writer_profile() -> Result<()> {
     writer::run()

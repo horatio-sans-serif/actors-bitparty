@@ -1,0 +1,66 @@
+{
+  "dimension": "snapshots",
+  "title": "Can Studio recover from a verified actor snapshot and its remaining events before resuming work?",
+  "criteria": [
+    {
+      "id": "snapshot_count",
+      "claim": "Exactly 1,000 committed turns for one actor produce its first snapshot in the same transaction. Duplicates, rejections and work on a different actor do not count. Preserve the journal and historical comparisons.",
+      "metric": "proof.snapshot_count",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 10 R1 and R4, and Appendix A. Compare actor revision, state hash and prior draft against ordered SQLite events, operation IDs and full Bitparty replay. Use 1,000 commits or 15 minutes dirty per actor, with an injected clock and isolated process interruption.",
+      "weight": 1
+    },
+    {
+      "id": "snapshot_age",
+      "claim": "When the first unsaved change is 900,000 ms old, snapshot the dirty actor even without more commands. No snapshot before that time, no repeat on idle and no dispatch through pause. Carry the deadline over restart.",
+      "metric": "proof.snapshot_age",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 10 R1 and R4, and Appendix A. Compare actor revision, state hash and prior draft against ordered SQLite events, operation IDs and full Bitparty replay. Use 1,000 commits or 15 minutes dirty per actor, with an injected clock and isolated process interruption.",
+      "weight": 1
+    },
+    {
+      "id": "snapshot_tail",
+      "claim": "Reopen from the saved revision and replay only the later events. Reconstruct the last reversible draft and repair the derived projections. Preserve a pending command at the last hop, commit once and recover the original receipt on retry.",
+      "metric": "proof.snapshot_tail",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 10 R1 and R4, and Appendix A. Compare actor revision, state hash and prior draft against ordered SQLite events, operation IDs and full Bitparty replay. Use 1,000 commits or 15 minutes dirty per actor, with an injected clock and isolated process interruption.",
+      "weight": 1
+    },
+    {
+      "id": "snapshot_refusal",
+      "claim": "Refuse wrong identity, state, undo, event, trace, receipt and intent data before resuming. Check the old schema and retain independent full-history replay.",
+      "metric": "proof.snapshot_refusal",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 10 R1 and R4, and Appendix A. Compare actor revision, state hash and prior draft against ordered SQLite events, operation IDs and full Bitparty replay. Use 1,000 commits or 15 minutes dirty per actor, with an injected clock and isolated process interruption.",
+      "weight": 1
+    },
+    {
+      "id": "snapshot_atomic",
+      "claim": "Kill a child process on each side of the boundary commit. Reopen with either the old pending turn and no new snapshot or the new revision and exactly one snapshot, with no repeated effect.",
+      "metric": "proof.snapshot_atomic",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 10 R1 and R4, and Appendix A. Compare actor revision, state hash and prior draft against ordered SQLite events, operation IDs and full Bitparty replay. Use 1,000 commits or 15 minutes dirty per actor, with an injected clock and isolated process interruption.",
+      "weight": 1
+    }
+  ]
+}

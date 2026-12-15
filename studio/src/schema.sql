@@ -43,3 +43,13 @@ CREATE TABLE IF NOT EXISTS assertions(
  digest TEXT NOT NULL, record TEXT NOT NULL, UNIQUE(scope,op),
  FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
 CREATE INDEX IF NOT EXISTS recent_assertion ON assertions(scope,target,seq);
+-- The journal is retained. Each actor has at most one recovery snapshot.
+CREATE INDEX IF NOT EXISTS actor_history ON events(scope,target,cursor);
+CREATE TABLE IF NOT EXISTS actor_snapshots(
+ scope TEXT NOT NULL, target TEXT NOT NULL, rev INTEGER NOT NULL CHECK(rev>0),
+ cursor INTEGER NOT NULL REFERENCES events(cursor), body TEXT NOT NULL, checksum TEXT NOT NULL,
+ PRIMARY KEY(scope,target), FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
+CREATE TABLE IF NOT EXISTS snapshot_dirty(
+ scope TEXT NOT NULL, target TEXT NOT NULL, since_ms INTEGER NOT NULL,
+ PRIMARY KEY(scope,target), FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
+CREATE INDEX IF NOT EXISTS snapshot_oldest ON snapshot_dirty(since_ms);

@@ -280,6 +280,11 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "snapshot_count",
+        "snapshot_age",
+        "snapshot_tail",
+        "snapshot_refusal",
+        "snapshot_atomic",
         "writer_profile",
         "expiry_boundary",
         "expiry_restart",
@@ -305,7 +310,7 @@ def main():
     ]
     for case in expected:
         status = re.search(
-            r"^test tests::" + case + r" \.\.\. .*?^(ok|FAILED)$",
+            r"^test tests::" + case + r" \.\.\. (?:(?!^test ).)*?^(ok|FAILED)$",
             p.stdout,
             re.MULTILINE | re.DOTALL,
         )

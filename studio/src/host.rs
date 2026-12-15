@@ -2,6 +2,8 @@
 use crate::actor::{Command, Decision, DispatchCheck, Previous, Reduce, Routes, Turn, valid_shape};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
+#[path = "snapshots.rs"]
+mod snapshots;
 use sha2::{Digest, Sha256};
 use std::{
     fs::{File, OpenOptions},
@@ -50,7 +52,7 @@ pub struct AdmissionClock {
     pub test_now_ms: Option<i64>,
 }
 impl AdmissionClock {
-    fn now(&self) -> Result<i64> {
+    pub(crate) fn now(&self) -> Result<i64> {
         #[cfg(test)]
         if let Some(now) = self.test_now_ms {
             return Ok(now);
@@ -256,6 +258,7 @@ impl Host {
         }
         tx.commit()?;
         self.routes.install(scope, id, reduce, check);
+        self.recover_projection(scope, id)?;
         Ok(())
     }
     pub fn get_receipt(&self, scope: &str, op: &str) -> Result<Value> {
@@ -555,6 +558,7 @@ impl Host {
                         json!({"type":"ActorChanged","event":cursor,"action":c.action}).to_string()
                     ],
                 )?;
+                snapshots::mark(&tx, scope, &c.target_actor_id, next, now)?;
             }
         }
         #[cfg(test)]
@@ -713,67 +717,19 @@ impl Host {
         scope: &str,
         target: &str,
         until: i64,
-        mut capture: Option<(&Value, &mut Value)>,
+        capture: Option<(&Value, &mut Value)>,
     ) -> Result<Value> {
         let raw: String = self.db.query_row(
             "SELECT initial FROM actors WHERE scope=? AND id=?",
             [scope, target],
             |r| r.get(0),
         )?;
-        let mut state: Value = serde_json::from_str(&raw)?;
-        let mut rev = 0;
-        let mut previous = None;
-        let mut stmt = self.db.prepare(
-            "SELECT CAST(w.input AS BLOB), e.digest, e.rev, w.bytes, w.digest, e.op, w.target, e.cursor
-             FROM events e LEFT JOIN work w ON e.op=w.op AND e.scope=w.scope
-             WHERE e.scope=? AND e.target=? AND e.cursor<=? ORDER BY e.cursor",
-        )?;
-        let mut rows = stmt.query(params![scope, target, until])?;
-        while let Some(r) = rows.next()? {
-            if r.get::<_, String>(6)? != target {
-                return Err("replay target mismatch".into());
-            }
-            let c = admitted(
-                &r.get::<_, Vec<u8>>(0)?,
-                r.get(3)?,
-                &r.get::<_, String>(4)?,
-                scope,
-                target,
-                &r.get::<_, String>(5)?,
-            )
-            .ok_or("replay input mismatch")?;
-            if r.get::<_, i64>(7)? == until
-                && let Some((action, out)) = capture.take()
-            {
-                if action != &c.action {
-                    return Err("replay action mismatch".into());
-                }
-                *out = state.clone();
-            }
-            let saved = crate::band::reversible(&c).then(|| Previous {
-                operation: c.operation_id,
-                state: state.clone(),
-            });
-            let turn = Turn {
-                previous: previous.take(),
-                phase: 3,
-                state,
-                revision: rev,
-                epoch: c.authority_epoch,
-                graph: c.graph_revision,
-                command: c,
-            };
-            let Decision::Commit(new) = self.routes.dispatch(turn)? else {
-                return Err("replay rejected".into());
-            };
-            rev += 1;
-            if hash(&new) != r.get::<_, String>(1)? || rev != r.get::<_, i64>(2)? {
-                return Err("replay diverged".into());
-            }
-            state = new;
-            previous = saved;
-        }
-        Ok(json!({"state":state,"revision":rev,"digest":hash(&state),"effects":0}))
+        // Explicit history inspection always checks the complete requested prefix.
+        let mut restored = snapshots::Projection::initial(&raw)?;
+        restored.advance(&self.db, &mut self.routes, scope, target, until, capture)?;
+        Ok(
+            json!({"state":restored.state,"revision":restored.rev,"digest":hash(&restored.state),"effects":0}),
+        )
     }
 }
 

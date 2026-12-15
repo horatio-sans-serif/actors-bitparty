@@ -35,6 +35,10 @@ fn fixtures(path: &Path) -> Result<Host> {
     )?;
     for scope in ["brunch", "home"] {
         h.install(scope, "logic", "handler/1", logic::initial(), logic::reduce)?;
+    }
+    // Validate every loaded actor before resuming any queued operations.
+    h.snapshot_wait()?;
+    for scope in ["brunch", "home"] {
         h.drain(scope)?;
     }
     Ok(h)
@@ -218,8 +222,23 @@ fn main() -> Result<()> {
     let mut host = fixtures(dir)?;
     let key = signing_key(dir)?;
     let mut out = io::stdout().lock();
-    for line in io::stdin().lock().lines() {
-        let line = line?;
+    // Only read bytes off-thread. The sole journal owner also handles dirty
+    // actors when the editor goes idle with an open pipe.
+    use std::sync::mpsc::{RecvTimeoutError, sync_channel};
+    let (input, lines) = sync_channel(1);
+    std::thread::spawn(move || {
+        for line in io::stdin().lock().lines() {
+            if input.send(line).is_err() {
+                break;
+            }
+        }
+    });
+    loop {
+        let line = match lines.recv_timeout(host.snapshot_wait()?) {
+            Ok(value) => value?,
+            Err(RecvTimeoutError::Timeout) => continue,
+            Err(RecvTimeoutError::Disconnected) => break,
+        };
         let response = if line.len() > 262144 {
             json!({"error":"BadSchema"})
         } else if let Ok(request) = serde_json::from_str::<Value>(&line) {
