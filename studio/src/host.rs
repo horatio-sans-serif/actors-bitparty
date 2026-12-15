@@ -41,6 +41,8 @@ fn admitted(
 }
 
 pub struct Host {
+    #[cfg(test)]
+    pub timings: Option<Vec<crate::tests::StepTiming>>,
     pub db: Connection,
     routes: Routes,
     _lock: File,
@@ -109,6 +111,8 @@ impl Host {
         db.execute_batch(include_str!("schema.sql"))?;
         Ok(Self {
             db,
+            #[cfg(test)]
+            timings: None,
             routes: Routes::new(),
             _lock: lock,
         })
@@ -248,6 +252,8 @@ impl Host {
         Ok(())
     }
     pub fn step(&mut self, scope: &str, manual: bool) -> Result<bool> {
+        #[cfg(test)]
+        let started = std::time::Instant::now();
         let tx = self.db.transaction()?;
         let (paused, condition, clock): (bool, Option<String>, i64) = tx.query_row(
             "SELECT paused,breakpoint,clock FROM control WHERE scope=?",
@@ -410,7 +416,19 @@ impl Host {
         if phase == 3 {
             crate::tests::barrier("before-commit")?;
         }
+        #[cfg(test)]
+        let committing = std::time::Instant::now();
         tx.commit()?;
+        #[cfg(test)]
+        if let Some(samples) = self.timings.as_mut() {
+            samples.push(crate::tests::StepTiming {
+                op,
+                phase,
+                started,
+                committing,
+                finished: std::time::Instant::now(),
+            });
+        }
         Ok(true)
     }
     pub fn drain(&mut self, scope: &str) -> Result<()> {

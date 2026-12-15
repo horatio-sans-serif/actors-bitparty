@@ -1,0 +1,42 @@
+{
+  "dimension": "latency",
+  "title": "Do the original batch readings represent each durable command outcome?",
+  "criteria": [
+    {
+      "id": "commitTiming",
+      "claim": "All 10,000 unique operations have four ordered, non-overlapping transaction observations. Submit to final commit returns in at most 150 ms at p95.",
+      "metric": "proof.commitTiming",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+      "weight": 1
+    },
+    {
+      "id": "batchTiming",
+      "claim": "Every individual commit precedes receipt inspection. Commit plus remaining batch and read time reproduces all 10,000 original durations exactly in microseconds.",
+      "metric": "proof.batchTiming",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+      "weight": 1
+    },
+    {
+      "id": "laneTiming",
+      "claim": "All four assigned lanes have 2,500 independently matched command IDs. Every actor has 100 consecutive revisions. Report p50, p95, p99, maximum and count over 150 ms for each lane.",
+      "metric": "proof.laneTiming",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+      "weight": 1
+    }
+  ]
+}

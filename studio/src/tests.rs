@@ -229,6 +229,14 @@ fn replay() -> Result<()> {
     assert_eq!(total, h.db.total_changes());
     Ok(())
 }
+pub struct StepTiming {
+    pub op: String,
+    pub phase: u8,
+    pub started: Instant,
+    pub committing: Instant,
+    pub finished: Instant,
+}
+
 #[test]
 fn load() -> Result<()> {
     let temp = Scratch::new();
@@ -248,6 +256,9 @@ fn load() -> Result<()> {
     }
     let mut last = vec![0; 100];
     let mut outcomes = Vec::new();
+    let mut spans = Vec::with_capacity(10000);
+    h.timings = Some(Vec::with_capacity(40000));
+    let origin = Instant::now();
     for rev in 0..100 {
         for batch in ids.chunks(8) {
             let mut pending = vec![];
@@ -273,16 +284,19 @@ fn load() -> Result<()> {
                 ][i % 4];
                 let start = Instant::now();
                 let r = h.submit("load", &c, lane)?;
+                let admitted = Instant::now();
                 assert_eq!(r["status"], "accepted");
                 if rev % 10 == 0 {
                     assert_eq!(r, h.submit("load", &c, lane)?);
                 }
-                pending.push((i, c.operation_id.to_string(), start));
+                pending.push((i, c.operation_id.to_string(), lane, start, admitted));
             }
             h.drain("load")?;
-            for (i, op, start) in pending {
+            for (i, op, lane, start, admitted) in pending {
                 let r = h.get_receipt("load", &op)?;
-                durations.push(start.elapsed().as_micros());
+                let observed = Instant::now();
+                durations.push(observed.duration_since(start).as_micros());
+                spans.push((lane as u8, start, admitted, observed));
                 assert_eq!(r["status"], "committed");
                 assert_eq!(r["revision"], last[i] + 1);
                 last[i] += 1;
@@ -302,7 +316,28 @@ fn load() -> Result<()> {
         durations[4999], durations[9499], durations[9999]
     );
     if let Some(file) = env::var_os("STUDIO_LOAD_TRACE") {
-        fs::write(file, serde_json::to_vec(&outcomes)?)?;
+        let file = PathBuf::from(file);
+        fs::write(&file, serde_json::to_vec(&outcomes)?)?;
+        // Assemble and serialize only after the workload. The original receipt trace
+        // is still measured at exactly the same point after the batch drain.
+        let ns = |t: Instant| t.duration_since(origin).as_nanos();
+        let mut steps = std::collections::BTreeMap::<String, Vec<_>>::new();
+        for step in h.timings.take().unwrap() {
+            let times = steps.entry(step.op).or_default();
+            assert_eq!(times.len(), step.phase as usize);
+            times.push([ns(step.started), ns(step.committing), ns(step.finished)]);
+        }
+        let mut timing = Vec::with_capacity(10000);
+        for ((_, _, op, _), (lane, start, admitted, observed)) in outcomes.iter().zip(spans) {
+            let hops = steps.remove(op).unwrap();
+            assert_eq!(hops.len(), 4);
+            timing.push((op, lane, ns(start), ns(admitted), hops, ns(observed)));
+        }
+        assert!(steps.is_empty());
+        fs::write(
+            file.with_file_name("timing.json"),
+            serde_json::to_vec(&timing)?,
+        )?;
     }
     assert!(durations[9499] <= 150000);
     Ok(())

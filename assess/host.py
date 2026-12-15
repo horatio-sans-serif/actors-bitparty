@@ -7,6 +7,7 @@ import os
 import platform
 import re
 import subprocess
+from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,6 +60,98 @@ def native_source():
             ROOT / "assess/rig.py",
         ]
     )
+
+
+LANES = ("emergency", "stage", "interactive", "background")
+TIMING_CASES = ("commitTiming", "batchTiming", "laneTiming")
+
+
+def distribution(ns):
+    values = sorted(ns)
+    n = len(values)
+
+    def percentile(p):
+        return values[(p * n + 99) // 100 - 1] / 1000
+
+    return {
+        "count": n,
+        "p50_us": percentile(50),
+        "p95_us": percentile(95),
+        "p99_us": percentile(99),
+        "max_us": values[-1] / 1000,
+        "above150ms": sum(v > 150_000_000 for v in values),
+    }
+
+
+def latency(records, raw):
+    """Verify monotonic timestamps in ns before converting to microseconds."""
+    if len(raw) != 10_000 or len(records) != 10_000:
+        raise ValueError("Expected 10,000 matched commands")
+    times = {}
+    transactions = []
+    for op, lane, start, admitted, hops, observed in raw:
+        if op in times or len(hops) != 4 or any(len(step) != 3 for step in hops):
+            raise ValueError("Duplicate command or missing hop")
+        instants = [start, admitted, *(t for step in hops for t in step), observed]
+        if (
+            any(type(t) is not int or t < 0 for t in instants)
+            or instants != sorted(instants)
+            or type(lane) is not int
+            or lane not in range(4)
+        ):
+            raise ValueError("Invalid lane or timestamps")
+        transactions.extend((begin, end) for begin, _, end in hops)
+        times[op] = lane, start, admitted, hops, observed
+    transactions.sort()
+    if any(a[1] > b[0] for a, b in pairwise(transactions)):
+        raise ValueError("Overlapping single-writer steps")
+    commands = []
+    by_lane = {k: [] for k in LANES}
+    for offset, (actor, revision, op, elapsed) in enumerate(records):
+        if (revision, actor) != divmod(offset, 100) or op not in times:
+            raise ValueError("Missing operation or out-of-order actor revision")
+        lane, start, admitted, hops, observed = times.pop(op)
+        if lane != (2, 1, 3, 0)[actor % 4]:
+            raise ValueError("Incorrect service lane")
+        committed = hops[-1][2]
+        until_commit = committed - start
+        after = observed - committed
+        if (until_commit + after) // 1000 != elapsed:
+            raise ValueError("Receipt duration differs from command trace")
+        by_lane[LANES[lane]].append(until_commit)
+        commands.append(
+            {
+                "id": op,
+                "lane": LANES[lane],
+                "admission": admitted - start,
+                "outcome": until_commit,
+                "afterCommit": after,
+                "receipt": observed - start,
+                "stepWork": sum(mid - begin for begin, mid, end in hops),
+                "sqliteCommit": sum(end - mid for begin, mid, end in hops),
+                "betweenSteps": committed
+                - admitted
+                - sum(end - begin for begin, mid, end in hops),
+            }
+        )
+    if times or any(len(group) != 2500 for group in by_lane.values()):
+        raise ValueError("Incomplete lane coverage")
+    summary = {
+        key: distribution(c[key] for c in commands)
+        for key in (
+            "admission",
+            "outcome",
+            "afterCommit",
+            "receipt",
+            "stepWork",
+            "sqliteCommit",
+            "betweenSteps",
+        )
+    }
+    summary["lanes"] = {lane: distribution(values) for lane, values in by_lane.items()}
+    summary["slowestReceipt_ns"] = max(commands, key=lambda c: c["receipt"])
+    summary["slowestOutcome_ns"] = max(commands, key=lambda c: c["outcome"])
+    return summary
 
 
 def main():
@@ -124,6 +217,9 @@ def main():
         )
         if single or status:
             results[case] = int((single or status)[1] == "ok")
+    diagnostics = {}
+    expected.extend(TIMING_CASES)
+    results.update(dict.fromkeys(TIMING_CASES, 0))
     if trace.is_file():
         records = json.loads(trace.read_text())
         times = sorted(row[-1] for row in records)
@@ -134,6 +230,18 @@ def main():
             and len({x[0] for x in records}) == 100
             and times[9499] <= 150000
         )
+        try:
+            diagnostics = latency(
+                records, json.loads((dest / "timing.json").read_text())
+            )
+        except (ValueError, TypeError, KeyError, OSError) as error:
+            print("Timing evidence unavailable", error)
+        else:
+            results.update(
+                commitTiming=int(diagnostics["outcome"]["p95_us"] <= 150_000),
+                batchTiming=1,
+                laneTiming=1,
+            )
     else:
         times = []
     files = list(dest.glob("*"))
@@ -160,6 +268,7 @@ def main():
         ],
     }
     if len(times) == 10000:
+        report["timing"] = diagnostics
         report["load"] = {
             "count": len(times),
             "actors": 100,
