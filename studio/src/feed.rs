@@ -87,7 +87,7 @@ pub(super) fn enqueue(
         params![scope, target],
         |r| r.get(0),
     )?;
-    let doc = serde_json::to_value(Notice {
+    let mut doc = serde_json::to_value(Notice {
         schema: "ActorChanged/1".into(),
         recipient: b.recipient.clone(),
         scope: scope.clone(),
@@ -100,10 +100,21 @@ pub(super) fn enqueue(
         event,
         changed,
     })?;
+    let budget = serde_json::to_vec(c)?.len() + quota::NOTICE_ALLOWANCE as usize;
+    let mut body = doc.to_string();
+    if body.len() > budget.min(262144) {
+        // "$" already means that the entire projected value changed.
+        // Never send a partial key list or the new value itself.
+        doc["changed"] = json!(["$"]);
+        body = doc.to_string();
+        if body.len() > budget.min(262144) {
+            return Err("invalid notification identity size".into());
+        }
+    }
     let pin = hash(&doc);
     tx.execute(
         "INSERT INTO feed_outbox(scope,target,op,ordinal,cursor,body,digest) VALUES(?,?,?,?,?,?,?)",
-        params![scope, target, op, ordinal, event, doc.to_string(), pin],
+        params![scope, target, op, ordinal, event, body, pin],
     )?;
     let intent = json!({"type":"ActorChanged","action":c.action,"event":event,"delivery":pin});
     if tx.execute(

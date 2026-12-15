@@ -175,7 +175,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                 };
                 return h.check(scope, target, &c, expected);
             }
-            let lane = if c.action == "Cue" {
+            let lane = if band::stage_cue(&c) {
                 Lane::Stage
             } else {
                 Lane::Interactive

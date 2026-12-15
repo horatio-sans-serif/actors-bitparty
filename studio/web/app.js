@@ -88,7 +88,7 @@ const titles = {
   UnconnectedPort: 'Connect the open port first.',
   UnreachableNode: 'Connect all the nodes.',
   BundleMismatch: 'The show does not match this preview.',
-  QueueFull: 'Queue full. Let the pending work finish.',
+  QueueFull: 'Queue full. Check Trace before trying again.',
 };
 async function run(fn) {
   if (busy) return;
@@ -724,6 +724,8 @@ function render() {
         : 'Local sandbox';
   $('revision').textContent =
     'r' + snapshot.revision + (offline ? '' : ' / ' + snapshot.pending + ' pending');
+  if (!offline && snapshot.queue?.ordinaryFull)
+    $('revision').textContent = 'r' + snapshot.revision + ' / Edit queue full';
   if (snapshot.quarantine)
     $('revision').textContent += ' / ' + snapshot.quarantine.count + ' quarantined';
   $('tabs').replaceChildren(
@@ -794,7 +796,9 @@ function render() {
         'solid',
       ),
       action('Step', () => control('step'), '', !snapshot.paused || !snapshot.pending),
-      el('span', snapshot.pending + ' pending'),
+      el('span', !snapshot.pending && snapshot.queue?.unconfirmed
+        ? snapshot.queue.unconfirmed.toLocaleString('en-US') + ' unconfirmed'
+        : snapshot.pending + ' pending'),
     );
     if (snapshot.breakpoint) track.append(el('span', 'Break on ' + snapshot.breakpoint));
   }
@@ -1273,6 +1277,27 @@ function handlerPanel() {
   inspector.append(result);
 }
 function tracePanel() {
+  const queue = snapshot.queue;
+  if (queue && (queue.unconfirmed || queue.ordinaryFull)) {
+    const usage = el('details');
+    usage.id = 'queue-usage';
+    usage.open = queue.ordinaryFull;
+    const number = (value) => value.toLocaleString('en-US');
+    const total = snapshot.pending + queue.unconfirmed;
+    usage.append(
+      el('summary', queue.ordinaryFull ? 'Edit queue full' : 'Local delivery queue'),
+      stat('Pending edits', number(snapshot.pending)),
+      stat('Unconfirmed changes', number(queue.unconfirmed)),
+      stat('Slots used', number(total) + ' / ' + number(queue.ordinaryMessages)),
+      stat('Reserved bytes', number(queue.reservedBytes) + ' / ' + number(queue.ordinaryBytes)),
+    );
+    if (queue.ordinaryFull) {
+      usage.append(el('p', queue.unconfirmed
+        ? 'Refresh after the recipient confirms a change. Existing edits stay saved.'
+        : 'Finish pending edits before submitting another change.'));
+    }
+    inspector.append(usage);
+  }
   const delay = snapshot.deliveryDelay;
   if (delay) {
     const waiting = delay.reason === 'Busy';
@@ -1305,7 +1330,7 @@ function tracePanel() {
     hold.append(el('summary', 'Local delivery needs review'));
     if (snapshot.uncertainDelivery) {
       hold.append(
-        el('p', 'No receipt yet. Studio will check again without resending.'),
+        el('p', 'Studio will check for the receipt without resending the change.'),
         el('code', snapshot.uncertainDelivery),
       );
     } else {
@@ -1416,7 +1441,7 @@ function tracePanel() {
     details.append(
       el('summary', 'Local change · ' + (held ? 'On hold' : label[state])),
       stat('Position', String(ordinal)),
-      stat('Changed fields', changed.join(', ') || 'None'),
+      stat('Changed fields', changed.includes('$') ? 'Whole state' : changed.join(', ') || 'None'),
     );
     if (receipt) details.append(el('code', receipt));
     inspector.append(details);

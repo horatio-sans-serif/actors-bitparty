@@ -1,6 +1,29 @@
 use super::*;
 #[path = "feed_checks.rs"]
 mod feed;
+#[path = "quota_checks.rs"]
+mod quota;
+
+#[test]
+fn quota_count() -> Result<()> {
+    quota::messages()
+}
+#[test]
+fn quota_bytes() -> Result<()> {
+    quota::bytes()
+}
+#[test]
+fn quota_reserve() -> Result<()> {
+    quota::reserve()
+}
+#[test]
+fn quota_stage() -> Result<()> {
+    quota::stage()
+}
+#[test]
+fn quota_notice() -> Result<()> {
+    quota::notice()
+}
 
 #[test]
 fn retry_busy() -> Result<()> {

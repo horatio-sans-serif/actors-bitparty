@@ -1734,6 +1734,228 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_capacity(browser, out, report):
+    """Hold a real recipient acknowledgement and fill only this actor's route."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+        )
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_default_timeout(5000)
+        headers = {"X-Studio": "1"}
+
+        def ledger(db, sql):
+            with closing(
+                sqlite3.connect(
+                    (root / (db + ".sqlite")).as_uri() + "?mode=ro", uri=True
+                )
+            ) as conn:
+                return conn.execute(sql).fetchall()
+
+        def state():
+            response = page.request.get(
+                url + "/v1/workspaces/home/actors/room", headers=headers
+            )
+            assert response.ok
+            return response.json()
+
+        def send(command, expected=200):
+            response = page.request.post(
+                url + "/v1/workspaces/home/commands",
+                headers={**headers, "Origin": url},
+                data={"target": "room", "op": "send", "command": command},
+            )
+            assert response.status == expected, (response.status, response.text())
+            return response.json()
+
+        def click(title):
+            page.get_by_role("button", name=title, exact=True).click()
+
+        def command(i):
+            return {
+                "operation_id": str(uuid.uuid4()),
+                "action": "SetTarget",
+                "payload": {"degrees": 15 + i % 14},
+                "scope_id": "home",
+                "exchange_id": "home.exchange",
+                "target_actor_id": "room",
+                "authority_epoch": 1,
+                "graph_revision": 1,
+                "schema_version": 1,
+                "expected_revision": i,
+            }
+
+        with service(tmp) as url:
+            port = int(url.rsplit(":", 1)[1])
+            with closing(sqlite3.connect(root / "studio.sqlite")) as db:
+                db.execute("""CREATE TRIGGER lost_reply BEFORE UPDATE OF state ON feed_outbox
+                WHEN NEW.state='confirmed' AND NEW.target='room' AND NEW.scope='home'
+                BEGIN SELECT raise(ABORT,'test reply unavailable'); END""")
+            commands = [command(i) for i in range(1000)]
+            for i, c in enumerate(commands):
+                result = send(c)
+                assert result["status"] == "committed" and result["revision"] == i + 1
+                if not i:
+                    first = result
+            assert send(commands[0]) == first
+            v = state()
+            waiting = ledger(
+                "studio",
+                "SELECT op,state,attempts,body FROM feed_outbox ORDER BY ordinal",
+            )
+            assert [r[0] for r in waiting] == [c["operation_id"] for c in commands]
+            assert [r[1:3] for r in waiting] == [("unknown", 1)] + [("queued", 0)] * 999
+            original = ledger("local-changes", "SELECT op,receipt FROM received")
+            assert len(original) == 1 and original[0][0] == commands[0]["operation_id"]
+            used = sum(len(r[3].encode()) for r in waiting)
+            assert v["queue"] == {
+                "ordinaryFull": True,
+                "reservedBytes": used,
+                "unconfirmed": 1000,
+                "ordinaryBytes": 15 * 1024 * 1024,
+                "ordinaryMessages": 1000,
+            }
+            assert v["revision"] == 1000 and v["pending"] == 0
+            page.goto(url + "/#home/Structure")
+            page.fill("#degrees", "28")
+            click("Review target")
+            with page.expect_response(
+                lambda r: (
+                    r.url.endswith("/commands")
+                    and r.request.post_data_json.get("op") == "send"
+                )
+            ) as sent:
+                click("Apply")
+            refused = sent.value
+            assert refused.status == 429
+            exact = refused.request.post_data_json["command"]
+            assert refused.json() == {
+                "operation_id": exact["operation_id"],
+                "error": "QueueFull",
+                "status": "rejected",
+            }
+            expect(page.locator("#status")).to_contain_text("Queue full. Check Trace")
+            expect(page.locator("#retry")).to_be_hidden()
+            expect(page.locator("#revision")).to_have_text("r1000 / Edit queue full")
+            spoof = command(1000)
+            spoof["action"] = "Cue"
+            assert send(spoof, 429)["error"] == "QueueFull"
+            assert state()["queue"] == v["queue"]
+            assert ledger("studio", "SELECT count(*) FROM work") == [(1000,)]
+            assert ledger("studio", "SELECT count(*) FROM events") == [(1000,)]
+            assert ledger("studio", "SELECT count(*) FROM trace") == [(5000,)]
+            assert ledger(
+                "studio", "SELECT op FROM audit WHERE code='QueueFull' ORDER BY seq"
+            ) == [(exact["operation_id"],), (spoof["operation_id"],)]
+            click("Trace")
+            expect(page.locator("#queue-usage summary")).to_have_text("Edit queue full")
+            expect(page.locator("#track")).to_contain_text("1,000 unconfirmed")
+            expect(page.locator("#delivery-hold code")).to_have_text(
+                commands[0]["operation_id"]
+            )
+            assert page.locator("#queue-usage strong").all_text_contents() == [
+                "0",
+                "1,000",
+                "1,000 / 1,000",
+                f"{used:,} / 15,728,640",
+            ]
+            page.screenshot(path=out / "queue-full.png", full_page=True)
+            page.set_viewport_size({"width": 375, "height": 812})
+            page.locator("#queue-usage").evaluate(
+                "el => el.scrollIntoView({block:'start'})"
+            )
+            assert page.evaluate(
+                "document.documentElement.scrollWidth <= innerWidth && document.querySelector('aside').scrollWidth <= document.querySelector('aside').clientWidth"
+            )
+            assert page.evaluate("""() => {
+                const rect = s => document.querySelector(s).getBoundingClientRect();
+                return rect('#queue-usage').top >= -1 &&
+                  rect('#delivery-hold').bottom < rect('footer').top;
+            }""")
+            page.screenshot(path=out / "queue-narrow.png")
+
+        with closing(sqlite3.connect(root / "studio.sqlite")) as db:
+            db.execute("DROP TRIGGER lost_reply")
+        with service(tmp, port) as url:
+            # The sender must locate the already committed first effect without resending it.
+            saved = send(exact)
+            assert saved["status"] == "committed" and saved["revision"] == 1001
+            assert send(exact) == saved and send(commands[0]) == first
+            until = time.monotonic() + 30
+            while ledger(
+                "studio", "SELECT count(*) FROM feed_outbox WHERE state!='confirmed'"
+            ) != [(0,)]:
+                assert time.monotonic() < until, "Outstanding local deliveries"
+                time.sleep(0.025)
+            end = state()
+            assert end["queue"]["reservedBytes"] == end["queue"]["unconfirmed"] == 0
+            assert end["state"]["target"] == 28 and not end["queue"]["ordinaryFull"]
+            received = ledger(
+                "local-changes",
+                "SELECT op,ordinal,body,digest,receipt,stamp FROM received ORDER BY ordinal",
+            )
+            assert received == ledger(
+                "studio",
+                "SELECT op,ordinal,body,digest,receipt,stamp FROM feed_outbox WHERE state='confirmed' AND attempts=1 ORDER BY ordinal",
+            )
+            assert [r[0] for r in received] == [
+                c["operation_id"] for c in commands + [exact]
+            ]
+            assert (
+                received[0][4] == original[0][1]
+                and len({row[4] for row in received}) == 1001
+            )
+            assert ledger("local-changes", "SELECT total FROM counters") == [(1001,)]
+            for i, (op, ordinal, raw, digest, ack, stamp) in enumerate(received, 1):
+                doc = json.loads(raw)
+                assert (op, i, i, i) == (
+                    doc["operation"],
+                    doc["ordinal"],
+                    doc["revision"],
+                    ordinal,
+                )
+                assert hashlib.sha256(raw.encode()).hexdigest() == digest
+                assert (
+                    hashlib.sha256(
+                        json.dumps(
+                            [doc["recipient"], digest, ack], separators=(",", ":")
+                        ).encode()
+                    ).hexdigest()
+                    == stamp
+                )
+            page.set_viewport_size({"width": 1280, "height": 832})
+            page.reload()
+            expect(page.locator("#local-delivery summary")).to_contain_text("Received")
+            expect(page.locator("#queue-usage, #delivery-hold")).to_have_count(0)
+            page.screenshot(path=out / "queue-resumed.png", full_page=True)
+            assert not errors, errors
+        context.close()
+        trace = {
+            "full": v["queue"],
+            "original": original[0],
+            "rejected": exact,
+            "resumed": saved,
+            "received": received,
+            "empty": end["queue"],
+        }
+        (out / "queue.json").write_text(json.dumps(trace, separators=(",", ":")))
+        facts = {
+            "bytes": used,
+            "held": 1000,
+            "refused": 429,
+            "admitted": saved["revision"],
+            "confirmed": len(received),
+            "attempts": len(received),
+            "remaining": end["queue"]["unconfirmed"],
+        }
+        report["observations"]["quotaDisplay"] = facts
+        report["results"]["quotaDisplay"] = 1
+        print("quotaDisplay", facts, flush=True)
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     out = ROOT / "assess/evidence" / ("ui-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
@@ -1765,6 +1987,7 @@ def main():
             run(browser, storage, out, report)
             check_proposals(browser, out, report)
             check_delivery(browser, out, report)
+            check_capacity(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -1789,6 +2012,7 @@ def main():
                 "breakDisplay",
                 "feedDisplay",
                 "retryDisplay",
+                "quotaDisplay",
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",

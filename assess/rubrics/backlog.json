@@ -1,0 +1,75 @@
+{
+  "dimension": "backlog",
+  "title": "Can a delayed local recipient fill only its own actor queue without dropping admitted work?",
+  "criteria": [
+    {
+      "id": "quota_stage",
+      "claim": "In BANDPLAN, a valid cue for the pinned show can activate with 1,000 waiting edits. An invalid payload cannot claim priority. A stale cue cannot advance the show. Repeated activation preserves the original receipt.",
+      "metric": "proof.quota_stage",
+      "truth": {"value": 1, "tolerance": 0},
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3, B2 software preflight and Appendix A. Use the normal command dispatcher and a disposable local show. No wired timing claim."
+    },
+    {
+      "id": "quota_count",
+      "claim": "With 999 undelivered changes plus one accepted command, refuse the next ordinary command before mutation. Preserve its identity, prior receipts and all prior positions across restart. Confirm one delivery and admit the same refused command.",
+      "metric": "proof.quota_count",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3 and Appendix A. Studio’s reserved lane limits. Two isolated SQLite stores, observed operation IDs, durable events, receipt hashes, actual serialized sizes and Chromium on loopback."
+    },
+    {
+      "id": "quota_bytes",
+      "claim": "Charge pending post-binding commands for their serialized bytes plus 1 KiB of notice allowance. Charge queued notices for the UTF-8 body. At exactly 15 MiB accept the last byte, refuse one byte over with the same operation and keep the stage and emergency byte reserves.",
+      "metric": "proof.quota_bytes",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3 and Appendix A. Studio’s reserved lane limits. Two isolated SQLite stores, observed operation IDs, durable events, receipt hashes, actual serialized sizes and Chromium on loopback."
+    },
+    {
+      "id": "quota_reserve",
+      "claim": "Hold an uncertain delivery with a real matching receipt at the recipient. Keep its slot through restart. Require 1,000 ordinary, 1,016 stage and 1,024 emergency ceilings. Same actor in another scope and a different actor in that scope can still advance. Release capacity only upon confirmation.",
+      "metric": "proof.quota_reserve",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3 and Appendix A. Studio’s reserved lane limits. Two isolated SQLite stores, observed operation IDs, durable events, receipt hashes, actual serialized sizes and Chromium on loopback."
+    },
+    {
+      "id": "quota_notice",
+      "claim": "Bound a change notice even when a reducer changes an oversized field name. Signal an explicit whole-state refresh. Confirm once and retain replay equivalence without transmitting state.",
+      "metric": "proof.quota_notice",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3 and Appendix A. Studio’s reserved lane limits. Two isolated SQLite stores, observed operation IDs, durable events, receipt hashes, actual serialized sizes and Chromium on loopback."
+    },
+    {
+      "id": "quotaDisplay",
+      "claim": "In Chromium, hold an uncertain local delivery and 999 queued followers. The editor reports 1,000 unconfirmed changes and HTTP 429 before mutation. Refuse priority spoofing. Recover the exact held position, then admit the original edit and verify 1,001 independent receipts and no duplicate effects.",
+      "metric": "proof.quotaDisplay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §3 and Appendix A. Studio’s reserved lane limits. Two isolated SQLite stores, observed operation IDs, durable events, receipt hashes, actual serialized sizes and Chromium on loopback."
+    }
+  ]
+}

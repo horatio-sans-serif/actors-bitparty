@@ -285,6 +285,11 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "quota_count",
+        "quota_bytes",
+        "quota_reserve",
+        "quota_stage",
+        "quota_notice",
         "checkpoint_abba",
         "checkpoint_reader",
         "checkpoint_kill",

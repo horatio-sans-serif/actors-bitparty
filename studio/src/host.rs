@@ -4,6 +4,8 @@ use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 #[path = "feed.rs"]
 pub(crate) mod feed;
+#[path = "quota.rs"]
+mod quota;
 #[path = "snapshots.rs"]
 mod snapshots;
 use sha2::{Digest, Sha256};
@@ -325,22 +327,15 @@ impl Host {
                 },
             )
             .optional()?;
-        let (count,bytes):(i64,i64)=tx.query_row("SELECT count(*),coalesce(sum(bytes),0) FROM work WHERE scope=? AND target=? AND phase<4",[scope,target],|r|Ok((r.get(0)?,r.get(1)?)))?;
-        let capacity = match lane {
-            Lane::Emergency => 1024,
-            Lane::Stage => 1016,
-            _ => 1000,
-        };
-        let limit = match lane {
-            Lane::Emergency => 16 * 1024 * 1024,
-            Lane::Stage => 16 * 1024 * 1024 - 65536,
-            _ => 15 * 1024 * 1024,
-        };
         let rev = match actor {
             None => Err("NoRoute"),
             Some((e, _, _)) if e != c.authority_epoch => Err("StaleEpoch"),
             Some((_, g, _)) if g != c.graph_revision => Err("RouteChanged"),
-            _ if count >= capacity || bytes + raw.len() as i64 > limit => Err("QueueFull"),
+            _ if quota::Usage::read(&tx, self.binding.as_ref(), scope, target)?
+                .full(lane, raw.len() as i64) =>
+            {
+                Err("QueueFull")
+            }
             Some((_, _, r)) => Ok(r),
         };
         let rev = match rev {
@@ -665,11 +660,11 @@ impl Host {
         if total > 0 {
             v["quarantine"] = json!({"count":total,"latest":latest});
         }
-        v["pending"] = json!(self.db.query_row(
-            "SELECT count(*) FROM work WHERE scope=? AND target=? AND phase<4",
-            [scope, target],
-            |r| r.get::<_, i64>(0)
-        )?);
+        let usage = quota::Usage::read(&self.db, self.binding.as_ref(), scope, target)?;
+        v["pending"] = json!(usage.pending);
+        if self.binding.is_some() {
+            v["queue"] = usage.view();
+        }
         Ok(v)
     }
     // Issue a history link only where the commit, receipt and event agree.

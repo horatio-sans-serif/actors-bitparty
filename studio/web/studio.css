@@ -611,12 +611,19 @@ label[hidden] {
   color: var(--pine);
   font-weight: 600;
 }
+#queue-usage,
 #delivery-delay,
 #delivery-hold,
 #quarantine {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 16px;
 }
+#queue-usage summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--pine);
+}
+#queue-usage[open]:has(p) summary,
 #delivery-delay summary,
 #delivery-hold summary,
 #quarantine summary {
@@ -624,6 +631,7 @@ label[hidden] {
   font-weight: 600;
   color: #9e3518;
 }
+#queue-usage p,
 #delivery-delay p,
 #delivery-hold p,
 #quarantine p {

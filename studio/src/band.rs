@@ -233,6 +233,17 @@ pub fn reversible(c: &Command) -> bool {
                 | "AttachChord"
         )
 }
+// A user-provided action name alone cannot claim the reserved stage lane.
+pub fn stage_cue(c: &Command) -> bool {
+    c.scope_id == "brunch"
+        && c.target_actor_id == "set"
+        && c.action == "Cue"
+        && matches!(
+            serde_json::from_value::<Edit>(json!({"action":c.action,"payload":c.payload})),
+            Ok(Edit::Cue { .. })
+        )
+}
+
 pub fn reduce(
     state: &Value,
     c: &Command,
