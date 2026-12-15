@@ -133,6 +133,8 @@ enum LinkState: String {
 
 struct StudioSession {
   let id = UUID()
+  let effects: StudioEffects
+  var signal: PresetSignal?
   var state: LinkState = .following
   var latest: StageFrame
   var applied: StageFrame

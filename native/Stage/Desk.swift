@@ -108,10 +108,14 @@ struct RehearsalDesk {
   }
   mutating func clearPreview() { prepared = nil }
 
-  func request(_ slot: Occurrence, manifest: String, epoch: Int = 1) -> Soundcheck {
-    Soundcheck(
+  func request(
+    _ slot: Occurrence, manifest: String, epoch: Int = 1,
+    studio: PresetSignal? = nil
+  ) -> Soundcheck {
+    let checked = studio ?? prepared
+    return Soundcheck(
       manifest: manifest, epoch: epoch, wet: [slot.guitar, slot.vocal], controls: saved,
       masterMuted: masterMuted,
-      signal: prepared?.matches(slot, manifest: manifest, epoch: epoch) == true ? prepared : nil)
+      signal: checked?.matches(slot, manifest: manifest, epoch: epoch) == true ? checked : nil)
   }
 }

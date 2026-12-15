@@ -41,6 +41,7 @@ struct LocalRehearsal: View {
   @State private var proposal: StudioReview?
   @State private var link: StudioLink?
   @State private var joining: StudioJoin?
+  @State private var studioEffects = StudioEffectReview()
   @State private var contacting = false
   @State private var endConfirmation = false
   @State private var preview: CuePreparation?
@@ -67,7 +68,18 @@ struct LocalRehearsal: View {
         ContentUnavailableView(
           "Show unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
       } else if let plan = joining {
-        Text("Review Studio connection    /    r\(plan.frame.revision)").foregroundStyle(accent)
+        HStack {
+          Text("Review Studio connection    /    r\(plan.frame.revision)").foregroundStyle(accent)
+          Spacer()
+          if studioEffects.ready(for: plan.review.source) {
+            Text("Effects verified").foregroundStyle(accent)
+          } else if studioEffects.request != nil {
+            Text("Checking effects…").foregroundStyle(.secondary)
+          } else {
+            Text(studioEffects.failure?.message ?? "Effects unavailable.").foregroundStyle(.orange)
+            Button("Retry effects") { studioEffects.start() }
+          }
+        }
         ScrollView { setList(plan.review.source.show) }
         inputPanel(plan.review.source).disabled(contacting)
         if let current = plan.review.source.show.rows.first(where: { $0.id == plan.frame.slot }) {
@@ -81,9 +93,12 @@ struct LocalRehearsal: View {
         Divider()
         HStack {
           Button("Join as \(role.rawValue)") { connect(plan) }.buttonStyle(PrimaryAction())
-            .disabled(!inputs.ready(for: plan.review.source))
+            .disabled(
+              !inputs.ready(for: plan.review.source)
+                || !studioEffects.ready(for: plan.review.source))
           Button("Cancel") {
             joining = nil
+            studioEffects = StudioEffectReview()
             link = nil
             notice = nil
           }.keyboardShortcut(.cancelAction)
@@ -115,7 +130,7 @@ struct LocalRehearsal: View {
           if role == .mixer {
             MixerPanel(
               desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch,
-              drill: reviewDrill, recorder: reviewRecorder
+              studio: p.session?.signal, drill: reviewDrill, recorder: reviewRecorder
             )
             .id("\(p.manifest)/\(p.epoch)/\(slot.id)")
           } else if role == .guitar {
@@ -160,6 +175,25 @@ struct LocalRehearsal: View {
       .tint(accent)
       .environment(\.colorScheme, .dark)
       .task { if player == nil { load() } }
+      .task(id: studioEffects.request) {
+        guard let id = studioEffects.request, let source = joining?.review.source else { return }
+        let worker = Task.detached(priority: .userInitiated) { try StudioEffects(source) }
+        do {
+          let result = try await withTaskCancellationHandler(
+            operation: { try await worker.value }, onCancel: { worker.cancel() })
+          guard !Task.isCancelled, let current = joining?.review.source else { return }
+          studioEffects.finish(.success(result), id: id, source: current)
+        } catch {
+          guard !Task.isCancelled, let current = joining?.review.source,
+            studioEffects.request == id
+          else { return }
+          if let failure = error as? StudioEffects.Failure {
+            studioEffects.finish(.failure(failure), id: id, source: current)
+          } else {
+            studioEffects = StudioEffectReview()
+          }
+        }
+      }
       .task(id: preview?.request) {
         guard let id = preview?.request, let cue = preview?.cue, let current = player,
           current.nextSequence <= cues.count
@@ -292,11 +326,15 @@ struct LocalRehearsal: View {
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: CuePreparation? = nil,
       proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil,
+      effectReview: StudioEffectReview? = nil
     ) throws {
       reviewDrill = drill
       reviewRecorder = recorder
       _joining = State(initialValue: join)
+      var initial = effectReview ?? StudioEffectReview()
+      if join != nil && effectReview == nil { initial.start() }
+      _studioEffects = State(initialValue: initial)
       _inputs = State(initialValue: inputs)
       _proposal = State(initialValue: proposal)
       _player = State(initialValue: snapshot)
@@ -465,6 +503,7 @@ extension LocalRehearsal {
         link = client
         if inputs.ready(for: proposed.review.source) { inputs.invalidate() }
         joining = proposed
+        studioEffects.start()
         notice = nil
       } catch Fault.manifest {
         notice = "Publish a show in Studio first."
@@ -475,18 +514,22 @@ extension LocalRehearsal {
   }
 
   private func connect(_ plan: StudioJoin) {
-    guard let link, !contacting else { return }
+    guard let link, !contacting, let checked = studioEffects.effects,
+      checked.matches(plan.review.source)
+    else { return }
     contacting = true
     Task { @MainActor in
       defer { contacting = false }
       do {
         let confirmed = try await link.current()
-        try player?.join(plan, confirmed: confirmed.frame, check: inputs)
+        try player?.join(plan, confirmed: confirmed.frame, check: inputs, effects: checked)
+        studioEffects = StudioEffectReview()
         localChoice = plan.frame.slot ?? plan.review.source.show.rows[0].id
         joining = nil
         notice = nil
       } catch {
         joining = nil
+        studioEffects = StudioEffectReview()
         self.link = nil
         notice = "Studio changed or went offline. Review the show again."
       }
@@ -573,6 +616,7 @@ private struct MixerPanel: View {
   let slot: Occurrence
   let manifest: String
   let epoch: Int
+  let studio: PresetSignal?
   @State var drill: RecoveryDrill?
   @State var recorder: RecorderTrial?
   @State private var problem = false
@@ -582,7 +626,7 @@ private struct MixerPanel: View {
   @State private var result: TestMeters?
   @State private var failed: Soundcheck?
 
-  var request: Soundcheck { desk.request(slot, manifest: manifest, epoch: epoch) }
+  var request: Soundcheck { desk.request(slot, manifest: manifest, epoch: epoch, studio: studio) }
   var meters: TestMeters? { measured == request ? result : nil }
   private func level(_ sample: Float) -> String {
     sample > 0 ? String(format: "%.1f dBFS", 20 * log10(Double(sample))) : "silent"
@@ -653,7 +697,8 @@ private struct MixerPanel: View {
         if let meters {
           Text("Program test peak    /    " + level(meters.program)).monospacedDigit()
           if let signal = request.signal {
-            Text("Checked cue \(signal.cue.sequence)").foregroundStyle(.mint)
+            Text(signal.cue.map { "Checked cue \($0.sequence)" } ?? "Checked locally")
+              .foregroundStyle(.mint)
           }
         } else if failed == request {
           Text("Offline soundcheck unavailable").foregroundStyle(.orange)

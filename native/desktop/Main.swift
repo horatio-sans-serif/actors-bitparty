@@ -35,11 +35,13 @@ import Vision
     func capture(
       _ name: String, _ role: Role, preview: CuePreparation? = nil, proposal: StudioReview? = nil,
       join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil,
+      effectReview: StudioEffectReview? = nil
     ) throws {
       let screen = try LocalRehearsal(
         snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
-        join: join, desk: desk, inputs: inputs, drill: drill, recorder: recorder)
+        join: join, desk: desk, inputs: inputs, drill: drill, recorder: recorder,
+        effectReview: effectReview)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -73,13 +75,14 @@ import Vision
         let words = seen.joined(separator: " ")
         let loaded =
           (!needsMeters || words.contains("test peak"))
+          && (join == nil || effectReview != nil || words.contains("Effects verified"))
           && (recorder?.run == nil || words.contains("seconds verified"))
           && (preview?.request == nil || words.contains("Effects ready"))
         if !loaded && ContinuousClock.now < deadline { continue }
         try png.write(to: dir.appendingPathComponent(name + ".png"))
         try seen.joined(separator: "\n").write(
           to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-        if needsMeters || preview?.request != nil || recorder?.run != nil {
+        if needsMeters || preview?.request != nil || recorder?.run != nil || join != nil {
           print("Meter observations", name, attempt, loaded)
           guard loaded else { throw Fault.budget }
         }
@@ -196,24 +199,46 @@ import Vision
     let set = try StudioReview.readFile(
       follow.appendingPathComponent("show.json"), publisher: trusted, current: player)
     let waiting = try StudioJoin(review: set, frame: frame("snapshot"))
+    let studioPresets = try StudioEffects(set.source)
     var silent = player
     var inputs = LineCheck()
-    try denied { try silent.join(waiting, confirmed: waiting.frame, check: inputs) }
-    try denied { try silent.join(waiting, confirmed: waiting.frame, check: local) }
+    try denied {
+      try silent.join(waiting, confirmed: waiting.frame, check: inputs, effects: studioPresets)
+    }
+    try denied {
+      try silent.join(waiting, confirmed: waiting.frame, check: local, effects: studioPresets)
+    }
     inputs.assign(.absent, at: 0)
     inputs.run(for: set.source)
-    try denied { try silent.join(waiting, confirmed: waiting.frame, check: inputs) }
+    try denied {
+      try silent.join(waiting, confirmed: waiting.frame, check: inputs, effects: studioPresets)
+    }
     guard silent.mode == .prepared, silent.session == nil, silent.active == nil else {
       throw Fault.stale
     }
     inputs.assign(.a, at: 0)
     inputs.run(for: set.source)
-    try silent.join(waiting, confirmed: waiting.frame, check: inputs)
+    try silent.join(waiting, confirmed: waiting.frame, check: inputs, effects: studioPresets)
     let plan = try StudioJoin(review: set, frame: frame("current"))
+    var refused = StudioEffectReview()
+    refused.start()
+    guard let attempt = refused.request else { throw Fault.sequence }
+    do {
+      _ = try StudioEffects(set.source) { wet in
+        if wet == 50 { throw Fault.budget }
+        return try Impulse.render(wet: wet).mono
+      }
+      throw Fault.sequence
+    } catch let reason as StudioEffects.Failure {
+      refused.finish(.failure(reason), id: attempt, source: set.source)
+    }
+    guard !refused.ready(for: set.source) else { throw Fault.stale }
+    try capture("32-preset-held", .mixer, join: plan, inputs: inputs, effectReview: refused)
     try capture("08-connect", .guitar, join: plan, inputs: inputs)
-    try player.join(plan, confirmed: plan.frame, check: inputs)
+    try player.join(plan, confirmed: plan.frame, check: inputs, effects: studioPresets)
     try capture("09-follow", .mixer)
     try player.chooseLocal(player.show.rows[0].id)
+    try capture("33-preset-local", .mixer)
     let latest = try frame("latest")
     try player.observe(latest)
     try capture("10-held", .guitar)
@@ -278,16 +303,23 @@ import Vision
     let changed = try StudioReview.readFile(
       follow.appendingPathComponent("replacement-show.json"), publisher: trusted, current: player)
     let replacement = try StudioJoin(review: changed, frame: next)
+    let replacementEffects = try StudioEffects(changed.source)
     guard changed.source.show.revision > set.source.show.revision,
       changed.source.show.inputs == set.source.show.inputs
     else { throw Fault.identity }
-    try denied { try player.join(replacement, confirmed: next, check: inputs) }
+    try denied {
+      try player.join(replacement, confirmed: next, check: inputs, effects: replacementEffects)
+    }
     guard player.mode == .prepared, player.active == nil, player.session == nil else {
       throw Fault.stale
     }
     try capture("21-stale", .vocal, join: replacement, inputs: inputs)
     inputs.run(for: changed.source)
-    try player.join(replacement, confirmed: next, check: inputs)
+    try denied {
+      try player.join(replacement, confirmed: next, check: inputs, effects: studioPresets)
+    }
+    guard player.session == nil, player.mode == .prepared else { throw Fault.identity }
+    try player.join(replacement, confirmed: next, check: inputs, effects: replacementEffects)
     guard player.mode == .studio, player.active == nil, player.session?.applied == next else {
       throw Fault.identity
     }

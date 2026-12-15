@@ -17,20 +17,44 @@ import Foundation
       let client = try StudioLink(port: port, publisher: trust)
       var player = try Player(bundle: load("show"), trust: trust)
       let proposal = try await client.preview(from: player)
+      func hashSamples(_ signal: [Float]) -> String {
+        signal.withUnsafeBytes { checksum(Data($0)) }
+      }
+      let source = proposal.review.source
+      var loads = [Int]()
+      let effects = try StudioEffects(source) { wet in
+        loads.append(wet)
+        return try Impulse.render(wet: wet).mono
+      }
+      var reference = [String: String]()
+      for wet in [8, 15, 50] {
+        reference[String(wet)] = hashSamples(try Impulse.render(wet: wet).mono)
+      }
       let fresh = try await client.current()
       var ticket = fresh.ticket
       var inputs = LineCheck()
       inputs.run(for: proposal.review.source)
-      try player.join(proposal, confirmed: fresh.frame, check: inputs)
+      try player.join(proposal, confirmed: fresh.frame, check: inputs, effects: effects)
       func emit(_ action: String) throws {
         guard let session = player.session else { throw Fault.sequence }
-        let report: [String: Any] = [
+        var report: [String: Any] = [
+          "renders": loads, "effectCue": session.signal?.cue?.sequence ?? 0,
+          "responses": session.signal?.samples.map(hashSamples) ?? [],
           "role": role, "action": action, "manifest": player.manifest,
           "state": session.state.rawValue,
           "applied": session.applied.sequence, "latest": session.latest.sequence,
           "slot": player.active?.id ?? "", "bpm": player.active?.bpm ?? 0,
           "wet": role == "vocal" ? player.active?.vocal ?? 0 : player.active?.guitar ?? 0,
         ]
+        if action == "ready" { report["reference"] = reference }
+        if let row = player.active {
+          let meter = RehearsalDesk().request(
+            row, manifest: player.manifest,
+            epoch: player.epoch, studio: session.signal)
+          guard let checked = meter.signal, checked == session.signal,
+            checked.wet == [row.guitar, row.vocal]
+          else { throw Fault.identity }
+        }
         let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
         try FileHandle.standardOutput.write(contentsOf: data + Data([10]))
       }
@@ -88,7 +112,9 @@ import Foundation
           try shouldReject { try StageFrame(document: invalid, key: trust, challenge: challenge) }
           var other = try Player(bundle: load("show"), trust: trust)
           let current = try await client.current()
-          try shouldReject { try other.join(proposal, confirmed: current.frame, check: inputs) }
+          try shouldReject {
+            try other.join(proposal, confirmed: current.frame, check: inputs, effects: effects)
+          }
         default: throw Fault.payload
         }
         try emit(action)

@@ -254,26 +254,36 @@ extension Player {
     return true
   }
 
-  mutating func join(_ proposal: StudioJoin, confirmed: StageFrame, check: LineCheck) throws {
+  mutating func join(
+    _ proposal: StudioJoin, confirmed: StageFrame, check: LineCheck, effects: StudioEffects
+  ) throws {
     guard mode == .prepared, manifest == proposal.review.basedOn, proposal.frame == confirmed else {
       throw Fault.stale
     }
     guard check.ready(for: proposal.review.source) else { throw Fault.identity }
-    self = proposal.review.source
-    mode = .studio
-    session = StudioSession(latest: confirmed, applied: confirmed)
-    applyStudio(confirmed)
+    var candidate = proposal.review.source
+    guard effects.matches(candidate) else { throw Fault.manifest }
+    candidate.mode = .studio
+    candidate.session = StudioSession(effects: effects, latest: confirmed, applied: confirmed)
+    try candidate.applyStudio(confirmed)
+    self = candidate
   }
 
-  private mutating func applyStudio(_ frame: StageFrame) {
-    session?.state = .following
-    session?.applied = frame
+  private mutating func applyStudio(_ frame: StageFrame) throws {
+    guard let current = session, recognizes(frame) else { throw Fault.identity }
     if let slot = frame.slot {
-      active = show.rows.first(where: { $0.id == slot })
-      last = Cue(
+      guard let row = show.rows.first(where: { $0.id == slot }) else { throw Fault.slot }
+      let cue = Cue(
         manifest: manifest, revision: show.revision, epoch: epoch, sequence: frame.sequence,
         slot: slot)
+      let signal = try current.effects.signal(
+        for: row, in: self, cue: cue, previous: current.signal)
+      active = row
+      last = cue
+      session?.signal = signal
     }
+    session?.state = .following
+    session?.applied = frame
   }
 
   mutating func holdStudio(_ problem: LinkState) {
@@ -286,7 +296,9 @@ extension Player {
     guard mode == .studio, let current = session,
       let row = show.rows.first(where: { $0.id == slot })
     else { throw Fault.slot }
+    let signal = try current.effects.signal(for: row, in: self, cue: nil, previous: current.signal)
     active = row
+    session?.signal = signal
     if current.state == .following || current.state == .review { session?.state = .manual }
   }
 
@@ -302,14 +314,15 @@ extension Player {
     guard recognizes(frame), frame.sequence >= previous.sequence,
       frame.sequence == previous.sequence ? frame == previous : frame.slot != nil
     else { throw Fault.stale }
-    session?.latest = frame
     if current.state == .following {
       guard frame != previous else { return false }
       if frame.sequence == previous.sequence + 1 {
-        applyStudio(frame)
+        try applyStudio(frame)
+        session?.latest = frame
         return true
       }
     }
+    session?.latest = frame
     if current.state != .manual { session?.state = .review }
     return false
   }
@@ -319,6 +332,6 @@ extension Player {
       current.latest == reviewed, reviewed == confirmed, confirmed.slot != nil,
       recognizes(confirmed)
     else { throw Fault.stale }
-    applyStudio(confirmed)
+    try applyStudio(confirmed)
   }
 }

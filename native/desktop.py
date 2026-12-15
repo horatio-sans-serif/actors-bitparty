@@ -85,8 +85,10 @@ def review(run, work, app, dest, browser):
         ["05-rejoin", "Guitar", "Local only", "104"],
         ["06-export", "Guitar", "Prepared", "0"],
         ["07-practice", "Mixer", "Studio • local practice", "92"],
+        ["32-preset-held", "Mixer", "Prepared", "0"],
         ["08-connect", "Guitar", "Prepared", "0"],
         ["09-follow", "Mixer", "Studio", "92"],
+        ["33-preset-local", "Mixer", "Studio", "104"],
         ["10-held", "Guitar", "Studio", "104"],
         ["11-changed", "Vocal", "Studio", "96"],
         ["12-waiting", "Vocal", "Studio", "0"],
@@ -168,6 +170,7 @@ def review(run, work, app, dest, browser):
         {
             "08-connect": [
                 "Review Studio connection",
+                "Effects verified",
                 "Simulated inputs",
                 "Signal verified",
                 "Join as Guitar",
@@ -176,6 +179,7 @@ def review(run, work, app, dest, browser):
                 "50%",
             ],
             "09-follow": [
+                "Checked cue 2",
                 "Following Studio",
                 "Sea Glass",
                 "92 BPM",
@@ -254,6 +258,7 @@ def review(run, work, app, dest, browser):
             "19-swapped": ["Wrong input", "select A", "select B", "Check lines"],
             "20-checked": ["Signal verified", "master muted", "Arm rehearsal", "r5"],
             "21-stale": [
+                "Effects verified",
                 "Review Studio connection",
                 "r114",
                 "Old check",
@@ -348,12 +353,30 @@ def review(run, work, app, dest, browser):
             "Final check",
             *status,
         ]
+    expected["32-preset-held"] = [
+        "Guitar reverb 50% failed",
+        "Retry effects",
+        "Join as Mixer",
+        "Signal verified",
+    ]
+    expected["33-preset-local"] = [
+        "Checked locally",
+        "Local only",
+        "Cedar Street",
+        "Reverb 15%",
+        "Reverb 8%",
+        "Rejoin",
+    ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
             (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
         )
         text = " ".join(words.split())
+        if name == "32-preset-held" and "Effects verified" in text:
+            raise ValueError("Failed Studio effect marked as verified")
+        if name == "33-preset-local" and "Checked cue" in text:
+            raise ValueError("Manual selection shown as a signed cue")
         if name in ("29-recorder", "31-gap") and "Archive complete" in text:
             raise ValueError(f"Unverified recording shown as complete in {name}")
         if name == "30-complete" and "Missing" in text:

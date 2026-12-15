@@ -1,0 +1,66 @@
+{
+  "dimension": "studioeffects",
+  "title": "Can every Studio window verify its effect settings before adopting a signed rehearsal cue?",
+  "criteria": [
+    {
+      "id": "studioPreflight",
+      "claim": "Each separate Studio consumer renders the three distinct presets in the signed three-slot rehearsal exactly once before joining. A failed or invalid preset blocks the whole check and a successful retry admits it.",
+      "metric": "proof.studioPreflight",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+      "weight": 1
+    },
+    {
+      "id": "studioBinding",
+      "claim": "Reject a canceled or superseded result, a different publisher or manifest, and an effect check from an earlier show before changing the selected song.",
+      "metric": "proof.studioBinding",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+      "weight": 1
+    },
+    {
+      "id": "studioResponses",
+      "claim": "For all 300 loopback deliveries, bind both prepared responses to the signed slot and sequence. Compare each full response digest against a separately rendered reference. Enforce the existing 150 ms control p95.",
+      "metric": "proof.studioResponses",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+      "weight": 1
+    },
+    {
+      "id": "studioHolds",
+      "claim": "On disconnect, skipped sequence, local selection, stale rejoin and republish, retain the expected verified samples. Applying an explicitly confirmed cue refreshes the selection without rendering again.",
+      "metric": "proof.studioHolds",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+      "weight": 1
+    },
+    {
+      "id": "studioEffectDisplay",
+      "claim": "Mac screens identify the failed role and preset, retry, verified readiness, and the prepared cue used by the Mixer.",
+      "metric": "proof.studioEffectDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+      "weight": 1
+    }
+  ]
+}

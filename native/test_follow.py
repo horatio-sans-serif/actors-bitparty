@@ -181,12 +181,35 @@ def run(binary, out, store, trace):
             director = Director(url, out)
             director.publish()
             peers = launch(stack, binary, director)
+            references = {}
 
             def validate(results, state, applied, latest, row=None):
                 if row is None and applied:
                     row = director.rows[(applied - 1) % 3]
                 for role, report in results.items():
                     assert report["manifest"] == director.manifest
+                    assert report["renders"] == [15, 8, 50]
+                    if report["action"] == "ready":
+                        refs = report["reference"]
+                        assert set(refs) == {"8", "15", "50"}
+                        assert len(set(refs.values())) == 3
+                        references[role] = refs
+                    assert report["effectCue"] == (
+                        0 if state == "Local only" else applied
+                    )
+                    expected_audio = (
+                        []
+                        if row is None
+                        else [
+                            references[role][str(row[line])]
+                            for line in ("guitar", "vocal")
+                        ]
+                    )
+                    assert report["responses"] == expected_audio, (
+                        role,
+                        report,
+                        expected_audio,
+                    )
                     expected = (
                         state,
                         applied,
@@ -321,6 +344,13 @@ def run(binary, out, store, trace):
                 proc.stdin.close()
                 assert proc.wait(timeout=5) == 0 and proc.stdout.read() == ""
         metrics = {
+            "verifiedResponses": sum(
+                len(peer["responses"])
+                for event in trace
+                if event["step"] == "cue"
+                for peer in event["reports"].values()
+            ),
+            "preparedPresets": len(references) * 3,
             "roles": list(peers),
             "transitions": len(samples),
             "deliveries": len(samples) * len(peers),

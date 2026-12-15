@@ -138,6 +138,9 @@ def follow(work, dest):
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
+        work / "Stage/Effects.swift",
+        work / "Stage/Offline.swift",
+        work / "Stage/Desk.swift",
         HERE / "FollowProbe.swift",
         "-o",
         probe,
@@ -155,7 +158,12 @@ def follow(work, dest):
         log=dest / "follow.log",
     )
     measurements = json.loads((dest / "follow/data.json").read_text())
-    if measurements["deliveries"] != 300 or measurements["all_p95_us"] > 150_000:
+    if (
+        measurements["deliveries"] != 300
+        or measurements["all_p95_us"] > 150_000
+        or measurements["verifiedResponses"] != 600
+        or measurements["preparedPresets"] != 9
+    ):
         raise ValueError(measurements)
     return measurements
 
@@ -176,6 +184,9 @@ def recorder(work, dest):
         work / "Stage/Readiness.swift",
         work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
+        work / "Stage/Effects.swift",
+        work / "Stage/Offline.swift",
+        work / "Stage/Desk.swift",
         work / "Stage/Spool.swift",
         work / "Stage/Archive.swift",
         HERE / "SpoolCrash.swift",
@@ -292,6 +303,8 @@ def main():
             "inputProbe",
             "inputGuard",
             "checkBinding",
+            "studioPreflight",
+            "studioBinding",
             "cues",
             "signedCues",
             "reconnect",
@@ -357,6 +370,7 @@ def main():
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1
         )
         report["follow"] = follow(work, dest)
+        report["results"].update(studioResponses=1, studioHolds=1)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
         if (
@@ -379,6 +393,7 @@ def main():
             rejoinDisplay=1,
             previewScreen=1,
             recorderScreen=1,
+            studioEffectDisplay=1,
         )
         report["completed"] = True
         print(report["follow"])

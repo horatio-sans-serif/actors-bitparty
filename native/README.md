@@ -39,10 +39,14 @@ The readings are snapshots from a temporary local simulation. Queued means audio
 ## Follow Studio in separate Mac windows
 
 1. In [Studio](http://127.0.0.1:31908/) choose **Structure**, **Publish show** and **Apply**. The operator decides when to publish. Tests use a disposable show.
-2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Check lines**, then **Join as Guitar**.
+2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Check lines**. After **Effects verified** appears, choose **Join as Guitar**.
 3. Use **Command-N** twice. Repeat the review for **Vocal** and **Mixer**. Each window keeps its own choice.
 4. In Studio open **Rehearsal**, select a preview and choose **Advance**. The connected windows follow the committed cue. They stay silent.
 5. In any window select another song and choose **Use locally**. Read Studio's current cue before choosing **Rejoin**. If it changes again, review the new cue first.
+
+Each window prepares every distinct reverb setting in the verified Studio show before Join. The review identifies a failed line and percentage. Choose **Retry effects** to recheck the same show. Canceling discards the pending review. The window confirms the current cue again before joining. A new show needs new checks.
+
+The Mixer reads the checked samples for the current slot. **Checked cue** identifies a signed selection. **Checked locally** identifies a manual override. The windows keep the prepared responses in memory. They verify the same offline transition as the bundled Preview when a preset changes. This check runs entirely on generated input.
 
 A connection loss or skipped cue leaves the current song in place. Reconnect and check the latest song before rejoining. If a replacement is published, choose **Leave Studio**, confirm, then **Prepare again** to review it. The old show stays loaded until you leave. Opening the same show by file gives you independent practice.
 
@@ -71,7 +75,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 31 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 33 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
@@ -153,7 +157,7 @@ The [regression](RecoveryChecks.swift) expires the clocks in turn, compares the 
 
 [EffectCheck](Stage/Effects.swift) tests a transition between aligned one-second responses to the same synthetic impulse. The first 2,400 frames use the old response. The next 480 frames crossfade to the new one. Unchanged lines reuse their response. The [comparison](EffectChecks.swift) checks both directions against a separate calculation. It also rejects malformed data, superseded previews, changed signatures, stale selections and repeated Advance.
 
-The test fade models a 10 ms overlap on an offline signal. The meter after Advance uses the new preset alone. This local preview does not control a live graph, host a third-party plug-in, predict audible quality or gate an independent Studio controller.
+The test fade models a 10 ms overlap on an offline signal. The meter after Advance uses the new preset alone. The separate Studio review prepares the pinned presets before joining. Neither workflow controls a live graph, hosts a third-party plug-in or predicts audible quality.
 
 ## Verify a finished recording independently
 

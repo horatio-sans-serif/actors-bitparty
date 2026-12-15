@@ -250,4 +250,73 @@ private func checkReadiness(_ bundle: SignedDocument, _ base: Player, _ first: S
   try check(replacements.last?.manifest == checked.manifest)
   try result(
     "checkBinding", ["foreignPinsRejected": replacements.count, "sameBytesNewSigner": true])
+  try verifyStudioEffects(checked, replacements)
+}
+
+private func verifyStudioEffects(_ source: Player, _ replacements: [Player]) throws {
+  var review = StudioEffectReview()
+  review.start()
+  guard let initial = review.request else { throw Fault.sequence }
+  let reference = try Impulse.render(wet: 15).mono
+  let broken: [[Float]] = [
+    [], [0], Array(repeating: 0, count: 48000),
+    Array(repeating: .nan, count: 48000), Array(repeating: 1, count: 48000),
+  ]
+  for invalid in broken {
+    do {
+      _ = try StudioEffects(source) { $0 == 50 ? invalid : reference }
+      throw Fault.sequence
+    } catch let reason as StudioEffects.Failure {
+      try check(reason.role == "Guitar" && reason.wet == 50)
+    }
+  }
+  do {
+    _ = try StudioEffects(source) { wet in
+      if wet == 8 { throw Fault.budget }
+      return reference
+    }
+    throw Fault.sequence
+  } catch let reason as StudioEffects.Failure {
+    try check(reason.role == "Vocal" && reason.wet == 8)
+    review.finish(.failure(reason), id: initial, source: source)
+  }
+  try check(!review.ready(for: source) && review.failure != nil && review.effects == nil)
+  var presets = [Int]()
+  let bank = try StudioEffects(source) { wet in
+    presets.append(wet)
+    return try Impulse.render(wet: wet).mono
+  }
+  try check(presets == [15, 8, 50] && bank.count == 3)
+  review.start()
+  guard let current = review.request else { throw Fault.sequence }
+  review.finish(.success(bank), id: initial, source: source)
+  try check(review.request == current && review.effects == nil)
+  review.finish(.success(bank), id: current, source: source)
+  try check(review.ready(for: source) && review.failure == nil)
+  try result(
+    "studioPreflight",
+    [
+      "presets": presets, "invalidSignals": broken.count,
+      "renderFailure": true, "retry": true,
+    ])
+
+  for other in replacements {
+    try check(!bank.matches(other))
+    try reject { try bank.signal(for: other.show.rows[0], in: other, cue: nil, previous: nil) }
+    review.start()
+    guard let id = review.request else { throw Fault.sequence }
+    review.finish(.success(bank), id: id, source: other)
+    try check(review.effects == nil)
+  }
+  review.start()
+  guard let canceled = review.request else { throw Fault.sequence }
+  review = StudioEffectReview()
+  review.finish(.success(bank), id: canceled, source: source)
+  try check(!review.ready(for: source))
+  try result(
+    "studioBinding",
+    [
+      "foreignChecksRejected": replacements.count,
+      "lateIgnored": true, "canceledIgnored": true,
+    ])
 }
