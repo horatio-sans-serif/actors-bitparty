@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:19:59.863Z",
-  "commit": "7e73257+dirty",
+  "at": "2026-12-15T01:24:12.792Z",
+  "commit": "9a75426+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -21,6 +21,9 @@
       "proposal": 1,
       "ipad": 1,
       "cues": 1,
+      "signedCues": 1,
+      "reconnect": 1,
+      "handoff": 1,
       "media": 1,
       "mix": 1,
       "reverb": 1,

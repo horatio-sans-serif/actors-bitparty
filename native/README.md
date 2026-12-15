@@ -15,9 +15,11 @@ The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT fo
 
 The Rust process creates a disposable show, copies Sea Glass, moves the copy up, sets it to 92 BPM and changes its guitar reverb from 15 to 50 percent. The original remains at 96 BPM. Both have 8 percent vocal. The copy and the original reference the same chart content and have different slot IDs.
 
-The app contains three synthetic JSON resources. One is the signed show, one is its test public key, and one is a cue list derived from committed controller receipts. Each run creates a fresh test identity. The show signature protects the show body. The caller must already trust the directory holding the build and the resources. No device enrollment is implied.
+The app contains three synthetic JSON resources. One is the signed show, one is its test public key, and one is a list of individually signed controller snapshots. The Rust host signs the active slot from the database after commit. Each run creates a fresh test identity. The caller must already trust the directory holding the build and the resources. No device enrollment is implied.
 
 ## Layer 2. What the buttons do
+
+Choose Start soundcheck and then Arm rehearsal. This checks the signed fixture only. Use locally changes this screen without creating a controller command. Check controller simulates a new snapshot four cues ahead, capped at the last signed cue. Rejoin changes the song once. End closes the rehearsal. A controller handoff uses an in-memory test authority in the verification suite only.
 
 Given that show, Preview next selects a cue. Advance applies the selection. Guitar draws the chord over the anchored word. Vocal uses the same words without the guitar annotation. Mixer exposes pending and applied levels separately. The test peaks use an offline impulse at the current effect setting and the applied fader gain. They are pre-master calculated values. The master control is a simulation. There is no live audio route.
 

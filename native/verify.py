@@ -157,13 +157,23 @@ def main():
             "-O",
             *shared,
             HERE / "Checks.swift",
+            HERE / "ControllerChecks.swift",
             "-o",
             work / "checks",
             log=dest / "swift.log",
         )
         raw = run(work / "checks", app, log=dest / "measurements.ndjson")
         cases = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
-        if [c["case"] for c in cases] != ["cues", "media", "mix", "reverb", "archive"]:
+        if [c["case"] for c in cases] != [
+            "cues",
+            "signedCues",
+            "reconnect",
+            "handoff",
+            "media",
+            "mix",
+            "reverb",
+            "archive",
+        ]:
             raise RuntimeError("Missing or unexpected measurements")
         if source() != report["fingerprint"] or native_source() != report["native"]:
             raise RuntimeError("Sources changed during verification")

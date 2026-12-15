@@ -16,47 +16,6 @@ func result(_ name: String, _ values: [String: Any]) throws {
     withJSONObject: ["case": name, "values": values], options: [.sortedKeys])
   print(String(decoding: data, as: UTF8.self))
 }
-func checkCues(_ bundle: SignedShow, _ trust: Data, _ cues: [Cue]) throws {
-  let sample = try Player(bundle: bundle, trust: trust)
-  let rows = sample.show.rows
-  try check(
-    rows.count == 3 && rows.map(\.bpm) == [104, 92, 96] && rows.map(\.guitar) == [15, 50, 15])
-  try check(
-    rows.map(\.vocal) == [8, 8, 8] && rows[1].pin == rows[2].pin && rows[1].id != rows[2].id)
-  try check(cues.count == 100)
-  let bad = SignedShow(
-    body: bundle.body.replacingOccurrences(of: "Glass", with: "Stone"),
-    manifest: bundle.manifest, signature: bundle.signature, publicKey: bundle.publicKey)
-  try reject { try Player(bundle: bad, trust: trust) }
-  try reject { try Player(bundle: bundle, trust: Data(repeating: 1, count: 32)) }
-  var players = Array(repeating: sample, count: 3)
-  let c = cues[0]
-  let faults = [
-    Cue(manifest: c.manifest, revision: c.revision, epoch: c.epoch - 1, sequence: 1, slot: c.slot),
-    Cue(manifest: "old", revision: c.revision, epoch: c.epoch, sequence: 1, slot: c.slot),
-    Cue(manifest: c.manifest, revision: c.revision - 1, epoch: c.epoch, sequence: 1, slot: c.slot),
-    Cue(manifest: c.manifest, revision: c.revision, epoch: c.epoch, sequence: 1, slot: "unknown"),
-    cues[1],
-  ]
-  for fault in faults { try reject { try players[0].accept(fault) } }
-  try check(players[0].active == nil && players[0].last == nil)
-  for (i, cue) in cues.enumerated() {
-    for k in players.indices {
-      try check(try players[k].accept(cue))
-      try check(try !players[k].accept(cue))
-      try check(players[k].active?.id == rows[i % 3].id && players[k].last?.sequence == i + 1)
-      if i > 0 { try reject { try players[k].accept(cues[i - 1]) } }
-      try check(players[k].last == cue)
-    }
-  }
-  try result(
-    "cues",
-    [
-      "transitions": cues.count, "models": players.count, "duplicates": 300,
-      "stale": 297, "rejectedBeforeStart": faults.count, "wrongSlot": 0,
-      "revision": sample.show.revision,
-    ])
-}
 func checkMedia(_ gig: String) throws {
   let key = SymmetricKey(size: .bits256)
   let line = Line(gig: gig, player: 1, epoch: 1, ssrc: 200, channels: 2, label: "guitar")
@@ -290,7 +249,7 @@ func checkReverb(_ show: Show) throws {
         try JSONDecoder().decode(
           T.self, from: Data(contentsOf: dir.appendingPathComponent(file + ".json")))
       }
-      let bundle: SignedShow = try load("show")
+      let bundle: SignedDocument = try load("show")
       let trust: [UInt8] = try load("trusted")
       try checkCues(bundle, Data(trust), load("cues"))
       try checkMedia(bundle.manifest)

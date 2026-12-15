@@ -1,0 +1,42 @@
+{
+  "dimension": "control",
+  "title": "Local control fixture",
+  "criteria": [
+    {
+      "id": "signedCues",
+      "claim": "All 100 cues match signed committed controller snapshots. Invalid signatures and conflicting slots leave the prior scene intact",
+      "metric": "proof.signedCues",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "reconnect",
+      "claim": "Manual mode retains the selected local scene and rejoins at one explicitly reviewed latest snapshot with no intermediate scene",
+      "metric": "proof.reconnect",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "handoff",
+      "claim": "Only the pinned show authority may grant a tested handoff at the current sequence. Reject old epochs, forged keys and replay",
+      "metric": "proof.handoff",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

@@ -13,7 +13,10 @@ enum Role: String, CaseIterable {
 struct LocalRehearsal: View {
   @State private var role: Role = .guitar
   @State private var player: Player?
-  @State private var cues: [Cue] = []
+  @State private var cues: [SignedDocument] = []
+  @State private var localChoice = ""
+  @State private var notice: String?
+  @State private var endConfirmation = false
   @State private var preview: Cue?
   @State private var failure: String?
   @State private var muted = true
@@ -37,7 +40,7 @@ struct LocalRehearsal: View {
             "Show unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
         } else if let p = player {
           Text(
-            "Brunch    /    r\(p.show.revision)    /    \(p.last?.sequence ?? 0) of \(cues.count)"
+            "Brunch    /    r\(p.show.revision)    /    \(p.last?.sequence ?? 0) of \(cues.count)    /    \(p.mode.rawValue)"
           ).foregroundStyle(.secondary)
           if let slot = p.active {
             Text(slot.chart.title).font(.system(size: 58, weight: .bold))
@@ -85,20 +88,18 @@ struct LocalRehearsal: View {
               Text(slot.chart.words.map(\.text).joined(separator: " ")).font(.largeTitle)
             }
           } else {
-            Text("Choose the first cue").font(.largeTitle)
+            Text(p.mode == .armed ? "Choose the first cue" : "Check the signed show").font(
+              .largeTitle)
           }
           Spacer()
           if let cue = preview, let row = p.show.rows.first(where: { $0.id == cue.slot }) {
             Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
           }
-          HStack {
-            Button("Preview next") { preview = cues[p.nextSequence - 1] }
-              .disabled(p.nextSequence > cues.count)
-            Button("Advance") { advance() }.disabled(preview == nil).buttonStyle(.borderedProminent)
-          }.controlSize(.large).buttonStyle(.bordered)
+          if let notice { Text(notice).foregroundStyle(.orange) }
+          controls(p).controlSize(.large).buttonStyle(.bordered)
         }
       }.padding(36).task { if player == nil { load() } }
-        .task(id: player?.last?.sequence) {
+        .task(id: player?.active?.id) {
           measurements = []
           analysisError = false
           guard let slot = player?.active else { return }
@@ -121,17 +122,97 @@ struct LocalRehearsal: View {
         }
         return try Data(contentsOf: url)
       }
-      let signed = try JSONDecoder().decode(SignedShow.self, from: file("show"))
+      let signed = try JSONDecoder().decode(SignedDocument.self, from: file("show"))
       let trusted = try JSONDecoder().decode([UInt8].self, from: file("trusted"))
-      cues = try JSONDecoder().decode([Cue].self, from: file("cues"))
-      player = try Player(bundle: signed, trust: Data(trusted))
+      cues = try JSONDecoder().decode([SignedDocument].self, from: file("cues"))
+      let loaded = try Player(bundle: signed, trust: Data(trusted))
+      guard !cues.isEmpty else { throw Fault.gap }
+      for (i, signed) in cues.enumerated() {
+        guard try loaded.read(signed).sequence == i + 1 else { throw Fault.gap }
+      }
+      localChoice = loaded.show.rows[0].id
+      player = loaded
     } catch { failure = "The local fixture could not be verified." }
   }
-  private func advance() {
-    guard let cue = preview else { return }
+  private func handle(_ action: () throws -> Void) {
     do {
-      try player?.accept(cue)
-      preview = nil
-    } catch { failure = "This cue does not match the signed show or controller sequence." }
+      try action()
+      notice = nil
+    } catch { notice = "Cue refused. The current song has been kept." }
+  }
+  @ViewBuilder private func controls(_ p: Player) -> some View {
+    switch p.mode {
+    case .prepared:
+      Button("Start soundcheck") { handle { try player?.soundcheck() } }
+    case .soundcheck:
+      Text("Verified \(p.show.rows.count) songs and \(cues.count) cues")
+      Button("Arm rehearsal") { handle { try player?.arm(first: cues[0]) } }
+    case .armed, .live, .manual:
+      if p.mode != .armed {
+        HStack {
+          Picker("Local song", selection: $localChoice) {
+            ForEach(p.show.rows) { row in Text("\(row.chart.title) · \(row.bpm) BPM").tag(row.id) }
+          }
+          Button("Use locally") {
+            handle {
+              try player?.local(slot: localChoice)
+              preview = nil
+            }
+          }
+          Spacer()
+          Button("End") { endConfirmation = true }
+            .confirmationDialog("End this rehearsal?", isPresented: $endConfirmation) {
+              Button("End rehearsal") {
+                player?.end()
+                muted = true
+                preview = nil
+              }
+            }
+        }
+      }
+      if p.mode == .manual {
+        HStack {
+          if let reviewed = p.pending,
+            let row = p.show.rows.first(where: { $0.id == reviewed.slot })
+          {
+            Text(
+              "Controller  /  \(row.chart.title)  /  \(row.bpm) BPM  /  Cue \(reviewed.sequence)")
+            Button("Rejoin") { handle { try player?.rejoin(reviewed: reviewed) } }
+          } else {
+            Button("Check controller") {
+              handle { try player?.review(snapshot: cues[min(p.nextSequence + 2, cues.count - 1)]) }
+            }
+          }
+        }
+      } else {
+        HStack {
+          Button("Preview next") {
+            handle {
+              guard let current = player, current.nextSequence <= cues.count else {
+                throw Fault.gap
+              }
+              preview = try current.read(cues[current.nextSequence - 1])
+            }
+          }.disabled(p.nextSequence > cues.count)
+          Button("Advance") {
+            handle {
+              guard let selected = preview, let current = player, current.nextSequence <= cues.count
+              else { throw Fault.gap }
+              let signed = cues[current.nextSequence - 1]
+              guard try current.read(signed) == selected else { throw Fault.stale }
+              try player?.accept(signed)
+              preview = nil
+            }
+          }.disabled(preview == nil).buttonStyle(.borderedProminent)
+        }
+      }
+    case .ended:
+      Button("Prepare again") {
+        muted = true
+        gain = [-12, -12]
+        applied = gain
+        load()
+      }
+    }
   }
 }

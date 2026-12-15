@@ -90,6 +90,29 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             request["cursor"].as_i64().unwrap_or(i64::MAX),
         ),
         Some("key") => Ok(json!(key.verifying_key().to_bytes())),
+        // Only sign the committed active row. No caller-supplied fields enter this receipt.
+        Some("activation") if scope == "brunch" && target == "set" => {
+            let state = &h.view(scope, target, 0)?["state"];
+            let active = &state["active"];
+            let published = &state["published"];
+            if active.is_null()
+                || published.is_null()
+                || active["manifest"] != published["manifest"]
+                || active["revision"] != published["body"]["revision"]
+            {
+                return Ok(Value::Null);
+            }
+            let body = json!({
+                "schema":"bandplan.activation/1",
+                "manifest":active["manifest"],"revision":active["revision"],
+                "epoch":published["body"]["epoch"],"sequence":active["sequence"],
+                "slot":active["slot"]["id"]
+            });
+            Ok(signed(
+                key,
+                &json!({"manifest":host::hash(&body),"body":body}),
+            ))
+        }
         Some("bundle") if scope == "brunch" => {
             let current = h.view(scope, "set", 0)?;
             let published = &current["state"]["published"];

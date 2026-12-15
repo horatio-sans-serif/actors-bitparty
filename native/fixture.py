@@ -77,6 +77,8 @@ def capture(dest):
         ]:
             raise ValueError("Wrong published chart or settings")
         cues = []
+        if call("activation") is not None:
+            raise ValueError("Unexpected activation before first cue")
         for i in range(100):
             slot = slots[i % 3]
             send(
@@ -95,15 +97,17 @@ def capture(dest):
                 "sequence": i + 1,
             }:
                 raise ValueError("Wrong cue")
-            cues.append(
-                {
-                    "manifest": active["manifest"],
-                    "revision": active["revision"],
-                    "epoch": body["epoch"],
-                    "sequence": active["sequence"],
-                    "slot": active["slot"]["id"],
-                }
-            )
+            signed = call("activation", slot="forged", epoch=20, sequence=-1)
+            if json.loads(signed["body"]) != {
+                "schema": "bandplan.activation/1",
+                "manifest": active["manifest"],
+                "revision": active["revision"],
+                "epoch": body["epoch"],
+                "sequence": active["sequence"],
+                "slot": active["slot"]["id"],
+            }:
+                raise ValueError("Signed cue differs from durable controller state")
+            cues.append(signed)
         host.stdin.close()
         if host.wait(timeout=10):
             raise RuntimeError("Controller failed")
