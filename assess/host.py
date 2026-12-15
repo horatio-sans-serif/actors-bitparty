@@ -11,6 +11,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import checkpoint
+import mixed_writer
 import paired
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,7 @@ def source():
             *STUDIO.glob("Cargo.*"),
             ROOT / "assess/paired.py",
             ROOT / "assess/checkpoint.py",
+            ROOT / "assess/mixed_writer.py",
             *(STUDIO / "src").glob("*"),
             *ROOT.glob("Cargo.*"),
             *(ROOT / "src").rglob("*.rs"),
@@ -314,6 +316,7 @@ def main():
         "snapshot_refusal",
         "snapshot_atomic",
         "writer_profile",
+        "mixed_controls",
         "expiry_boundary",
         "expiry_restart",
         "expiry_wait",
@@ -435,6 +438,23 @@ def main():
             )
     else:
         times = []
+    mixed = {}
+    expected.extend(("mixedClocks", "mixedCheckpoint", "mixedControls"))
+    results.update(mixedClocks=0, mixedCheckpoint=0, mixedControls=0)
+    try:
+        if results.get("batchTiming") == 1:
+            mixed = mixed_writer.check(
+                json.loads((dest / "mixed-writer.json").read_bytes()),
+                json.loads((dest / "timing.json").read_bytes()),
+            )
+            results.update(mixedClocks=1, mixedCheckpoint=1)
+        if results.get("mixed_controls") == 1:
+            mixed["controls"] = mixed_writer.controls(
+                json.loads((dest / "mixed-controls.json").read_bytes())
+            )
+            results["mixedControls"] = 1
+    except (ValueError, TypeError, KeyError, OSError) as error:
+        print("Mixed writer evidence unavailable", error)
     files = list(dest.glob("*"))
     report = {
         "commit": rev,
@@ -444,6 +464,7 @@ def main():
         "host": platform.platform(),
         "class": "macOS synthetic control",
         "writer": writer,
+        "mixedWriter": mixed,
         "paired": delivery,
         "checkpointing": checkpoint_stats,
         "command": "python3.12 -B assess/host.py",

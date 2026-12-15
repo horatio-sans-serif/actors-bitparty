@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 const N: i64 = 2048;
 type Stamp = [u64; 2]; // Wall ns since start and CPU ns charged to this thread.
 
-pub(super) fn stamp(start: Instant) -> rusqlite::Result<Stamp> {
+pub(super) fn thread_cpu() -> rusqlite::Result<u64> {
     let mut cpu = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,
@@ -16,10 +16,12 @@ pub(super) fn stamp(start: Instant) -> rusqlite::Result<Stamp> {
     if unsafe { libc::clock_gettime(libc::CLOCK_THREAD_CPUTIME_ID, &mut cpu) } != 0 {
         return Err(rusqlite::Error::InvalidQuery);
     }
-    Ok([
-        start.elapsed().as_nanos() as u64,
-        cpu.tv_sec as u64 * 1_000_000_000 + cpu.tv_nsec as u64,
-    ])
+    Ok(cpu.tv_sec as u64 * 1_000_000_000 + cpu.tv_nsec as u64)
+}
+
+pub(super) fn stamp(start: Instant) -> rusqlite::Result<Stamp> {
+    let cpu = thread_cpu()?;
+    Ok([start.elapsed().as_nanos() as u64, cpu])
 }
 
 #[derive(Serialize)]

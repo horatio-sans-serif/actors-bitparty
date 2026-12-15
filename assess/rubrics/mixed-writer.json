@@ -1,0 +1,33 @@
+{
+  "dimension": "mixed-writer",
+  "title": "Can we locate slow commits during the real 10,000-command journal run without replacing SQLite's automatic checkpoint?",
+  "criteria": [
+    {
+      "id": "mixedClocks",
+      "claim": "Match 10,000 admissions and 40,000 delivery commits to the measured operations exactly once. Compare monotonic elapsed time and writer-thread CPU for every commit. Exclude observation time from the commit interval.",
+      "metric": "proof.mixedClocks",
+      "source": "SYSTEM-SPEC.md R2. Join the mixed-load lane trace and receipts by operation, phase and exact delivery timestamps. Both clock sequences must be monotone.",
+      "truth": {"value": 1, "tolerance": 0},
+      "judge": "numeric",
+      "weight": 1
+    },
+    {
+      "id": "mixedCheckpoint",
+      "claim": "Keep WAL, FULL synchronization and the automatic 1,000-page threshold. For every write in the single-connection fixture, verify frame progress below the threshold and full copy at each crossing. Observe both types of commit.",
+      "metric": "proof.mixedCheckpoint",
+      "source": "SQLite 3.51+ WAL checkpoint NOOP counters immediately before the load and after each commit, and the three PRAGMAs before and after. Compare copied pages with the configured threshold on this private connection.",
+      "truth": {"value": 1, "tolerance": 0},
+      "judge": "numeric",
+      "weight": 1
+    },
+    {
+      "id": "mixedControls",
+      "claim": "Separate sleep and CPU work inside disposable commits. The sleep must add at least 20 ms of elapsed time beyond CPU use and the busy loop must use at least 20 ms of writer CPU. Keep both controls outside the timed workload.",
+      "metric": "proof.mixedControls",
+      "source": "Independent local SQLite commit hooks, each targeting 25 ms. The trace must contain two distinct successful commits and the specified clock deltas.",
+      "truth": {"value": 1, "tolerance": 0},
+      "judge": "numeric",
+      "weight": 1
+    }
+  ]
+}

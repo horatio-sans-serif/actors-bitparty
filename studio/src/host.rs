@@ -90,6 +90,8 @@ pub struct Host {
     pub clock: AdmissionClock,
     #[cfg(test)]
     pub timings: Option<Vec<crate::tests::StepTiming>>,
+    #[cfg(test)]
+    pub mixed: Option<crate::tests::mixed_writer::Recorder>,
     pub db: Connection,
     routes: Routes,
     _lock: File,
@@ -229,6 +231,8 @@ impl Host {
             db,
             #[cfg(test)]
             timings: None,
+            #[cfg(test)]
+            mixed: None,
             routes: Routes::new(),
             _lock: lock,
         })
@@ -358,7 +362,13 @@ impl Host {
         tx.execute("INSERT INTO work(scope,op,target,digest,input,bytes,lane,phase,accepted_at,admitted_ms) VALUES(?,?,?,?,?,?,?,0,?,?)",
             params![scope,op,target,digest,raw,raw.len() as i64,lane as u8,clock,admitted_ms])?;
         trace(&tx, c, PHASES[0], rev, clock, None)?;
+        #[cfg(test)]
+        let begin = crate::tests::mixed_writer::begin(self.mixed.is_some())?;
         tx.commit()?;
+        #[cfg(test)]
+        if let Some(run) = &mut self.mixed {
+            run.record(&self.db, &op, 0, begin, std::time::Instant::now())?;
+        }
         self.get_receipt(scope, &op)
     }
     pub fn control(&mut self, scope: &str, paused: bool, breakpoint: Option<&str>) -> Result<()> {
@@ -577,16 +587,22 @@ impl Host {
             crate::tests::barrier("before-commit")?;
         }
         #[cfg(test)]
-        let committing = std::time::Instant::now();
+        let begin = crate::tests::mixed_writer::begin(self.mixed.is_some())?;
         tx.commit()?;
+        #[cfg(test)]
+        let finished = std::time::Instant::now();
+        #[cfg(test)]
+        if let Some(run) = &mut self.mixed {
+            run.record(&self.db, &op, phase + 1, begin, finished)?;
+        }
         #[cfg(test)]
         if let Some(samples) = self.timings.as_mut() {
             samples.push(crate::tests::StepTiming {
                 op,
                 phase,
                 started,
-                committing,
-                finished: std::time::Instant::now(),
+                committing: begin.0,
+                finished,
             });
         }
         Ok(true)

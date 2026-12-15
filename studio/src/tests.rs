@@ -84,6 +84,12 @@ fn feed_crash() -> Result<()> {
 }
 #[path = "checkpoint_probe.rs"]
 mod checkpoint_probe;
+#[path = "mixed_writer.rs"]
+pub(crate) mod mixed_writer;
+#[test]
+fn mixed_controls() -> Result<()> {
+    mixed_writer::controls()
+}
 #[path = "writer_profile.rs"]
 mod writer;
 
@@ -412,6 +418,9 @@ fn mixed(subscribed: bool) -> Result<()> {
     let mut spans = Vec::with_capacity(10000);
     h.timings = Some(Vec::with_capacity(40000));
     let origin = Instant::now();
+    if !subscribed && env::var_os("STUDIO_LOAD_TRACE").is_some() {
+        h.mixed = Some(mixed_writer::Recorder::new(&h.db, origin)?);
+    }
     for rev in 0..100 {
         for batch in ids.chunks(8) {
             let mut pending = vec![];
@@ -482,6 +491,7 @@ fn mixed(subscribed: bool) -> Result<()> {
     if let Some(file) = env::var_os("STUDIO_LOAD_TRACE") {
         let file = PathBuf::from(file);
         fs::write(&file, serde_json::to_vec(&outcomes)?)?;
+        h.mixed.take().unwrap().save(&h.db, &file)?;
         // Assemble and serialize only after the workload. The original receipt trace
         // is still measured at exactly the same point after the batch drain.
         let ns = |t: Instant| t.duration_since(origin).as_nanos();
