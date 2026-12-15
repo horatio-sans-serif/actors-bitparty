@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import os
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -504,6 +505,99 @@ def run(browser, store, out, report):
             shot("12-mobile")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not stack, stack
+            # Stop the disposable worker before damaging a single accepted row.
+            page.set_viewport_size({"width": 1320, "height": 856})
+            click("Trace")
+            click("Pause")
+            text("#mode", "Paused")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "46")
+            click("Review mix")
+            click("Apply")
+            text("#status", "Queued.")
+            pending = state()
+            assert pending["pending"] == 1 and pending["state"] == done["state"]
+            op = pending["trace"][-1]["operation_id"]
+        database = sqlite3.connect(
+            (Path(store) / "studio.sqlite").as_uri() + "?mode=rw", uri=True
+        )
+        try:
+            with database:
+                command = json.loads(
+                    database.execute(
+                        "SELECT input FROM work WHERE op=? AND phase=0", (op,)
+                    ).fetchone()[0]
+                )
+                assert command["payload"]["wet"] == 46
+                damaged = json.dumps(command, separators=(",", ":")).replace(
+                    '"wet":46', '"wet":91'
+                )
+                assert json.loads(damaged)["payload"]["wet"] == 91
+                assert (
+                    database.execute(
+                        "UPDATE work SET input=? WHERE op=? AND phase=0", (damaged, op)
+                    ).rowcount
+                    == 1
+                )
+        finally:
+            database.close()
+        with service(store, port) as url:
+            page.goto(url + "/#brunch/Trace")
+            page.reload()
+            text("#mode", "Paused")
+            click("Resume")
+            text("#quarantine", "The saved command was damaged.")
+            text("#revision", "0 pending / 1 quarantined")
+            text('[data-node="outbox"]', "PoisonedInput")
+            for phase in ("edge.inbox", "edge.outbox", "target.inbox"):
+                text(f'[data-node="{phase}"]', "Skipped")
+            shot("16-rejected")
+            text("#quarantine", op)
+            text("#status", "The saved command was damaged.")
+            text("#mode", "Local sandbox")
+            receipt = page.request.get(
+                url + "/v1/receipts/" + op + "?scope=brunch", headers={"X-Studio": "1"}
+            )
+            assert (
+                receipt.ok
+                and receipt.json()["status"] == "rejected"
+                and receipt.json()["error"] == "PoisonedInput"
+            )
+            first = state()
+            assert first["pending"] == 0 and first["state"] == done["state"]
+            assert first["revision"] == done["revision"]
+            assert first["trace"][-1]["error"] == "PoisonedInput"
+            assert "quarantine" not in state("home", "room")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "47")
+            apply("Review mix")
+            click("Trace")
+            page.reload()
+            text("#quarantine", op)
+            text("#inspect", "committed")
+            after = state()
+            assert (
+                after["revision"] == done["revision"] + 1
+                and after["state"]["rows"][1]["guitar"] == 47
+            )
+            assert (
+                after["quarantine"] == first["quarantine"]
+                and after["quarantine"]["count"] == 1
+            )
+            assert not stack, stack
+            shot("17-isolated")
+            passed(
+                "faultDisplay",
+                {
+                    "original": 46,
+                    "altered": 91,
+                    "held": 50,
+                    "reviewed": 47,
+                    "quarantine": after["quarantine"],
+                },
+            )
     except Exception:
         shot("failed")
         print(page.locator("body").inner_text()[:900], stack, flush=True)
@@ -560,6 +654,7 @@ def main():
                 "proposal",
                 "breakDisplay",
                 "recoverTests",
+                "faultDisplay",
             )
         ]
         report.update(

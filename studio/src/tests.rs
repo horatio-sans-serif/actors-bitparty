@@ -583,3 +583,172 @@ fn assertions() -> Result<()> {
     assert_eq!(count(&h, "assertions")?, 2);
     Ok(())
 }
+
+#[test]
+fn poison() -> Result<()> {
+    for phase in 0..4 {
+        for damaged in ["{", "swap"] {
+            let tmp = Scratch::new();
+            let mut h = fixtures(&tmp.0)?;
+            let bad = edit();
+            let op = bad.operation_id.to_string();
+            assert_eq!(
+                h.submit("brunch", &bad, Lane::Interactive)?["status"],
+                "accepted"
+            );
+            for _ in 0..phase {
+                assert!(h.step("brunch", false)?);
+            }
+            let mut changed = bad.clone();
+            changed.payload["wet"] = json!(91);
+            let input = if damaged == "swap" {
+                serde_json::to_string(&changed)?
+            } else {
+                damaged.to_string()
+            };
+            h.db.execute(
+                "UPDATE work SET input=? WHERE op=?",
+                rusqlite::params![input, op],
+            )?;
+            let good = edit();
+            h.submit("brunch", &good, Lane::Interactive)?;
+            drop(h);
+            let mut h = fixtures(&tmp.0)?;
+            let receipt = h.get_receipt("brunch", &op)?;
+            assert_eq!(receipt["error"], "PoisonedInput");
+            assert_eq!(receipt["revision"], 0);
+            assert_eq!(send(&mut h, &bad)?, receipt);
+            assert_eq!(count(&h, "audit")?, 1);
+            assert_eq!(count(&h, "events")?, 1);
+            assert_eq!(count(&h, "intents")?, 1);
+            let view = h.view("brunch", "set", 0)?;
+            assert_eq!(view["pending"], 0);
+            assert_eq!(view["revision"], 1);
+            assert_eq!(view["state"]["rows"][1]["guitar"], 50);
+            assert_eq!(view["quarantine"]["latest"][0]["operation_id"], op);
+            assert_eq!(
+                view["trace"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .filter(|row| row["operation_id"] == op && row["error"] == "PoisonedInput")
+                    .count(),
+                1
+            );
+            assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], view["state"]);
+        }
+    }
+    println!(
+        "Truncated and changed inputs isolated at all four pending phases. Good queue successor committed once."
+    );
+    Ok(())
+}
+
+#[test]
+fn fault() -> Result<()> {
+    fn guard(c: &Command) -> std::result::Result<bool, ()> {
+        match c.action.as_str() {
+            "Deny" => Ok(false),
+            "Unavailable" => Err(()),
+            "BadCheck" => panic!("injected dispatch hook fault"),
+            _ => Ok(true),
+        }
+    }
+    fn reduce(state: &Value, c: &Command) -> std::result::Result<Value, &'static str> {
+        if c.action == "BadTurn" {
+            panic!("injected reducer fault")
+        }
+        band::reduce(state, c)
+    }
+    let tmp = Scratch::new();
+    let mut h = Host::open(&tmp.0)?;
+    h.install_guarded(
+        "brunch",
+        "set",
+        "bandplan.set/1",
+        band::initial(),
+        reduce,
+        guard,
+    )?;
+    for (action, expected) in [
+        ("Deny", "PermissionDenied"),
+        ("Unavailable", "PolicyFault"),
+        ("BadCheck", "PolicyFault"),
+        ("BadTurn", "HandlerFault"),
+    ] {
+        let bad = cmd(action, json!({}), 0);
+        let before = h.view("brunch", "set", 0)?;
+        let preview = h.predict("brunch", "set", &bad)?;
+        assert_eq!(preview["error"], expected);
+        assert_eq!(h.view("brunch", "set", 0)?, before);
+        let receipt = send(&mut h, &bad)?;
+        assert_eq!(receipt["error"], expected);
+        assert_eq!(send(&mut h, &bad)?, receipt);
+        assert_eq!(h.view("brunch", "set", 0)?["state"], band::initial());
+        assert_eq!(count(&h, "events")? + count(&h, "intents")?, 0);
+    }
+    assert_eq!(count(&h, "audit")?, 4);
+    assert_eq!(send(&mut h, &edit())?["status"], "committed");
+    assert_eq!(count(&h, "events")?, 1);
+    assert_eq!(count(&h, "intents")?, 1);
+    let view = h.view("brunch", "set", 0)?;
+    assert_eq!(view["quarantine"]["count"], 3);
+    assert_eq!(view["revision"], 1);
+    assert_eq!(view["pending"], 0);
+    println!(
+        "Explicit deny, unavailable policy, unwinding policy and handler isolated in sandbox and journal."
+    );
+    Ok(())
+}
+
+#[test]
+fn history() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let bad = edit();
+    let key = bad.operation_id.to_string();
+    h.submit("brunch", &bad, Lane::Interactive)?;
+    h.db.execute("UPDATE work SET input=x'ff' WHERE op=?", [&key])?;
+    h.drain("brunch")?;
+    let mut first = String::new();
+    for i in 0..24 {
+        let mut change = edit();
+        change.expected_revision = i;
+        if i == 0 {
+            first = change.operation_id.to_string();
+        }
+        assert_eq!(send(&mut h, &change)?["status"], "committed");
+    }
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let view = h.view("brunch", "set", 0)?;
+    assert_eq!(view["trace"].as_array().unwrap().len(), 100);
+    assert!(
+        !view["trace"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|r| r["operation_id"] == key)
+    );
+    assert_eq!(view["quarantine"]["latest"][0]["operation_id"], key);
+    for (scope, id) in [("home", "room"), ("brunch", "logic")] {
+        assert!(h.view(scope, id, 0)?.get("quarantine").is_none());
+    }
+    assert_eq!(h.replay("brunch", "set", i64::MAX)?["revision"], 24);
+    // A different ID produces the same guitar state. Replaying it would
+    // incorrectly attest to a history that was never admitted.
+    h.db.execute(
+        "UPDATE work SET input=replace(input,?,?) WHERE op=?",
+        rusqlite::params![first, Uuid::new_v4().to_string(), first],
+    )?;
+    assert_eq!(
+        h.replay("brunch", "set", i64::MAX).unwrap_err().to_string(),
+        "replay input mismatch"
+    );
+    assert_eq!(count(&h, "intents")?, 24);
+    assert_eq!(h.view("brunch", "set", 0)?, view);
+    println!(
+        "One damaged command remains visible after 120 new trace rows. Replay refused substituted command identity."
+    );
+    Ok(())
+}

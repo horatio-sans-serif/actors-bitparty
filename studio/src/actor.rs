@@ -21,6 +21,13 @@ pub struct Command {
 }
 pub type Reduce = fn(&Value, &Command) -> Result<Value, &'static str>;
 
+// A trusted dispatch hook can only narrow an already-authorized route. It has
+// no mutable command, scheduler, database or outbound message capability.
+pub type DispatchCheck = fn(&Command) -> Result<bool, ()>;
+pub fn valid_shape(c: &Command) -> Result<bool, ()> {
+    Ok(c.schema_version == 1 && c.payload.is_object() && (1..=80).contains(&c.action.len()))
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Turn {
     pub command: Command,
@@ -45,6 +52,7 @@ struct Endpoint {
     target: String,
     phase: u8,
     reduce: Reduce,
+    check: DispatchCheck,
     output: mpsc::Sender<Decision>,
 }
 
@@ -70,9 +78,17 @@ impl Endpoint {
         if c.expected_revision != t.revision {
             return Decision::Reject("VersionConflict");
         }
-        match (self.reduce)(&t.state, c) {
-            Ok(v) => Decision::Commit(v),
-            Err(code) => Decision::Reject(code),
+        match std::panic::catch_unwind(|| (self.check)(c)) {
+            Ok(Ok(true)) => {}
+            Ok(Ok(false)) => return Decision::Reject("PermissionDenied"),
+            Ok(Err(())) | Err(_) => return Decision::Reject("PolicyFault"),
+        }
+        // Reducers are pure and receive immutable state. An unwinding handler
+        // cannot abandon the accepted turn or poison the next registry tick.
+        match std::panic::catch_unwind(|| (self.reduce)(&t.state, c)) {
+            Ok(Ok(v)) => Decision::Commit(v),
+            Ok(Err(code)) => Decision::Reject(code),
+            Err(_) => Decision::Reject("HandlerFault"),
         }
     }
 }
@@ -113,7 +129,7 @@ impl Routes {
             output,
         }
     }
-    pub fn install(&mut self, scope: &str, target: &str, reduce: Reduce) {
+    pub fn install(&mut self, scope: &str, target: &str, reduce: Reduce, check: DispatchCheck) {
         let chain = std::array::from_fn(|phase| {
             self.registry.spawn(Box::new(Endpoint {
                 id: ActorId::default(),
@@ -121,6 +137,7 @@ impl Routes {
                 target: target.into(),
                 phase: phase as u8,
                 reduce,
+                check,
                 output: self.sender.clone(),
             }))
         });

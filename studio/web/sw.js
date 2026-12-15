@@ -1,4 +1,4 @@
-const cacheName = 'goatwand-studio-shell-v3';
+const cacheName = 'goatwand-studio-shell-v4';
 const files = ['/', '/icon.svg', '/studio.css', '/app.js', '/scene.js'];
 self.addEventListener('install', (e) =>
   e.waitUntil(
@@ -11,7 +11,7 @@ self.addEventListener('install', (e) =>
 self.addEventListener('activate', (e) =>
   e.waitUntil(
     (async () => {
-      await caches.delete('goatwand-studio-shell-v2');
+      await caches.delete('goatwand-studio-shell-v3');
       await self.clients.claim();
     })(),
   ),

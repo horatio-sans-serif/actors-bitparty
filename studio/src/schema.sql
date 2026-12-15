@@ -15,6 +15,8 @@ CREATE TABLE IF NOT EXISTS work(
  UNIQUE(scope,op), FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
 CREATE INDEX IF NOT EXISTS ready ON work(scope,lane,seq) WHERE phase<4;
 CREATE INDEX IF NOT EXISTS quota ON work(scope,target) WHERE phase<4;
+CREATE INDEX IF NOT EXISTS quarantined ON work(scope,target,seq)
+ WHERE phase=4 AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault');
 CREATE TABLE IF NOT EXISTS trace(
  cursor INTEGER PRIMARY KEY, scope TEXT NOT NULL, op TEXT NOT NULL, target TEXT NOT NULL, action TEXT NOT NULL,
  step TEXT NOT NULL, rev INTEGER NOT NULL, clock INTEGER NOT NULL, result TEXT);

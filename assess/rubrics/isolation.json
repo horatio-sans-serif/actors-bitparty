@@ -1,0 +1,54 @@
+{
+  "dimension": "isolation",
+  "title": "Can Studio recover from one damaged command without applying it or blocking later work?",
+  "criteria": [
+    {
+      "id": "poison",
+      "claim": "A truncated or altered pending command at each durable hop is quarantined with exactly one audit and final receipt. A later valid command commits once through restart.",
+      "metric": "proof.poison",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+      "weight": 1
+    },
+    {
+      "id": "fault",
+      "claim": "A failing or panicking validation hook and a panicking handler cannot emit state, events or intents. Later valid work still commits. A sandbox failure is read only.",
+      "metric": "proof.fault",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+      "weight": 1
+    },
+    {
+      "id": "history",
+      "claim": "Replay rejects edited operation bytes even when the resulting state could match. Over 100 newer traces cannot hide quarantine status. Other actors and roots see no record.",
+      "metric": "proof.history",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+      "weight": 1
+    },
+    {
+      "id": "faultDisplay",
+      "claim": "After a real Studio restart Chromium shows the quarantined operation and reason on the affected actor. The rejected change never applies and the next reviewed edit succeeds.",
+      "metric": "proof.faultDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+      "weight": 1
+    }
+  ]
+}

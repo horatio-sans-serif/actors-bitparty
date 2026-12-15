@@ -68,6 +68,9 @@ const forget = (k) => localStorage.removeItem('studio/1/' + k);
 const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
+  PoisonedInput: 'The saved command was damaged.',
+  HandlerFault: 'The handler stopped before commit.',
+  PolicyFault: 'The permission check failed.',
   BadSchema: 'Check the value and try again.',
   VersionConflict: 'Revision changed. Preview again.',
   PermissionDenied: 'Permission denied.',
@@ -355,7 +358,8 @@ $('retry').onclick = () =>
       const response = await api('/v1/receipts/' + cmd.operation_id + '?scope=' + scope);
       forget(pendingKey());
       await refresh();
-      say('Original receipt found. ' + response.status + '.');
+      if (response.status === 'rejected') say(titles[response.error] || response.error, true);
+      else say('Original receipt found. ' + response.status + '.');
     } catch (e) {
       if (e.status === 404) await commit(cmd);
       else throw e;
@@ -363,13 +367,16 @@ $('retry').onclick = () =>
   });
 async function control(mode, action, equals) {
   await send({ op: 'control', mode, action, equals });
+  let rejection;
   if (lastTest?.outcome === 'accepted') {
     const r = await api('/v1/receipts/' + lastTest.id + '?scope=' + scope);
     lastTest.outcome = r.status;
+    if (r.status === 'rejected') rejection = r.error;
     lastTest.actual = r.digest;
     store(testKey(), lastTest);
   }
   await refresh();
+  if (rejection) return say(titles[rejection] || rejection, true);
   say('Domain ' + (snapshot.paused ? 'paused' : 'running') + '. ' + snapshot.pending + ' pending.');
 }
 function words(chart) {
@@ -447,10 +454,12 @@ function traceModel() {
     : events.at(-1)?.operation_id;
   const rows = events.filter((e) => e.operation_id === id);
   const phases = ['outbox', 'edge.inbox', 'edge.outbox', 'target.inbox'];
+  const lastReached = phases.findLast((p) => rows.some((e) => e.step === p));
+  const stopped = rows.some((e) => e.step === 'rejected');
   const names = ['Editor', 'Exchange', 'Route', 'Target'];
   const nodes = phases.map((p, i) => {
     const event = rows.find((e) => e.step === p);
-    const end = i === 3 && rows.find((e) => ['committed', 'rejected'].includes(e.step));
+    const end = p === lastReached && rows.find((e) => ['committed', 'rejected'].includes(e.step));
     return {
       id: p,
       name: names[i],
@@ -459,7 +468,9 @@ function traceModel() {
         ? end.error || 'Committed r' + end.revision
         : event
           ? 'Tick ' + event.clock
-          : 'Waiting',
+          : stopped
+            ? 'Skipped'
+            : 'Waiting',
       reached: !!event,
     };
   });
@@ -487,6 +498,8 @@ function render() {
         : 'Local sandbox';
   $('revision').textContent =
     'r' + snapshot.revision + (offline ? '' : ' / ' + snapshot.pending + ' pending');
+  if (snapshot.quarantine)
+    $('revision').textContent += ' / ' + snapshot.quarantine.count + ' quarantined';
   $('tabs').replaceChildren(
     ...tabs
       .filter((t) => scope === 'brunch' || t !== 'Rehearsal')
@@ -518,7 +531,8 @@ function render() {
           nodes: [{ id: target, name: target, label: snapshot.kind, detail: 'Read only' }],
           edges: [],
         };
-  if (!model.nodes.some((n) => n.id === selected)) selected = model.nodes.at(-1)?.id;
+  if (!model.nodes.some((n) => n.id === selected))
+    selected = model.nodes.findLast((n) => n.reached)?.id ?? model.nodes.at(-1)?.id;
   $('view').append(
     action(list ? 'Scene' : 'List', () => {
       list = !list;
@@ -798,6 +812,24 @@ function handlerPanel() {
   inspector.append(result);
 }
 function tracePanel() {
+  if (snapshot.quarantine) {
+    const faults = el('details');
+    faults.id = 'quarantine';
+    faults.open = true;
+    const { count, latest } = snapshot.quarantine;
+    faults.append(el('summary', 'Quarantined (' + count + ')'));
+    for (const item of latest) {
+      faults.append(
+        el('p', titles[item.error]),
+        el('code', 'r' + item.revision + ' / ' + item.operation_id),
+      );
+    }
+    if (latest.length < count) faults.append(el('p', 'Showing the latest five.'));
+    faults.append(
+      el('p', 'Studio skipped these commands. Review the current state before editing again.'),
+    );
+    inspector.append(faults);
+  }
   const id = snapshot.trace.some((e) => e.operation_id === activeCommand)
     ? activeCommand
     : snapshot.trace.at(-1)?.operation_id;

@@ -1,5 +1,5 @@
 //! Single-writer journal. No in-memory enqueue, actor result or HTTP reply is a receipt.
-use crate::actor::{Command, Decision, Reduce, Routes, Turn};
+use crate::actor::{Command, Decision, DispatchCheck, Reduce, Routes, Turn, valid_shape};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -17,6 +17,27 @@ pub const PHASES: [&str; 5] = [
 ];
 pub fn hash(v: &Value) -> String {
     format!("{:x}", Sha256::digest(v.to_string()))
+}
+
+// Recheck the admission digest and independent routing columns before both
+// dispatch and replay. Never use a damaged payload to identify the recipient.
+fn admitted(
+    raw: &[u8],
+    bytes: i64,
+    digest: &str,
+    scope: &str,
+    target: &str,
+    op: &str,
+) -> Option<Command> {
+    if bytes != raw.len() as i64 || raw.len() > 262144 {
+        return None;
+    }
+    let c: Command = serde_json::from_slice(raw).ok()?;
+    (c.scope_id == scope
+        && c.target_actor_id == target
+        && c.operation_id.to_string() == op
+        && hash(&serde_json::to_value(&c).ok()?) == digest)
+        .then_some(c)
 }
 
 pub struct Host {
@@ -99,6 +120,17 @@ impl Host {
         initial: Value,
         reduce: Reduce,
     ) -> Result<()> {
+        self.install_guarded(scope, id, kind, initial, reduce, valid_shape)
+    }
+    pub fn install_guarded(
+        &mut self,
+        scope: &str,
+        id: &str,
+        kind: &str,
+        initial: Value,
+        reduce: Reduce,
+        check: DispatchCheck,
+    ) -> Result<()> {
         let tx = self.db.transaction()?;
         tx.execute("INSERT OR IGNORE INTO control(scope) VALUES(?)", [scope])?;
         tx.execute(
@@ -114,7 +146,7 @@ impl Host {
             return Err("actor schema mismatch".into());
         }
         tx.commit()?;
-        self.routes.install(scope, id, reduce);
+        self.routes.install(scope, id, reduce, check);
         Ok(())
     }
     pub fn get_receipt(&self, scope: &str, op: &str) -> Result<Value> {
@@ -129,12 +161,7 @@ impl Host {
         if c.scope_id != scope {
             return rejected(&self.db, scope, &op, "PermissionDenied");
         }
-        if c.schema_version != 1
-            || raw.len() > 262144
-            || !c.payload.is_object()
-            || c.action.is_empty()
-            || c.action.len() > 80
-        {
+        if valid_shape(c) != Ok(true) || raw.len() > 262144 {
             return rejected(&self.db, scope, &op, "BadSchema");
         }
         if c.exchange_id != format!("{scope}.exchange") {
@@ -265,29 +292,56 @@ impl Host {
         let Some(seq) = next else {
             return Ok(false);
         };
-        let (raw,phase,state,rev,epoch,graph):(String,u8,String,i64,i64,i64)=tx.query_row(
-            "SELECT w.input,w.phase,a.state,a.rev,a.epoch,a.graph FROM work w JOIN actors a ON a.id=w.target AND a.scope=w.scope WHERE w.seq=? AND w.scope=?",
-            params![seq,scope], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?)))?;
-        let c: Command = serde_json::from_str(&raw)?;
+        let (command, op, phase, state, rev, epoch, graph) = tx.query_row(
+            "SELECT CAST(w.input AS BLOB), w.bytes, w.digest, w.target, w.op, w.phase,
+                    a.state, a.rev, a.epoch, a.graph
+             FROM work w JOIN actors a ON a.id=w.target AND a.scope=w.scope
+             WHERE w.seq=? AND w.scope=?",
+            params![seq, scope],
+            |r| {
+                let op: String = r.get(4)?;
+                let command = admitted(
+                    &r.get::<_, Vec<u8>>(0)?,
+                    r.get(1)?,
+                    &r.get::<_, String>(2)?,
+                    scope,
+                    &r.get::<_, String>(3)?,
+                    &op,
+                );
+                Ok((
+                    command,
+                    op,
+                    r.get::<_, u8>(5)?,
+                    r.get::<_, String>(6)?,
+                    r.get::<_, i64>(7)?,
+                    r.get::<_, i64>(8)?,
+                    r.get::<_, i64>(9)?,
+                ))
+            },
+        )?;
         if !manual
             && phase == 3
+            && let Some(c) = &command
             && condition
                 .as_deref()
-                .is_some_and(|rule| crate::debug::matches(rule, &c))
+                .is_some_and(|rule| crate::debug::matches(rule, c))
         {
             tx.execute("UPDATE control SET paused=1 WHERE scope=?", [scope])?;
             tx.commit()?;
             return Ok(false);
         }
-        let op = c.operation_id.to_string();
-        let decision = self.routes.dispatch(Turn {
-            command: c.clone(),
-            phase,
-            state: serde_json::from_str(&state)?,
-            revision: rev,
-            epoch,
-            graph,
-        })?;
+        let decision = if let Some(c) = &command {
+            self.routes.dispatch(Turn {
+                command: c.clone(),
+                phase,
+                state: serde_json::from_str(&state)?,
+                revision: rev,
+                epoch,
+                graph,
+            })?
+        } else {
+            Decision::Reject("PoisonedInput")
+        };
         let clock = clock + 1;
         tx.execute(
             "UPDATE control SET clock=? WHERE scope=?",
@@ -301,6 +355,7 @@ impl Host {
         }
         match decision {
             Decision::Hop(to) => {
+                let c = command.ok_or("invalid hop")?;
                 tx.execute("UPDATE work SET phase=? WHERE seq=?", params![to, seq])?;
                 trace(&tx, &c, PHASES[to as usize], rev, clock, None)?;
             }
@@ -309,10 +364,17 @@ impl Host {
                     "UPDATE work SET phase=4,outcome=?,result_rev=? WHERE seq=?",
                     params![code, rev, seq],
                 )?;
-                trace(&tx, &c, "rejected", rev, clock, Some(code))?;
+                if let Some(c) = command {
+                    trace(&tx, &c, "rejected", rev, clock, Some(code))?;
+                } else {
+                    tx.execute("INSERT INTO trace(scope,op,target,action,step,rev,clock,result)
+                        SELECT scope,op,target,'Damaged command','rejected',?,?,? FROM work WHERE seq=?",
+                        params![rev,clock,code,seq])?;
+                }
                 rejected(&tx, scope, &op, code)?;
             }
             Decision::Commit(new) => {
+                let c = command.ok_or("invalid commit")?;
                 let next = rev.checked_add(1).ok_or("revision exhausted")?;
                 let digest = hash(&new);
                 if tx.execute(
@@ -383,6 +445,28 @@ impl Host {
         }
         rows.reverse();
         v["trace"] = Value::Array(rows);
+        // The trace window rolls over. Keep terminal, non-retryable faults
+        // discoverable from their receipt without exposing command payloads.
+        let mut failed = self.db.prepare(
+            "SELECT op, outcome, result_rev, count(*) OVER() FROM work
+             WHERE scope=? AND target=? AND phase=4
+               AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault')
+             ORDER BY seq DESC LIMIT 5",
+        )?;
+        let mut total = 0_i64;
+        let latest = failed
+            .query_map([scope, target], |r| {
+                total = r.get(3)?;
+                Ok(json!({
+                    "operation_id": r.get::<_, String>(0)?,
+                    "error": r.get::<_, String>(1)?,
+                    "revision": r.get::<_, i64>(2)?
+                }))
+            })?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+        if total > 0 {
+            v["quarantine"] = json!({"count":total,"latest":latest});
+        }
         v["pending"] = json!(self.db.query_row(
             "SELECT count(*) FROM work WHERE scope=? AND target=? AND phase<4",
             [scope, target],
@@ -398,10 +482,25 @@ impl Host {
         )?;
         let mut state: Value = serde_json::from_str(&raw)?;
         let mut rev = 0;
-        let mut stmt=self.db.prepare("SELECT w.input,e.digest,e.rev FROM events e JOIN work w ON e.op=w.op AND e.scope=w.scope WHERE e.scope=? AND e.target=? AND e.cursor<=? ORDER BY e.cursor")?;
+        let mut stmt = self.db.prepare(
+            "SELECT CAST(w.input AS BLOB), e.digest, e.rev, w.bytes, w.digest, e.op, w.target
+             FROM events e LEFT JOIN work w ON e.op=w.op AND e.scope=w.scope
+             WHERE e.scope=? AND e.target=? AND e.cursor<=? ORDER BY e.cursor",
+        )?;
         let mut rows = stmt.query(params![scope, target, until])?;
         while let Some(r) = rows.next()? {
-            let c: Command = serde_json::from_str(&r.get::<_, String>(0)?)?;
+            if r.get::<_, String>(6)? != target {
+                return Err("replay target mismatch".into());
+            }
+            let c = admitted(
+                &r.get::<_, Vec<u8>>(0)?,
+                r.get(3)?,
+                &r.get::<_, String>(4)?,
+                scope,
+                target,
+                &r.get::<_, String>(5)?,
+            )
+            .ok_or("replay input mismatch")?;
             let turn = Turn {
                 phase: 3,
                 state,
