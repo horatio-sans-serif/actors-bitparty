@@ -45,28 +45,45 @@ import Vision
       window.contentView = view
       view.layoutSubtreeIfNeeded()
       window.displayIfNeeded()
-      RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.20))
-      view.layoutSubtreeIfNeeded()
-      guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
-        throw Fault.payload
+      // The offline render completes on another task. Wait for the displayed
+      // result, keeping the last image for diagnosis if the meter never loads.
+      let needsMeters = role == .mixer && player.active != nil && player.mode != .ended
+      let deadline = ContinuousClock.now + .seconds(5)
+      var attempt = 0
+      while true {
+        attempt += 1
+        RunLoop.current.run(until: Date(timeIntervalSinceNow: needsMeters ? 0.06 : 0.20))
+        view.layoutSubtreeIfNeeded()
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+          throw Fault.payload
+        }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        guard let png = rep.representation(using: .png, properties: [:]) else {
+          throw Fault.payload
+        }
+        guard let cg = rep.cgImage else { throw Fault.payload }
+        let read = VNRecognizeTextRequest()
+        read.recognitionLevel = .accurate
+        read.recognitionLanguages = ["en-US"]
+        read.usesLanguageCorrection = false
+        try VNImageRequestHandler(cgImage: cg, options: [:]).perform([read])
+        let seen = read.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
+        let loaded = seen.joined(separator: " ").contains("test peak")
+        if needsMeters && !loaded && ContinuousClock.now < deadline { continue }
+        try png.write(to: dir.appendingPathComponent(name + ".png"))
+        try seen.joined(separator: "\n").write(
+          to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
+        if needsMeters {
+          print("Meter observations", name, attempt, loaded)
+          guard loaded else { throw Fault.budget }
+        }
+        print(
+          [
+            name, role.rawValue, player.mode.rawValue, String(player.active?.bpm ?? 0),
+            String(rep.pixelsWide), String(rep.pixelsHigh),
+          ].joined(separator: "|"))
+        break
       }
-      view.cacheDisplay(in: view.bounds, to: rep)
-      guard let png = rep.representation(using: .png, properties: [:]) else { throw Fault.payload }
-      try png.write(to: dir.appendingPathComponent(name + ".png"))
-      guard let cg = rep.cgImage else { throw Fault.payload }
-      let read = VNRecognizeTextRequest()
-      read.recognitionLevel = .accurate
-      read.recognitionLanguages = ["en-US"]
-      read.usesLanguageCorrection = false
-      try VNImageRequestHandler(cgImage: cg, options: [:]).perform([read])
-      let seen = read.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
-      try seen.joined(separator: "\n").write(
-        to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-      print(
-        [
-          name, role.rawValue, player.mode.rawValue, String(player.active?.bpm ?? 0),
-          String(rep.pixelsWide), String(rep.pixelsHigh),
-        ].joined(separator: "|"))
     }
     try capture("01-start", .guitar)
     try player.soundcheck()
