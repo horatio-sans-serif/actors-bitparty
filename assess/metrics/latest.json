@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T08:25:32.855Z",
-  "commit": "bc63fba",
+  "at": "2026-12-15T08:40:17.914Z",
+  "commit": "013b2c4",
   "values": {
     "proof": {
       "all": 41,
@@ -12,6 +12,9 @@
       "notes_fields": 1,
       "notes_pin": 1,
       "notes_guard": 1,
+      "metadata_patch": 1,
+      "metadata_guard": 1,
+      "metadata_history": 1,
       "assignment_routes": 1,
       "assignment_guard": 1,
       "assignment_replay": 1,
@@ -122,6 +125,8 @@
       "directory_retention": 1,
       "assignment_editor": 1,
       "assignment_private": 1,
+      "metadata_editor": 1,
+      "metadata_stage": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
@@ -178,6 +183,7 @@
       "sceneLevels": 1,
       "assignment_native": 1,
       "assignment_rejoin": 1,
+      "metadata_native": 1,
       "saveCrash": 1,
       "uploadCrash": 1,
       "restartBytes": 1,
