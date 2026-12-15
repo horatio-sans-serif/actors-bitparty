@@ -27,6 +27,15 @@ This test runs inside one window. It sends two distinct 96-frame sample blocks t
 
 The mixer runs a generated two-line test through the shared render code. No speaker, microphone, remote device, real stream or physical mute switch is involved. The meter shows a peak for this particular generated signal.
 
+## Test the recorder in Mixer
+
+1. On an active song, open **Mixer**. Apply or undo any pending edits. Choose **Recorder test**.
+2. Select **Connection loss** and choose **Run test**. The test generates 15 seconds of stereo audio. During the outage it queues ten seconds. After the receiver catches up, the final row shows 15 seconds confirmed.
+3. Select **Full buffer** and choose **Run test**. Only five seconds fit. The second interval is lost. After reconnection the first and third intervals verify. The display reports ten seconds verified and the missing range from second five to second ten.
+4. Choose **Back to levels**. The master, applied levels, line mutes and clip hold stay in place.
+
+The readings are snapshots from a temporary local simulation. Queued means audio awaiting acknowledgement. Free means capacity in complete five-second segments. Confirmed means audio verified by the local receiver. A muted master records silence. The test uses generated inputs and never opens an audio route, contacts an uploader or retains the temporary recording after a normal return.
+
 ## Follow Studio in separate Mac windows
 
 1. In [Studio](http://127.0.0.1:31908/) choose **Structure**, **Publish show** and **Apply**. The operator decides when to publish. Tests use a disposable show.
@@ -62,7 +71,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 28 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 31 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 

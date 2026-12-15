@@ -275,6 +275,7 @@ def main():
             HERE / "RecoveryChecks.swift",
             HERE / "EffectChecks.swift",
             HERE / "ArchiveChecks.swift",
+            HERE / "RecorderChecks.swift",
             HERE / "ControllerChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
@@ -313,6 +314,10 @@ def main():
             "previewHold",
             "previewFade",
             "previewSteady",
+            "recorderStart",
+            "recorderQueue",
+            "recorderLoss",
+            "recorderMaster",
             "reverb",
             "archive",
             "finalRead",
@@ -373,6 +378,7 @@ def main():
             inputDisplay=1,
             rejoinDisplay=1,
             previewScreen=1,
+            recorderScreen=1,
         )
         report["completed"] = True
         print(report["follow"])

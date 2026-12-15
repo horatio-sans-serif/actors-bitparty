@@ -1,0 +1,66 @@
+{
+  "dimension": "recorderview",
+  "title": "Can an operator tell whether the silent rehearsal archive is complete from the Mixer?",
+  "criteria": [
+    {
+      "id": "recorderStart",
+      "claim": "The silent mixer requires an explicit scenario selection and separate start. Dismissal and a replaced request discard stale results.",
+      "metric": "proof.recorderStart",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+      "weight": 1
+    },
+    {
+      "id": "recorderQueue",
+      "claim": "During a synthetic outage two accepted segments show ten seconds queued and five free. After one acknowledgement and a new segment, five seconds are confirmed. The complete archive has all fifteen seconds.",
+      "metric": "proof.recorderQueue",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+      "weight": 1
+    },
+    {
+      "id": "recorderLoss",
+      "claim": "With one segment of capacity the second interval is missing from seconds five to ten. A later successful interval does not conceal that loss. Report only ten confirmed seconds.",
+      "metric": "proof.recorderLoss",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+      "weight": 1
+    },
+    {
+      "id": "recorderMaster",
+      "claim": "A muted test remains silent and a generated unmuted test has signal. The test preserves the master, saved faders, clip hold and slot. A failed test cannot show a verified archive.",
+      "metric": "proof.recorderMaster",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+      "weight": 1
+    },
+    {
+      "id": "recorderScreen",
+      "claim": "Read back the silent test, both final outcomes, the three storage measurements and exact missing interval on rendered Mac screens.",
+      "metric": "proof.recorderScreen",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+      "weight": 1
+    }
+  ]
+}

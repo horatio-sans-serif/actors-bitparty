@@ -262,6 +262,7 @@ func checkReverb(_ show: Show) throws {
       try checkClocks(bundle.manifest)
       try checkRecovery(bundle.manifest)
       try checkEffects(bundle, trust: Data(trust), receipts: load("cues"))
+      try checkRecorderTrial(bundle, trust: Data(trust))
       try checkReverb(bundle.verified(trust: Data(trust)))
       try checkSpool(bundle.manifest)
       try checkProgram(bundle, trust: Data(trust), receipts: load("cues"))

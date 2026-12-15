@@ -76,6 +76,9 @@ def review(run, work, app, dest, browser):
         ["26-effect-held", "Mixer", "Following controller", "104"],
         ["27-effect-ready", "Mixer", "Following controller", "104"],
         ["28-effect-applied", "Mixer", "Following controller", "92"],
+        ["29-recorder", "Mixer", "Following controller", "92"],
+        ["30-complete", "Mixer", "Following controller", "92"],
+        ["31-gap", "Mixer", "Following controller", "92"],
         ["02-guitar", "Guitar", "Following controller", "92"],
         ["03-vocal", "Vocal", "Following controller", "92"],
         ["04-mixer", "Mixer", "Following controller", "92"],
@@ -304,6 +307,7 @@ def review(run, work, app, dest, browser):
             *state,
         ]
     expected["28-effect-applied"] = [
+        "Recorder test",
         "Sea Glass",
         "92 BPM",
         "Reverb 50%",
@@ -311,12 +315,49 @@ def review(run, work, app, dest, browser):
         "Checked cue 2",
         "Master muted",
     ]
+    recorder = [
+        "Recorder test",
+        "generated audio",
+        "Connection loss",
+        "Full buffer",
+        "Run test",
+        "Back to levels",
+    ]
+    expected["29-recorder"] = [*recorder, "Choose a test", "stays on this device"]
+    for name, status in {
+        "30-complete": [
+            "Master muted",
+            "Archive complete",
+            "15 seconds verified",
+            "Peak silent",
+        ],
+        "31-gap": [
+            "Master active",
+            "Missing 5 to 10 seconds",
+            "10 seconds verified",
+            "dBFS",
+        ],
+    }.items():
+        expected[name] = [
+            *recorder,
+            "Queued",
+            "Free",
+            "Confirmed",
+            "During outage",
+            "Reconnected",
+            "Final check",
+            *status,
+        ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
             (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
         )
         text = " ".join(words.split())
+        if name in ("29-recorder", "31-gap") and "Archive complete" in text:
+            raise ValueError(f"Unverified recording shown as complete in {name}")
+        if name == "30-complete" and "Missing" in text:
+            raise ValueError("Complete recording shown as damaged")
         if name == "26-effect-held" and (
             "Effects ready" in text or "Checked cue" in text
         ):

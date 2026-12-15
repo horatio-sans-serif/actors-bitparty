@@ -48,6 +48,7 @@ struct LocalRehearsal: View {
   @State private var desk = RehearsalDesk()
   @State private var inputs = LineCheck()
   private var reviewDrill: RecoveryDrill?
+  private var reviewRecorder: RecorderTrial?
   private let accent = Color(red: 0.52, green: 0.92, blue: 0.73)
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
@@ -114,7 +115,7 @@ struct LocalRehearsal: View {
           if role == .mixer {
             MixerPanel(
               desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch,
-              drill: reviewDrill
+              drill: reviewDrill, recorder: reviewRecorder
             )
             .id("\(p.manifest)/\(p.epoch)/\(slot.id)")
           } else if role == .guitar {
@@ -291,9 +292,10 @@ struct LocalRehearsal: View {
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: CuePreparation? = nil,
       proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil
     ) throws {
       reviewDrill = drill
+      reviewRecorder = recorder
       _joining = State(initialValue: join)
       _inputs = State(initialValue: inputs)
       _proposal = State(initialValue: proposal)
@@ -572,6 +574,7 @@ private struct MixerPanel: View {
   let manifest: String
   let epoch: Int
   @State var drill: RecoveryDrill?
+  @State var recorder: RecorderTrial?
   @State private var problem = false
   @State private var selection = 0
   @State private var confirmation = false
@@ -626,7 +629,9 @@ private struct MixerPanel: View {
     }
   }
   var body: some View {
-    if let drill {
+    if let recorder {
+      recorderPanel(recorder)
+    } else if let drill {
       rehearsal(drill)
     } else {
       levels
@@ -656,6 +661,7 @@ private struct MixerPanel: View {
           Text("Analyzing test signal…").foregroundStyle(.secondary)
         }
         Spacer()
+        Button("Recorder test") { recorder = RecorderTrial() }.disabled(desk.pending)
         if desk.clip.contains(true) {
           Toggle(desk.clearClip ? "Clear on apply" : "Clear clip hold", isOn: $desk.clearClip)
             .toggleStyle(.button)
@@ -780,6 +786,84 @@ extension MixerPanel {
           }.buttonStyle(PrimaryAction())
         }
       }
+    }
+  }
+}
+
+extension MixerPanel {
+  @ViewBuilder private func recorderPanel(_ model: RecorderTrial) -> some View {
+    VStack(alignment: .leading, spacing: 15) {
+      HStack {
+        Text("Recorder test").font(.title2.bold())
+        Text("15 seconds of generated audio").foregroundStyle(.secondary)
+        Spacer()
+        Text(desk.masterMuted ? "Master muted" : "Master active")
+        Button("Back to levels") { recorder = nil }
+      }
+      HStack(spacing: 14) {
+        ForEach(RecorderTrial.Scenario.allCases, id: \.self) { item in
+          Button {
+            recorder?.choose(item)
+          } label: {
+            Label(
+              item.rawValue,
+              systemImage: model.selection == item ? "checkmark.circle.fill" : "circle")
+          }.disabled(model.run != nil)
+        }
+        Spacer()
+        Button("Run test") { recorder?.start() }.buttonStyle(PrimaryAction())
+          .disabled(model.selection == nil || model.run != nil)
+      }
+      Divider()
+      if let report = model.report {
+        let labels = ["During outage", "Reconnected", "Final check"]
+        Grid(alignment: .leading, horizontalSpacing: 42, verticalSpacing: 9) {
+          GridRow {
+            Text("Buffer")
+            Text("Queued")
+            Text("Free")
+            Text("Confirmed")
+          }.foregroundStyle(.secondary)
+          ForEach(report.readings.indices, id: \.self) { i in
+            let reading = report.readings[i]
+            GridRow {
+              Text(labels[i])
+              Text("\(reading.pending) s")
+              Text("\(reading.free) s")
+              Text("\(reading.confirmed) s")
+            }
+          }
+        }.monospacedDigit()
+        HStack {
+          if report.complete {
+            Text("Archive complete").foregroundStyle(.mint)
+          } else {
+            ForEach(report.readings.last?.gaps ?? [], id: \.self) { gap in
+              Text("Missing \(gap.lowerBound) to \(gap.upperBound) seconds").foregroundStyle(
+                .orange)
+            }
+          }
+          Spacer()
+          Text("\(report.validSeconds) seconds verified")
+          Text("Peak " + level(report.peak)).foregroundStyle(.secondary)
+        }
+      } else if model.failed {
+        Text("Could not verify the recording. Run the test again.").foregroundStyle(.orange)
+      } else if model.run != nil {
+        ProgressView("Checking local recording")
+      } else {
+        Text("Choose a test. The temporary recording stays on this device.")
+          .foregroundStyle(.secondary)
+      }
+    }
+    .task(id: model.run) {
+      guard let id = model.run, let scenario = model.selection else { return }
+      let plan = request
+      let job = Task.detached(priority: .utility) { try RecorderTrial.measure(scenario, plan) }
+      let result = try? await withTaskCancellationHandler(
+        operation: { try await job.value }, onCancel: { job.cancel() })
+      guard !Task.isCancelled else { return }
+      recorder?.finish(result, id: id)
     }
   }
 }

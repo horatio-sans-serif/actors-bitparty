@@ -35,11 +35,11 @@ import Vision
     func capture(
       _ name: String, _ role: Role, preview: CuePreparation? = nil, proposal: StudioReview? = nil,
       join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
-      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil
+      inputs: LineCheck = LineCheck(), drill: RecoveryDrill? = nil, recorder: RecorderTrial? = nil
     ) throws {
       let screen = try LocalRehearsal(
         snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
-        join: join, desk: desk, inputs: inputs, drill: drill)
+        join: join, desk: desk, inputs: inputs, drill: drill, recorder: recorder)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -49,6 +49,7 @@ import Vision
       // result, keeping the last image for diagnosis if the meter never loads.
       let needsMeters =
         role == .mixer && player.active != nil && player.mode != .ended && drill == nil
+        && recorder == nil
       let deadline = ContinuousClock.now + .seconds(5)
       var attempt = 0
       while true {
@@ -72,12 +73,13 @@ import Vision
         let words = seen.joined(separator: " ")
         let loaded =
           (!needsMeters || words.contains("test peak"))
+          && (recorder?.run == nil || words.contains("seconds verified"))
           && (preview?.request == nil || words.contains("Effects ready"))
         if !loaded && ContinuousClock.now < deadline { continue }
         try png.write(to: dir.appendingPathComponent(name + ".png"))
         try seen.joined(separator: "\n").write(
           to: dir.appendingPathComponent(name + ".txt"), atomically: true, encoding: .utf8)
-        if needsMeters || preview?.request != nil {
+        if needsMeters || preview?.request != nil || recorder?.run != nil {
           print("Meter observations", name, attempt, loaded)
           guard loaded else { throw Fault.budget }
         }
@@ -108,6 +110,15 @@ import Vision
     let checked = try EffectCheck(player: player, signed: records[1], selection: nextCue)
     try checkedDesk.advance(&player, signed: records[1], preview: .ready(checked))
     try capture("28-effect-applied", .mixer, desk: checkedDesk)
+    var trial = RecorderTrial()
+    try capture("29-recorder", .mixer, desk: checkedDesk, recorder: trial)
+    trial.choose(.outage)
+    trial.start()
+    try capture("30-complete", .mixer, desk: checkedDesk, recorder: trial)
+    trial.choose(.full)
+    trial.start()
+    checkedDesk.masterMuted = false
+    try capture("31-gap", .mixer, desk: checkedDesk, recorder: trial)
     try capture("02-guitar", .guitar, preview: .testing(player.read(records[2]), UUID()))
     try capture("03-vocal", .vocal)
     try capture("04-mixer", .mixer)
