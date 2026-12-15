@@ -1,0 +1,36 @@
+•l||' BRUNCH
+Guitar | Vocal
+Mixer
+Soundcheck
+Tonight's set
+Song
+01 Cedar Street
+02 Sea Glass
+03 Sea Glass
+Tempo
+104 ВPМ
+92 ВPМ
+96 ВPМ
+Simulated inputs Two Mac senders • 48 kHz • master muted
+Guitar
+Vocal
+Missing
+Missing
+→ Strip 1
+→ Strip 2
+Arm rehearsal
+Cancel
+4 Silent rehearsal
+Cue 0 of 100 / r5
+Guitar reverb
+15%
+50%
+15%
+Vocal reverb
+8%
+8%
+8%
+Check lines
+Check again
+Input B timed out
+Verified 3 slots and 100 cues
