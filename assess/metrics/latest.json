@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:05:03.495Z",
-  "commit": "5407d0b",
+  "at": "2026-12-15T03:11:39.174Z",
+  "commit": "acf7005",
   "values": {
     "proof": {
       "all": 41,
@@ -28,6 +28,7 @@
       "recoverTests": 1,
       "faultDisplay": 1,
       "ipad": 1,
+      "finalAudit": 1,
       "signedInputs": 1,
       "inputProbe": 1,
       "inputGuard": 1,
@@ -56,6 +57,9 @@
       "previewSteady": 1,
       "reverb": 1,
       "archive": 1,
+      "finalRead": 1,
+      "finalGap": 1,
+      "finalGuard": 1,
       "program": 1,
       "programLevels": 1,
       "playback": 1,
@@ -65,6 +69,7 @@
       "saveCrash": 1,
       "uploadCrash": 1,
       "restartBytes": 1,
+      "finalRetry": 1,
       "fanout": 1,
       "hold": 1,
       "pin": 1,
