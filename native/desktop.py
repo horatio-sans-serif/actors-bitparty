@@ -162,6 +162,28 @@ def review(run, work, app, dest, browser):
         ["38-scene-rejoined", "Mixer", "Studio", "96"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
+    expected = check_screens(shots, paired.exists())
+    link = ROOT / "target/Brunch.app"
+    if link.exists() and not link.is_symlink():
+        raise FileExistsError(link)
+    temp = link.with_name(f".brunch-{work.name}")
+    temp.symlink_to(product.relative_to(link.parent), target_is_directory=True)
+    os.replace(temp, link)
+    return {
+        "path": str(product.relative_to(ROOT)),
+        "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        "resourcesMatch": True,
+        "publisherPinned": paired.exists(),
+        "studioPort": props.get("StudioPort"),
+        "exportEvidence": str(browser.relative_to(ROOT)),
+        "screens": states,
+        "senders": senders,
+        "senderAudit": audit,
+        "checkedText": expected,
+    }
+
+
+def check_screens(shots, paired):
     expected = {
         "01-start": [
             "Start soundcheck",
@@ -203,7 +225,7 @@ def review(run, work, app, dest, browser):
             "Rejoin",
         ],
     }
-    if paired.exists():
+    if paired:
         expected["01-start"].extend(["Open Studio export", "Follow Studio"])
     expected["06-export"] = [
         "Review Studio export",
@@ -471,9 +493,11 @@ def review(run, work, app, dest, browser):
         "Rejoin",
     ]
     for name, required in expected.items():
-        # The recognizer can choose lookalike Cyrillic letters for BPM.
+        # The recognizer can choose lookalike Cyrillic letters in A, B and BPM.
         words = (
-            (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
+            (shots / (name + ".txt"))
+            .read_text()
+            .translate(str.maketrans("АВРМ", "ABPM"))
         )
         text = " ".join(words.split())
         if name == "32-preset-held" and "Effects verified" in text:
@@ -517,21 +541,4 @@ def review(run, work, app, dest, browser):
             raise ValueError(f"Missing rendered text in {name}: {missing}")
         if not (shots / (name + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             raise ValueError(name)
-    link = ROOT / "target/Brunch.app"
-    if link.exists() and not link.is_symlink():
-        raise FileExistsError(link)
-    temp = link.with_name(f".brunch-{work.name}")
-    temp.symlink_to(product.relative_to(link.parent), target_is_directory=True)
-    os.replace(temp, link)
-    return {
-        "path": str(product.relative_to(ROOT)),
-        "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
-        "resourcesMatch": True,
-        "publisherPinned": paired.exists(),
-        "studioPort": props.get("StudioPort"),
-        "exportEvidence": str(browser.relative_to(ROOT)),
-        "screens": states,
-        "senders": senders,
-        "senderAudit": audit,
-        "checkedText": expected,
-    }
+    return expected
