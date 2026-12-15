@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:52:36.742Z",
-  "commit": "cdc3f68",
+  "at": "2026-12-15T04:09:15.907Z",
+  "commit": "2b99757",
   "values": {
     "proof": {
       "all": 41,
@@ -11,6 +11,8 @@
       "poison": 1,
       "fault": 1,
       "history": 1,
+      "pinned_change": 1,
+      "reject_change": 1,
       "atomic": 1,
       "authority": 1,
       "load": 1,
@@ -25,10 +27,12 @@
       "batchTiming": 1,
       "laneTiming": 1,
       "duplicate": 1,
+      "compareView": 1,
       "pinned": 1,
       "anchors": 1,
       "shared": 1,
       "proposal": 1,
+      "compareGuard": 1,
       "breakDisplay": 1,
       "recoverTests": 1,
       "faultDisplay": 1,
