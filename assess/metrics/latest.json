@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T04:09:15.907Z",
-  "commit": "2b99757",
+  "at": "2026-12-15T04:18:14.441Z",
+  "commit": "81f4739",
   "values": {
     "proof": {
       "all": 41,
@@ -13,6 +13,9 @@
       "history": 1,
       "pinned_change": 1,
       "reject_change": 1,
+      "undo_draft": 1,
+      "undo_guard": 1,
+      "undo_fields": 1,
       "atomic": 1,
       "authority": 1,
       "load": 1,
@@ -37,6 +40,8 @@
       "recoverTests": 1,
       "faultDisplay": 1,
       "sceneEditor": 1,
+      "undoReview": 1,
+      "undoRace": 1,
       "lostReply": 1,
       "missingReply": 1,
       "heldReply": 1,
