@@ -55,6 +55,7 @@ def ui_source():
             ROOT / "native/PrivateProbe.swift",
             ROOT / "native/desktop/ReviewText.swift",
             STUDIO / "private_player.py",
+            STUDIO / "handler_test.py",
             *(ROOT / "native/Stage").glob("*.swift"),
             ROOT / "examples/bandplan/editor.py",
         ]
@@ -362,6 +363,9 @@ def main():
         "history",
         "pinned_change",
         "reject_change",
+        "logic_paths",
+        "logic_guards",
+        "logic_journal",
         "undo_draft",
         "undo_guard",
         "undo_fields",

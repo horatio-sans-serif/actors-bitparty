@@ -748,3 +748,25 @@ label[hidden] {
 
 #diff .private-line { font-size: 20px; white-space: pre-wrap; overflow-wrap: anywhere; }
 #diff label:has(#player-code, #player-codes, #private-text, #private-slot) { min-width: 0; }
+
+/* Handler paths are laid out by dependency rank. */
+.rail .node { width:122px; padding:10px 12px; gap:3px; }
+.rail .node b { font-size:16px; }
+.rail .node strong { overflow-wrap:anywhere; }
+.rail .node.selected { outline:3px solid var(--pine); outline-offset:3px; }
+.rail .node.failed { background:#ffe0d5; color:#782707; border-color:#9a4222; }
+.rail .node.failed small { color:#782707; }
+.handler-outcome { display:grid; gap:4px; font-variant-numeric:tabular-nums; }
+.handler-outcome strong { font-size:18px; }
+.handler-outcome span { color:var(--muted); }
+#path button { display:block; width:100%; text-align:left; border:none; margin-block:3px; }
+#path code, #source-map code { display:block; overflow-wrap:anywhere; margin-block:8px; }
+#inspect:has(.handler-outcome) { gap:12px; }
+#inspect:has(.handler-outcome) .row { flex-wrap:nowrap; }
+#inspect:has(.handler-outcome) select { font-size:14px; }
+#inspect:has(.handler-outcome) button { padding-inline:8px; }
+@media (max-width:780px) {
+  #surface.scene.rail { height: min(90dvh, 910px); }
+  body:has(.rail) footer { position:static; }
+  #surface.list.rail { height:auto; max-height:60dvh; }
+}

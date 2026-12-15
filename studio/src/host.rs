@@ -341,6 +341,12 @@ impl Host {
             }
             return self.get_receipt(scope, &op);
         }
+        // Reconcile pre-upgrade receipts first. New draft tests can only
+        // predict or record an assertion, never enqueue a live operation.
+        if target == "logic" && c.action == "TestHandler" {
+            tx.rollback()?;
+            return rejected(&self.db, scope, &op, "PermissionDenied");
+        }
         let actor = tx
             .query_row(
                 "SELECT epoch,graph,rev FROM actors WHERE scope=? AND id=?",
@@ -878,7 +884,13 @@ impl Host {
                     );
                 }
                 Decision::Reject(error) => {
-                    return Ok(json!({"status":"rejected","error":error,"steps":steps}));
+                    let mut response = json!({"status":"rejected","error":error,"steps":steps});
+                    if target == "logic"
+                        && let Some(fault) = crate::logic::fault(&before["state"], c, error)
+                    {
+                        response["fault"] = fault;
+                    }
+                    return Ok(response);
                 }
             }
         }

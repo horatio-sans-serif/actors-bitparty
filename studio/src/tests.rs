@@ -1643,3 +1643,18 @@ fn sealed_restart() -> Result<()> {
 fn mail_format() -> Result<()> {
     sealed_checks::format()
 }
+
+#[path = "logic_checks.rs"]
+mod logic_checks;
+#[test]
+fn logic_paths() -> Result<()> {
+    logic_checks::paths()
+}
+#[test]
+fn logic_guards() -> Result<()> {
+    logic_checks::guards()
+}
+#[test]
+fn logic_journal() -> Result<()> {
+    logic_checks::journal()
+}

@@ -37,6 +37,7 @@ ASSETS = {
             "sections.js",
             "annotations.js",
             "sealed.js",
+            "handler.js",
         )
     },
 }

@@ -9,6 +9,7 @@ use std::time::Instant;
 
 fn field(target: &str, action: &str) -> Option<(&'static str, i64, i64)> {
     match (target, action) {
+        ("logic", "RunHandler") => Some(("input", i32::MIN as i64, i32::MAX as i64)),
         ("set", "SetReverb") => Some(("wet", 0, 100)),
         ("set", "SetTempo") => Some(("bpm", 20, 400)),
         ("room", "SetTarget") => Some(("degrees", 5, 32)),
@@ -87,7 +88,7 @@ impl Host {
             || cmd.target_actor_id != target
             || !matches!(
                 (target, cmd.action.as_str()),
-                ("set", "SetReverb") | ("room", "SetTarget")
+                ("set", "SetReverb") | ("room", "SetTarget") | ("logic", "TestHandler")
             )
         {
             return self.deny(scope, "PermissionDenied");
@@ -116,6 +117,7 @@ impl Host {
             return Ok(p);
         }
         let (subject, actual) = match target {
+            "logic" => ("Draft handler".to_owned(), p["state"]["result"].as_i64()),
             "set" => {
                 let rows = p["state"]["rows"].as_array().ok_or("missing tested rows")?;
                 let (index, row) = rows
@@ -144,7 +146,7 @@ impl Host {
             [scope],
             |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
         )?;
-        let record = json!({
+        let mut record = json!({
             "schema":"goatwand.assertion/1","operation":op,"scope":scope,"target":target,
             "environment":"local-sandbox","runtime":env!("CARGO_PKG_VERSION"),
             "revision":p["basedOn"],"graph":cmd.graph_revision,"epoch":cmd.authority_epoch,
@@ -153,6 +155,9 @@ impl Host {
             "effects":p["effects"],"steps":p["steps"],"input":p["input"],"output":p["digest"],
             "tick":tick,"seed":seed,"verified":at,"elapsed_us":start.elapsed().as_micros() as u64
         });
+        if target == "logic" {
+            record["execution"] = p["state"]["execution"].clone();
+        }
         self.db.execute(
             "INSERT INTO assertions(scope,op,target,digest,record) VALUES(?,?,?,?,?)",
             params![scope, op, target, digest, record.to_string()],

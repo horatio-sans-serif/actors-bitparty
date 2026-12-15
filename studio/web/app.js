@@ -47,7 +47,7 @@ function say(msg, err = false) {
 const gigNote = name => ['EditGigAnnotation', 'UndoGigAnnotation'].includes(name);
 const privateNote = name => gigNote(name) || ['EditAnnotation', 'EditSetAnnotation'].includes(name);
 const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
-let gig, directory, inputs, sections;
+let gig, directory, inputs, sections, handler;
 let editingSections = false;
 let inputView = false;
 let scope = 'brunch',
@@ -109,6 +109,13 @@ const titles = {
   WaitCycle: 'That wire creates a cycle.',
   PortOccupied: 'This port already has a wire.',
   NotPublished: 'Publish a handler first.',
+  MissingInput: 'Add one Input first.',
+  MissingReturn: 'Add one Return first.',
+  JoinOrder: 'Connect the Yes path to Yes and the No path to No on the same Join.',
+  GuardMismatch: 'The number and condition must come from the same path.',
+  OpenBranch: 'Connect both paths to a Join before returning.',
+  OutOfRange: 'Validate needs a value between 0 and 100.',
+  Overflow: 'The number is too large for this step.',
   UnconnectedPort: 'Connect the open port first.',
   UnreachableNode: 'Connect all the nodes.',
   BundleMismatch: 'The show does not match this preview.',
@@ -211,6 +218,12 @@ async function refresh() {
   let result;
   try {
     result = await read();
+    handler = null;
+    if (tab === 'Handler' && result.handlerVersion === 2) {
+      const editor = await import('./handler.js');
+      handler = editor.create(result, { action, field, input, select, row, stat, inspector, send,
+        envelope, propose, say, inputHash, redraw(id) { if (id) selected = id; render(); } });
+    }
     if (result.songSections) sections ??= await import('./sections.js');
     if (target === 'gig' && !gig) gig = await import('./gig.js');
     if (inputView && !result.catalog?.inputs) inputView = false;
@@ -298,18 +311,19 @@ function go(next, root = scope, sub = '', focus = '') {
   scope = root;
   tab = next;
   if (scope === 'home' && ['Rehearsal', 'Gig'].includes(tab)) tab = 'Structure';
+  const logicTrace = tab === 'Trace' && sub === 'logic';
   const gigTrace = tab === 'Trace' && scope === 'brunch' && sub === 'gig';
   child = tab === 'Structure' && scope === 'brunch' ? sub : '';
   inputView = tab === 'Gig' && sub === 'inputs';
   selected = focus || (inputView ? 'desk' : tab === 'Gig' ? 'schedule' : '');
-  target = tab === 'Gig' || gigTrace ? 'gig' : tab === 'Handler' ? 'logic' : scope === 'brunch' ? 'set' : 'room';
+  target = tab === 'Gig' || gigTrace ? 'gig' : tab === 'Handler' || logicTrace ? 'logic' : scope === 'brunch' ? 'set' : 'room';
   rootName = scope === 'brunch' ? 'Brunch' : 'Studio thermostat';
   $('scope').value = scope;
   document.title = rootName + ' / ' + tab + ' | GOATWAND';
   history.replaceState(
     null,
     '',
-    '#' + [scope, tab, gigTrace ? 'gig' : inputView ? 'inputs' : child].filter(Boolean).map(encodeURIComponent).join('/'),
+    '#' + [scope, tab, logicTrace ? 'logic' : gigTrace ? 'gig' : inputView ? 'inputs' : child].filter(Boolean).map(encodeURIComponent).join('/'),
   );
   say('Drag to orbit. Shift-drag to pan. Double-click to enter.');
   return refresh();
@@ -524,6 +538,10 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Test path', '3 hops'),
     stat('Live changes', 'None'),
   );
+  if (target === 'logic' && handler) {
+    await handler.verify(cmd, prediction);
+    handler.preview(cmd, prediction.state, $('diff'));
+  }
   const songEdit = cmd.action === 'UndoDraft' ? snapshot.undo?.action : cmd.action;
   if (['EditMetadata', 'EditSection', 'EditAnnotation', 'EditSetAnnotation', 'EditChord'].includes(songEdit) ||
       (cmd.action === 'AttachChord' && snapshot.state.charts[cmd.payload.song]?.arrangement)) {
@@ -908,7 +926,7 @@ const renderers = {
       { id: 'room', label: 'Sensor', name: s.room + ' °C', detail: 'Room temperature' },
       { id: 'target', label: 'Controller', name: s.target + ' °C', detail: 'Target temperature' },
     ]),
-  'handler/1': (s) => ({
+  'handler/1': (s) => handler?.model() ?? ({
     nodes: Object.entries(s.draft.nodes).map(([id, name], i) => ({
       id,
       label: 'Node ' + (i + 1),
@@ -978,7 +996,7 @@ function render() {
     ...tabs
       .filter((t) => t === 'Gig' ? snapshot.gigSchedule === 1 && scope === 'brunch' : scope === 'brunch' || t !== 'Rehearsal')
       .map((t) => {
-        const b = action(t, () => go(t, scope, t === 'Trace' && target === 'gig' ? 'gig' : ''));
+        const b = action(t, () => go(t, scope, t === 'Trace' && ['gig','logic'].includes(target) ? target : ''));
         b.setAttribute('aria-pressed', t === tab);
         b.disabled = offline && t !== 'Rehearsal';
         return b;
@@ -991,6 +1009,7 @@ function render() {
     $('crumb').append(
       el('span', '/ ' + (snapshot.state.rows.find((r) => r.id === child)?.chart.title || 'Chart')),
     );
+  if (target === 'logic' && tab === 'Trace') $('crumb').append(el('span','/ Handler trace'));
   if (editingSections) $('crumb').append(el('span', '/ Sections'));
   if (inputView) $('crumb').replaceChildren(action('Gig', () => go('Gig')), el('span', '/ Inputs'));
   else if (target === 'gig') $('crumb').append(el('span', tab === 'Trace' ? '/ Gig trace' : '/ Gig'));
@@ -1032,7 +1051,8 @@ function render() {
       action('Undo last edit', () => propose('UndoDraft', { operation: snapshot.undo.operation })),
     );
   }
-  if (tab === 'Handler') $('view').append(action('Add actor', palette, 'solid'));
+  if (tab === 'Handler' && handler) handler.tools($('view'), palette);
+  else if (tab === 'Handler') $('view').append(action('Add actor', palette, 'solid'));
   else if (tab === 'Structure' && scope === 'brunch' && !child)
     $('view').append(
       action('Publish show', () => {
@@ -1051,7 +1071,7 @@ function render() {
   if (event)
     track.append(
       el('span', event.error || event.step),
-      action('Inspect trace', () => go('Trace', scope, target === 'gig' ? 'gig' : '')),
+      action('Inspect trace', () => go('Trace', scope, ['logic','gig'].includes(target) ? target : '')),
     );
   if (tab === 'Trace' || snapshot.paused) {
     track.replaceChildren(
@@ -1370,7 +1390,7 @@ function inspect() {
     return gig.inspect(snapshot.state, selected, ui);
   }
   if (tab === 'Trace') return tracePanel();
-  if (tab === 'Handler') return handlerPanel();
+  if (tab === 'Handler') return handler ? handler.panel(selected) : handlerPanel();
   if (tab === 'Tests') return testPanel();
   if (scope === 'home') return thermostatPanel();
   const s = snapshot.state,
@@ -1659,7 +1679,8 @@ window.addEventListener('storage', (event) => {
 });
 function palette() {
   const search = $('search');
-  const choices = ['Input', 'Double', 'Increment', 'Validate', 'Return'];
+  if (handler && !handler.editing()) return;
+  const choices = handler?.kinds ?? ['Input', 'Double', 'Increment', 'Validate', 'Return'];
   const draw = () => {
     const match = choices.filter((name) => name.toLowerCase().includes(search.value.toLowerCase()));
     $('options').replaceChildren(
@@ -1823,7 +1844,7 @@ function tracePanel() {
     : snapshot.trace.at(-1)?.operation_id;
   const rows = snapshot.trace.filter((e) => e.operation_id === id);
   const current = rows.find((e) => e.step === selected) || rows.at(-1);
-  const choices = target === 'gig' ? ['ScheduleGig', 'RecordGigTimes'] :
+  const choices = target === 'logic' ? ['RunHandler'] : target === 'gig' ? ['ScheduleGig', 'RecordGigTimes'] :
     scope === 'home'
       ? ['SetTarget', 'ReadSensor']
       : ['SetReverb', 'Duplicate', 'Move', 'Publish', 'Cue', 'SetTempo', 'SaveScene'];
@@ -1837,6 +1858,7 @@ function tracePanel() {
   match.placeholder = 'Any value';
   const condition = field('', match);
   const fields = {
+    RunHandler: ['Input equals', -2147483648, 2147483647],
     SetReverb: ['Guitar reverb equals (%)', 0, 100],
     SetTempo: ['Tempo equals (BPM)', 20, 400],
     SetTarget: ['Target equals (°C)', 5, 32],
@@ -1884,7 +1906,7 @@ function tracePanel() {
   }
   inspector.append(el('h3', current.action), el('code', id));
   const committed = rows.find((e) => e.step === 'committed' && e.pin);
-  if (committed && target !== 'gig') {
+  if (committed && !['logic', 'gig'].includes(target)) {
     const link = el('a', 'Compare before and after', 'history-link');
     link.href = '/history.html#' + [scope, target, committed.cursor, committed.pin].join('/');
     link.target = '_blank';
@@ -1926,7 +1948,12 @@ function tracePanel() {
       );
       if (v.state.rows)
         for (const r of v.state.rows) replay.append(stat(r.chart.title, r.guitar + '% guitar'));
-      else if (target === 'gig') {
+      else if (target === 'logic') {
+        replay.append(stat('Published', 'r' + v.state.revision),
+          stat('Saved result', v.state.result ?? 'None'));
+        for (const step of v.state.execution?.path || [])
+          replay.append(stat(v.state.published.nodes[step.id], step.arm || step.value));
+      } else if (target === 'gig') {
         const schedule = v.state.schedule;
         replay.append(stat('Venue zone', schedule?.zone || 'Unscheduled'));
         if (schedule) replay.append(stat('Duration', schedule.durationMinutes + ' min'));

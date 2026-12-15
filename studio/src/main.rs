@@ -128,6 +128,9 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             if scope == "brunch" {
                 v["gigSchedule"] = json!(1);
             }
+            if target == "logic" {
+                v["handlerVersion"] = json!(2);
+            }
             if target == "gig" && h.directory != Access::Ordinary {
                 v["catalog"] = directory::catalog(h.directory, &v["state"]);
                 v["catalog"]["inputs"] = assignment::catalog();

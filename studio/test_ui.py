@@ -13,6 +13,7 @@ import uuid
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+import handler_test
 import private_player
 from playwright.sync_api import expect, sync_playwright
 
@@ -5060,6 +5061,7 @@ def main():
             browser = pw.chromium.launch(headless=True, args=flags)
             report["browser"] = browser.version
             run(browser, storage, out, report)
+            handler_test.check(browser, service, out, report)
             check_proposals(browser, out, report)
             check_delivery(browser, out, report)
             check_capacity(browser, out, report)
@@ -5092,6 +5094,8 @@ def main():
                 "pinned",
                 "anchors",
                 "shared",
+                "logic_editor",
+                "logic_recovery",
                 "proposal",
                 "proposalCause",
                 "proposalDiff",

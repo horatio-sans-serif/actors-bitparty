@@ -1,0 +1,66 @@
+{
+  "dimension": "handler",
+  "title": "Can both editors safely test and publish a handler with two paths?",
+  "criteria": [
+    {
+      "id": "logic_paths",
+      "claim": "Compile the same two-arm graph to identical instructions and node IDs regardless of wire order. Choose only one path at, below and above the threshold, including nested branches. Stop at the first checked arithmetic or validation error.",
+      "metric": "proof.logic_paths",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§3–5, 10 and Appendix A. Use input x, choose Double for x ≥ 10 and Increment otherwise, then Join and Validate. Compare the exact path, result, operation receipt, stored projection and replay to the independent Rust and Chromium fixtures. Local sandbox only."
+    },
+    {
+      "id": "logic_guards",
+      "claim": "Reject crossed joins, incompatible, occupied or absent pins, cycles, incomplete graphs and a 65th node without changing state. Preserve the original serialized numeric graph and result.",
+      "metric": "proof.logic_guards",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§3–5, 10 and Appendix A. Use input x, choose Double for x ≥ 10 and Increment otherwise, then Join and Validate. Compare the exact path, result, operation receipt, stored projection and replay to the independent Rust and Chromium fixtures. Local sandbox only."
+    },
+    {
+      "id": "logic_journal",
+      "claim": "Keep tests off the live queue. Pause only a matching input, recover the accepted run, commit once and distinguish the other scope, a retry, a conflict and a stale revision. Replay identical bytes without effects.",
+      "metric": "proof.logic_journal",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§3–5, 10 and Appendix A. Use input x, choose Double for x ≥ 10 and Increment otherwise, then Join and Validate. Compare the exact path, result, operation receipt, stored projection and replay to the independent Rust and Chromium fixtures. Local sandbox only."
+    },
+    {
+      "id": "logic_editor",
+      "claim": "Build a typed handler from the actual palette on both roots. Cancel a preview, reject invalid wiring, undo an edit, test both paths and focus a failing instruction by stable ID. Preserve the published result while editing the draft.",
+      "metric": "proof.logic_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§3–5, 10 and Appendix A. Use input x, choose Double for x ≥ 10 and Increment otherwise, then Join and Validate. Compare the exact path, result, operation receipt, stored projection and replay to the independent Rust and Chromium fixtures. Local sandbox only."
+    },
+    {
+      "id": "logic_recovery",
+      "claim": "Pause a published browser run on the selected input, restart Studio, step through commit and retry. Match the pinned graph, receipt, replay, visited nodes, saved value and independent root across the restart.",
+      "metric": "proof.logic_recovery",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§3–5, 10 and Appendix A. Use input x, choose Double for x ≥ 10 and Increment otherwise, then Join and Validate. Compare the exact path, result, operation receipt, stored projection and replay to the independent Rust and Chromium fixtures. Local sandbox only."
+    }
+  ]
+}
