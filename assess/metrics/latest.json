@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:53:58.067Z",
-  "commit": "b543624+dirty",
+  "at": "2026-12-15T02:01:07.987Z",
+  "commit": "ed49c82",
   "values": {
     "proof": {
       "all": 41,
@@ -14,11 +14,15 @@
       "replay": 1,
       "lanes": 1,
       "domain": 1,
+      "condition": 1,
+      "assertions": 1,
       "duplicate": 1,
       "pinned": 1,
       "anchors": 1,
       "shared": 1,
       "proposal": 1,
+      "breakDisplay": 1,
+      "recoverTests": 1,
       "ipad": 1,
       "cues": 1,
       "signedCues": 1,
