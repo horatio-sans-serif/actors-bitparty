@@ -1,5 +1,5 @@
 //! Single-writer journal. No in-memory enqueue, actor result or HTTP reply is a receipt.
-use crate::actor::{Command, Decision, DispatchCheck, Reduce, Routes, Turn, valid_shape};
+use crate::actor::{Command, Decision, DispatchCheck, Previous, Reduce, Routes, Turn, valid_shape};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -46,6 +46,65 @@ pub struct Host {
     pub db: Connection,
     routes: Routes,
     _lock: File,
+}
+
+// This projection can be discarded. Never trust its contents without the
+// same actor's committed transition and both authoritative state hashes.
+fn draft_base(
+    db: &Connection,
+    scope: &str,
+    target: &str,
+    rev: i64,
+    live: &str,
+) -> Result<Option<(Previous, String)>> {
+    if (scope, target) != ("brunch", "set") || rev < 1 {
+        return Ok(None);
+    }
+    let mut stmt=db.prepare(
+        "SELECT CAST(b.prior AS BLOB),b.op,CAST(w.input AS BLOB),w.bytes,w.digest,p.digest,a.initial,e.digest,t.action
+         FROM draft_base b
+         JOIN actors a ON (a.scope,a.id,a.rev)=(b.scope,b.target,b.rev)
+         JOIN work w ON (w.scope,w.op,w.target,w.result_rev)=(b.scope,b.op,b.target,b.rev)
+              AND w.phase=4 AND w.outcome IS NULL
+         JOIN events e ON (e.scope,e.target,e.rev,e.op,e.digest)=(b.scope,b.target,b.rev,b.op,w.state_hash)
+         JOIN trace t ON (t.cursor,t.scope,t.op,t.target,t.rev)=(e.cursor,e.scope,e.op,e.target,e.rev)
+              AND t.step='committed' AND t.result IS NULL
+         LEFT JOIN events p ON (p.scope,p.target,p.rev)=(b.scope,b.target,b.rev-1)
+         WHERE b.scope=? AND b.target=? AND b.rev=?")?;
+    let mut rows = stmt.query(params![scope, target, rev])?;
+    let Some(row) = rows.next()? else {
+        return Ok(None);
+    };
+    let Some(command) = admitted(
+        row.get_ref(2)?.as_bytes()?,
+        row.get(3)?,
+        &row.get::<_, String>(4)?,
+        scope,
+        target,
+        &row.get::<_, String>(1)?,
+    ) else {
+        return Ok(None);
+    };
+    let prior = row.get_ref(0)?.as_bytes()?;
+    let ok = if rev == 1 {
+        prior == row.get_ref(6)?.as_bytes()?
+    } else {
+        row.get::<_, Option<String>>(5)? == Some(format!("{:x}", Sha256::digest(prior)))
+    };
+    if !ok
+        || !crate::band::reversible(&command)
+        || command.action != row.get::<_, String>(8)?
+        || format!("{:x}", Sha256::digest(live.as_bytes())) != row.get::<_, String>(7)?
+    {
+        return Ok(None);
+    }
+    Ok(Some((
+        Previous {
+            operation: command.operation_id,
+            state: serde_json::from_slice(prior)?,
+        },
+        command.action,
+    )))
 }
 #[derive(Clone, Copy, PartialEq)]
 pub enum Lane {
@@ -339,6 +398,11 @@ impl Host {
         }
         let decision = if let Some(c) = &command {
             self.routes.dispatch(Turn {
+                previous: if phase == 3 && c.action == "UndoDraft" {
+                    draft_base(&tx, scope, &c.target_actor_id, rev, &state)?.map(|v| v.0)
+                } else {
+                    None
+                },
                 command: c.clone(),
                 phase,
                 state: serde_json::from_str(&state)?,
@@ -384,6 +448,15 @@ impl Host {
                 let c = command.ok_or("invalid commit")?;
                 let next = rev.checked_add(1).ok_or("revision exhausted")?;
                 let digest = hash(&new);
+                if crate::band::reversible(&c) {
+                    tx.execute("INSERT OR REPLACE INTO draft_base(scope,target,op,rev,prior) VALUES(?,?,?,?,?)",
+                        params![scope,c.target_actor_id,op,next,state])?;
+                } else if scope == "brunch" && c.target_actor_id == "set" {
+                    tx.execute(
+                        "DELETE FROM draft_base WHERE scope=? AND target=?",
+                        params![scope, c.target_actor_id],
+                    )?;
+                }
                 if tx.execute(
                     "UPDATE actors SET state=?,rev=? WHERE scope=? AND id=? AND rev=? AND epoch=?",
                     params![new.to_string(), next, scope, c.target_actor_id, rev, epoch],
@@ -449,6 +522,15 @@ impl Host {
             [scope,target], |r|Ok(json!({"scope":scope,"id":target,"state":r.get::<_,String>(0)?,"revision":r.get::<_,i64>(1)?,
             "epoch":r.get::<_,i64>(2)?,"graph":r.get::<_,i64>(3)?,"kind":r.get::<_,String>(4)?,"paused":r.get::<_,bool>(5)?,
             "breakpoint":r.get::<_,Option<String>>(6)?,"clock":r.get::<_,i64>(7)?,"seed":r.get::<_,i64>(8)?})))?;
+        if let Some((base, action)) = draft_base(
+            &self.db,
+            scope,
+            target,
+            v["revision"].as_i64().unwrap(),
+            v["state"].as_str().unwrap(),
+        )? {
+            v["undo"] = json!({"operation":base.operation,"action":action});
+        }
         v["state"] = serde_json::from_str(v["state"].as_str().unwrap())?;
         let mut rows = self.trace_rows(scope, target, after, i64::MAX)?;
         v["cursor"] = rows
@@ -568,6 +650,7 @@ impl Host {
         )?;
         let mut state: Value = serde_json::from_str(&raw)?;
         let mut rev = 0;
+        let mut previous = None;
         let mut stmt = self.db.prepare(
             "SELECT CAST(w.input AS BLOB), e.digest, e.rev, w.bytes, w.digest, e.op, w.target, e.cursor
              FROM events e LEFT JOIN work w ON e.op=w.op AND e.scope=w.scope
@@ -595,7 +678,12 @@ impl Host {
                 }
                 *out = state.clone();
             }
+            let saved = crate::band::reversible(&c).then(|| Previous {
+                operation: c.operation_id,
+                state: state.clone(),
+            });
             let turn = Turn {
+                previous: previous.take(),
                 phase: 3,
                 state,
                 revision: rev,
@@ -611,6 +699,7 @@ impl Host {
                 return Err("replay diverged".into());
             }
             state = new;
+            previous = saved;
         }
         Ok(json!({"state":state,"revision":rev,"digest":hash(&state),"effects":0}))
     }
@@ -630,6 +719,18 @@ impl Host {
         let mut steps = vec![PHASES[0]];
         for phase in 0..4 {
             let turn = Turn {
+                previous: if phase == 3 && c.action == "UndoDraft" {
+                    draft_base(
+                        &self.db,
+                        scope,
+                        target,
+                        c.expected_revision,
+                        &before["state"].to_string(),
+                    )?
+                    .map(|v| v.0)
+                } else {
+                    None
+                },
                 phase,
                 command: c.clone(),
                 state: before["state"].clone(),

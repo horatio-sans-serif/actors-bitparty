@@ -415,6 +415,7 @@ dialog::backdrop {
   gap: 12px;
   margin: 20px 0;
 }
+#diff {overflow-wrap:anywhere;max-height:55dvh;overflow:auto;}
 #actions {
   justify-content: end;
   flex-wrap: wrap;

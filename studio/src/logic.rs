@@ -97,7 +97,7 @@ impl Network {
 pub fn initial() -> Value {
     json!(Builder::default())
 }
-pub fn reduce(state: &Value, c: &Command) -> Check<Value> {
+pub fn reduce(state: &Value, c: &Command, _: Option<&crate::actor::Previous>) -> Check<Value> {
     let mut b: Builder = serde_json::from_value(state.clone()).map_err(|_| "InvalidSnapshot")?;
     let edit: Edit = serde_json::from_value(json!({"action":c.action,"payload":c.payload}))
         .map_err(|_| "BadSchema")?;

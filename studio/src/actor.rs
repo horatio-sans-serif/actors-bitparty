@@ -19,7 +19,14 @@ pub struct Command {
     pub action: String,
     pub payload: Value,
 }
-pub type Reduce = fn(&Value, &Command) -> Result<Value, &'static str>;
+// Only the journal can supply the pre-edit state. The wire command carries
+// the operation ID being reversed and never a replacement snapshot.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Previous {
+    pub operation: Uuid,
+    pub state: Value,
+}
+pub type Reduce = fn(&Value, &Command, Option<&Previous>) -> Result<Value, &'static str>;
 
 // A trusted dispatch hook can only narrow an already-authorized route. It has
 // no mutable command, scheduler, database or outbound message capability.
@@ -30,6 +37,7 @@ pub fn valid_shape(c: &Command) -> Result<bool, ()> {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Turn {
+    pub previous: Option<Previous>,
     pub command: Command,
     pub phase: u8,
     pub state: Value,
@@ -85,7 +93,7 @@ impl Endpoint {
         }
         // Reducers are pure and receive immutable state. An unwinding handler
         // cannot abandon the accepted turn or poison the next registry tick.
-        match std::panic::catch_unwind(|| (self.reduce)(&t.state, c)) {
+        match std::panic::catch_unwind(|| (self.reduce)(&t.state, c, t.previous.as_ref())) {
             Ok(Ok(v)) => Decision::Commit(v),
             Ok(Err(code)) => Decision::Reject(code),
             Err(_) => Decision::Reject("HandlerFault"),

@@ -74,6 +74,12 @@ Run `./studio/start.sh` in this checkout. It looks up `goatwand-studio` with Por
 
 The browser is a local controller. Both systems use the same Bitparty host and SQLite journal. The show uses a local development signature. A public loopback session is not a provisioned stage identity. Use synthetic fixtures only. No audio plays. No service or external network binding is installed. See [the audit and current limits](docs/R0.md).
 
+### Undo the last Brunch edit
+
+1. In **Structure**, choose **Undo last edit**. Review the affected song, position and values. Choose **Cancel** to leave the draft intact or **Apply** to save the reversal as a new command.
+2. Check **Trace** for the original record and the new **UndoDraft** entry. The published show, active cue and cue sequence stay unchanged. Restoring chart content assigns a new chart revision.
+3. Studio keeps one saved draft change per set. A new edit replaces it. Publishing, cueing or applying undo clears it. If another browser saves first, refresh and review the new change. Existing installations start recording this information on the next draft edit.
+
 ### Compare a saved change
 
 1. In **Trace**, pick a committed change for Brunch or the thermostat. Use **Compare before and after**. Paused, unfinished and rejected commands have no comparison link.

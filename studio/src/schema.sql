@@ -22,6 +22,11 @@ CREATE TABLE IF NOT EXISTS trace(
  step TEXT NOT NULL, rev INTEGER NOT NULL, clock INTEGER NOT NULL, result TEXT);
 CREATE INDEX IF NOT EXISTS cursor_scope ON trace(scope,cursor);
 CREATE INDEX IF NOT EXISTS by_op ON trace(scope,op);
+-- One bounded draft predecessor per actor. Journal replay derives it from
+-- events and does not depend on this replaceable live projection.
+CREATE TABLE IF NOT EXISTS draft_base(
+ scope TEXT NOT NULL, target TEXT NOT NULL, op TEXT NOT NULL, rev INTEGER NOT NULL, prior TEXT NOT NULL,
+ PRIMARY KEY(scope,target), FOREIGN KEY(scope,op) REFERENCES work(scope,op));
 CREATE TABLE IF NOT EXISTS events(
  cursor INTEGER PRIMARY KEY REFERENCES trace(cursor), scope TEXT NOT NULL, op TEXT NOT NULL,
  target TEXT NOT NULL, rev INTEGER NOT NULL, digest TEXT NOT NULL, UNIQUE(scope,target,rev));

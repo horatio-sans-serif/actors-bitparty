@@ -797,6 +797,101 @@ def run(browser, store, out, report):
                 "sceneEditor",
                 {"manifest": signed["manifest"], "copy": copy, "mix": body["mix"]},
             )
+            context.set_offline(False)
+            click("Reconnect")
+            text("#mode", "Local sandbox")
+            click("Structure")
+            text("#inspect", "Sea Glass")
+            expect(page.get_by_role("button", name="Undo last edit")).to_have_count(0)
+            base = state()
+            assert base["state"]["active"]["slot"]["id"] == copy
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "50")
+            apply("Review mix")
+            edited = state()
+            assert edited["state"]["rows"][2]["guitar"] == 50
+            page.reload()
+            click("Undo last edit")
+            text("#diff", "3 · Sea Glass")
+            text("#diff", "50% → 15%")
+            text("#diff", copy)
+            text("#diff", "Occurrence → Gig default")
+            text("#diff", "published show and current cue stay unchanged")
+            shot("27-undo-review")
+            click("Cancel")
+            assert state() == edited
+            apply("Undo last edit")
+            page.reload()
+            text("#inspect", "Sea Glass")
+            expect(page.get_by_role("button", name="Undo last edit")).to_have_count(0)
+            restored = state()
+            assert restored["state"] == base["state"]
+            assert restored["revision"] == base["revision"] + 2
+            assert restored["trace"][-1]["action"] == "UndoDraft"
+            assert restored["trace"][-1]["step"] == "committed"
+            click("Trace")
+            with context.expect_page() as comparison:
+                page.locator(".history-link").click()
+            history = comparison.value
+            expect(history.locator("#slot")).to_have_text(copy)
+            row = history.locator("tr").filter(has_text="Guitar reverb")
+            expect(row.locator("td")).to_have_text(["50%", "15%"])
+            history.screenshot(path=out / "28-undo-comparison.png", full_page=True)
+            history.close()
+            assert state() == restored
+            passed(
+                "undoReview",
+                {
+                    "original": edited["undo"]["operation"],
+                    "reversal": restored["trace"][-1]["operation_id"],
+                    "show": restored["state"]["published"]["manifest"],
+                    "slot": copy,
+                    "sequence": restored["state"]["show_seq"],
+                    "guitar": [
+                        edited["state"]["rows"][2]["guitar"],
+                        restored["state"]["rows"][2]["guitar"],
+                    ],
+                    "cancelled": True,
+                },
+            )
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "46")
+            apply("Review mix")
+            click("Undo last edit")
+            text("#diff", "46% → 15%")
+            peer = browser.new_page()
+            peer.goto(url + "/#brunch/Structure")
+            peer.locator('[data-node="slot-glass"]').click()
+            peer.fill("#wet", "31")
+            peer.get_by_role("button", name="Review mix").click()
+            peer.get_by_role("button", name="Apply").click()
+            expect(peer.locator("#status")).to_contain_text("SetReverb committed")
+            peer.close()
+            changed = state()
+            click("Apply")
+            text("#status", "Revision changed")
+            after = state()
+            assert (
+                after["state"] == changed["state"]
+                and after["revision"] == changed["revision"]
+            )
+            assert after["undo"] == changed["undo"]
+            guitar = [r["guitar"] for r in after["state"]["rows"]]
+            assert guitar == [15, 31, 46]
+            assert after["state"]["active"] == base["state"]["active"]
+            assert after["state"]["published"] == base["state"]["published"]
+            assert after["trace"][-1]["error"] == "VersionConflict"
+            shot("29-undo-conflict")
+            passed(
+                "undoRace",
+                {
+                    "guitar": guitar,
+                    "revision": after["revision"],
+                    "held": True,
+                    "error": after["trace"][-1]["error"],
+                },
+            )
         context.set_offline(False)
         # Interrupt only the test browser's requests. The worker has no fault HTTP API.
         attempts = []
@@ -1063,6 +1158,8 @@ def main():
                 "heldReply",
                 "compareView",
                 "compareGuard",
+                "undoReview",
+                "undoRace",
             )
         ]
         report.update(

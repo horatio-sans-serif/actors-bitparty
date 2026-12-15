@@ -1,0 +1,66 @@
+{
+  "dimension": "undo",
+  "title": "Can one saved draft change be reversed without replacing a live song?",
+  "criteria": [
+    {
+      "id": "undo_draft",
+      "claim": "A separate commit reverses a draft edit after restart, preserves original receipts and the active published cue, deduplicates retries, and replays both changes without effects.",
+      "metric": "proof.undo_draft",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces."
+    },
+    {
+      "id": "undo_guard",
+      "claim": "Reject an invented source, a stale preview, damaged history, extra restore fields and attempts to reverse another undo, a publication or a cue. No rejected attempt changes state.",
+      "metric": "proof.undo_guard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces."
+    },
+    {
+      "id": "undo_fields",
+      "claim": "Restore slot identity, sparse zero and false settings, chart anchors and order. Chart revisions advance. Old state digests remain replayable.",
+      "metric": "proof.undo_fields",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces."
+    },
+    {
+      "id": "undoReview",
+      "claim": "In Chromium review and cancel, then confirm a reversal of only the duplicate’s guitar setting. Verify the same pinned cue, the recorded comparison and its state after reload.",
+      "metric": "proof.undoReview",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces."
+    },
+    {
+      "id": "undoRace",
+      "claim": "A second browser saves another change between preview and confirmation. The original undo is rejected without reversing either edit.",
+      "metric": "proof.undoRace",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces."
+    }
+  ]
+}

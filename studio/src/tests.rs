@@ -689,11 +689,15 @@ fn fault() -> Result<()> {
             _ => Ok(true),
         }
     }
-    fn reduce(state: &Value, c: &Command) -> std::result::Result<Value, &'static str> {
+    fn reduce(
+        state: &Value,
+        c: &Command,
+        previous: Option<&actor::Previous>,
+    ) -> std::result::Result<Value, &'static str> {
         if c.action == "BadTurn" {
             panic!("injected reducer fault")
         }
-        band::reduce(state, c)
+        band::reduce(state, c, previous)
     }
     let tmp = Scratch::new();
     let mut h = Host::open(&tmp.0)?;
@@ -788,6 +792,155 @@ fn history() -> Result<()> {
     Ok(())
 }
 
+#[test]
+fn undo_draft() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let publish = cmd("Publish", json!({"profile":"brunch.synthetic/1"}), 0);
+    send(&mut h, &publish)?;
+    let manifest = h.projection("brunch", "set")?["published"]["manifest"].clone();
+    let cue = cmd(
+        "Cue",
+        json!({"slot":"slot-glass","manifest":manifest,"preview":1,"sequence":0}),
+        1,
+    );
+    send(&mut h, &cue)?;
+    let before = h.projection("brunch", "set")?;
+    let mut c = edit();
+    c.expected_revision = 2;
+    let receipt = send(&mut h, &c)?;
+    let rev = cmd("UndoDraft", json!({"operation":c.operation_id}), 3);
+    drop(h);
+    let mut h = fixtures(&tmp.0)?;
+    let live = h.view("brunch", "set", 0)?;
+    assert_eq!(live["state"]["rows"][1]["guitar"], 50);
+    assert_eq!(live["state"]["active"]["slot"]["guitar"], 15);
+    assert_eq!(live["undo"]["operation"], receipt["operation_id"]);
+    let writes = h.db.total_changes();
+    let review = h.predict("brunch", "set", &rev)?;
+    assert_eq!(review["state"], before);
+    assert_eq!(writes, h.db.total_changes());
+    assert_eq!(h.view("brunch", "set", 0)?, live);
+    let confirmed = send(&mut h, &rev)?;
+    assert_eq!(confirmed["status"], "committed");
+    assert_eq!(confirmed["revision"], 4);
+    assert_eq!(confirmed["digest"], review["digest"]);
+    assert_eq!(h.projection("brunch", "set")?, before);
+    assert_eq!(send(&mut h, &c)?, receipt);
+    assert_eq!(send(&mut h, &rev)?, confirmed);
+    assert_eq!(count(&h, "intents")?, 4);
+    assert_eq!(count(&h, "events")?, 4);
+    assert_eq!(count(&h, "trace")?, 20);
+    assert!(h.view("brunch", "set", 0)?.get("undo").is_none());
+    let result = h.replay("brunch", "set", i64::MAX)?;
+    assert_eq!(result["state"], before);
+    assert_eq!(result["effects"], 0);
+    println!(
+        "Draft reversal committed once at r4. Signed publication, active cue and original receipts unchanged."
+    );
+    Ok(())
+}
+#[test]
+fn undo_guard() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let undo = |c: &Command, rev| cmd("UndoDraft", json!({"operation":c.operation_id}), rev);
+    let c = edit();
+    send(&mut h, &c)?;
+    let original = h.projection("brunch", "set")?;
+    let mut injected = undo(&c, 1);
+    injected.payload["state"] = json!({"show_seq":999});
+    assert_eq!(send(&mut h, &injected)?["error"], "BadSchema");
+    assert_eq!(send(&mut h, &undo(&edit(), 1))?["error"], "NoHistory");
+    let stale = undo(&c, 1);
+    assert_eq!(h.predict("brunch", "set", &stale)?["status"], "tested");
+    let next = cmd("SetTempo", json!({"slot":"slot-glass","bpm":92}), 1);
+    send(&mut h, &next)?;
+    assert_eq!(send(&mut h, &stale)?["error"], "VersionConflict");
+    assert_eq!(send(&mut h, &undo(&c, 2))?["error"], "NoHistory");
+    let current = h.projection("brunch", "set")?;
+    let valid = undo(&next, 2);
+    assert_eq!(h.predict("brunch", "set", &valid)?["status"], "tested");
+    h.submit("brunch", &valid, Lane::Interactive)?;
+    for _ in 0..3 {
+        assert!(h.step("brunch", false)?);
+    }
+    h.db.execute("UPDATE draft_base SET prior=x'FF'", [])?;
+    assert!(h.view("brunch", "set", 0)?.get("undo").is_none());
+    assert_eq!(h.predict("brunch", "set", &valid)?["error"], "NoHistory");
+    assert_eq!(send(&mut h, &valid)?["error"], "NoHistory");
+    assert_eq!(h.projection("brunch", "set")?, current);
+    h.db.execute("UPDATE draft_base SET prior=?", [original.to_string()])?;
+    assert_eq!(send(&mut h, &valid)?["error"], "NoHistory");
+    let valid = undo(&next, 2);
+    assert_eq!(send(&mut h, &valid)?["status"], "committed");
+    assert_eq!(send(&mut h, &undo(&valid, 3))?["error"], "NoHistory");
+    assert_eq!(h.projection("brunch", "set")?, original);
+    let publish = cmd("Publish", json!({}), 3);
+    send(&mut h, &publish)?;
+    assert_eq!(send(&mut h, &undo(&publish, 4))?["error"], "NoHistory");
+    let manifest = h.projection("brunch", "set")?["published"]["manifest"].clone();
+    let cue = cmd(
+        "Cue",
+        json!({"slot":"slot-glass","manifest":manifest,"preview":4,"sequence":0}),
+        4,
+    );
+    send(&mut h, &cue)?;
+    let staged = h.projection("brunch", "set")?;
+    assert_eq!(send(&mut h, &undo(&cue, 5))?["error"], "NoHistory");
+    assert_eq!(h.projection("brunch", "set")?, staged);
+    assert_eq!(count(&h, "events")?, 5);
+    assert_eq!(count(&h, "intents")?, 5);
+    println!("Forged, competing, corrupted and non-draft reversals rejected.");
+    Ok(())
+}
+#[test]
+fn undo_fields() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    for (i, (field, value)) in [("gainTenthsDb", json!(0)), ("mute", json!(false))]
+        .into_iter()
+        .enumerate()
+    {
+        let save = cmd(
+            "SaveScene",
+            json!({"layer":"slot","slot":"slot-glass","line":"brunch.guitar","field":field,"value":value}),
+            i as i64,
+        );
+        send(&mut h, &save)?;
+    }
+    let before = h.projection("brunch", "set")?;
+    let remove = cmd("Remove", json!({"slot":"slot-glass"}), 2);
+    send(&mut h, &remove)?;
+    let rev = cmd("UndoDraft", json!({"operation":remove.operation_id}), 3);
+    assert_eq!(send(&mut h, &rev)?["status"], "committed");
+    assert_eq!(h.projection("brunch", "set")?, before);
+    let cut = cmd("RemoveWord", json!({"song":"glass","word":"glass.w1"}), 4);
+    send(&mut h, &cut)?;
+    assert_eq!(
+        h.projection("brunch", "set")?["orphans"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+    let restore = cmd("UndoDraft", json!({"operation":cut.operation_id}), 5);
+    send(&mut h, &restore)?;
+    let restored = h.projection("brunch", "set")?;
+    assert_eq!(restored["orphans"], json!([]));
+    assert_eq!(restored["charts"]["glass"]["revision"], 3);
+    assert_eq!(
+        restored["charts"]["glass"]["words"],
+        before["charts"]["glass"]["words"]
+    );
+    assert_eq!(restored["charts"]["glass"]["chords"]["glass.w1"], "G");
+    assert_eq!(h.replay("brunch", "set", 10)?["state"], before);
+    assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], restored);
+    println!(
+        "Original slot, position, zero gain, false mute and G anchor restored. Chart advanced to r3."
+    );
+    Ok(())
+}
 #[test]
 fn pinned_change() -> Result<()> {
     let tmp = Scratch::new();

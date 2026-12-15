@@ -11,7 +11,11 @@ pub fn initial() -> Value {
 struct Temperature {
     degrees: i64,
 }
-pub fn reduce(state: &Value, cmd: &Command) -> Result<Value, &'static str> {
+pub fn reduce(
+    state: &Value,
+    cmd: &Command,
+    _: Option<&crate::actor::Previous>,
+) -> Result<Value, &'static str> {
     let mut next = state.clone();
     let v: Temperature = serde_json::from_value(cmd.payload.clone()).map_err(|_| "BadSchema")?;
     let field = match cmd.action.as_str() {

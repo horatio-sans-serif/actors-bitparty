@@ -68,6 +68,7 @@ const forget = (k) => localStorage.removeItem('studio/1/' + k);
 const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
+  NoHistory: 'The draft has changed. Refresh to check the last edit.',
   PoisonedInput: 'The saved command was damaged.',
   OperationConflict: 'This ID already belongs to a different change.',
   HandlerFault: 'The handler stopped before commit.',
@@ -246,6 +247,8 @@ function envelope(action, payload) {
 function detail(c) {
   const p = c.payload;
   switch (c.action) {
+    case 'UndoDraft':
+      return 'The published show and current cue stay unchanged.';
     case 'SaveScene': {
       const index = snapshot.state.rows.findIndex((item) => item.id === p.slot);
       const where =
@@ -298,6 +301,70 @@ function detail(c) {
       );
   }
 }
+function undoPreview(current, proposed, original) {
+  const info = $('diff');
+  $('change').textContent = 'Undo draft edit';
+  info.prepend(stat('Last edit', original.action.replace(/([a-z])([A-Z])/g, '$1 $2')));
+  const changed = (name, old, next) => {
+    if (old !== next) info.append(stat(name, old + ' → ' + next));
+  };
+  function mixer(a, b) {
+    for (const [id, title] of lines) {
+      const gain = (v) =>
+        v?.[id]?.gainTenthsDb == null ? 'Inherit' : v[id].gainTenthsDb / 10 + ' dB';
+      const mute = (v) => (v?.[id]?.mute == null ? 'Inherit' : v[id].mute ? 'On' : 'Off');
+      changed(title + ' gain', gain(a), gain(b));
+      changed(title + ' mute', mute(a), mute(b));
+    }
+  }
+  if (JSON.stringify(current.mix) !== JSON.stringify(proposed.mix)) {
+    info.append(el('strong', 'Show defaults'));
+    mixer(current.mix, proposed.mix);
+  }
+  const values = (state) =>
+    new Map(state.rows.map((r, i) => [r.id, { ...r, pos: i + 1, slot: state.slots[i] }]));
+  const from = values(current),
+    to = values(proposed);
+  for (const id of new Set([...from.keys(), ...to.keys()])) {
+    const a = from.get(id),
+      b = to.get(id);
+    if (!a || !b) {
+      info.append(
+        stat((b ? 'Restore' : 'Remove') + ' position ' + (b || a).pos, (b || a).chart.title),
+        el('code', id),
+      );
+    } else if (
+      !['Remove', 'Add', 'Duplicate'].includes(original.action) &&
+      (a.pos !== b.pos || JSON.stringify(a.slot) !== JSON.stringify(b.slot))
+    ) {
+      info.append(el('strong', a.pos + ' · ' + a.chart.title), el('code', id));
+      changed('Position', a.pos, b.pos);
+      changed('Guitar reverb', a.guitar + '%', b.guitar + '%');
+      changed('Source', a.guitarSource, b.guitarSource);
+      changed('Tempo', a.bpm + ' BPM', b.bpm + ' BPM');
+      changed(
+        'Tempo source',
+        a.slot.tempo == null ? 'Chart' : 'Occurrence',
+        b.slot.tempo == null ? 'Chart' : 'Occurrence',
+      );
+      mixer(a.slot.mix, b.slot.mix);
+    }
+  }
+  for (const [song, chart] of Object.entries(proposed.charts)) {
+    const old = current.charts[song];
+    if (old.revision === chart.revision) continue;
+    info.append(el('strong', chart.title));
+    changed('Chart revision', old.revision, chart.revision);
+    const phrase = (c) =>
+      c.words.map((w) => (c.chords[w.id] ? '[' + c.chords[w.id] + '] ' : '') + w.text).join(' ');
+    info.append(
+      el('small', 'Current words and chords'),
+      el('p', phrase(old)),
+      el('small', 'After undo'),
+      el('p', phrase(chart)),
+    );
+  }
+}
 async function propose(action, payload = {}, suggestion = false) {
   if (load(pendingKey())) throw Error('Reconcile the previous command first.');
   const cmd = envelope(action, payload);
@@ -319,6 +386,10 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Test path', '3 hops'),
     stat('Live changes', 'None'),
   );
+  if (cmd.action === 'UndoDraft') {
+    if (snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
+    undoPreview(snapshot.state, prediction.state, snapshot.undo);
+  }
   if (suggestion)
     $('diff').append(
       el('p', 'The room is cooler than the target. Test a one-degree reduction.', 'alert'),
@@ -676,6 +747,11 @@ function render() {
     action('Fit', () => liveScene.fit()),
     action('Refresh', refresh),
   );
+  if (tab === 'Structure' && scope === 'brunch' && snapshot.undo) {
+    $('view').append(
+      action('Undo last edit', () => propose('UndoDraft', { operation: snapshot.undo.operation })),
+    );
+  }
   if (tab === 'Handler') $('view').append(action('Add actor', palette, 'solid'));
   else if (tab === 'Structure' && scope === 'brunch' && !child)
     $('view').append(

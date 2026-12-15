@@ -153,6 +153,9 @@ fn project(d: &Draft) -> Value {
 #[derive(Deserialize)]
 #[serde(tag = "action", content = "payload", deny_unknown_fields)]
 enum Edit {
+    UndoDraft {
+        operation: uuid::Uuid,
+    },
     SaveScene {
         layer: String,
         slot: Option<String>,
@@ -212,12 +215,52 @@ enum Edit {
 fn index(d: &Draft, id: &str) -> Result<usize, &'static str> {
     d.slots.iter().position(|s| s.id == id).ok_or("MissingSlot")
 }
-pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
+pub fn reversible(c: &Command) -> bool {
+    c.scope_id == "brunch"
+        && c.target_actor_id == "set"
+        && matches!(
+            c.action.as_str(),
+            "SaveScene"
+                | "Add"
+                | "Duplicate"
+                | "Move"
+                | "Remove"
+                | "SetReverb"
+                | "ResetReverb"
+                | "SetTempo"
+                | "InsertWord"
+                | "RemoveWord"
+                | "AttachChord"
+        )
+}
+pub fn reduce(
+    state: &Value,
+    c: &Command,
+    previous: Option<&crate::actor::Previous>,
+) -> Result<Value, &'static str> {
     let mut d: Draft = serde_json::from_value(state.clone()).map_err(|_| "InvalidSnapshot")?;
     let action: Edit = serde_json::from_value(json!({"action":c.action,"payload":c.payload}))
         .map_err(|_| "BadSchema")?;
     let new_id = c.operation_id.to_string();
     match action {
+        Edit::UndoDraft { operation } => {
+            let base = previous
+                .filter(|p| p.operation == operation)
+                .ok_or("NoHistory")?;
+            let mut prior: Draft =
+                serde_json::from_value(base.state.clone()).map_err(|_| "NoHistory")?;
+            // Only authored fields can move back. Preserve the pinned show,
+            // current activation and sequence, and never reuse a chart revision.
+            for (id, chart) in &mut prior.charts {
+                let live = d.charts.get(id).ok_or("NoHistory")?;
+                if live.revision != chart.revision {
+                    chart.revision = live.revision.checked_add(1).ok_or("InvalidSnapshot")?;
+                }
+            }
+            d.slots = prior.slots;
+            d.charts = prior.charts;
+            d.mix = prior.mix;
+        }
         Edit::SaveScene {
             layer,
             slot,
