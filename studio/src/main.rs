@@ -2,6 +2,8 @@
 mod actor;
 mod band;
 mod debug;
+mod directory;
+use directory::Access;
 mod gig;
 mod host;
 mod logic;
@@ -18,8 +20,13 @@ use std::{
 };
 use uuid::Uuid;
 
+#[cfg(test)]
 fn fixtures(path: &Path) -> Result<Host> {
+    fixtures_with(path, Access::Ordinary)
+}
+fn fixtures_with(path: &Path, access: Access) -> Result<Host> {
     let mut h = Host::open(path)?;
+    h.directory = access;
     h.install(
         "brunch",
         "set",
@@ -90,12 +97,23 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
         Some(v) if v == "logic" => "logic",
         _ => return h.deny(scope, "NoRoute"),
     };
+    // A previously used owner journal must never expose private state through a
+    // preview, replay, comparison or control response on an ordinary launch.
+    if target == "gig"
+        && h.directory == Access::Ordinary
+        && !h.projection(scope, target)?["directory"].is_null()
+    {
+        return h.deny(scope, "PermissionDenied");
+    }
     let cmd = &request["command"];
     match request["op"].as_str() {
         Some("state") => {
             let mut v = h.view(scope, target, request["cursor"].as_i64().unwrap_or(0))?;
             if scope == "brunch" {
                 v["gigSchedule"] = json!(1);
+            }
+            if target == "gig" && h.directory != Access::Ordinary {
+                v["catalog"] = directory::catalog(h.directory, &v["state"]);
             }
             if scope == "brunch" && target == "set" {
                 v["revisionReview"] = json!(1);
@@ -179,7 +197,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             let Ok(c) = serde_json::from_value::<Command>(cmd.clone()) else {
                 return h.deny(scope, "BadSchema");
             };
-            if c.target_actor_id != target || c.scope_id != scope {
+            if c.target_actor_id != target || c.scope_id != scope || !h.directory.permits(&c) {
                 return h.deny(scope, "PermissionDenied");
             }
             if c.operation_id == Uuid::nil() || c.expected_revision < 0 {
@@ -282,10 +300,16 @@ fn main() -> Result<()> {
         return Ok(());
     }
     let enabled = mode.as_deref() == Some(std::ffi::OsStr::new("--local-feed"));
+    let access = match args.next().as_deref().and_then(|v| v.to_str()) {
+        None => Access::Ordinary,
+        Some("--directory-owner") if enabled => Access::Owner,
+        Some("--venue-history") if enabled => Access::Retain,
+        _ => return Err("unexpected directory option".into()),
+    };
     if (mode.is_some() && !enabled) || args.next().is_some() {
         return Err("unexpected worker option".into());
     }
-    let mut host = fixtures(dir)?;
+    let mut host = fixtures_with(dir, access)?;
     let mut feed = if enabled {
         match host::feed::LocalFeed::open(&mut host, dir) {
             Ok(worker) => Some(worker),

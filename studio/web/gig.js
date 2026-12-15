@@ -45,7 +45,7 @@ function offset(ms, zone) {
   const n = Math.abs(minutes);
   return 'UTC' + (minutes < 0 ? '−' : '+') + two(Math.floor(n / 60)) + ':' + two(n % 60);
 }
-function display(ms, zone) {
+export function display(ms, zone) {
   if (ms == null) return 'Not recorded';
   return local(ms, zone).slice(0, 16).replace('T', ' ') + ' · ' + offset(ms, zone);
 }

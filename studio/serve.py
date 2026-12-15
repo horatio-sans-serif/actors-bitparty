@@ -24,15 +24,22 @@ ASSETS = {
     "/studio.css": ("studio.css", "text/css"),
     **{
         "/" + s: (s, "text/javascript")
-        for s in ("app.js", "scene.js", "sw.js", "gig.js")
+        for s in ("app.js", "scene.js", "sw.js", "gig.js", "directory.js")
     },
 }
 
 
 class Studio(Worker):
-    def __init__(self, binary, path):
+    def __init__(self, binary, path, directory_owner=False, venue_history=False):
+        if venue_history and not directory_owner:
+            raise ValueError("Venue history requires --directory-owner")
+        options = (
+            ["--venue-history" if venue_history else "--directory-owner"]
+            if directory_owner
+            else []
+        )
         self.child = subprocess.Popen(
-            [binary, path, "--local-feed"],
+            [binary, path, "--local-feed", *options],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             text=True,
@@ -225,14 +232,14 @@ class Web(Handler):
         self.rpc(dict(body, scope=match[1]))
 
 
-def serve(binary, store, port):
+def serve(binary, store, port, directory_owner=False, venue_history=False):
     os.umask(0o077)
     if store.is_symlink():
         raise ValueError("Use a dedicated fixture directory")
     store.mkdir(parents=True, exist_ok=True)
     with ThreadingHTTPServer(("127.0.0.1", port), Web) as server:
         server.authority = f"127.0.0.1:{server.server_port}"
-        server.worker = Studio(str(binary), str(store))
+        server.worker = Studio(str(binary), str(store), directory_owner, venue_history)
         try:
             if not server.worker.request({"op": "state", "scope": "brunch"}).get(
                 "state"
@@ -251,6 +258,16 @@ if __name__ == "__main__":
     )
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument(
+        "--directory-owner",
+        action="store_true",
+        help="Enable synthetic contacts for this local fixture",
+    )
+    parser.add_argument(
+        "--venue-history",
+        action="store_true",
+        help="Allow the fixture owner to keep reviewed venue copies",
+    )
     try:
         serve(**vars(parser.parse_args()))
     except KeyboardInterrupt:

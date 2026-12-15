@@ -45,7 +45,7 @@ function say(msg, err = false) {
   $('status').classList.toggle('error', err);
 }
 const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
-let gig;
+let gig, directory;
 let scope = 'brunch',
   tab = 'Structure',
   child = '',
@@ -185,7 +185,12 @@ async function refresh() {
   try {
     result = await read();
     if (target === 'gig' && !gig) gig = await import('./gig.js');
+    if (target === 'gig' && result.catalog && !directory) directory = await import('./directory.js');
   } catch (err) {
+    if (err.code === 'PermissionDenied' && target === 'gig') {
+      await go('Structure');
+      return say('This gig needs an owner session.', true);
+    }
     if (err.code === 'NoRoute' && target === 'gig') {
       await go('Structure');
       return say('The running Studio has no gig schedule yet.', true);
@@ -478,8 +483,12 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
         prediction.input !== await inputHash(cmd) || prediction.digest !== await inputHash(prediction.state))
       throw Error('The review did not match the requested change. Nothing sent.');
     const actual = cmd.action === 'RecordGigTimes';
-    $('change').textContent = actual ? 'Review actual times' : 'Review schedule';
-    $('diff').replaceChildren(gig.review(snapshot.state, prediction.state, actual, { el, stat }));
+    if (actual || cmd.action === 'ScheduleGig') {
+      $('change').textContent = actual ? 'Review actual times' : 'Review schedule';
+      $('diff').replaceChildren(gig.review(snapshot.state, prediction.state, actual, { el, stat }));
+    } else {
+      $('diff').replaceChildren(directory.review(snapshot.state, prediction.state, cmd, { el, stat, display: gig.display }));
+    }
   }
   if (suggestion) roomComparison(suggestion, prediction);
   if (cmd.action === 'Rebase') {
@@ -712,7 +721,7 @@ function tree(root, nodes) {
   };
 }
 const renderers = {
-  'bandplan.gig/1': (s) => gig.model(s),
+  'bandplan.gig/1': (s) => snapshot.catalog ? directory.extend(gig.model(s), s) : gig.model(s),
   'bandplan.set/1': (s) => {
     if (child) {
       const item = s.rows.find((r) => r.id === child);
@@ -1165,8 +1174,12 @@ function mixerInspector(s, r) {
 }
 function inspect() {
   inspector.replaceChildren();
-  if (tab === 'Gig') return gig.inspect(snapshot.state, selected,
-    { el, field, input, select, stat, action, inspector, propose, pick });
+  if (tab === 'Gig') {
+    const ui = { el, field, input, select, stat, action, inspector, propose, pick, display: gig.display };
+    if (snapshot.catalog && ['venue','people','history'].includes(selected))
+      return directory.inspect(snapshot.state, selected, snapshot.catalog, ui);
+    return gig.inspect(snapshot.state, selected, ui);
+  }
   if (tab === 'Trace') return tracePanel();
   if (tab === 'Handler') return handlerPanel();
   if (tab === 'Tests') return testPanel();

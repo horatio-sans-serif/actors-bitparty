@@ -1,0 +1,90 @@
+{
+  "dimension": "directory",
+  "title": "Can the local owner manage synthetic venue contacts and explicitly keep a historical copy without changing stage data or granting rights through roles?",
+  "criteria": [
+    {
+      "id": "directory_roles",
+      "claim": "Store separate IDs for two people with the same name. Preserve optional contact fields, multiple roles and custom tags. Reject empty, malformed or repeated roles.",
+      "metric": "proof.directory_roles",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every deterministic assertion against the disposable actor journal in studio/src/directory_checks.rs."
+    },
+    {
+      "id": "directory_venue",
+      "claim": "Bind a known person to the scheduled venue. Reject unknown and wrong venue IDs and invalid types. Clearing the contact leaves the person, address, hours, website and venue time zone intact.",
+      "metric": "proof.directory_venue",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every deterministic assertion against the disposable actor journal in studio/src/directory_checks.rs."
+    },
+    {
+      "id": "directory_scope",
+      "claim": "Role tags cannot grant edit or history rights. Deny forged commands and reads from an ordinary launch. Recheck permission when queued work resumes under reduced access.",
+      "metric": "proof.directory_scope",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every deterministic assertion against the disposable actor journal in studio/src/directory_checks.rs."
+    },
+    {
+      "id": "directory_history",
+      "claim": "Freeze a complete copy only by explicit request. Reject stale and unconfirmed copies, deduplicate retries and verify equal historical and current states on replay after reopening.",
+      "metric": "proof.directory_history",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every deterministic assertion against the disposable actor journal in studio/src/directory_checks.rs."
+    },
+    {
+      "id": "directory_editor",
+      "claim": "Use a real browser to review, cancel, apply and change synthetic people and venue details at 1280 and 375 pixels with no horizontal overflow.",
+      "metric": "proof.directory_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every assertion against Chromium, disposable loopback responses and signed records in studio/test_ui.py."
+    },
+    {
+      "id": "directory_retention",
+      "claim": "Inspect the saved venue after clearing its contact and restarting. Verify an owner without retention rights cannot add a copy. Ordinary access cannot retrieve the directory.",
+      "metric": "proof.directory_retention",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every assertion against Chromium, disposable loopback responses and signed records in studio/test_ui.py."
+    },
+    {
+      "id": "directory_stage",
+      "claim": "Edit contacts with an active cue. Match signed stage documents and the set before and after. No directory values may enter the offline browser store or signed records.",
+      "metric": "proof.directory_stage",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6 and 8. Match every assertion against Chromium, disposable loopback responses and signed records in studio/test_ui.py."
+    }
+  ]
+}

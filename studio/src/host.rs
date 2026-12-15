@@ -87,6 +87,7 @@ pub struct Host {
     binding: Option<feed::Binding>,
     pub(crate) feed_unavailable: bool,
     feed_faults: std::collections::HashSet<(String, String)>,
+    pub directory: crate::directory::Access,
     pub clock: AdmissionClock,
     #[cfg(test)]
     pub timings: Option<Vec<crate::tests::StepTiming>>,
@@ -227,6 +228,7 @@ impl Host {
             binding: feed::binding(&db)?,
             feed_unavailable: false,
             feed_faults: Default::default(),
+            directory: Default::default(),
             clock: AdmissionClock::default(),
             db,
             #[cfg(test)]
@@ -287,7 +289,7 @@ impl Host {
     pub fn submit(&mut self, scope: &str, c: &Command, lane: Lane) -> Result<Value> {
         let op = c.operation_id.to_string();
         let raw = serde_json::to_string(c)?;
-        if c.scope_id != scope {
+        if c.scope_id != scope || !self.directory.permits(c) {
             return rejected(&self.db, scope, &op, "PermissionDenied");
         }
         if valid_shape(c) != Ok(true) || raw.len() > 262144 {
@@ -352,6 +354,24 @@ impl Host {
                 return rejected(&self.db, scope, &op, code);
             }
         };
+        // Never journal invalid private fields. Check against the same revision
+        // again at dispatch in case another edit wins while this one is queued.
+        if !crate::directory::Access::Ordinary.permits(c) {
+            let state: String = tx.query_row(
+                "SELECT state FROM actors WHERE scope=? AND id=?",
+                [scope, target],
+                |r| r.get(0),
+            )?;
+            let checked = if rev != c.expected_revision {
+                Err("VersionConflict")
+            } else {
+                crate::directory::edit(&serde_json::from_str(&state)?, c).map(|_| ())
+            };
+            if let Err(code) = checked {
+                tx.rollback()?;
+                return rejected(&self.db, scope, &op, code);
+            }
+        }
         let clock: i64 = tx.query_row("SELECT clock FROM control WHERE scope=?", [scope], |r| {
             r.get(0)
         })?;
@@ -474,6 +494,9 @@ impl Host {
             && let Some(code) = expired
         {
             Decision::Reject(code)
+        } else if command.as_ref().is_some_and(|c| !self.directory.permits(c)) {
+            // Current authority applies to pending work. Historical replay is pure.
+            Decision::Reject("PermissionDenied")
         } else if let Some(c) = &command {
             self.routes.dispatch(Turn {
                 previous: if phase == 3 && c.action == "UndoDraft" {
@@ -775,7 +798,8 @@ impl Host {
 impl Host {
     // Exercise the same route and reducer in memory. Never write a receipt, intent or event.
     pub fn predict(&mut self, scope: &str, target: &str, c: &Command) -> Result<Value> {
-        if c.schema_version != 1
+        if !self.directory.permits(c)
+            || c.schema_version != 1
             || c.scope_id != scope
             || c.target_actor_id != target
             || c.exchange_id != format!("{scope}.exchange")

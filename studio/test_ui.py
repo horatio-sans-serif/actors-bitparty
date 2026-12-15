@@ -30,7 +30,7 @@ flags = [
 
 
 @contextmanager
-def service(storage, port=0):
+def service(storage, port=0, *, directory_owner=False, venue_history=False):
     proc = subprocess.Popen(
         [
             sys.executable,
@@ -40,6 +40,8 @@ def service(storage, port=0):
             storage,
             "--port",
             str(port),
+            *(["--directory-owner"] if directory_owner else []),
+            *(["--venue-history"] if venue_history else []),
         ],
         stdout=subprocess.PIPE,
         text=True,
@@ -1735,6 +1737,217 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_directory(browser, out, report):
+    """One live cue and one private, synthetic venue across three launches."""
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    page.set_default_timeout(4000)
+    ui = page.locator
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    base = "/v1/workspaces/brunch"
+    gig = base + "/actors/gig"
+    show = "/v1/gigs/brunch/bundle"
+    stage = "/v1/gigs/brunch/stage?challenge=" + str(uuid.uuid4())
+    headers = {"X-Studio": "1"}
+    frames = []
+
+    def get(path=gig, code=200):
+        r = context.request.get(url + path, headers=headers)
+        assert r.status == code, (r.status, path)
+        return r.json()
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def pick(name):
+        ui(f'[data-node="{name}"]').click()
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+            ['#inspect','#tabs','#surface','#diff'].every(q=>{const el=document.querySelector(q);return el.scrollWidth<=el.clientWidth+1;})"""), (
+            name
+        )
+        page.screenshot(path=out / ("directory-" + name + ".png"), full_page=True)
+
+    def apply(name, text):
+        before = get()
+        click(name)
+        expect(ui("#review")).to_be_visible()
+        expect(ui("#diff")).to_contain_text(text)
+        assert get()["revision"] == before["revision"]
+        click("Apply")
+        rev = before["revision"] + 1
+        expect(ui("#revision")).to_contain_text(f"r{rev} /")
+        result = get()
+        assert result["revision"] == rev
+        replay = get(gig + "/replay?cursor=" + str(result["cursor"]))
+        assert replay["effects"] == 0 and replay["state"] == result["state"]
+        frames.append(
+            {"revision": rev, "digest": replay["digest"], "state": result["state"]}
+        )
+        return result["state"]
+
+    with tempfile.TemporaryDirectory() as store:
+        with service(store, directory_owner=True, venue_history=True) as url:
+            page.goto(url)
+            click("Publish show")
+            click("Apply")
+            expect(ui("#revision")).to_contain_text("r1 /")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            expect(ui("#revision")).to_contain_text("r2 /")
+            bundle, active, original = get(show), get(stage), get(base + "/actors/set")
+            assert json.loads(active["snapshot"]["body"])["slot"] == "slot-glass"
+            click("Gig")
+            ui("#gig-start").fill("2027-06-03T11:30")
+            apply("Review schedule", "Harbor Hall")
+            pick("venue")
+            expect(ui("#venue-contact")).to_have_value("")
+            click("Edit people")
+            expect(ui("#person-id")).to_have_value("p-c73b1d")
+            ui("#person-preset").select_option("Manager")
+            ui("#person-roles").fill("Manager, MANAGER")
+            expect(page.get_by_role("button", name="Review person")).to_be_disabled()
+            ui("#person-roles").fill("Manager, Tour Guide")
+            capture("people")
+            click("Review person")
+            expect(ui("#diff")).to_contain_text("grant no permissions")
+            click("Cancel")
+            assert "directory" not in get()["state"]
+            apply("Review person", "Tour Guide")
+            ui("#person-id").select_option("p-36daf2")
+            ui("#person-preset").select_option("Guitarist")
+            apply("Review person", "kit@cedar.invalid")
+            click("Back to venue")
+            ui("#venue-contact").select_option("p-c73b1d")
+            ui("#venue-type").select_option("Arena")
+            venue = apply("Review venue", "kit@harbor.invalid")
+            assert venue["venues"][0]["contact"] == "p-c73b1d"
+            assert venue["directory"]["history"] == []
+            click("Venue history")
+            click("Review new copy")
+            expect(ui("#diff")).to_contain_text("even after")
+            assert ui("#diff small").evaluate(
+                "(e) => e.getBoundingClientRect().bottom <= e.parentElement.parentElement.getBoundingClientRect().bottom"
+            )
+            capture("review")
+            click("Cancel")
+            assert get()["state"] == venue
+            held = apply("Review new copy", "kit@harbor.invalid")
+            copy = held["directory"]["history"][0]
+            assert copy["contact"] == venue["directory"]["people"]["p-c73b1d"]
+            assert copy["venue"] == venue["venues"][0]
+            pick("people")
+            ui("#person-roles").fill("Singer, Owner")
+            apply("Review person", "Previous roles")
+            page.set_viewport_size({"width": 375, "height": 812})
+            pick("venue")
+            ui("#venue-contact").select_option("p-36daf2")
+            second = apply("Review venue", "kit@cedar.invalid")
+            assert second["venues"][0]["contact"] == "p-36daf2"
+            capture("venue")
+            ui("#venue-contact").select_option("")
+            end = apply("Review venue", "Unknown")
+            assert end["venues"][0]["contact"] is None
+            assert end["directory"]["history"] == [copy]
+            assert end["directory"]["people"]["p-c73b1d"]["roles"] == [
+                "Singer",
+                "Owner",
+            ]
+            assert end["schedule"] == copy["schedule"]
+            assert get(show) == bundle and get(stage) == active
+            after = get(base + "/actors/set")
+            assert (
+                after["state"] == original["state"]
+                and after["revision"] == original["revision"]
+            )
+            cache = page.evaluate("JSON.stringify(localStorage)")
+            with closing(sqlite3.connect(Path(store) / "studio.sqlite")) as db:
+                notices = [
+                    json.loads(x[0])
+                    for x in db.execute(
+                        "SELECT body FROM feed_outbox WHERE target='gig' ORDER BY ordinal"
+                    )
+                ]
+                assert len(notices) == len(frames)
+            for private in [
+                "Kit Example",
+                "Tour Guide",
+                "kit@",
+                ".invalid",
+                "555 0104",
+                "side entrance",
+                "10 Example",
+                "p-c73b1d",
+                "p-36daf2",
+            ]:
+                assert private not in json.dumps([cache, bundle, active, notices])
+            report["results"]["directory_stage"] = 1
+            report["results"]["directory_editor"] = 1
+            page.goto("about:blank")
+        with service(store, directory_owner=True) as url:
+            page.goto(url + "/#brunch/Gig")
+            pick("history")
+            expect(ui("#inspect")).to_contain_text("permission")
+            expect(ui("#inspect")).to_contain_text("Tour Guide")
+            expect(ui("#inspect")).to_contain_text("kit@harbor.invalid")
+            expect(ui("#inspect")).not_to_contain_text("Singer")
+            expect(page.get_by_role("button", name="Review new copy")).to_have_count(0)
+            capture("history")
+            assert get()["state"] == end and get()["catalog"]["retention"] is False
+            denied_command = {
+                "action": "RememberVenue",
+                "operation_id": str(uuid.uuid4()),
+                "authority_epoch": get()["epoch"],
+                "graph_revision": get()["graph"],
+                "expected_revision": len(frames),
+                "target_actor_id": "gig",
+                "scope_id": "brunch",
+                "schema_version": 1,
+                "exchange_id": "brunch.exchange",
+                "payload": {"venue": "harbor", "confirm": True},
+            }
+            denied = context.request.post(
+                url + base + "/commands",
+                headers={**headers, "Origin": url},
+                data={"op": "send", "target": "gig", "command": denied_command},
+            )
+            assert denied.status == 403 and denied.json()["error"] == "PermissionDenied"
+            assert get()["state"] == end
+            page.goto("about:blank")
+        with service(store) as url:
+            for path in (gig, gig + "/replay?cursor=1"):
+                reply = get(path, 403)
+                assert reply["error"] == "PermissionDenied" and "state" not in reply
+            get_after_bundle, get_after_activation = get(show), get(stage)["snapshot"]
+            assert (
+                get_after_bundle == bundle
+                and get_after_activation == active["snapshot"]
+            )
+            assert not errors, errors
+            report["results"]["directory_retention"] = 1
+    context.close()
+    (out / "directory.json").write_text(
+        json.dumps(
+            {
+                "frames": frames,
+                "notices": notices,
+                "bundle": bundle,
+                "activation": active["snapshot"],
+                "afterBundle": get_after_bundle,
+                "afterActivation": get_after_activation,
+            },
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
+
+
 def check_gig(browser, out, report):
     """Independent wall time oracle on a machine and browser outside the venue."""
     from zoneinfo import ZoneInfo
@@ -2736,6 +2949,7 @@ def main():
             check_notes(browser, out, report)
             check_revision(browser, out, report)
             check_gig(browser, out, report)
+            check_directory(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -2763,6 +2977,9 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "directory_editor",
+                "directory_retention",
+                "directory_stage",
                 "gig_clock",
                 "gig_stage",
                 "gig_editor",

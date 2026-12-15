@@ -1,4 +1,22 @@
 use super::*;
+#[path = "directory_checks.rs"]
+mod directory_checks;
+#[test]
+fn directory_roles() -> Result<()> {
+    directory_checks::roles()
+}
+#[test]
+fn directory_venue() -> Result<()> {
+    directory_checks::venue()
+}
+#[test]
+fn directory_scope() -> Result<()> {
+    directory_checks::scope()
+}
+#[test]
+fn directory_history() -> Result<()> {
+    directory_checks::history()
+}
 #[path = "gig_checks.rs"]
 mod gig_checks;
 #[test]

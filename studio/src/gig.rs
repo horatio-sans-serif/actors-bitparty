@@ -100,7 +100,7 @@ pub fn reduce(state: &Value, cmd: &Command, _: Option<&Previous>) -> Result<Valu
             }
             next["actual"] = cmd.payload.clone();
         }
-        _ => return Err("BadSchema"),
+        _ => return crate::directory::edit(state, cmd),
     }
     Ok(next)
 }
