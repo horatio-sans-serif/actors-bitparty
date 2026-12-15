@@ -1,0 +1,1262 @@
+{
+  "activation": {
+    "body": "{\"challenge\":\"7dcbb48d-3982-4ad4-b8a0-fb16d3a5fe40\",\"epoch\":1,\"manifest\":\"3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33\",\"revision\":1,\"schema\":\"bandplan.stage/1\",\"sequence\":1,\"slot\":\"slot-glass\"}",
+    "manifest": "103b9eaf1235358af2abaa9f7f59a39e79d234469e0a006b640648f9929dba32",
+    "publicKey": [
+      85,
+      52,
+      29,
+      100,
+      202,
+      120,
+      228,
+      111,
+      125,
+      32,
+      223,
+      200,
+      123,
+      136,
+      108,
+      101,
+      86,
+      53,
+      62,
+      14,
+      228,
+      183,
+      44,
+      66,
+      87,
+      10,
+      95,
+      97,
+      251,
+      57,
+      13,
+      101
+    ],
+    "signature": [
+      250,
+      164,
+      202,
+      176,
+      141,
+      254,
+      168,
+      123,
+      160,
+      181,
+      204,
+      69,
+      151,
+      32,
+      63,
+      139,
+      88,
+      140,
+      122,
+      56,
+      197,
+      188,
+      60,
+      93,
+      171,
+      131,
+      226,
+      60,
+      42,
+      10,
+      220,
+      65,
+      162,
+      56,
+      138,
+      65,
+      5,
+      96,
+      85,
+      121,
+      79,
+      19,
+      165,
+      40,
+      239,
+      185,
+      247,
+      9,
+      169,
+      52,
+      223,
+      146,
+      130,
+      20,
+      62,
+      17,
+      172,
+      165,
+      197,
+      150,
+      237,
+      198,
+      87,
+      7
+    ]
+  },
+  "afterActivation": {
+    "body": "{\"challenge\":\"7dcbb48d-3982-4ad4-b8a0-fb16d3a5fe40\",\"epoch\":1,\"manifest\":\"3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33\",\"revision\":1,\"schema\":\"bandplan.stage/1\",\"sequence\":1,\"slot\":\"slot-glass\"}",
+    "manifest": "103b9eaf1235358af2abaa9f7f59a39e79d234469e0a006b640648f9929dba32",
+    "publicKey": [
+      85,
+      52,
+      29,
+      100,
+      202,
+      120,
+      228,
+      111,
+      125,
+      32,
+      223,
+      200,
+      123,
+      136,
+      108,
+      101,
+      86,
+      53,
+      62,
+      14,
+      228,
+      183,
+      44,
+      66,
+      87,
+      10,
+      95,
+      97,
+      251,
+      57,
+      13,
+      101
+    ],
+    "signature": [
+      250,
+      164,
+      202,
+      176,
+      141,
+      254,
+      168,
+      123,
+      160,
+      181,
+      204,
+      69,
+      151,
+      32,
+      63,
+      139,
+      88,
+      140,
+      122,
+      56,
+      197,
+      188,
+      60,
+      93,
+      171,
+      131,
+      226,
+      60,
+      42,
+      10,
+      220,
+      65,
+      162,
+      56,
+      138,
+      65,
+      5,
+      96,
+      85,
+      121,
+      79,
+      19,
+      165,
+      40,
+      239,
+      185,
+      247,
+      9,
+      169,
+      52,
+      223,
+      146,
+      130,
+      20,
+      62,
+      17,
+      172,
+      165,
+      197,
+      150,
+      237,
+      198,
+      87,
+      7
+    ]
+  },
+  "afterBundle": {
+    "body": "{\"epoch\":1,\"inputs\":{\"format\":\"pcm24\",\"frames\":96,\"lines\":[{\"channel\":1,\"id\":\"brunch.guitar\",\"role\":\"Guitar\",\"source\":\"A\",\"strip\":1},{\"channel\":1,\"id\":\"brunch.vocal\",\"role\":\"Vocal\",\"source\":\"B\",\"strip\":2}],\"mixer\":\"desk\",\"profile\":\"brunch.synthetic/1\",\"rate\":48000},\"revision\":1,\"rows\":[{\"bpm\":104,\"chart\":{\"bpm\":104,\"chords\":{\"cedar.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Cedar Street\",\"words\":[{\"id\":\"cedar.w0\",\"text\":\"Open\"},{\"id\":\"cedar.w1\",\"text\":\"windows\"},{\"id\":\"cedar.w2\",\"text\":\"catch\"},{\"id\":\"cedar.w3\",\"text\":\"the\"},{\"id\":\"cedar.w4\",\"text\":\"rain\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-cedar\",\"pin\":\"67cc02c67dbb70fba29fb46178e324e557ea2af59edad4994bd7ec24230fd8cd\",\"song\":\"cedar\",\"vocal\":8},{\"bpm\":96,\"chart\":{\"bpm\":96,\"chords\":{\"glass.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Sea Glass\",\"words\":[{\"id\":\"glass.w0\",\"text\":\"Pale\"},{\"id\":\"glass.w1\",\"text\":\"morning\"},{\"id\":\"glass.w2\",\"text\":\"at\"},{\"id\":\"glass.w3\",\"text\":\"the\"},{\"id\":\"glass.w4\",\"text\":\"pier\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-glass\",\"pin\":\"28621711eb625167b48fde01f6d65c854907fa196cdc6a5bf5ac63d3ed360a59\",\"song\":\"glass\",\"vocal\":8}],\"schema\":\"bandplan.show/1\",\"scope\":\"brunch\",\"set\":\"Brunch\"}",
+    "manifest": "3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33",
+    "publicKey": [
+      85,
+      52,
+      29,
+      100,
+      202,
+      120,
+      228,
+      111,
+      125,
+      32,
+      223,
+      200,
+      123,
+      136,
+      108,
+      101,
+      86,
+      53,
+      62,
+      14,
+      228,
+      183,
+      44,
+      66,
+      87,
+      10,
+      95,
+      97,
+      251,
+      57,
+      13,
+      101
+    ],
+    "signature": [
+      70,
+      30,
+      139,
+      150,
+      21,
+      68,
+      105,
+      27,
+      53,
+      67,
+      151,
+      99,
+      20,
+      249,
+      62,
+      134,
+      87,
+      59,
+      190,
+      189,
+      77,
+      37,
+      104,
+      51,
+      239,
+      38,
+      182,
+      59,
+      83,
+      206,
+      115,
+      6,
+      20,
+      104,
+      131,
+      230,
+      96,
+      111,
+      151,
+      13,
+      13,
+      84,
+      164,
+      44,
+      92,
+      31,
+      168,
+      238,
+      79,
+      112,
+      28,
+      52,
+      130,
+      242,
+      60,
+      106,
+      142,
+      59,
+      177,
+      218,
+      30,
+      196,
+      228,
+      10
+    ]
+  },
+  "bundle": {
+    "body": "{\"epoch\":1,\"inputs\":{\"format\":\"pcm24\",\"frames\":96,\"lines\":[{\"channel\":1,\"id\":\"brunch.guitar\",\"role\":\"Guitar\",\"source\":\"A\",\"strip\":1},{\"channel\":1,\"id\":\"brunch.vocal\",\"role\":\"Vocal\",\"source\":\"B\",\"strip\":2}],\"mixer\":\"desk\",\"profile\":\"brunch.synthetic/1\",\"rate\":48000},\"revision\":1,\"rows\":[{\"bpm\":104,\"chart\":{\"bpm\":104,\"chords\":{\"cedar.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Cedar Street\",\"words\":[{\"id\":\"cedar.w0\",\"text\":\"Open\"},{\"id\":\"cedar.w1\",\"text\":\"windows\"},{\"id\":\"cedar.w2\",\"text\":\"catch\"},{\"id\":\"cedar.w3\",\"text\":\"the\"},{\"id\":\"cedar.w4\",\"text\":\"rain\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-cedar\",\"pin\":\"67cc02c67dbb70fba29fb46178e324e557ea2af59edad4994bd7ec24230fd8cd\",\"song\":\"cedar\",\"vocal\":8},{\"bpm\":96,\"chart\":{\"bpm\":96,\"chords\":{\"glass.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Sea Glass\",\"words\":[{\"id\":\"glass.w0\",\"text\":\"Pale\"},{\"id\":\"glass.w1\",\"text\":\"morning\"},{\"id\":\"glass.w2\",\"text\":\"at\"},{\"id\":\"glass.w3\",\"text\":\"the\"},{\"id\":\"glass.w4\",\"text\":\"pier\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-glass\",\"pin\":\"28621711eb625167b48fde01f6d65c854907fa196cdc6a5bf5ac63d3ed360a59\",\"song\":\"glass\",\"vocal\":8}],\"schema\":\"bandplan.show/1\",\"scope\":\"brunch\",\"set\":\"Brunch\"}",
+    "manifest": "3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33",
+    "publicKey": [
+      85,
+      52,
+      29,
+      100,
+      202,
+      120,
+      228,
+      111,
+      125,
+      32,
+      223,
+      200,
+      123,
+      136,
+      108,
+      101,
+      86,
+      53,
+      62,
+      14,
+      228,
+      183,
+      44,
+      66,
+      87,
+      10,
+      95,
+      97,
+      251,
+      57,
+      13,
+      101
+    ],
+    "signature": [
+      70,
+      30,
+      139,
+      150,
+      21,
+      68,
+      105,
+      27,
+      53,
+      67,
+      151,
+      99,
+      20,
+      249,
+      62,
+      134,
+      87,
+      59,
+      190,
+      189,
+      77,
+      37,
+      104,
+      51,
+      239,
+      38,
+      182,
+      59,
+      83,
+      206,
+      115,
+      6,
+      20,
+      104,
+      131,
+      230,
+      96,
+      111,
+      151,
+      13,
+      13,
+      84,
+      164,
+      44,
+      92,
+      31,
+      168,
+      238,
+      79,
+      112,
+      28,
+      52,
+      130,
+      242,
+      60,
+      106,
+      142,
+      59,
+      177,
+      218,
+      30,
+      196,
+      228,
+      10
+    ]
+  },
+  "frames": [
+    {
+      "digest": "0e1e0ebf4bfaeda0ea7a32e955aed1e8a887ef28ca9a556c21543b71e06ae4fe",
+      "revision": 1,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "59fe81f8148e1ff783798acd5ace202d87df49fda2212c1ce4fbe719299e7e45",
+      "revision": 2,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [],
+          "people": {
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Manager",
+                "Tour Guide"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "9fbc1c7c55f1f4e8ca737d8ec4d8462fb93a7eda1f40617918a9c06c4048e05f",
+      "revision": 3,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Manager",
+                "Tour Guide"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "091e4c68d8dd8ab0876bfe049a4d9d5b0a4edcaf4cd0c9ab324ac5fd75029f6c",
+      "revision": 4,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Manager",
+                "Tour Guide"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "address": "10 Example Pier",
+            "contact": "p-c73b1d",
+            "hours": "09:00\u201322:00",
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "notes": "Load in at the east door.",
+            "type": "Arena",
+            "website": "https://harbor.invalid",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "f415a64e1f4c7bc50ed84580f7f16bb13a9ee0be5827cd1f490beec8f55a25e3",
+      "revision": 5,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [
+            {
+              "contact": {
+                "email": "kit@harbor.invalid",
+                "id": "p-c73b1d",
+                "name": "Kit Example",
+                "notes": "Use the side entrance.",
+                "phone": "+1 212 555 0104",
+                "roles": [
+                  "Manager",
+                  "Tour Guide"
+                ]
+              },
+              "id": "3d8013e5-a8e2-4f14-9be0-ab70f58690a8",
+              "revision": 4,
+              "schedule": {
+                "durationMinutes": 90,
+                "endMs": 1812042000000,
+                "startMs": 1812036600000,
+                "venue": "harbor",
+                "zone": "America/New_York"
+              },
+              "venue": {
+                "address": "10 Example Pier",
+                "contact": "p-c73b1d",
+                "hours": "09:00\u201322:00",
+                "id": "harbor",
+                "name": "Harbor Hall",
+                "notes": "Load in at the east door.",
+                "type": "Arena",
+                "website": "https://harbor.invalid",
+                "zone": "America/New_York"
+              }
+            }
+          ],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Manager",
+                "Tour Guide"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "address": "10 Example Pier",
+            "contact": "p-c73b1d",
+            "hours": "09:00\u201322:00",
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "notes": "Load in at the east door.",
+            "type": "Arena",
+            "website": "https://harbor.invalid",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "70c06e33789a1265ba43954313d35332928ad5c9bab2f94c7ae3ad43a1558e89",
+      "revision": 6,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [
+            {
+              "contact": {
+                "email": "kit@harbor.invalid",
+                "id": "p-c73b1d",
+                "name": "Kit Example",
+                "notes": "Use the side entrance.",
+                "phone": "+1 212 555 0104",
+                "roles": [
+                  "Manager",
+                  "Tour Guide"
+                ]
+              },
+              "id": "3d8013e5-a8e2-4f14-9be0-ab70f58690a8",
+              "revision": 4,
+              "schedule": {
+                "durationMinutes": 90,
+                "endMs": 1812042000000,
+                "startMs": 1812036600000,
+                "venue": "harbor",
+                "zone": "America/New_York"
+              },
+              "venue": {
+                "address": "10 Example Pier",
+                "contact": "p-c73b1d",
+                "hours": "09:00\u201322:00",
+                "id": "harbor",
+                "name": "Harbor Hall",
+                "notes": "Load in at the east door.",
+                "type": "Arena",
+                "website": "https://harbor.invalid",
+                "zone": "America/New_York"
+              }
+            }
+          ],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Singer",
+                "Owner"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "address": "10 Example Pier",
+            "contact": "p-c73b1d",
+            "hours": "09:00\u201322:00",
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "notes": "Load in at the east door.",
+            "type": "Arena",
+            "website": "https://harbor.invalid",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "c9f9e18acf3234c514b48090af4ccfc3393d45eabd26ff7059c585b0b479a260",
+      "revision": 7,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [
+            {
+              "contact": {
+                "email": "kit@harbor.invalid",
+                "id": "p-c73b1d",
+                "name": "Kit Example",
+                "notes": "Use the side entrance.",
+                "phone": "+1 212 555 0104",
+                "roles": [
+                  "Manager",
+                  "Tour Guide"
+                ]
+              },
+              "id": "3d8013e5-a8e2-4f14-9be0-ab70f58690a8",
+              "revision": 4,
+              "schedule": {
+                "durationMinutes": 90,
+                "endMs": 1812042000000,
+                "startMs": 1812036600000,
+                "venue": "harbor",
+                "zone": "America/New_York"
+              },
+              "venue": {
+                "address": "10 Example Pier",
+                "contact": "p-c73b1d",
+                "hours": "09:00\u201322:00",
+                "id": "harbor",
+                "name": "Harbor Hall",
+                "notes": "Load in at the east door.",
+                "type": "Arena",
+                "website": "https://harbor.invalid",
+                "zone": "America/New_York"
+              }
+            }
+          ],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Singer",
+                "Owner"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "address": "10 Example Pier",
+            "contact": "p-36daf2",
+            "hours": "09:00\u201322:00",
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "notes": "Load in at the east door.",
+            "type": "Arena",
+            "website": "https://harbor.invalid",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "digest": "cafb012627b4dd2890885d0c06497a01da85890508523a10661026fe8adffa19",
+      "revision": 8,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "history": [
+            {
+              "contact": {
+                "email": "kit@harbor.invalid",
+                "id": "p-c73b1d",
+                "name": "Kit Example",
+                "notes": "Use the side entrance.",
+                "phone": "+1 212 555 0104",
+                "roles": [
+                  "Manager",
+                  "Tour Guide"
+                ]
+              },
+              "id": "3d8013e5-a8e2-4f14-9be0-ab70f58690a8",
+              "revision": 4,
+              "schedule": {
+                "durationMinutes": 90,
+                "endMs": 1812042000000,
+                "startMs": 1812036600000,
+                "venue": "harbor",
+                "zone": "America/New_York"
+              },
+              "venue": {
+                "address": "10 Example Pier",
+                "contact": "p-c73b1d",
+                "hours": "09:00\u201322:00",
+                "id": "harbor",
+                "name": "Harbor Hall",
+                "notes": "Load in at the east door.",
+                "type": "Arena",
+                "website": "https://harbor.invalid",
+                "zone": "America/New_York"
+              }
+            }
+          ],
+          "people": {
+            "p-36daf2": {
+              "email": "kit@cedar.invalid",
+              "id": "p-36daf2",
+              "name": "Kit Example",
+              "notes": null,
+              "phone": null,
+              "roles": [
+                "Guitarist"
+              ]
+            },
+            "p-c73b1d": {
+              "email": "kit@harbor.invalid",
+              "id": "p-c73b1d",
+              "name": "Kit Example",
+              "notes": "Use the side entrance.",
+              "phone": "+1 212 555 0104",
+              "roles": [
+                "Singer",
+                "Owner"
+              ]
+            }
+          }
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "address": "10 Example Pier",
+            "contact": null,
+            "hours": "09:00\u201322:00",
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "notes": "Load in at the east door.",
+            "type": "Arena",
+            "website": "https://harbor.invalid",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    }
+  ],
+  "notices": [
+    {
+      "actor": "gig",
+      "changed": [
+        "schedule"
+      ],
+      "epoch": 1,
+      "event": 15,
+      "graph": 1,
+      "operation": "9bbff989-b344-4d79-9eeb-df4d1c055986",
+      "ordinal": 1,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 1,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "directory"
+      ],
+      "epoch": 1,
+      "event": 20,
+      "graph": 1,
+      "operation": "51dd99da-41d0-4aae-9415-ea8647051bb5",
+      "ordinal": 2,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 2,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "directory"
+      ],
+      "epoch": 1,
+      "event": 25,
+      "graph": 1,
+      "operation": "43e8f5d0-7b43-49ed-be8b-ba92296a05bb",
+      "ordinal": 3,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 3,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "venues"
+      ],
+      "epoch": 1,
+      "event": 30,
+      "graph": 1,
+      "operation": "695b8724-39bc-4720-976e-9188327b1d3d",
+      "ordinal": 4,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 4,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "directory"
+      ],
+      "epoch": 1,
+      "event": 35,
+      "graph": 1,
+      "operation": "3d8013e5-a8e2-4f14-9be0-ab70f58690a8",
+      "ordinal": 5,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 5,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "directory"
+      ],
+      "epoch": 1,
+      "event": 40,
+      "graph": 1,
+      "operation": "9f304cc9-06c3-45a3-8727-d73ae6156cad",
+      "ordinal": 6,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 6,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "venues"
+      ],
+      "epoch": 1,
+      "event": 45,
+      "graph": 1,
+      "operation": "0c45f9d3-6b94-42c5-aa3b-efc87810f518",
+      "ordinal": 7,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 7,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    },
+    {
+      "actor": "gig",
+      "changed": [
+        "venues"
+      ],
+      "epoch": 1,
+      "event": 50,
+      "graph": 1,
+      "operation": "83a28fd8-c6ea-4ce1-bfc3-7057bbeed2eb",
+      "ordinal": 8,
+      "recipient": "e1d60fd8-e580-44ae-ae43-fc4ae47620ea",
+      "revision": 8,
+      "schema": "ActorChanged/1",
+      "scope": "brunch"
+    }
+  ]
+}
