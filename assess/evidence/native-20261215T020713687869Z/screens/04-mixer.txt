@@ -1,0 +1,25 @@
+•l||» BRUNCH
+Guitar | Vocal
+Mixer
+\ Silent rehearsal
+Following controller
+Cue 2 of 100 / r5
+Sea Glass
+Guitar
+Vocal
+Reverb 50%
+Reverb 8%
+92 BPM / G
+-12.0 dB
+-12.0 dB
+Apply levels
+Undo changes
+Guitar test peak -27.1 dBFS
+Master muted
+Vocal test peak -24.4 dBFS
+Local song
+Sea Glass • 92 BPM
+Use locally
+End
+Preview next
+Advance
