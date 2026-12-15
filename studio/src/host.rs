@@ -98,6 +98,18 @@ pub struct Host {
     _lock: File,
 }
 
+fn reversible(c: &Command) -> bool {
+    crate::band::reversible(c)
+        || (c.scope_id == "brunch" && c.target_actor_id == "gig" && c.action == "EditGigAnnotation")
+}
+
+fn undo_requested(c: &Command) -> bool {
+    matches!(
+        (c.target_actor_id.as_str(), c.action.as_str()),
+        ("set", "UndoDraft") | ("gig", "UndoGigAnnotation")
+    )
+}
+
 // This projection can be discarded. Never trust its contents without the
 // same actor's committed transition and both authoritative state hashes.
 fn draft_base(
@@ -107,7 +119,7 @@ fn draft_base(
     rev: i64,
     live: &str,
 ) -> Result<Option<(Previous, String)>> {
-    if (scope, target) != ("brunch", "set") || rev < 1 {
+    if scope != "brunch" || !matches!(target, "set" | "gig") || rev < 1 {
         return Ok(None);
     }
     let mut stmt=db.prepare(
@@ -142,7 +154,7 @@ fn draft_base(
         row.get::<_, Option<String>>(5)? == Some(format!("{:x}", Sha256::digest(prior)))
     };
     if !ok
-        || !crate::band::reversible(&command)
+        || !reversible(&command)
         || command.action != row.get::<_, String>(8)?
         || format!("{:x}", Sha256::digest(live.as_bytes())) != row.get::<_, String>(7)?
     {
@@ -365,7 +377,12 @@ impl Host {
             let checked = if rev != c.expected_revision {
                 Err("VersionConflict")
             } else {
-                crate::directory::edit(&serde_json::from_str(&state)?, c).map(|_| ())
+                let previous = if undo_requested(c) {
+                    draft_base(&tx, scope, target, rev, &state)?.map(|v| v.0)
+                } else {
+                    None
+                };
+                crate::gig::reduce(&serde_json::from_str(&state)?, c, previous.as_ref()).map(|_| ())
             };
             if let Err(code) = checked {
                 tx.rollback()?;
@@ -499,7 +516,7 @@ impl Host {
             Decision::Reject("PermissionDenied")
         } else if let Some(c) = &command {
             self.routes.dispatch(Turn {
-                previous: if phase == 3 && c.action == "UndoDraft" {
+                previous: if phase == 3 && undo_requested(c) {
                     draft_base(&tx, scope, &c.target_actor_id, rev, &state)?.map(|v| v.0)
                 } else {
                     None
@@ -562,10 +579,10 @@ impl Host {
                 let c = command.ok_or("invalid commit")?;
                 let next = rev.checked_add(1).ok_or("revision exhausted")?;
                 let digest = hash(&new);
-                if crate::band::reversible(&c) {
+                if reversible(&c) {
                     tx.execute("INSERT OR REPLACE INTO draft_base(scope,target,op,rev,prior) VALUES(?,?,?,?,?)",
                         params![scope,c.target_actor_id,op,next,state])?;
-                } else if scope == "brunch" && c.target_actor_id == "set" {
+                } else if scope == "brunch" && matches!(c.target_actor_id.as_str(), "set" | "gig") {
                     tx.execute(
                         "DELETE FROM draft_base WHERE scope=? AND target=?",
                         params![scope, c.target_actor_id],
@@ -810,7 +827,7 @@ impl Host {
         let mut steps = vec![PHASES[0]];
         for phase in 0..4 {
             let turn = Turn {
-                previous: if phase == 3 && c.action == "UndoDraft" {
+                previous: if phase == 3 && undo_requested(c) {
                     draft_base(
                         &self.db,
                         scope,

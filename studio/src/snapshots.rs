@@ -128,7 +128,7 @@ impl Projection {
                 }
                 *out = self.state.clone();
             }
-            let saved = crate::band::reversible(&c).then(|| Previous {
+            let saved = reversible(&c).then(|| Previous {
                 operation: c.operation_id,
                 state: self.state.clone(),
             });
@@ -189,7 +189,7 @@ impl Snapshot {
             || hash(&s.state) != anchor.digest
             || self.epoch != c.authority_epoch
             || self.graph != c.graph_revision
-            || crate::band::reversible(&c) != s.previous.is_some()
+            || reversible(&c) != s.previous.is_some()
         {
             return Err("snapshot event mismatch".into());
         }

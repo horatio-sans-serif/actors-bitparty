@@ -44,6 +44,8 @@ function say(msg, err = false) {
   $('status').textContent = msg;
   $('status').classList.toggle('error', err);
 }
+const gigNote = name => ['EditGigAnnotation', 'UndoGigAnnotation'].includes(name);
+const privateNote = name => gigNote(name) || ['EditAnnotation', 'EditSetAnnotation'].includes(name);
 const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
 let gig, directory, inputs, sections;
 let editingSections = false;
@@ -579,7 +581,29 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
         prediction.input !== await inputHash(cmd) || prediction.digest !== await inputHash(prediction.state))
       throw Error('The review did not match the requested change. Nothing sent.');
     const actual = cmd.action === 'RecordGigTimes';
-    if (actual || cmd.action === 'ScheduleGig') {
+    if (gigNote(cmd.action)) {
+      const prior = snapshot.state;
+      const after = prediction.state;
+      const undo = cmd.action === 'UndoGigAnnotation';
+      if (undo && snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
+      // An initial save creates the private directory. Apart from that
+      // envelope only the annotation list may change.
+      const expected = structuredClone(prior);
+      expected.directory ??= { people: {}, history: [] };
+      expected.directory.annotations = after.directory?.annotations;
+      if (!snapshot.catalog?.gigAnnotations || !Array.isArray(expected.directory.annotations) ||
+          await inputHash(expected) !== prediction.digest)
+        throw Error('The gig changed outside its notes. Refresh before editing.');
+      const editor = await import('./annotations.js');
+      const delta = editor.gigChanges(prior, after);
+      if (!delta.childElementCount) throw Error('No gig note changed.');
+      $('change').textContent = undo ? 'Undo gig annotation' : 'Review gig annotation';
+      $('diff').replaceChildren(delta);
+      review.addEventListener('close', () => {
+        if (!review.open) $('diff').replaceChildren();
+        if (trial?.cmd === cmd) trial = null;
+      }, { once: true });
+    } else if (actual || cmd.action === 'ScheduleGig') {
       $('change').textContent = actual ? 'Review actual times' : 'Review schedule';
       $('diff').replaceChildren(gig.review(snapshot.state, prediction.state, actual, { el, stat }));
     } else if (cmd.action === 'BindLine' || cmd.action === 'ClearLine') {
@@ -681,17 +705,18 @@ async function submit(cmd, retry) {
   if (review.open) review.close();
   if (cmd.scope_id !== scope || cmd.target_actor_id !== target)
     throw Error('Select the original workspace first.');
+  const current = trial?.cmd.operation_id === cmd.operation_id ? trial : null;
+  const tested = current?.prediction;
   const input = await inputHash(cmd);
-  const tested = trial?.cmd.operation_id === cmd.operation_id ? trial.prediction : null;
   if ((tested && tested.input !== input) || (retry && retry.input !== input))
     throw Error('The reviewed change no longer matches. Nothing sent.');
   const record = { cmd, input, expected: tested?.digest, steps: tested?.steps };
-  if (tested && trial.suggestion) requireSuggestion(trial.suggestion);
+  if (current?.suggestion) requireSuggestion(current.suggestion);
   const prior = load(pendingKey());
   if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
     throw Error('Check the pending command before sending another change.');
   // A lost response needs the operation ID and original digest, never the note.
-  if (['EditAnnotation', 'EditSetAnnotation'].includes(cmd.action) || (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string')) {
+  if (privateNote(cmd.action) || (cmd.action === 'EditMetadata' && typeof cmd.payload.patch.notes === 'string')) {
     const saved = { ...record, cmd: { ...cmd, payload: null }, receiptOnly: true };
     store(pendingKey(), { ...saved, checksum: await inputHash(saved) });
   } else store(pendingKey(), record);
@@ -763,7 +788,7 @@ async function reconcile(drop = false) {
   // comparison and a fresh, explicit review if no receipt exists.
   const cmd = saved.cmd ?? saved;
   const { checksum, ...fields } = saved;
-  if (saved.receiptOnly && (!['EditMetadata','EditAnnotation','EditSetAnnotation'].includes(cmd.action) || cmd.payload !== null ||
+  if (saved.receiptOnly && ((!privateNote(cmd.action) && cmd.action !== 'EditMetadata') || cmd.payload !== null ||
       checksum !== await inputHash(fields)))
     throw Error('Damaged Studio receipt. Nothing sent.');
   const input = saved.receiptOnly ? saved.input : await inputHash(cmd);
@@ -784,7 +809,8 @@ async function reconcile(drop = false) {
       forget(pendingKey());
       await refresh();
       throw Error('No receipt. Studio did not save a local note. ' +
-        (cmd.action === 'EditSetAnnotation' ? 'Review the set again.' : 'Review the song again.'));
+        (gigNote(cmd.action) ? 'Review the gig again.' :
+          cmd.action === 'EditSetAnnotation' ? 'Review the set again.' : 'Review the song again.'));
     }
     if (drop) {
       forget(pendingKey());
@@ -992,6 +1018,13 @@ function render() {
     action('Fit', () => liveScene.fit()),
     action('Refresh', refresh),
   );
+  if (tab === 'Gig' && snapshot.catalog?.gigAnnotations && !inputView) {
+    $('view').append(action('Gig notes', async () => {
+      const editor = await import('./annotations.js');
+      editor.editGig(snapshot, { inspector, field, input, select, action, row, propose, inspect });
+      say('Review each change before saving it to this gig.');
+    }));
+  }
   if (tab === 'Gig' && snapshot.catalog?.inputs && !inputView)
     $('view').append(action('Inputs', () => go('Gig', scope, 'inputs'), 'solid'));
   if (tab === 'Structure' && scope === 'brunch' && snapshot.undo) {

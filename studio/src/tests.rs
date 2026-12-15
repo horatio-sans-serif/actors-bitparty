@@ -1609,3 +1609,18 @@ fn setnote_repair() -> Result<()> {
 fn setnote_guard() -> Result<()> {
     annotation_checks::set_guard()
 }
+
+#[path = "gig_note_checks.rs"]
+mod gig_note_checks;
+#[test]
+fn gignote_target() -> Result<()> {
+    gig_note_checks::target()
+}
+#[test]
+fn gignote_guard() -> Result<()> {
+    gig_note_checks::guard()
+}
+#[test]
+fn gignote_undo() -> Result<()> {
+    gig_note_checks::undo_history()
+}

@@ -58,9 +58,32 @@ fn optional(value: &Value) -> Result<Option<i64>, &'static str> {
     }
 }
 
-pub fn reduce(state: &Value, cmd: &Command, _: Option<&Previous>) -> Result<Value, &'static str> {
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Undo {
+    operation: uuid::Uuid,
+}
+
+pub fn reduce(
+    state: &Value,
+    cmd: &Command,
+    previous: Option<&Previous>,
+) -> Result<Value, &'static str> {
     let mut next = state.clone();
     match cmd.action.as_str() {
+        "UndoGigAnnotation" => {
+            let undo: Undo =
+                serde_json::from_value(cmd.payload.clone()).map_err(|_| "BadSchema")?;
+            let prior = previous
+                .filter(|p| p.operation == undo.operation)
+                .ok_or("NoHistory")?;
+            // Even undoing the first note leaves a private history. Retain the
+            // directory and copy only the earlier annotation list.
+            next["directory"]["annotations"] = prior.state["directory"]
+                .get("annotations")
+                .cloned()
+                .unwrap_or_else(|| json!([]));
+        }
         "ScheduleGig" => {
             let p: Schedule =
                 serde_json::from_value(cmd.payload.clone()).map_err(|_| "BadSchema")?;

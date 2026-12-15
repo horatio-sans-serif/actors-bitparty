@@ -116,6 +116,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             if target == "gig" && h.directory != Access::Ordinary {
                 v["catalog"] = directory::catalog(h.directory, &v["state"]);
                 v["catalog"]["inputs"] = assignment::catalog();
+                v["catalog"]["gigAnnotations"] = json!(1);
             }
             if scope == "brunch" && target == "set" {
                 v["revisionReview"] = json!(1);
@@ -143,7 +144,18 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
                 Err(code) => h.deny(scope, code),
             }
         }
-        Some("receipt") => h.get_receipt(scope, request["id"].as_str().unwrap_or("")),
+        Some("receipt") => {
+            let receipt = h.get_receipt(scope, request["id"].as_str().unwrap_or(""))?;
+            // Receipt lookup is scoped by operation ID, so its route can omit
+            // the actor. Apply the same owner check to the resolved target.
+            if receipt["target"] == "gig"
+                && h.directory == Access::Ordinary
+                && !h.projection(scope, "gig")?["directory"].is_null()
+            {
+                return h.deny(scope, "PermissionDenied");
+            }
+            Ok(receipt)
+        }
         Some("compare") => h.compare(
             scope,
             target,

@@ -2,6 +2,7 @@
 //! Set revision serializes writes, chart revision checks the editor's target.
 use super::{Draft, sections};
 use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 type Result<T> = std::result::Result<T, &'static str>;
@@ -100,16 +101,59 @@ pub(super) fn save(
     change: Change,
     operation: &str,
 ) -> Result<()> {
+    let mut list = std::mem::take(&mut d.annotations);
+    let result = update(&mut list, song, change, operation, "studio", |a| {
+        a.attached(d)
+    });
+    d.annotations = list;
+    result
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct GigEdit {
+    change: Change,
+}
+
+// The private directory belongs to the gig actor. Never add these records
+// to a draft chart, set, routing plan or performer projection.
+pub(crate) fn edit_gig(state: &mut Value, command: &crate::actor::Command) -> Result<()> {
+    let edit: GigEdit = serde_json::from_value(command.payload.clone()).map_err(|_| "BadSchema")?;
+    let gig_id = state["id"].as_str().ok_or("InvalidSnapshot")?;
+    let mut list: Vec<Annotation> = match state["directory"].get("annotations") {
+        None => Vec::new(),
+        Some(v) => serde_json::from_value(v.clone()).map_err(|_| "InvalidSnapshot")?,
+    };
+    update(
+        &mut list,
+        None,
+        edit.change,
+        &command.operation_id.to_string(),
+        "owner",
+        |a| a.target.kind == "gig" && a.target.id == gig_id,
+    )?;
+    // An empty list still has owner-only history.
+    state["directory"]["annotations"] = json!(list);
+    Ok(())
+}
+
+fn update(
+    list: &mut Vec<Annotation>,
+    song: Option<String>,
+    change: Change,
+    operation: &str,
+    allowed_scope: &str,
+    attached: impl Fn(&Annotation) -> bool,
+) -> Result<()> {
     let index = |id: &str| {
-        d.annotations
-            .iter()
+        list.iter()
             .position(|a| a.id == id && a.song == song)
             .ok_or("MissingAnnotation")
     };
     match change {
         Change::Remove { id } => {
             let i = index(&id)?;
-            d.annotations.remove(i);
+            list.remove(i);
         }
         Change::Save {
             id,
@@ -119,7 +163,7 @@ pub(super) fn save(
             scope,
             order,
         } => {
-            if scope != "studio"
+            if scope != allowed_scope
                 || !matches!(kind.as_str(), "note" | "cue")
                 || text.trim() != text
                 || text.is_empty()
@@ -138,20 +182,20 @@ pub(super) fn save(
                 scope,
                 order,
             };
-            if !updated.attached(d) {
+            if !attached(&updated) {
                 return Err("MissingAnchor");
             }
             if let Some(i) = existing {
-                if d.annotations[i] == updated {
+                if list[i] == updated {
                     return Err("BadSchema");
                 }
-                d.annotations[i] = updated;
+                list[i] = updated;
             } else {
-                d.annotations.push(updated);
+                list.push(updated);
             }
         }
     }
-    finish(&mut d.annotations)
+    finish(list)
 }
 
 // A cue identifies one performance. Only text notes follow a duplication.

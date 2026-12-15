@@ -1,11 +1,15 @@
 // Only the live owner view sees this data. Never read it from a stage row.
 import { el } from './scene.js';
 const key = (t) => t.kind + '/' + t.id;
-const names = { set: 'Set', slot: 'Occurrence', song: 'Song', field: 'Song field', section: 'Section', part: 'Part', line: 'Line', word: 'Word' };
+const names = { gig: 'Gig', set: 'Set', slot: 'Occurrence', song: 'Song', field: 'Song field', section: 'Section', part: 'Part', line: 'Line', word: 'Word' };
 
 function anchors(state, song, labels) {
   const targets = new Map();
   const add = (kind, id, title) => targets.set(key({kind,id}), {kind, id, title});
+  if (state.gigTarget) {
+    add('gig', state.gigTarget.id, state.gigTarget.title);
+    return targets;
+  }
   if (song == null) {
     add('set', 'set', 'Brunch');
     state.rows.forEach((r, i) => add('slot', r.id, (i+1) + ' · ' + r.chart.title));
@@ -62,26 +66,47 @@ export function changes(before, after, labels) {
     if (a) describe(b ? 'Before' : 'Remove', a);
     if (b) describe(a ? 'After' : 'Add', b);
   }
-  if (result.childElementCount) result.prepend(el('h3', 'Studio only'));
+  if (result.childElementCount) result.prepend(el('h3', before.gigTarget ? 'Gig owner only' : 'Studio only'));
   return result;
 }
 
+function ownerView(state) {
+  return {
+    gigTarget: { id: state.id, title: state.title },
+    studioAnnotations: state.directory?.annotations || [],
+  };
+}
+
+export function gigChanges(before, after) {
+  return changes(ownerView(before), ownerView(after));
+}
+
+export function editGig(snapshot, ui) {
+  edit(ownerView(snapshot.state), undefined, {}, ui);
+  if (snapshot.undo?.action === 'EditGigAnnotation') {
+    ui.inspector.append(ui.action('Undo last annotation', () =>
+      ui.propose('UndoGigAnnotation', { operation: snapshot.undo.operation })));
+  }
+}
+
 export function edit(state, song, labels, {inspector, field, input, select, action, row, inspect, propose}, slot) {
-  const set = song == null;
-  const chart = state.charts[song], all = anchors(state, song, labels);
+  const owner = state.gigTarget;
+  const set = !owner && song == null;
+  const chart = state.charts?.[song], all = anchors(state, song, labels);
   const notes = (state.studioAnnotations || []).filter(a => a.song === song);
   const missing = notes.filter(a => !all.has(key(a.target)));
   const saved = select('annotation-item', [['', 'New annotation'], ...notes.map(a =>
     [a.id, (missing.includes(a) ? 'Repair' : all.get(key(a.target)).title) + ' · ' + a.order + ' · ' + a.text])], slot ? '' : missing[0]?.id);
   const panel = el('div',null,'section-fields');
-  const send = change => set ? propose('EditSetAnnotation', {change})
+  const send = change => owner ? propose('EditGigAnnotation', {change})
+    : set ? propose('EditSetAnnotation', {change})
     : propose('EditAnnotation', {song, revision:chart.revision, change});
   function render() {
     const current = notes.find(a => a.id === saved.value);
     const existing = current && all.get(key(current.target));
     const kinds = new Set([...all.values()].map(p => p.kind));
     const category = select('annotation-category', [...kinds].map(k => [k,names[k]]),
-      existing?.kind ?? (kinds.has(current?.target.kind) ? current.target.kind : set ? (slot ? 'slot' : 'set') : 'song'));
+      existing?.kind ?? (owner ? 'gig' : kinds.has(current?.target.kind) ? current.target.kind : set ? (slot ? 'slot' : 'set') : 'song'));
     const target = select('annotation-target', []);
     function choose(initial) {
       target.replaceChildren(new Option('Choose a target', ''));
@@ -99,7 +124,8 @@ export function edit(state, song, labels, {inspector, field, input, select, acti
     text.id='annotation-text'; text.rows=3; text.autocomplete='off'; text.value=current?.text || '';
     panel.replaceChildren();
     if (current && !existing) panel.append(el('p', 'The original target is gone. Choose a new one or remove the annotation.', 'alert'));
-    panel.append(field('Attach to',category), field('Target',target),
+    if (!owner) panel.append(field('Attach to',category), field('Target',target));
+    panel.append(
       row(field('Type',kind),field('Display order',order)),field('Text',text),
       action('Review annotation', () => {
         if (!target.value) throw Error('Choose a target first.');
@@ -107,14 +133,15 @@ export function edit(state, song, labels, {inspector, field, input, select, acti
         const value=text.value.trim();
         if (!value || new TextEncoder().encode(value).length>360 || /[\r\n]/.test(value))
           throw Error('Use one line of text up to 360 bytes.');
-        return send({op:'Save',id:current?.id ?? null,kind:kind.value,scope:'studio',
+        return send({op:'Save',id:current?.id ?? null,kind:kind.value,scope:owner ? 'owner' : 'studio',
           order:order.valueAsNumber,text:value,target:{kind:category.value,id:target.value}});
       },'solid'));
     if (current) panel.append(action('Remove annotation', () => send({op:'Remove',id:current.id})));
   }
   saved.onchange=render;
-  inspector.replaceChildren(el('h2',set ? 'Brunch' : chart.title),el('small','Studio only · Visible to local editors. Kept off stage.'),
-    field('Annotations',saved),panel,action(set ? 'Back to set' : 'Back to chart',inspect));
+  inspector.replaceChildren(el('h2',owner ? owner.title + ' · Gig notes' : set ? 'Brunch' : chart.title),
+    el('small',owner ? 'Gig owner only · Saved in history. Kept off stage.' : 'Studio only · Visible to local editors. Kept off stage.'),
+    field('Annotations',saved),panel,action(owner ? 'Back to gig' : set ? 'Back to set' : 'Back to chart',inspect));
   render();
   inspector.parentElement.scrollTop=0;
 }

@@ -10,6 +10,7 @@ mod notes;
 use notes::Notes;
 #[path = "annotations.rs"]
 mod annotations;
+pub(crate) use annotations::edit_gig;
 #[path = "chords.rs"]
 mod chords;
 #[path = "metadata.rs"]

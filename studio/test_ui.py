@@ -3277,6 +3277,252 @@ def check_assignments(browser, out, report):
     context.close()
 
 
+def check_gig_notes(browser, out, report):
+    """Test owner access, a lost reply, and historical reads after the final removal."""
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    page.set_default_timeout(4500)
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    ui = page.locator
+    root = "/v1/workspaces/brunch/actors/"
+    gig, show = root + "gig", "/v1/gigs/brunch/bundle"
+    stage = "/v1/gigs/brunch/stage?challenge=" + str(uuid.uuid4())
+    first, cue, changed = (
+        "Reserve the back room",
+        "Wait for a wave",
+        "Check the back room",
+    )
+    frames = []
+
+    def get(path=gig, status=200):
+        response = context.request.get(url + path, headers={"X-Studio": "1"})
+        assert response.status == status, (response.status, path)
+        return response.json()
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def check(selector, text):
+        expect(ui(selector)).to_contain_text(text)
+
+    def private():
+        values = page.evaluate("JSON.stringify([localStorage,sessionStorage])")
+        assert not any(t in values for t in [first, cue, changed, "Unsent marker"])
+
+    def observe():
+        live = get()
+        assert live["revision"] == len(frames) + 1
+        replay = get(gig + "/replay?cursor=" + str(live["cursor"]))
+        assert replay["effects"] == 0 and replay["state"] == live["state"]
+        frames.append(
+            {
+                "cursor": live["cursor"],
+                "revision": live["revision"],
+                "state": live["state"],
+                "digest": replay["digest"],
+            }
+        )
+        private()
+        return live["state"].get("directory", {}).get("annotations", [])
+
+    def apply(action, text):
+        click(action)
+        check("#diff", text)
+        assert get()["revision"] == len(frames)
+        click("Apply")
+        check("#revision", f"r{len(frames) + 1} /")
+        return observe()
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+           ['#inspect','#tabs','#surface','#diff'].every(q=>{
+             const e=document.querySelector(q);return e.scrollWidth<=e.clientWidth+1;
+           })"""), name
+        page.screenshot(path=out / ("gig-notes-" + name + ".png"), full_page=True)
+
+    def lose_response(route):
+        assert route.fetch().json()["status"] == "committed"
+        route.abort()
+
+    with tempfile.TemporaryDirectory() as store:
+        with service(store, directory_owner=True) as url:
+            page.goto(url)
+            page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            click("Publish show")
+            click("Apply")
+            check("#revision", "r1 /")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            check("#revision", "r2 /")
+            bundle, active, trusted = get(show), get(stage)["snapshot"], get("/v1/key")
+            playing = get(root + "set")["state"]
+            click("Gig")
+            ui("#gig-start").fill("2027-06-03T11:30")
+            assert apply("Review schedule", "Harbor Hall") == []
+            click("Gig notes")
+            ui("#annotation-text").fill("Unsent marker")
+            click("Review annotation")
+            check("#diff", "Gig owner only")
+            click("Cancel")
+            assert get()["revision"] == 1
+            click("Review annotation")
+            page.route("**/commands", lambda route: route.abort(), times=1)
+            click("Apply")
+            check("#status", "No receipt")
+            private()
+            click("Reconcile")
+            check("#status", "Review the gig again")
+            assert get()["revision"] == 1
+            click("Gig notes")
+            ui("#annotation-text").fill(first)
+            ui("#annotation-order").fill("5")
+            capture("editor")
+            click("Review annotation")
+            check("#diff", "Gig · Brunch")
+            check("#diff", first)
+            page.route("**/commands", lose_response, times=1)
+            click("Apply")
+            check("#status", "Reconcile before another change")
+            private()
+            pending = page.evaluate(
+                "JSON.parse(localStorage.getItem('studio/1/brunch/gig/pending'))"
+            )
+            assert pending["receiptOnly"] and pending["cmd"]["payload"] is None
+            page.reload()
+            click("Reconcile")
+            check("#status", "committed at r2")
+            (saved,) = observe()
+            assert saved == {
+                "id": pending["cmd"]["operation_id"],
+                "target": {"kind": "gig", "id": "brunch"},
+                "scope": "owner",
+                "text": first,
+                "order": 5,
+                "kind": "note",
+            }
+            click("Gig notes")
+            ui("#annotation-text").fill(cue)
+            ui("#annotation-kind").select_option("cue")
+            ui("#annotation-order").fill("3")
+            signal, same = apply("Review annotation", cue)
+            assert (
+                same == saved and signal["kind"] == "cue" and signal["scope"] == "owner"
+            )
+            page.set_viewport_size({"width": 375, "height": 812})
+            click("Gig notes")
+            ui("#annotation-item").select_option(saved["id"])
+            ui("#annotation-text").fill(changed)
+            ui("#annotation-order").fill("1")
+            click("Review annotation")
+            check("#diff", first)
+            check("#diff", changed)
+            capture("review")
+            click("Apply")
+            check("#revision", "r4 /")
+            assert observe() == [{**saved, "text": changed, "order": 1}, signal]
+            click("Gig notes")
+            click("Undo last annotation")
+            check("#diff", changed)
+            check("#diff", first)
+            capture("undo")
+            click("Apply")
+            check("#revision", "r5 /")
+            assert observe() == [signal, saved]
+            click("Gig notes")
+            ui("#annotation-item").select_option(signal["id"])
+            assert apply("Remove annotation", cue) == [saved]
+            page.goto("about:blank")
+        with service(store, directory_owner=True) as url:
+            page.goto(url)
+            click("Gig")
+            click("Gig notes")
+            assert apply("Undo last annotation", cue) == [signal, saved]
+            click("Gig notes")
+            ui("#annotation-item").select_option(signal["id"])
+            assert apply("Remove annotation", cue) == [saved]
+            click("Gig notes")
+            ui("#annotation-item").select_option(saved["id"])
+            assert apply("Remove annotation", first) == []
+            assert get()["state"]["directory"]["annotations"] == []
+            assert (
+                get(gig + "/replay?cursor=" + str(frames[3]["cursor"]))["state"]
+                == frames[3]["state"]
+            )
+            assert get(root + "set")["state"] == playing
+            assert get(show) == bundle and get(stage)["snapshot"] == active
+            page.goto("about:blank")
+            report["results"]["gignote_editor"] = 1
+        with service(store) as url:
+            denied = {}
+            for name, path in [
+                ("state", gig),
+                ("history", gig + "/replay?cursor=" + str(frames[3]["cursor"])),
+                ("receipt", "/v1/receipts/" + saved["id"] + "?scope=brunch"),
+            ]:
+                response = get(path, 403)
+                assert response["error"] == "PermissionDenied" and not set(
+                    response
+                ).intersection(["state", "input", "catalog", "digest"])
+                denied[name] = response["error"]
+            latest, selection = get(show), get(stage)["snapshot"]
+            assert latest == bundle and selection == active
+            for body in [bundle["body"], active["body"]]:
+                assert not any(
+                    key in body
+                    for key in [
+                        first,
+                        cue,
+                        changed,
+                        saved["id"],
+                        signal["id"],
+                        "annotations",
+                        "directory",
+                    ]
+                )
+            page.goto(url)
+            page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            click("Gig")
+            check("#status", "needs an owner session")
+            expect(page.get_by_role("button", name="Gig notes")).to_have_count(0)
+            capture("ordinary")
+            click("Rehearsal")
+            check("#surface", "Current / show r1")
+            context.set_offline(True)
+            page.reload()
+            check("#mode", "Offline")
+            for role in ["Guitar", "Vocal"]:
+                click(role)
+                check("#surface", "morning")
+                assert all(
+                    t not in ui("body").inner_text() for t in [first, cue, changed]
+                )
+            private()
+            assert not errors, errors
+            report["results"]["gignote_private"] = 1
+        (out / "gig-notes.json").write_text(
+            json.dumps(
+                {
+                    "trusted": trusted,
+                    "bundle": bundle,
+                    "active": active,
+                    "after": latest,
+                    "selection": selection,
+                    "frames": frames,
+                    "denied": denied,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+        )
+    context.close()
+
+
 def check_directory(browser, out, report):
     """One live cue and one private, synthetic venue across three launches."""
     context = browser.new_context(
@@ -4490,6 +4736,7 @@ def main():
             check_revision(browser, out, report)
             check_gig(browser, out, report)
             check_directory(browser, out, report)
+            check_gig_notes(browser, out, report)
             check_assignments(browser, out, report)
             check_metadata(browser, out, report)
             check_sections(browser, out, report)
@@ -4525,6 +4772,8 @@ def main():
                 "notesOffline",
                 "annotation_editor",
                 "annotation_recovery",
+                "gignote_editor",
+                "gignote_private",
                 "setnote_editor",
                 "setnote_recovery",
                 "chord_editor",

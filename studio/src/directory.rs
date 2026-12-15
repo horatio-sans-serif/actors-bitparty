@@ -20,7 +20,8 @@ impl Access {
             return true;
         }
         match c.action.as_str() {
-            "SavePerson" | "SaveVenue" | "BindLine" | "ClearLine" => self != Self::Ordinary,
+            "SavePerson" | "SaveVenue" | "BindLine" | "ClearLine" | "EditGigAnnotation"
+            | "UndoGigAnnotation" => self != Self::Ordinary,
             "RememberVenue" => self == Self::Retain,
             _ => true,
         }
@@ -129,6 +130,7 @@ pub fn edit(state: &Value, c: &Command) -> Result<Value, &'static str> {
         next["directory"] = json!({"people":{},"history":[]});
     }
     match c.action.as_str() {
+        "EditGigAnnotation" => crate::band::edit_gig(&mut next, c)?,
         "SavePerson" => {
             let p: Person = serde_json::from_value(c.payload.clone()).map_err(|_| "BadSchema")?;
             let mut record = identities()

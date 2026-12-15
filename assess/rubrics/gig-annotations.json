@@ -1,0 +1,66 @@
+{
+  "dimension": "gig-annotations",
+  "title": "Can the gig owner keep rehearsal notes out of the running show and out of ordinary sessions, even after removal?",
+  "criteria": [
+    {
+      "id": "gignote_target",
+      "claim": "Use the gig ID, explicit owner scope and stable note or cue IDs. Sort by order and ID. Preserve schedule, actual times, assignments and active show. Check the signed routing allowlist.",
+      "metric": "proof.gignote_target",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6, 10 R1, R5. Compare exact results to synthetic operation IDs, roles, input text, actor revisions and the original signed show in studio/src/gig_note_checks.rs."
+    },
+    {
+      "id": "gignote_guard",
+      "claim": "Reject a forged target, bad payload, stale revision, duplicate ID with changed body, invalid scope or ordinary writer. Reject unauthorized queued work on restart. Block ordinary history reads after deletion and undo.",
+      "metric": "proof.gignote_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6, 10 R1, R5. Compare exact results to synthetic operation IDs, roles, input text, actor revisions and the original signed show in studio/src/gig_note_checks.rs."
+    },
+    {
+      "id": "gignote_undo",
+      "claim": "Check preview, cancel by omission, receipt idempotency, exact state after reopening, one-step undo scoped to the original operation, historical replay and rejection after a later gig command.",
+      "metric": "proof.gignote_undo",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6, 10 R1, R5. Compare exact results to synthetic operation IDs, roles, input text, actor revisions and the original signed show in studio/src/gig_note_checks.rs."
+    },
+    {
+      "id": "gignote_editor",
+      "claim": "On desktop and phone, review and cancel, save, reorder, edit, undo and remove an owner note or cue. Reconcile an interrupted reply once. Keep the pending text out of browser storage.",
+      "metric": "proof.gignote_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6, 10 R1, R5. Compare exact results to synthetic operation IDs, roles, input text, actor revisions and the original signed show in studio/test_ui.py."
+    },
+    {
+      "id": "gignote_private",
+      "claim": "Verify identical signed set and active cue, both offline roles, owner-only history on restart, a blocked ordinary read of the earlier cursor and no text in exported stage documents.",
+      "metric": "proof.gignote_private",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6, 10 R1, R5. Compare exact results to synthetic operation IDs, roles, input text, actor revisions and the original signed show in studio/test_ui.py."
+    }
+  ]
+}
