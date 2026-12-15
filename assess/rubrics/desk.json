@@ -1,0 +1,54 @@
+{
+  "dimension": "desk",
+  "title": "Local desk fixture",
+  "criteria": [
+    {
+      "id": "deskLoss",
+      "claim": "With generated stereo test signals, missing guitar or vocal shows absent input and zero settled output for only that line. Both restore to their previous measured levels",
+      "metric": "proof.deskLoss",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "deskMute",
+      "claim": "Draft adjustments and Undo leave output unchanged. A committed per-line mute keeps input metering, fades to zero in 96 samples and leaves its neighbor unchanged. The master latch survives recall",
+      "metric": "proof.deskMute",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "deskClip",
+      "claim": "A generated overload latches only the affected input until explicitly cleared. The next normal block and a cue change cannot clear it",
+      "metric": "proof.deskClip",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "deskDisplay",
+      "claim": "Native Mac renders distinguish pending settings, missing guitar under control loss, muted vocal, recovered input, and latched overload with explicit signal and fader units",
+      "metric": "proof.deskDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

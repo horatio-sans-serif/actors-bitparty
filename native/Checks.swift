@@ -258,9 +258,120 @@ func checkReverb(_ show: Show) throws {
       try checkReverb(bundle.verified(trust: Data(trust)))
       try checkSpool(bundle.manifest)
       try checkProgram(bundle, trust: Data(trust), receipts: load("cues"))
+      try checkDesk(bundle.verified(trust: Data(trust)), bundle.manifest)
     } catch {
       print("Failure", error)
       exit(1)
     }
   }
+}
+
+func checkDesk(_ show: Show, _ gig: String) throws {
+  var desk = RehearsalDesk()
+  let slot = show.rows[1]
+  func capture(_ row: Occurrence) throws -> TestMeters {
+    let meters = try desk.request(row, manifest: gig).render()
+    desk.observe(meters)
+    return meters
+  }
+  let baseline = try capture(slot)
+  try check(
+    baseline.program == 0 && baseline.input.allSatisfy { $0 > 0 }
+      && baseline.post.allSatisfy { $0 > 0 })
+  let start = desk.request(slot, manifest: gig)
+  desk.draft.level[0] = -6
+  desk.draft.mute[1] = true
+  try check(desk.pending && desk.request(slot, manifest: gig) == start)
+  desk.undo()
+  try check(!desk.pending && desk.draft == start.controls)
+  desk.masterMuted = false
+  let unmuted = try capture(slot)
+  try check(unmuted.program > 0)
+  for (idx, loss) in [TestFeed.guitarLoss, TestFeed.vocalLoss].enumerated() {
+    desk.draft.feed = loss
+    desk.apply()
+    let missing = try capture(slot)
+    try check(
+      missing.absent[idx] && !missing.absent[1 - idx] && missing.post[idx] == 0
+        && missing.input[idx] == 0)
+    try check(
+      missing.input[1 - idx] == baseline.input[1 - idx]
+        && missing.post[1 - idx] == baseline.post[1 - idx])
+  }
+  desk.draft.feed = .both
+  desk.apply()
+  let restored = try capture(slot)
+  try check(restored.post == baseline.post && restored.absent == [false, false])
+  try result(
+    "deskLoss",
+    [
+      "isolatedDrops": 2, "before": baseline.post, "restored": restored.post,
+      "input": restored.input,
+    ])
+
+  desk.draft.mute[1] = true
+  desk.draft.level[0] = -6
+  desk.apply()
+  let quiet = try capture(slot)
+  try check(quiet.input == baseline.input && quiet.post[1] == 0 && quiet.post[0] > baseline.post[0])
+  try check(abs(quiet.post[0] - baseline.input[0] * powf(10, -0.3)) < 0.000001)
+  desk.masterMuted = true
+  let another = try capture(show.rows[2])
+  try check(another.program == 0 && another.post[1] == 0 && desk.masterMuted && desk.saved.mute[1])
+  let lines = [
+    Line(gig: gig, player: 1, epoch: 1, ssrc: 1, channels: 1, label: "Guitar"),
+    Line(gig: gig, player: 2, epoch: 1, ssrc: 2, channels: 1, label: "Vocal"),
+  ]
+  var mix = try RenderMix(lines: lines, pan: [-1, 1])
+  try mix.recall(db: [0, 0])
+  mix.masterMuted = false
+  let n = MediaFixture.frames
+  let samples = Array(repeating: Float(0.25), count: n * 2)
+  func step() -> ([Float], [Float]) {
+    var left = Array(repeating: Float(0), count: n)
+    var right = left
+    samples.withUnsafeBufferPointer { incoming in
+      left.withUnsafeMutableBufferPointer { l in
+        right.withUnsafeMutableBufferPointer { r in
+          mix.render(input: incoming, present: 3, output: l, right: r)
+        }
+      }
+    }
+    return (left, right)
+  }
+  _ = step()
+  try reject { try mix.setMute(true, at: 2) }
+  try mix.setMute(true, at: 1)
+  let fade = step()
+  try check(
+    fade.0.allSatisfy { $0 == 0.25 } && fade.1.last == 0
+      && zip(fade.1, fade.1.dropFirst()).allSatisfy(>))
+  try check(
+    step().1.allSatisfy { $0 == 0 } && mix.strips[1].peak == 0.25 && mix.strips[1].postPeak == 0)
+  try mix.setMute(false, at: 1)
+  let raised = step().1
+  try check(raised.last == 0.25 && zip(raised, raised.dropFirst()).allSatisfy(<))
+  try result(
+    "deskMute",
+    [
+      "rampFrames": n, "stableGuitar": fade.0[0], "mutedVocal": quiet.post[1],
+      "afterRecall": another.program,
+    ])
+
+  desk.draft.feed = .overload
+  desk.apply()
+  let hit = try capture(slot)
+  try check(hit.clip == [true, false] && desk.clip == [true, false] && hit.program == 0)
+  desk.draft.feed = .both
+  desk.apply()
+  let clean = try capture(show.rows[2])
+  try check(clean.clip == [false, false] && desk.clip == [true, false])
+  desk.clearClip = true
+  desk.undo()
+  try check(desk.clip == [true, false])
+  desk.clearClip = true
+  desk.apply()
+  try check(desk.clip == [false, false])
+  try result(
+    "deskClip", ["onlyGuitar": hit.clip, "latchedAfterRecall": true, "afterClear": desk.clip])
 }

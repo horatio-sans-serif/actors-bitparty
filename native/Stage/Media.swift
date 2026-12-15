@@ -120,6 +120,8 @@ struct Strip {
   var gain: Float = 0
   var last: Float = 0
   var peak: Float = 0
+  var postPeak: Float = 0
+  var muted = false
   var clip = false
   var missing = true
   var desired: Float = 0
@@ -152,6 +154,10 @@ struct RenderMix {
     }
     for i in strips.indices { strips[i].desired = powf(10, db[i] / 20) }
   }
+  mutating func setMute(_ value: Bool, at index: Int) throws {
+    guard strips.indices.contains(index) else { throw Fault.slot }
+    strips[index].muted = value
+  }
 
   // 96 contiguous samples per line. Optional second bus uses a linear stereo balance.
   mutating func render(
@@ -170,9 +176,10 @@ struct RenderMix {
       let rightLevel = min(1, 1 + strips[i].pan)
       let missing = present & (1 << i) == 0
       let initial = strips[i].gain
-      let end: Float = missing ? 0 : strips[i].desired
+      let end: Float = missing || strips[i].muted ? 0 : strips[i].desired
       let held = strips[i].last
       var peak: Float = 0
+      var postPeak: Float = 0
       var sample: Float = 0
       for frame in 0..<n {
         let value = missing ? held : input[n * i + frame]
@@ -181,10 +188,12 @@ struct RenderMix {
         output[frame] += leftLevel * gain * sample
         right?[frame] += rightLevel * gain * sample
         peak = max(peak, abs(sample))
+        postPeak = max(postPeak, abs(gain * sample))
       }
       strips[i].last = sample
       strips[i].peak = missing ? 0 : peak
-      strips[i].clip = strips[i].clip || peak >= 1
+      strips[i].postPeak = postPeak
+      strips[i].clip = strips[i].clip || (!missing && peak >= 1)
       strips[i].missing = missing
       strips[i].gain = end
     }

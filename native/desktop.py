@@ -85,6 +85,10 @@ def review(run, work, app, dest, browser):
         ["11-changed", "Vocal", "Studio", "96"],
         ["12-waiting", "Vocal", "Studio", "0"],
         ["13-offline", "Guitar", "Studio", "92"],
+        ["14-pending", "Mixer", "Studio", "92"],
+        ["15-missing", "Mixer", "Studio", "92"],
+        ["16-clip", "Mixer", "Studio", "92"],
+        ["17-restored", "Mixer", "Studio", "96"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -182,12 +186,53 @@ def review(run, work, app, dest, browser):
             ],
         }
     )
+    expected.update(
+        {
+            "14-pending": [
+                "Studio offline",
+                "Pending",
+                "Mute pending",
+                "Apply levels",
+                "After fader",
+                "Master muted",
+            ],
+            "15-missing": [
+                "Studio offline",
+                "Guitar missing",
+                "After fader silent",
+                "Master muted",
+                "Holding the current song",
+                "Reverb 8%",
+            ],
+            "16-clip": [
+                "Review to rejoin",
+                "Line muted",
+                "Clip held",
+                "Master muted",
+                "92 BPM",
+                "96 BPM",
+                "Rejoin",
+            ],
+            "17-restored": [
+                "Following Studio",
+                "96 BPM",
+                "Reverb 15%",
+                "Reverb 8%",
+                "After fader",
+                "Master muted",
+            ],
+        }
+    )
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
             (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
         )
         text = " ".join(words.split())
+        if name in ("14-pending", "17-restored") and any(
+            term in text for term in ["Guitar missing", "Line muted", "Clip held"]
+        ):
+            raise ValueError(f"Unexpected committed signal warning in {name}")
         if missing := [term for term in required if term not in text]:
             raise ValueError(f"Missing rendered text in {name}: {missing}")
         if not (shots / (name + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):

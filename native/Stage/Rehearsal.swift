@@ -45,12 +45,7 @@ struct LocalRehearsal: View {
   @State private var endConfirmation = false
   @State private var preview: Cue?
   @State private var failure: String?
-  @State private var muted = true
-  @State private var gain: [Double] = [-12, -12]
-  @State private var applied: [Double] = [-12, -12]
-  @State private var measurements: [Impulse] = []
-  @State private var analysisError = false
-  @State private var confirmMute = false
+  @State private var desk = RehearsalDesk()
   private let accent = Color(red: 0.52, green: 0.92, blue: 0.73)
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
@@ -113,36 +108,7 @@ struct LocalRehearsal: View {
             Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
           }
           if role == .mixer {
-            ForEach(0..<2, id: \.self) { i in
-              HStack {
-                Text(i == 0 ? "Guitar" : "Vocal").frame(width: 110, alignment: .leading)
-                Text("Reverb \(i == 0 ? slot.guitar : slot.vocal)%").frame(width: 150)
-                Slider(value: $gain[i], in: -60...0).accessibilityLabel(
-                  i == 0 ? "Guitar level" : "Vocal level")
-                Text(String(format: "%.1f dB", gain[i])).monospacedDigit().frame(width: 92)
-              }
-            }
-            HStack(spacing: 24) {
-              Button("Apply levels") { applied = gain }.disabled(applied == gain)
-              Button("Undo changes") { gain = applied }.disabled(applied == gain)
-              Button(muted ? "Master muted" : "Master active") { confirmMute = true }
-                .confirmationDialog("Change simulated master mute?", isPresented: $confirmMute) {
-                  Button(muted ? "Unmute simulation" : "Mute simulation") { muted.toggle() }
-                }
-            }.buttonStyle(.bordered)
-            if analysisError {
-              Text("Offline soundcheck unavailable").foregroundStyle(.orange)
-            } else if measurements.count == 2 {
-              HStack(spacing: 32) {
-                ForEach(0..<2, id: \.self) { i in
-                  let peak = 20 * log10(Double(measurements[i].peak)) + applied[i]
-                  Text(
-                    (i == 0 ? "Guitar" : "Vocal") + String(format: " test peak %.1f dBFS", peak))
-                }
-              }.monospacedDigit().foregroundStyle(.secondary)
-            } else {
-              Text("Analyzing test signal…")
-            }
+            MixerPanel(desk: $desk, slot: slot, manifest: p.manifest)
           } else if role == .guitar {
             ScrollView(.horizontal) {
               HStack(alignment: .bottom, spacing: 10) {
@@ -190,19 +156,6 @@ struct LocalRehearsal: View {
         } catch {
           notice = "Cannot verify this file. Choose a signed Brunch export from the paired editor."
         }
-      }
-      .task(id: player?.active?.id) {
-        measurements = []
-        analysisError = false
-        guard let slot = player?.active else { return }
-        let values = [slot.guitar, slot.vocal]
-        do {
-          let result = try await Task.detached(priority: .utility) {
-            try values.map { try Impulse.render(wet: $0) }
-          }.value
-          guard !Task.isCancelled else { return }
-          measurements = result
-        } catch { if !Task.isCancelled { analysisError = true } }
       }
   }
   private func status(_ p: Player) -> some View {
@@ -270,7 +223,7 @@ struct LocalRehearsal: View {
   #if os(macOS)
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil,
-      proposal: StudioReview? = nil, join: StudioJoin? = nil
+      proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk()
     ) throws {
       _joining = State(initialValue: join)
       _proposal = State(initialValue: proposal)
@@ -283,10 +236,7 @@ struct LocalRehearsal: View {
       _localChoice = State(
         initialValue: snapshot.mode == .practice
           ? snapshot.show.rows[(i + 1) % snapshot.show.rows.count].id : selected)
-      if let slot = snapshot.active {
-        _measurements = State(
-          initialValue: try [slot.guitar, slot.vocal].map { try Impulse.render(wet: $0) })
-      }
+      _desk = State(initialValue: desk)
     }
   #endif
   private func load() {
@@ -340,7 +290,7 @@ struct LocalRehearsal: View {
         ) {
           Button("End practice") {
             player?.end()
-            muted = true
+            desk.masterMuted = true
           }
         }
       }
@@ -365,7 +315,7 @@ struct LocalRehearsal: View {
             .confirmationDialog("End this rehearsal?", isPresented: $endConfirmation) {
               Button("End rehearsal") {
                 player?.end()
-                muted = true
+                desk.masterMuted = true
                 preview = nil
               }
             }
@@ -411,9 +361,7 @@ struct LocalRehearsal: View {
       }
     case .ended:
       Button("Prepare again") {
-        muted = true
-        gain = [-12, -12]
-        applied = gain
+        desk = RehearsalDesk()
         load()
       }
     }
@@ -526,11 +474,122 @@ extension LocalRehearsal {
       ) {
         Button("Leave Studio") {
           player?.end()
-          muted = true
+          desk.masterMuted = true
           link = nil
           notice = nil
         }
       }
+    }
+  }
+}
+
+private struct MixerPanel: View {
+  @Binding var desk: RehearsalDesk
+  let slot: Occurrence
+  let manifest: String
+  @State private var confirmation = false
+  @State private var measured: Soundcheck?
+  @State private var result: TestMeters?
+  @State private var failed: Soundcheck?
+
+  var request: Soundcheck { desk.request(slot, manifest: manifest) }
+  var meters: TestMeters? { measured == request ? result : nil }
+  private func level(_ sample: Float) -> String {
+    sample > 0 ? String(format: "%.1f dBFS", 20 * log10(Double(sample))) : "silent"
+  }
+  private func bar(_ sample: Float) -> Double {
+    sample > 0 ? min(1, max(0, (60 + 20 * log10(Double(sample))) / 60)) : 0
+  }
+  @ViewBuilder private func strip(_ i: Int) -> some View {
+    let name = i == 0 ? "Guitar" : "Vocal"
+    let absent = meters?.absent[i] == true
+    VStack(alignment: .leading, spacing: 6) {
+      HStack(spacing: 16) {
+        Text(name).fontWeight(.semibold).frame(width: 65, alignment: .leading)
+        Text("Reverb \(request.wet[i])%").frame(width: 108, alignment: .leading)
+        Slider(value: $desk.draft.level[i], in: -60...0, step: 0.5).accessibilityLabel(
+          name + " level")
+        Text(String(format: "%.1f dB", desk.draft.level[i])).monospacedDigit().frame(width: 80)
+        Toggle(desk.draft.mute[i] ? "Muted" : "Mute", isOn: $desk.draft.mute[i]).toggleStyle(
+          .button
+        ).accessibilityLabel(
+          name + " mute")
+      }
+      HStack(spacing: 12) {
+        if absent {
+          Text(name + " missing").foregroundStyle(.orange)
+        } else if let meters {
+          Text("Input " + level(meters.input[i]))
+          ProgressView(value: bar(meters.input[i])).frame(maxWidth: 150)
+            .accessibilityLabel(name + " input").accessibilityValue(level(meters.input[i]))
+        }
+        if let meters {
+          if desk.saved.mute[i] { Text("Line muted").foregroundStyle(.orange) }
+          Text("After fader " + level(meters.post[i]))
+        }
+        if desk.clip[i] || meters?.clip[i] == true { Text("Clip held").foregroundStyle(.orange) }
+        Spacer()
+        if desk.draft.mute[i] != desk.saved.mute[i] {
+          Text(desk.draft.mute[i] ? "Mute pending" : "Unmute pending").foregroundStyle(.orange)
+        } else if desk.draft.level[i] != desk.saved.level[i] {
+          Text("Pending").foregroundStyle(.orange)
+        }
+      }.font(.system(size: 14).monospacedDigit()).foregroundStyle(.white.opacity(0.78)).frame(
+        minHeight: 18)
+    }
+  }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      strip(0)
+      strip(1)
+      Divider()
+      HStack(spacing: 14) {
+        Button(desk.masterMuted ? "Master muted" : "Master active") { confirmation = true }
+          .confirmationDialog("Change simulated master mute?", isPresented: $confirmation) {
+            Button(desk.masterMuted ? "Unmute simulation" : "Mute simulation") {
+              desk.masterMuted.toggle()
+            }
+          }
+        if let meters {
+          Text("Program test peak    /    " + level(meters.program)).monospacedDigit()
+        } else if failed == request {
+          Text("Offline soundcheck unavailable").foregroundStyle(.orange)
+        } else {
+          Text("Analyzing test signal…").foregroundStyle(.secondary)
+        }
+        Spacer()
+        if desk.clip.contains(true) {
+          Toggle(desk.clearClip ? "Clear on apply" : "Clear clip hold", isOn: $desk.clearClip)
+            .toggleStyle(.button)
+            .disabled(desk.draft.feed == .overload)
+        }
+      }
+      HStack(spacing: 12) {
+        Picker("Test signal", selection: $desk.draft.feed) {
+          ForEach(TestFeed.allCases, id: \.self) { item in Text(item.rawValue).tag(item) }
+        }.frame(maxWidth: 310)
+        if desk.saved.feed != desk.draft.feed { Text("Pending").foregroundStyle(.orange) }
+        Spacer()
+        Button("Undo changes") { desk.undo() }.disabled(!desk.pending)
+        Button("Apply levels") { desk.apply() }.buttonStyle(PrimaryAction()).disabled(!desk.pending)
+      }
+    }
+    .task(id: request) {
+      let plan = request
+      if let meters {
+        desk.observe(meters)
+        return
+      }
+      failed = nil
+      let work = Task.detached(priority: .utility) { try plan.render() }
+      do {
+        let observation = try await withTaskCancellationHandler(
+          operation: { try await work.value }, onCancel: { work.cancel() })
+        guard !Task.isCancelled, request == plan else { return }
+        result = observation
+        measured = plan
+        desk.observe(observation)
+      } catch { if !Task.isCancelled { failed = plan } }
     }
   }
 }

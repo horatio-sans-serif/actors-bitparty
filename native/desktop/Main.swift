@@ -34,11 +34,11 @@ import Vision
     defer { window.close() }
     func capture(
       _ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil,
-      join: StudioJoin? = nil
+      join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk()
     ) throws {
       let screen = try LocalRehearsal(
         snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
-        join: join)
+        join: join, desk: desk)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -170,6 +170,28 @@ import Vision
     try player.rejoinStudio(reviewed: plan.frame, confirmed: plan.frame)
     player.holdStudio(.offline)
     try capture("13-offline", .guitar)
+    var desk = RehearsalDesk()
+    desk.draft.feed = .guitarLoss
+    desk.draft.mute[1] = true
+    try capture("14-pending", .mixer, desk: desk)
+    desk.undo()
+    desk.draft.feed = .guitarLoss
+    desk.apply()
+    try capture("15-missing", .mixer, desk: desk)
+    desk.draft.feed = .overload
+    desk.draft.mute[1] = true
+    desk.apply()
+    let hit = try desk.request(player.show.rows[1], manifest: player.manifest).render()
+    desk.observe(hit)
+    desk.draft.feed = .both
+    desk.apply()
+    try player.observe(latest)
+    try capture("16-clip", .mixer, desk: desk)
+    desk.clearClip = true
+    desk.draft.mute[1] = false
+    desk.apply()
+    try player.rejoinStudio(reviewed: latest, confirmed: latest)
+    try capture("17-restored", .mixer, desk: desk)
     player.end()
     guard player.session == nil else { throw Fault.sequence }
     try denied { try player.observe(latest) }

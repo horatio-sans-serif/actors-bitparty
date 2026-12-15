@@ -259,6 +259,9 @@ def main():
             "program",
             "programLevels",
             "playback",
+            "deskLoss",
+            "deskMute",
+            "deskClip",
         ]:
             raise RuntimeError("Missing or unexpected measurements")
         if source() != report["fingerprint"] or native_source() != report["native"]:
@@ -301,6 +304,7 @@ def main():
             badImport=1,
             practice=1,
             screenFollow=1,
+            deskDisplay=1,
         )
         report["completed"] = True
         print(report["follow"])

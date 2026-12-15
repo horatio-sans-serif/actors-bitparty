@@ -1,0 +1,105 @@
+import Foundation
+
+// Local synthetic signal selection is independent of Studio and never opens a route.
+enum TestFeed: String, CaseIterable, Sendable {
+  case both = "Both inputs"
+  case guitarLoss = "Lose guitar"
+  case vocalLoss = "Lose vocal"
+  case overload = "Guitar overload"
+
+  var mask: UInt16 {
+    switch self {
+    case .both, .overload: return 3
+    case .guitarLoss: return 2
+    case .vocalLoss: return 1
+    }
+  }
+}
+
+struct TestControls: Equatable, Sendable {
+  var level: [Double] = [-12, -12]
+  var mute = [false, false]
+  var feed: TestFeed = .both
+}
+
+struct TestMeters: Sendable {
+  var input: [Float] = [0, 0]
+  var post: [Float] = [0, 0]
+  var clip = [false, false]
+  var absent = [false, false]
+  var program: Float = 0
+}
+
+struct Soundcheck: Equatable, Sendable {
+  let manifest: String
+  let wet: [Int]
+  let controls: TestControls
+  let masterMuted: Bool
+
+  // Run one second through the shared renderer. Warm the faders and master on silence.
+  func render() throws -> TestMeters {
+    let channels = ["Guitar", "Vocal"].enumerated().map { i, label in
+      Line(gig: manifest, player: i + 1, epoch: 1, ssrc: UInt32(i + 1), channels: 1, label: label)
+    }
+    var renderer = try RenderMix(lines: channels)
+    try renderer.recall(db: controls.level.map(Float.init))
+    for i in 0..<2 { try renderer.setMute(controls.mute[i], at: i) }
+    renderer.masterMuted = masterMuted
+    let pulses = try wet.map { try Impulse.render(wet: $0).mono }
+    let n = MediaFixture.frames
+    var block = Array(repeating: Float(0), count: n * 2)
+    var bus = Array(repeating: Float(0), count: n)
+    func step() {
+      block.withUnsafeBufferPointer { incoming in
+        bus.withUnsafeMutableBufferPointer { output in
+          renderer.render(input: incoming, present: controls.feed.mask, output: output)
+        }
+      }
+    }
+    step()
+    var meters = TestMeters()
+    for offset in stride(from: 0, to: MediaFixture.rate, by: n) {
+      try Task.checkCancellation()
+      for i in 0..<2 {
+        block.replaceSubrange((i * n)..<((i + 1) * n), with: pulses[i][offset..<(offset + n)])
+      }
+      if controls.feed == .overload && offset == 0 { block[0] = 1.1 }
+      step()
+      for i in 0..<2 {
+        let line = renderer.strips[i]
+        meters.input[i] = max(meters.input[i], line.peak)
+        meters.post[i] = max(meters.post[i], line.postPeak)
+        meters.absent[i] = line.missing
+        meters.clip[i] = line.clip
+      }
+      for x in bus { meters.program = max(meters.program, abs(x)) }
+    }
+    return meters
+  }
+}
+
+struct RehearsalDesk {
+  var draft = TestControls()
+  private(set) var saved = TestControls()
+  var masterMuted = true
+  private(set) var clip = [false, false]
+  var clearClip = false
+  var pending: Bool { draft != saved || clearClip }
+
+  mutating func apply() {
+    saved = draft
+    if clearClip { clip = [false, false] }
+    clearClip = false
+  }
+  mutating func undo() {
+    draft = saved
+    clearClip = false
+  }
+  mutating func observe(_ meters: TestMeters) {
+    for i in 0..<2 where meters.clip[i] { clip[i] = true }
+  }
+  func request(_ slot: Occurrence, manifest: String) -> Soundcheck {
+    Soundcheck(
+      manifest: manifest, wet: [slot.guitar, slot.vocal], controls: saved, masterMuted: masterMuted)
+  }
+}
