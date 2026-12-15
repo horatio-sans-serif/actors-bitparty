@@ -35,8 +35,10 @@ import Foundation
       var inputs = LineCheck()
       inputs.run(for: proposal.review.source)
       try player.join(proposal, confirmed: fresh.frame, check: inputs, effects: effects)
+      var desk = RehearsalDesk()
       func emit(_ action: String) throws {
         guard let session = player.session else { throw Fault.sequence }
+        desk.bind(player.selectedScene)
         var report: [String: Any] = [
           "renders": loads, "effectCue": session.signal?.cue?.sequence ?? 0,
           "responses": session.signal?.samples.map(hashSamples) ?? [],
@@ -48,12 +50,30 @@ import Foundation
         ]
         if action == "ready" { report["reference"] = reference }
         if let row = player.active {
-          let meter = RehearsalDesk().request(
+          let meter = desk.request(
             row, manifest: player.manifest,
             epoch: player.epoch, studio: session.signal)
           guard let checked = meter.signal, checked == session.signal,
             checked.wet == [row.guitar, row.vocal]
           else { throw Fault.identity }
+          if let scene = desk.scene {
+            guard scene.slot == row.id, scene.manifest == player.manifest,
+              scene.epoch == player.epoch
+            else { throw Fault.identity }
+            report["gain"] = meter.controls.level
+            report["mute"] = meter.controls.mute
+            report["pending"] = desk.pending
+            report["masterMuted"] = meter.masterMuted
+            if role == "mixer" {
+              let peaks = try meter.render()
+              report["input"] = peaks.input
+              report["post"] = peaks.post
+              report["program"] = peaks.program
+              if let slot = session.latest.slot, let next = player.scene(for: slot) {
+                report["rejoinChanges"] = desk.changes(on: next)
+              }
+            }
+          }
         }
         let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
         try FileHandle.standardOutput.write(contentsOf: data + Data([10]))
@@ -65,6 +85,11 @@ import Foundation
       try emit("ready")
       while let action = readLine() {
         switch action {
+        case "trim":
+          guard role == "mixer", desk.scene != nil else { throw Fault.identity }
+          desk.draft.level[1] = -24
+          desk.apply()
+          desk.draft.mute[1] = true
         case "stream":
           while player.session!.applied.sequence < 100 {
             let update = try await client.current(after: ticket)

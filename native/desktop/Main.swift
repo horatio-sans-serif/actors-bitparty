@@ -342,5 +342,43 @@ import Vision
       else { throw Fault.identity }
       try capture(screen, .mixer, desk: sceneDesk)
     }
+    // Replay the actual signed read on either side of a controller interruption.
+    // Both occurrences have the same title, key and tempo.
+    player = try LocalRehearsal.loadResources().0
+    let secondKey: [UInt8] = try load("scenes/publisher")
+    let signer = Data(secondKey)
+    let linked = try StudioReview.readFile(
+      follow.appendingPathComponent("scenes/show.json"), publisher: signer, current: player)
+    func sceneFrame(_ name: String) throws -> StageFrame {
+      try StageFrame(
+        document: load("scenes/" + name), key: signer,
+        challenge: load("scenes/" + name + "-challenge"))
+    }
+    let second = try sceneFrame("slot-two")
+    let third = try sceneFrame("latest")
+    let sceneJoin = try StudioJoin(review: linked, frame: second)
+    var lineCheck = LineCheck()
+    lineCheck.run(for: linked.source)
+    try player.join(
+      sceneJoin, confirmed: second, check: lineCheck, effects: StudioEffects(linked.source))
+    sceneDesk.bind(player.selectedScene)
+    let heldLevels = sceneDesk.saved
+    guard player.active?.id == second.slot, heldLevels.level == [0, -12],
+      heldLevels.mute == [false, false], player.active?.bpm == 96
+    else { throw Fault.identity }
+    player.holdStudio(.offline)
+    try player.observe(third)
+    guard let proposed = player.scene(for: third.slot ?? ""),
+      sceneDesk.changes(on: proposed) == ["Guitar -18.0 dB muted"],
+      sceneDesk.saved == heldLevels, player.active?.id == second.slot
+    else { throw Fault.identity }
+    try capture("37-scene-review", .mixer, desk: sceneDesk)
+    try player.rejoinStudio(reviewed: third, confirmed: third)
+    sceneDesk.bind(player.selectedScene)
+    guard player.active?.id == third.slot, player.active?.bpm == 96,
+      sceneDesk.saved.level == [-18, -12], sceneDesk.saved.mute == [true, false],
+      sceneDesk.masterMuted
+    else { throw Fault.identity }
+    try capture("38-scene-rejoined", .mixer, desk: sceneDesk)
   }
 }

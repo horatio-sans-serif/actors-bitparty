@@ -113,6 +113,8 @@ def review(run, work, app, dest, browser):
         ["34-scene-show", "Mixer", "Studio • local practice", "96"],
         ["35-scene-copy", "Mixer", "Studio • local practice", "96"],
         ["36-scene-return", "Mixer", "Studio • local practice", "96"],
+        ["37-scene-review", "Mixer", "Studio", "96"],
+        ["38-scene-rejoined", "Mixer", "Studio", "96"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -328,6 +330,29 @@ def review(run, work, app, dest, browser):
         "Checked cue 2",
         "Master muted",
     ]
+    expected["37-scene-review"] = [
+        "Review to rejoin",
+        "Slot 2",
+        "Slot 3",
+        "96 BPM",
+        "Sea Glass",
+        "Master muted",
+        "Guitar -18.0 dB muted",
+        "Rejoin",
+        "Cue 104",
+        "Cue 105",
+    ]
+    expected["38-scene-rejoined"] = [
+        "Following Studio",
+        "Slot 3",
+        "96 BPM",
+        "Sea Glass",
+        "Master muted",
+        "Line muted",
+        "-18.0 dB",
+        "After fader silent",
+        "Cue 105",
+    ]
     for name in ("34-scene-show", "35-scene-copy", "36-scene-return"):
         copy = name == "35-scene-copy"
         expected[name] = [
@@ -404,6 +429,10 @@ def review(run, work, app, dest, browser):
             "Effects ready" in text or "Checked cue" in text
         ):
             raise ValueError("Refused preview reported as ready")
+        if name == "37-scene-review" and "Line muted" in text:
+            raise ValueError("The proposed mute was applied before confirmation")
+        if name == "38-scene-rejoined" and ("Rejoin" in text or "Cue 104" in text):
+            raise ValueError("The previous cue is still displayed")
         if name == "35-scene-copy" and ("Line muted" in text or "-18.0 dB" in text):
             raise ValueError("The copy retained the original mute or gain")
         if name == "28-effect-applied" and "Reverb 15%" in text:

@@ -2,6 +2,7 @@
 
 import http.client
 import json
+import math
 import select
 import subprocess
 import sys
@@ -88,7 +89,7 @@ class Director:
         ), receipt
         return uid
 
-    def publish(self):
+    def publish(self, scenes):
         key = self.request("/v1/key")
         assert len(key) == 32
         write(self.directory / "publisher.json", key)
@@ -99,17 +100,36 @@ class Director:
         copy = self.send("Duplicate", slot="slot-glass")
         self.send("Move", slot=copy, before="slot-glass")
         self.send("SetReverb", slot=copy, wet=50)
-        self.send("SetTempo", slot=copy, bpm=92)
+        if scenes:
+            for slot, field, value in (
+                (None, "gainTenthsDb", -180),
+                (None, "mute", True),
+                ("slot-cedar", "mute", False),
+                (copy, "gainTenthsDb", 0),
+                (copy, "mute", False),
+            ):
+                self.send(
+                    "SaveScene",
+                    layer="slot" if slot else "show",
+                    slot=slot,
+                    line="brunch.guitar",
+                    field=field,
+                    value=value,
+                )
+        else:
+            self.send("SetTempo", slot=copy, bpm=92)
         self.send("Publish", profile="brunch.synthetic/1")
         bundle = self.request(READ + "/bundle")
         write(self.directory / "show.json", bundle)
         self.manifest = bundle["manifest"]
         show = json.loads(bundle["body"])
         self.rows = show["rows"]
-        assert show["revision"] == 5
+        self.pinned = 9 if scenes else 5
+        assert show["revision"] == self.pinned
+        assert show["schema"] == ("bandplan.show/2" if scenes else "bandplan.show/1")
         assert [(r["id"], r["bpm"], r["guitar"], r["vocal"]) for r in self.rows] == [
             ("slot-cedar", 104, 15, 8),
-            (copy, 92, 50, 8),
+            (copy, 96 if scenes else 92, 50, 8),
             ("slot-glass", 96, 15, 8),
         ]
         assert self.snapshot("snapshot")["slot"] is None
@@ -129,7 +149,7 @@ class Director:
             "Cue",
             slot=self.rows[self.sequence % 3]["id"],
             manifest=self.manifest,
-            preview=5,
+            preview=self.pinned,
             sequence=self.sequence,
         )
         self.sequence += 1
@@ -174,16 +194,20 @@ def receive(peers, action):
     return results
 
 
-def run(binary, out, store, trace):
+def run(binary, out, store, trace, scenes=False):
     out.mkdir()
     with ExitStack() as stack:
         with service(store) as url:
             director = Director(url, out)
-            director.publish()
+            director.publish(scenes)
             peers = launch(stack, binary, director)
             references = {}
+            trimmed = False
+            peaks = []
+            checks = 0
 
             def validate(results, state, applied, latest, row=None):
+                nonlocal checks
                 if row is None and applied:
                     row = director.rows[(applied - 1) % 3]
                 for role, report in results.items():
@@ -232,6 +256,33 @@ def run(binary, out, store, trace):
                         )
                         == expected
                     ), (report, expected)
+                    if not scenes or row is None:
+                        continue
+                    # Expectations are fixed by the authored fixture, independent
+                    # of the mix and field sources returned by the follower.
+                    i = director.rows.index(row)
+                    local = trimmed and role == "mixer"
+                    levels = [[-18, 0, -18][i], -24 if local else -12]
+                    muted = [i == 2, False]
+                    assert report["gain"] == levels and report["mute"] == muted, report
+                    assert report["pending"] is local and report["masterMuted"] is True
+                    if role == "mixer":
+                        assert report["program"] == 0
+                        for ix, target in enumerate(levels):
+                            pre, post = report["input"][ix], report["post"][ix]
+                            assert pre > 0
+                            if muted[ix]:
+                                assert post == 0
+                            else:
+                                assert (
+                                    post > 0
+                                    and abs(20 * math.log10(post / pre) - target)
+                                    < 0.001
+                                )
+                        if report["action"] == "cue":
+                            peaks.append(report["post"])
+                    if report["action"] == "cue":
+                        checks += 1
 
             def check(action, state, applied, latest, group=peers, row=None):
                 if action != "ready":
@@ -280,7 +331,7 @@ def run(binary, out, store, trace):
                     validate(reports, FOLLOW, seq, seq)
                     if seq == 1:
                         expect(page.locator("#surface")).to_contain_text(
-                            "Current / show r5"
+                            f"Current / show r{director.pinned}"
                         )
                         director.sequence = 1
                         director.revision += 1
@@ -290,7 +341,7 @@ def run(binary, out, store, trace):
                         duplicate = director.request(BASE + "/commands", body)
                         assert (
                             duplicate["status"] == "committed"
-                            and duplicate["revision"] == 6
+                            and duplicate["revision"] == director.pinned + 1
                         )
                         director.verify_cursor()
                         write(
@@ -307,6 +358,9 @@ def run(binary, out, store, trace):
                 browser.close()
             director.verify_cursor()
             check("guard", FOLLOW, 100, 100)
+            if scenes:
+                trimmed = True
+                check("trim", FOLLOW, 100, 100, {"mixer": peers["mixer"]})
         check("disconnect", "Studio offline", 100, 100)
         with service(store, port=director.port) as restored:
             assert restored == url
@@ -317,14 +371,26 @@ def run(binary, out, store, trace):
             director.cue()
             check("stale", "Review to rejoin", 100, 103)
             check("refresh", "Review to rejoin", 100, 104)
+            if scenes:
+                assert trace[-1]["reports"]["mixer"]["rejoinChanges"] == [
+                    "Guitar 0.0 dB unmuted",
+                    "Vocal -12.0 dB unmuted",
+                ]
+                trimmed = False
+                director.snapshot("slot-two")
             check("rejoin", FOLLOW, 104, 104)
-            guitar = {"guitar": peers["guitar"]}
-            rest = {role: peers[role] for role in ("vocal", "mixer")}
-            check("local", "Local only", 104, 104, guitar, director.rows[0])
+            manual_role = "mixer" if scenes else "guitar"
+            local = {manual_role: peers[manual_role]}
+            rest = {role: peer for role, peer in peers.items() if role != manual_role}
+            check("local", "Local only", 104, 104, local, director.rows[0])
             director.cue()
-            check("refresh", "Local only", 104, 105, guitar, director.rows[0])
+            check("refresh", "Local only", 104, 105, local, director.rows[0])
+            if scenes:
+                assert trace[-1]["reports"]["mixer"]["rejoinChanges"] == [
+                    "Guitar -18.0 dB muted"
+                ]
             check("refresh", FOLLOW, 105, 105, rest)
-            check("rejoin", FOLLOW, 105, 105, guitar)
+            check("rejoin", FOLLOW, 105, 105, local)
             assert director.snapshot("latest")["slot"] == "slot-glass"
             # A gap alone must also hold even without a transport error.
             director.cue()
@@ -359,6 +425,12 @@ def run(binary, out, store, trace):
             "all_max_us": max(samples),
             "domain": "synthetic Mac loopback, one outstanding command, from dispatch to last process report",
         }
+        if scenes:
+            assert checks == 300 and len(peaks) == 100
+            assert sum(post[0] == 0 for post in peaks) == 33
+            metrics.update(
+                sceneChecks=checks, rendered=len(peaks), muted=33, holdChecked=True
+            )
         print(json.dumps(metrics), flush=True)
         assert metrics["all_p95_us"] <= 150000
         write(out / "data.json", metrics)
@@ -367,13 +439,14 @@ def run(binary, out, store, trace):
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Requires Python assertions")
-    events = []
     destination = Path(sys.argv[2])
-    try:
-        with tempfile.TemporaryDirectory() as storage:
-            run(Path(sys.argv[1]), destination, storage, events)
-    finally:
-        if destination.exists():
-            (destination / "trace.ndjson").write_text(
-                "".join(json.dumps(e) + "\n" for e in events)
-            )
+    for scenes, folder in [(False, destination), (True, destination / "scenes")]:
+        events = []
+        try:
+            with tempfile.TemporaryDirectory() as storage:
+                run(Path(sys.argv[1]), folder, storage, events, scenes)
+        finally:
+            if folder.exists():
+                (folder / "trace.ndjson").write_text(
+                    "".join(json.dumps(e) + "\n" for e in events)
+                )

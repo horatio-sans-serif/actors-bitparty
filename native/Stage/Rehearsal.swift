@@ -225,6 +225,12 @@ struct LocalRehearsal: View {
   }
   private func status(_ p: Player) -> some View {
     HStack {
+      if let slot = p.active?.id, p.mode != .ended,
+        let index = p.show.rows.firstIndex(where: { $0.id == slot })
+      {
+        Text("Slot \(index + 1)").fontWeight(.semibold).monospacedDigit()
+        Divider().frame(height: 17)
+      }
       if let connected = p.session {
         Text(connected.state.rawValue).fontWeight(.medium)
           .foregroundStyle(connected.state == .following ? accent : Color.orange)
@@ -581,11 +587,21 @@ extension LocalRehearsal {
     } else if session.state == .offline || session.state == .invalid {
       Text("Holding the current song until Studio reconnects.")
     } else if session.state == .review || session.state == .manual {
-      if let row = p.show.rows.first(where: { $0.id == session.latest.slot }) {
+      if let index = p.show.rows.firstIndex(where: { $0.id == session.latest.slot }) {
+        let row = p.show.rows[index]
         HStack {
-          Text(
-            "Studio    /    \(row.chart.title)    /    \(row.bpm) BPM    /    Cue \(session.latest.sequence)"
-          )
+          VStack(alignment: .leading, spacing: 5) {
+            Text(
+              "Studio    /    Slot \(index + 1)    /    \(row.chart.title)    /    \(row.bpm) BPM    /    Cue \(session.latest.sequence)"
+            )
+            if role == .mixer, let next = p.scene(for: row.id), next != desk.scene {
+              let changes = desk.changes(on: next)
+              Text(changes.isEmpty ? "Levels unchanged" : changes.joined(separator: "    /    "))
+                .foregroundStyle(accent).fontWeight(.medium)
+              if desk.pending { Text("Rejoining discards pending edits").foregroundStyle(.orange) }
+            }
+          }
+          Spacer()
           Button("Rejoin") { confirmRejoin(session) }.buttonStyle(PrimaryAction())
         }
       } else {

@@ -52,13 +52,15 @@ The readings are snapshots from a temporary local simulation. Queued means audio
 2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Check lines**. After **Effects verified** appears, choose **Join as Guitar**.
 3. Use **Command-N** twice. Repeat the review for **Vocal** and **Mixer**. Each window keeps its own choice.
 4. In Studio open **Rehearsal**, select a preview and choose **Advance**. The connected windows follow the committed cue. They stay silent.
-5. In any window select another song and choose **Use locally**. Read Studio's current cue before choosing **Rejoin**. If it changes again, review the new cue first.
+5. In any window select another song and choose **Use locally**. The top row identifies the active slot. Beside **Rejoin**, check the proposed slot and cue. On a show with scenes, Mixer lists the line settings that will change. If the cue changes again, review it before rejoining.
 
 Each window prepares every distinct reverb setting in the verified Studio show before Join. The review identifies a failed line and percentage. Choose **Retry effects** to recheck the same show. Canceling discards the pending review. The window confirms the current cue again before joining. A new show needs new checks.
 
 The Mixer reads the checked samples for the current slot. **Checked cue** identifies a signed selection. **Checked locally** identifies a manual override. The windows keep the prepared responses in memory. They verify the same offline transition as the bundled Preview when a preset changes. This check runs entirely on generated input.
 
 A connection loss or skipped cue leaves the current song in place. Reconnect and check the latest song before rejoining. If a replacement is published, choose **Leave Studio**, confirm, then **Prepare again** to review it. The old show stays loaded until you leave. Opening the same show by file gives you independent practice.
+
+The second local follow test uses two copies of Sea Glass at 96 BPM. The test dispatches 100 cues to three processes. The mixer checks both post-fader levels with a generated signal on each cue. It then applies a temporary vocal level and stages a mute. The controller goes offline. The level and the pending edit must survive the outage and a stale confirmation. Rejoining a different occurrence restores that occurrence’s signed settings.
 
 The Mac app checks a fresh signature from the paired Studio on this Mac. It reads only the latest committed cue. No other device can join this way. The iPad build omits the local Mac pairing.
 
@@ -85,7 +87,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 36 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 38 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 

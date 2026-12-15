@@ -1,0 +1,54 @@
+{
+  "dimension": "scenefollow",
+  "title": "Can the operator tell which scene will take effect when rejoining Studio?",
+  "criteria": [
+    {
+      "id": "sceneFanout",
+      "claim": "Three independent players apply the intended slot, gains and mutes on 100 signed Studio cues. All 300 reports match the fixture by stable ID and the local dispatch p95 stays at or below 150 ms.",
+      "metric": "proof.sceneFanout",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+      "weight": 1
+    },
+    {
+      "id": "sceneOutput",
+      "claim": "The mixer renders both lines on all 100 cues. Muted lines are silent, unmuted post-fader levels match within 0.001 dB and the master stays silent.",
+      "metric": "proof.sceneOutput",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+      "weight": 1
+    },
+    {
+      "id": "sceneHold",
+      "claim": "Disconnect, skipped cues, stale confirmations, local override and replacement retain the reviewed scene and local settings until an approved change. Rejoin clears the previous occurrence’s edits.",
+      "metric": "proof.sceneHold",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+      "weight": 1
+    },
+    {
+      "id": "sceneReview",
+      "claim": "Two Sea Glass occurrences share a title and tempo. The Mac shows distinct slot numbers and the proposed gain and mute before switching. Its confirmed display matches recorded signed frames.",
+      "metric": "proof.sceneReview",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+      "weight": 1
+    }
+  ]
+}

@@ -92,7 +92,11 @@ struct SceneSelection: Equatable {
 
 extension Player {
   var selectedScene: SceneSelection? {
-    guard let slot = active?.id, let mix = show.mix else { return nil }
+    guard let slot = active?.id else { return nil }
+    return scene(for: slot)
+  }
+  func scene(for slot: String) -> SceneSelection? {
+    guard let mix = show.mix, show.rows.contains(where: { $0.id == slot }) else { return nil }
     let lines = InputPlan.duo.lines.map { line in
       let patch = mix.slots[slot]?[line.id]
       let base = mix.defaults[line.id]
@@ -135,6 +139,15 @@ struct RehearsalDesk {
     guard let scene else { return }
     draft.level = scene.lines.map(\.gain)
     draft.mute = scene.lines.map(\.mute)
+  }
+  func changes(on selection: SceneSelection) -> [String] {
+    guard selection != scene else { return [] }
+    return selection.lines.enumerated().compactMap { i, line in
+      guard line.gain != saved.level[i] || line.mute != saved.mute[i] else { return nil }
+      let label = InputPlan.duo.lines[i].role
+      let status = line.mute ? "muted" : "unmuted"
+      return label + " " + String(format: "%.1f dB", line.gain) + " " + status
+    }
   }
   var hasLocalLevels: Bool {
     guard let scene else { return false }

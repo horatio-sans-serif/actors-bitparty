@@ -158,13 +158,23 @@ def follow(work, dest):
         log=dest / "follow.log",
     )
     measurements = json.loads((dest / "follow/data.json").read_text())
+    scenes = json.loads((dest / "follow/scenes/data.json").read_text())
     if (
         measurements["deliveries"] != 300
         or measurements["all_p95_us"] > 150_000
         or measurements["verifiedResponses"] != 600
         or measurements["preparedPresets"] != 9
+        or scenes["deliveries"] != 300
+        or scenes["sceneChecks"] != 300
+        or scenes["rendered"] != 100
+        or scenes["muted"] != 33
+        or scenes["all_p95_us"] > 150_000
+        or scenes["verifiedResponses"] != 600
+        or scenes["preparedPresets"] != 9
+        or scenes["holdChecked"] is not True
     ):
-        raise ValueError(measurements)
+        raise ValueError((measurements, scenes))
+    measurements["scenes"] = scenes
     return measurements
 
 
@@ -373,6 +383,7 @@ def main():
         )
         report["follow"] = follow(work, dest)
         report["results"].update(studioResponses=1, studioHolds=1)
+        report["results"].update(sceneFanout=1, sceneOutput=1, sceneHold=1)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
         if (
@@ -397,6 +408,7 @@ def main():
             recorderScreen=1,
             studioEffectDisplay=1,
             sceneDisplay=1,
+            sceneReview=1,
         )
         report["completed"] = True
         print(report["follow"])
