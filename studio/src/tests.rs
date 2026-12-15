@@ -35,8 +35,25 @@ fn feed_guard() -> Result<()> {
 fn feed_crash() -> Result<()> {
     feed::crash()
 }
+#[path = "checkpoint_probe.rs"]
+mod checkpoint_probe;
 #[path = "writer_profile.rs"]
 mod writer;
+
+#[test]
+fn checkpoint_abba() -> Result<()> {
+    checkpoint_probe::compare()
+}
+
+#[test]
+fn checkpoint_reader() -> Result<()> {
+    checkpoint_probe::reader()
+}
+
+#[test]
+fn checkpoint_kill() -> Result<()> {
+    checkpoint_probe::crash()
+}
 
 #[path = "snapshot_checks.rs"]
 mod snapshots;

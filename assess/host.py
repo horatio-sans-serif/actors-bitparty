@@ -10,6 +10,7 @@ import subprocess
 from itertools import pairwise
 from pathlib import Path
 
+import checkpoint
 import paired
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,6 +35,7 @@ def source():
         [
             *STUDIO.glob("Cargo.*"),
             ROOT / "assess/paired.py",
+            ROOT / "assess/checkpoint.py",
             *(STUDIO / "src").glob("*"),
             *ROOT.glob("Cargo.*"),
             *(ROOT / "src").rglob("*.rs"),
@@ -283,6 +285,9 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "checkpoint_abba",
+        "checkpoint_reader",
+        "checkpoint_kill",
         "paired_load",
         "paired_wait",
         "feed_commit",
@@ -361,6 +366,30 @@ def main():
             results["pairedWait"] = 1
     except (ValueError, TypeError, KeyError, OSError) as error:
         print("Paired delivery evidence unavailable", error)
+    checkpoint_stats = {}
+    metrics = (
+        "checkpointComparison",
+        "checkpointCopy",
+        "checkpointPressure",
+        "checkpointKill",
+    )
+    expected.extend(metrics)
+    results.update(dict.fromkeys(metrics, 0))
+    for case in ("abba", "reader", "kill"):
+        if results.get("checkpoint_" + case) != 1:
+            continue
+        try:
+            record = json.loads((dest / f"checkpoint-{case}.json").read_bytes())
+            if case == "abba":
+                checkpoint_stats["runs"] = checkpoint.compare(record, distribution)
+                results.update(checkpointComparison=1, checkpointCopy=1)
+            else:
+                checkpoint_stats[case] = checkpoint.pressure(record, case == "kill")
+                results[
+                    "checkpointKill" if case == "kill" else "checkpointPressure"
+                ] = 1
+        except (ValueError, TypeError, KeyError, OSError, IndexError) as error:
+            print(f"Checkpoint evidence unavailable for {case}", error)
     expected.extend(("writerClock", "writerWal"))
     results.update(writerClock=0, writerWal=0)
     writer = {}
@@ -406,6 +435,7 @@ def main():
         "class": "macOS synthetic control",
         "writer": writer,
         "paired": delivery,
+        "checkpointing": checkpoint_stats,
         "command": "python3.12 -B assess/host.py",
         "results": results,
         "exit": p.returncode,

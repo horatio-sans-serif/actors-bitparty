@@ -7,7 +7,7 @@ use std::sync::{Arc, Mutex};
 const N: i64 = 2048;
 type Stamp = [u64; 2]; // Wall ns since start and CPU ns charged to this thread.
 
-fn stamp(start: Instant) -> rusqlite::Result<Stamp> {
+pub(super) fn stamp(start: Instant) -> rusqlite::Result<Stamp> {
     let mut cpu = libc::timespec {
         tv_sec: 0,
         tv_nsec: 0,

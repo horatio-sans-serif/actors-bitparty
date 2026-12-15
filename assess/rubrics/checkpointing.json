@@ -1,0 +1,54 @@
+{
+  "dimension": "checkpointing",
+  "title": "Can a separate passive SQLite checkpoint preserve durability and stop new work when a reader pins the log?",
+  "criteria": [
+    {
+      "id": "checkpointComparison",
+      "claim": "Interleave the current SQLite inline checkpoint and a separate passive worker in A-B-B-A order. Each run commits 2,048 identical actor commands under FULL synchronous mode. Report every operation through actor commit, p95, p99 and maximum. No speedup requirement.",
+      "metric": "proof.checkpointComparison",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R3. Compare Studio's ordinary inline connection with a test-only separate connection, deterministic operation IDs, actual SQLite read locks, measured WAL bytes and a killed child. The 2,500-frame ceiling is for this thermostat fixture only."
+    },
+    {
+      "id": "checkpointCopy",
+      "claim": "Record the separate connection’s journal mode, full sync level, copied frames and CPU and elapsed time. Require a passive checkpoint overlapping foreground work and successful catch-up before clean shutdown.",
+      "metric": "proof.checkpointCopy",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R3. Compare Studio's ordinary inline connection with a test-only separate connection, deterministic operation IDs, actual SQLite read locks, measured WAL bytes and a killed child. The 2,500-frame ceiling is for this thermostat fixture only."
+    },
+    {
+      "id": "checkpointPressure",
+      "claim": "Pin a read snapshot and cross the 2,000-frame admission threshold. Reject 16 repeated submissions before journal mutation. Require stable WAL size below the 2,500-frame test ceiling while held. Release the reader, catch up and accept the exact original operation once.",
+      "metric": "proof.checkpointPressure",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R3. Compare Studio's ordinary inline connection with a test-only separate connection, deterministic operation IDs, actual SQLite read locks, measured WAL bytes and a killed child. The 2,500-frame ceiling is for this thermostat fixture only."
+    },
+    {
+      "id": "checkpointKill",
+      "claim": "Kill a child with an outstanding checkpoint and uncheckpointed acknowledged work. Reopen the WAL in a different process. Require the original command receipts, matching projection, zero replay effects and no extra events on retry.",
+      "metric": "proof.checkpointKill",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R3. Compare Studio's ordinary inline connection with a test-only separate connection, deterministic operation IDs, actual SQLite read locks, measured WAL bytes and a killed child. The 2,500-frame ceiling is for this thermostat fixture only."
+    }
+  ]
+}
