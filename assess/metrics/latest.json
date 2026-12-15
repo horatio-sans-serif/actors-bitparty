@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T09:29:13.141Z",
-  "commit": "7e58733",
+  "at": "2026-12-15T09:44:39.479Z",
+  "commit": "1f25eda",
   "values": {
     "proof": {
       "all": 41,
@@ -18,6 +18,9 @@
       "annotation_target": 1,
       "annotation_copy": 1,
       "annotation_guard": 1,
+      "setnote_target": 1,
+      "setnote_repair": 1,
+      "setnote_guard": 1,
       "section_order": 1,
       "section_repeat": 1,
       "section_guard": 1,
@@ -142,6 +145,8 @@
       "chord_offline": 1,
       "annotation_editor": 1,
       "annotation_recovery": 1,
+      "setnote_editor": 1,
+      "setnote_recovery": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
