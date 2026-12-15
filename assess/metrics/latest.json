@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T05:17:33.712Z",
-  "commit": "183b134",
+  "at": "2026-12-15T05:29:15.738Z",
+  "commit": "75086a6",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,11 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "snapshot_count": 1,
+      "snapshot_age": 1,
+      "snapshot_tail": 1,
+      "snapshot_refusal": 1,
+      "snapshot_atomic": 1,
       "writer_profile": 1,
       "expiry_boundary": 1,
       "expiry_restart": 1,
