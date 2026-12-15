@@ -61,6 +61,18 @@
       },
       "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
       "weight": 1
+    },
+    {
+      "id": "scenePending",
+      "claim": "While Studio waits for a committed cue receipt, keep all three preview controls and Advance disabled. Release the response, require one revision and sequence change, then preview and advance the duplicate with its own mixer settings.",
+      "metric": "proof.scenePending",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md \u00a7\u00a75\u20136 and 10 U1, B1. Hold the real HTTP response after the journal commit. Compare the signed occurrence, operation ID, revision, controller sequence and button states before and after receipt delivery. Software rehearsal only."
     }
   ]
 }

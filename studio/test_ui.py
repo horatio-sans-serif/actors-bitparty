@@ -70,6 +70,63 @@ def service(
         proc.stdout.close()
 
 
+def held_cue(page, state, shot, click, text):
+    """Hold a real committed response. The two consecutive mixes can sound identical."""
+    replies = []
+    before = state()
+
+    def hold(route):
+        replies.append(route)
+        page.evaluate("window.cueRequestHeld = true")
+
+    page.route("**/commands", hold, times=1)
+    click("Advance")
+    page.wait_for_function("() => window.cueRequestHeld === true")
+    (route,) = replies
+    response = route.fetch()
+    try:
+        command = route.request.post_data_json["command"]
+        receipt = response.json()
+        assert (
+            response.ok
+            and command["action"] == "Cue"
+            and receipt["status"] == "committed"
+        )
+        assert receipt["operation_id"] == command["operation_id"]
+        saved = state()
+        assert saved["revision"] == before["revision"] + 1 == receipt["revision"]
+        assert saved["state"]["show_seq"] == before["state"]["show_seq"] + 1
+        assert (
+            saved["state"]["active"]["slot"]["id"]
+            == command["payload"]["slot"]
+            == "slot-glass"
+        )
+        previews = page.locator("#inspect button[data-slot]")
+        assert previews.count() == 3
+        assert previews.evaluate_all("(items)=>items.every(b=>b.disabled)")
+        assert page.get_by_role("button", name="Advance", exact=True).is_disabled()
+        text("#status", "Advancing")
+        text("#revision", "r" + str(before["revision"]) + " /")
+        shot("scene-pending")
+    finally:
+        route.fulfill(response=response)
+    text("#status", "Cue committed at r" + str(saved["revision"]))
+    text("#inspect", "Controller sequence" + str(saved["state"]["show_seq"]))
+    expect(page.get_by_role("button", name="Advance", exact=True)).to_have_count(0)
+    assert previews.evaluate_all(
+        "(items)=>items.length===3 && items.every(b=>!b.disabled)"
+    )
+    assert state()["revision"] == saved["revision"]
+    return {
+        "before": before["revision"],
+        "after": saved["revision"],
+        "sequence": saved["state"]["show_seq"],
+        "slot": command["payload"]["slot"],
+        "receipt": receipt,
+        "blockedPreviews": 3,
+    }
+
+
 def run(browser, store, out, report):
     stack = []
     context = browser.new_context(
@@ -890,11 +947,16 @@ def run(browser, store, out, report):
             apply("Publish show")
             click("Rehearsal")
             click("Preview 2 / Sea Glass")
-            click("Advance")
+            advancing = held_cue(page, state, shot, click, text)
             text("#surface", "Guitar · -18.0 dB · Muted")
             click("Preview 3 / Sea Glass")
             click("Advance")
             text("#surface", "Guitar · 0.0 dB · Unmuted")
+            duplicate = state()
+            assert duplicate["state"]["show_seq"] == advancing["sequence"] + 1
+            assert duplicate["state"]["active"]["slot"]["id"] == copy
+            assert duplicate["revision"] == advancing["after"] + 1
+            passed("scenePending", {**advancing, "duplicate": copy})
             with page.expect_download() as download:
                 click("Export show")
             download.value.save_as(out / "scene-show.json")
@@ -5143,6 +5205,7 @@ def main():
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",
+                "scenePending",
                 "sceneEditor",
                 "lostReply",
                 "missingReply",

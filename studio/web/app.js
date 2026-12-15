@@ -2290,6 +2290,7 @@ function rehearsal() {
     if (!offline) inspector.append(action(lock ? 'End rehearsal' : 'Arm rehearsal', () =>
       propose('SetArmed', { manifest: bundle.manifest, sequence: snapshot.state.show_seq, armed: !lock })));
   }
+  const cueControls = [];
   rows.forEach((r, i) => {
     const b = button(
       'Preview ' + (i + 1) + ' / ' + r.chart.title,
@@ -2308,25 +2309,30 @@ function rehearsal() {
       r.id === preview?.slot ? 'active' : '',
     );
     b.dataset.slot = r.id;
+    cueControls.push(b);
     inspector.append(b);
   });
   if (preview) {
     const song = rows.find((r) => r.id === preview.slot);
     if (stale || !song) inspector.append(el('p', 'Stale preview. Choose a song again.', 'alert'));
     else inspector.append(stat('Guitar', song.guitar + '%'), stat('Vocal', song.vocal + '%'));
-    inspector.append(
-      action(
-        'Advance',
-        async () => {
-          const { slot, manifest, sequence } = preview;
-          const cmd = envelope('Cue', { slot, manifest, sequence, preview: preview.preview });
-          cmd.expected_revision = preview.rev;
-          await commit(cmd);
-        },
-        'solid',
-        offline,
-      ),
-    );
+    const advance = action('Advance', async () => {
+      const { slot, manifest, sequence } = preview;
+      const cmd = envelope('Cue', { slot, manifest, sequence, preview: preview.preview });
+      cmd.expected_revision = preview.rev;
+      // A confirmed cue consumes its preview. Never let a new selection
+      // replace that preview while the response is still in flight.
+      for (const b of cueControls) b.disabled = true;
+      say('Advancing to ' + preview.title + '…');
+      try {
+        await commit(cmd);
+      } finally {
+        // A refresh replaces the controls. A transport error may keep them.
+        for (const b of cueControls) if (b.isConnected) b.disabled = false;
+      }
+    }, 'solid', offline);
+    cueControls.push(advance);
+    inspector.append(advance);
   }
   inspector.append(
     el('code', 'SHA-256 ' + bundle.manifest),
