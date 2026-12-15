@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T09:13:00.796Z",
-  "commit": "c066815",
+  "at": "2026-12-15T09:29:13.141Z",
+  "commit": "7e58733",
   "values": {
     "proof": {
       "all": 41,
@@ -12,6 +12,9 @@
       "notes_fields": 1,
       "notes_pin": 1,
       "notes_guard": 1,
+      "chord_target": 1,
+      "chord_repeat": 1,
+      "chord_guard": 1,
       "annotation_target": 1,
       "annotation_copy": 1,
       "annotation_guard": 1,
@@ -135,6 +138,8 @@
       "metadata_stage": 1,
       "section_editor": 1,
       "section_offline": 1,
+      "chord_editor": 1,
+      "chord_offline": 1,
       "annotation_editor": 1,
       "annotation_recovery": 1,
       "ipad": 1,
@@ -195,6 +200,7 @@
       "assignment_rejoin": 1,
       "metadata_native": 1,
       "section_native": 1,
+      "chord_native": 1,
       "saveCrash": 1,
       "uploadCrash": 1,
       "restartBytes": 1,
@@ -215,6 +221,7 @@
       "notesNative": 1,
       "notesInvalid": 1,
       "section_display": 1,
+      "chord_display": 1,
       "revisionNative": 1,
       "revisionGuard": 1,
       "peerSignals": 1,
