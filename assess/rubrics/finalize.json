@@ -1,0 +1,66 @@
+{
+  "dimension": "finalize",
+  "title": "Can the local receiver verify a finished archive without access to the working recorder?",
+  "criteria": [
+    {
+      "id": "finalRead",
+      "claim": "Given a separate 57,600,000-frame duration, reconstruct all 240 sealed stereo ranges at the local receiver without the recorder folder. The full PCM digest must equal the independent source.",
+      "metric": "proof.finalRead",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+      "weight": 1
+    },
+    {
+      "id": "finalGuard",
+      "claim": "Refuse pending segments, changed duration, missing data, wrong keys, changed bytes, appended audio and competing final indexes. Preserve existing objects.",
+      "metric": "proof.finalGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+      "weight": 1
+    },
+    {
+      "id": "finalGap",
+      "claim": "The sealed timeline retains an exact five-second capacity gap and the valid range after it. Strict playback refuses the incomplete archive before emitting any data.",
+      "metric": "proof.finalGap",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+      "weight": 1
+    },
+    {
+      "id": "finalRetry",
+      "claim": "After a real process cut immediately following final index publication, a fresh receiver opens the archive, confirms matching bytes and repeats with zero replacement files.",
+      "metric": "proof.finalRetry",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+      "weight": 1
+    },
+    {
+      "id": "finalAudit",
+      "claim": "An independent Python checker consumes the Swift-generated synthetic index and sealed files. It accepts a complete 20-minute sequence and reports the exact gap in a second fixture.",
+      "metric": "proof.finalAudit",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+      "weight": 1
+    }
+  ]
+}

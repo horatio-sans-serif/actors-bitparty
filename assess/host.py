@@ -56,6 +56,7 @@ def native_source():
             *folder.glob("*.py"),
             *folder.rglob("*.swift"),
             ROOT / "assess/host.py",
+            ROOT / "assess/rig.py",
         ]
     )
 

@@ -129,7 +129,8 @@ func checkProgram(_ bundle: SignedDocument, trust: Data, receipts: [SignedDocume
   spool = try reopen()
   var recovered = SHA256()
   var segment = 0
-  try spool.rebuild { pcm in
+  let finished = try spool.finish(expectedFrames: 3 * Spool.frames)
+  try finished.rebuild { pcm in
     try check(sealedDigests.indices.contains(segment) && checksum(pcm) == sealedDigests[segment])
     recovered.update(data: pcm)
     segment += 1
@@ -139,7 +140,7 @@ func checkProgram(_ bundle: SignedDocument, trust: Data, receipts: [SignedDocume
   try result(
     "playback",
     [
-      "bytes": Spool.bytes * segment, "sealedSegments": segment,
+      "bytes": Spool.bytes * segment, "sealedSegments": segment, "finalized": finished.complete,
       "sourceEqualsRecovery": true, "sha256": digest.map { String(format: "%02x", $0) }.joined(),
     ])
 }

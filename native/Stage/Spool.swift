@@ -3,7 +3,7 @@ import Foundation
 
 // A single recorder owns this index. All file I/O runs away from audio processing.
 // The simulated receiver is a second local folder. No keys, URLs or live audio are persisted.
-struct Segment: Codable {
+struct Segment: Codable, Equatable {
   let sequence: Int
   let startFrame: Int
   let frames: Int
@@ -27,6 +27,9 @@ struct Spool {
   private(set) var entries: [Segment] = []
   var pendingBytes: Int { entries.reduce(0) { $0 + ($1.confirmed ? 0 : $1.bytes) } }
   private var index: URL { local.appendingPathComponent("index.sealed") }
+  private var closed: URL { local.appendingPathComponent("closed.sealed") }
+  private var final: URL { FinalArchive.path(sink, gig) }
+  private(set) var finalDigest: String?
   private func name(_ i: Int) -> String { "\(gig)-stereo-\(i)" }
   private func seal(_ bytes: Data, id: String) throws -> Data {
     guard let result = try AES.GCM.seal(bytes, using: key, authenticating: Data(id.utf8)).combined
@@ -64,6 +67,15 @@ struct Spool {
         _ = try checked(entry, at: dir)
       }
     }
+    if fs.fileExists(atPath: closed.path) || fs.fileExists(atPath: final.path) {
+      let receipt =
+        fs.fileExists(atPath: closed.path) ? try checksum(Data(contentsOf: closed)) : nil
+      let archive = try FinalArchive(
+        folder: sink, gig: gig, key: key,
+        expectedFrames: entries.count * Self.frames, expectedDigest: receipt)
+      guard archive.ranges == entries else { throw Fault.manifest }
+      try remember(archive)
+    }
     // One writer can leave at most one complete unindexed segment. Authenticate it
     // against this gig and exact sequence before admitting it. Never infer a gap.
     let allowed = Set(entries.map(\.identifier))
@@ -71,7 +83,7 @@ struct Spool {
     for folder in [local, sink] {
       let files = try fs.contentsOfDirectory(atPath: folder.path)
       for file in files where file.hasPrefix(gig + "-stereo-") && !allowed.contains(file) {
-        guard folder == local && file == next else { throw Fault.gap }
+        guard finalDigest == nil && folder == local && file == next else { throw Fault.gap }
       }
     }
     let orphan = local.appendingPathComponent(next)
@@ -105,6 +117,9 @@ struct Spool {
     return blob
   }
   mutating func append(_ pcm: Data, sequence: Int, interrupt: Bool = false) throws {
+    guard finalDigest == nil, !FileManager.default.fileExists(atPath: final.path),
+      !FileManager.default.fileExists(atPath: closed.path)
+    else { throw Fault.sequence }
     guard sequence == entries.count, pcm.count == Self.bytes else { throw Fault.sequence }
     let id = name(sequence)
     guard !FileManager.default.fileExists(atPath: local.appendingPathComponent(id).path) else {
@@ -180,13 +195,42 @@ struct Spool {
     }
     let source = local.appendingPathComponent(entry.identifier)
     if FileManager.default.fileExists(atPath: source.path) {
+      _ = try checked(entry, at: local)
       try FileManager.default.removeItem(at: source)
     }
   }
 
+  private mutating func remember(_ archive: FinalArchive) throws {
+    if !FileManager.default.fileExists(atPath: closed.path) {
+      let data = try Data(contentsOf: final)
+      guard checksum(data) == archive.digest else { throw Fault.checksum }
+      try data.write(to: closed, options: .atomic)
+    }
+    guard try checksum(Data(contentsOf: closed)) == archive.digest else { throw Fault.checksum }
+    finalDigest = archive.digest
+  }
+
+  mutating func finish(expectedFrames: Int) throws -> FinalArchive {
+    // A segment may already have reached disk while its index commit failed.
+    // Reopen and reconcile that interruption before closing the recording.
+    let remaining = try FileManager.default.contentsOfDirectory(atPath: local.path)
+    guard !remaining.contains(where: { $0.hasPrefix(gig + "-stereo-") }) else { throw Fault.gap }
+    if finalDigest != nil || FileManager.default.fileExists(atPath: closed.path) {
+      guard FileManager.default.fileExists(atPath: final.path) else { throw Fault.manifest }
+    }
+    let archive = try FinalArchive.publish(
+      entries, folder: sink, gig: gig,
+      key: key, expectedFrames: expectedFrames)
+    #if SPOOL_CRASH_TESTS
+      try spoolBoundary("finalized", entries.count - 1)
+    #endif
+    try remember(archive)
+    return archive
+  }
+
   func rebuild(_ consume: (Data) throws -> Void) throws {
+    guard entries.allSatisfy({ $0.gap == nil && $0.confirmed }) else { throw Fault.gap }
     for item in entries {
-      guard item.gap == nil, item.confirmed else { throw Fault.gap }
       let pcm = try open(checked(item, at: sink), id: item.identifier)
       guard pcm.count == Self.bytes, checksum(pcm) == item.pcmDigest else { throw Fault.checksum }
       try consume(pcm)

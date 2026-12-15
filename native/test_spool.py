@@ -48,11 +48,16 @@ def exercise(binary, path, phase):
             proc.kill()
             proc.wait(timeout=4)
         assert proc.returncode == -signal.SIGKILL
+    final_name = f"{gig}-archive.sealed"
+    if phase == "finalized":
+        assert not (local / "closed.sealed").exists()
+        assert not segment.exists() and (sink / final_name).exists()
+        segment = sink / name
     assert segment.exists()
     sealed = segment.read_bytes()
     assert len(sealed) == WIDTH + 28 and PCM[-128:] not in sealed
     prior = objects(sink)
-    assert (name in prior) == (phase in ("published", "confirmed"))
+    assert (name in prior) == (phase in ("published", "confirmed", "finalized"))
     if phase == "staged":
         assert (sink / ("." + name + ".incoming")).read_bytes() == sealed
 
@@ -90,15 +95,24 @@ def exercise(binary, path, phase):
     assert restored["remaining"] == 0
     assert (
         restored["pendingOnOpen"]
-        == {"save": [0, 1, 2], "staged": [1, 2], "published": [1, 2], "confirmed": [1]}[
-            phase
-        ]
+        == {
+            "save": [0, 1, 2],
+            "staged": [1, 2],
+            "published": [1, 2],
+            "confirmed": [1],
+            "finalized": [],
+        }[phase]
     )
     final = objects(sink)
-    assert prior.items() <= final.items() and len(final) == 3
+    assert prior.items() <= final.items() and len(final) == 4
     assert final[name][1] == digest(sealed)
-    assert {f.name for f in local.iterdir()} == {"index.sealed"}
-    assert len(list(sink.iterdir())) == 3
+    assert {f.name for f in local.iterdir()} == {"index.sealed", "closed.sealed"}
+    assert (
+        final[final_name][1]
+        == restored["finalSHA256"]
+        == digest((local / "closed.sealed").read_bytes())
+    )
+    assert len(list(sink.iterdir())) == 4
     assert resume(key) == dict(restored, pendingOnOpen=[])
     assert objects(sink) == final
     return dict(
@@ -117,7 +131,7 @@ def main(binary, out):
     if not __debug__:
         raise RuntimeError("Assertions must be enabled")
     with out.open("x") as file:
-        for phase in ["save", "staged", "published", "confirmed"]:
+        for phase in ["save", "staged", "published", "confirmed", "finalized"]:
             with tempfile.TemporaryDirectory() as temp:
                 item = exercise(binary, Path(temp), phase)
                 print(json.dumps(item), file=file, flush=True)

@@ -222,6 +222,9 @@ func checkSpool(_ gig: String) throws {
       "sha256": digest.map { String(format: "%02x", $0) }.joined(),
       "separateCapacityGapFrame": limited.entries[1].startFrame,
     ])
+  try checkFinalArchive(
+    &recorder, limited: &limited,
+    originalDigest: digest.map { String(format: "%02x", $0) }.joined(), later: signal(2))
 }
 
 func checkReverb(_ show: Show) throws {

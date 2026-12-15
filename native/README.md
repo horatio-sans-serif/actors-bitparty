@@ -104,6 +104,7 @@ Given three five-second stereo segments as in Layer 4, [the test parent](test_sp
 | The local receiver staged the third segment | Publish only a complete object. Check the existing local source. |
 | The receiver published and the sender lost the acknowledgement | Compare the existing object's digest before confirming. Preserve its file identity. |
 | The sender recorded confirmation and still has the local copy | Check both copies before reclaiming space. |
+| The receiver published its final index before the recorder saved its receipt | Reopen that index and recover the receipt. Preserve the same four receiver files. |
 
 Each restart rebuilds the full stream and compares its SHA-256 with the independent input. A second restart must leave all object identities and digests unchanged. The receiver uses local files on one volume. This covers process loss with a surviving parent holding the key. A power interruption, a missing key, a real object store and a live recording need independent evidence.
 
@@ -144,3 +145,13 @@ The [regression](RecoveryChecks.swift) expires the clocks in turn, compares the 
 [EffectCheck](Stage/Effects.swift) tests a transition between aligned one-second responses to the same synthetic impulse. The first 2,400 frames use the old response. The next 480 frames crossfade to the new one. Unchanged lines reuse their response. The [comparison](EffectChecks.swift) checks both directions against a separate calculation. It also rejects malformed data, superseded previews, changed signatures, stale selections and repeated Advance.
 
 The test fade models a 10 ms overlap on an offline signal. The meter after Advance uses the new preset alone. This local preview does not control a live graph, host a third-party plug-in, predict audible quality or gate an independent Studio controller.
+
+## Verify a finished recording independently
+
+The recorder closes a generated show with an independent frame count. The receiver stores one encrypted [final index](Stage/Archive.swift) covering the exact sequence. It validates each object, its size, its identity and both checksums before finishing. The recorder keeps a sealed copy as a receipt. Later attempts cannot append or replace that recording. Each test recording has its own directory and one-time key.
+
+1. [The readback test](ArchiveChecks.swift) moves the working folder aside. The receiver gets the recording identity, expected duration, index digest and key. It reconstructs 240 sealed segments and compares the full stereo digest with the original 20 minutes of generated samples.
+2. The capacity fixture has data from seconds 0–5 and 10–15. Strict playback refuses to begin. A timeline reader visits the missing middle range and the last segment in place.
+3. [The independent checker](../assess/rig.py) reads temporary references to the sealed objects and a synthetic summary without a key. The verifier saves only the aggregate counts in the archive audit. The summary and sealed fixtures are temporary.
+
+These tests exercise a single writer on local storage, a virtual interruption and synthetic signals. They cannot measure remote durability, battery loss, actual storage failure, a 20-minute network outage, recovery of lost keys or device capture.

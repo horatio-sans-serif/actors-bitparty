@@ -9,6 +9,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from desktop import review
@@ -16,6 +17,7 @@ from fixture import ROOT, capture
 
 sys.path.insert(0, str(ROOT / "assess"))
 from host import fingerprint, native_source, source, ui_source
+from rig import archive
 
 HERE = ROOT / "native"
 APP = "BrunchRehearsal"
@@ -175,6 +177,7 @@ def recorder(work, dest):
         work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
         work / "Stage/Spool.swift",
+        work / "Stage/Archive.swift",
         HERE / "SpoolCrash.swift",
         "-o",
         probe,
@@ -195,6 +198,7 @@ def recorder(work, dest):
         "staged",
         "published",
         "confirmed",
+        "finalized",
     ] or any(
         r["remaining"]
         or r["secondOpenPending"]
@@ -204,6 +208,29 @@ def recorder(work, dest):
     ):
         raise ValueError("Incomplete process recovery")
     return records
+
+
+def inspect_archives(root, dest):
+    manifest = json.loads((dest / "show.json").read_bytes())["manifest"]
+    observed = {}
+    for name, count, gaps in [
+        ("complete", 240, []),
+        ("gap", 3, [[240000, 480000]]),
+    ]:
+        folder = root / name
+        trace = json.loads((folder / "index.json").read_bytes())
+        if trace["manifest"] != manifest or len(trace["segments"]) != count:
+            raise ValueError("Unexpected recording")
+        measurement = archive(trace, folder)
+        if (
+            measurement["frames"] != count * 240000
+            or measurement["gaps"] != gaps
+            or measurement["within_numeric_limits"] != (name == "complete")
+        ):
+            raise ValueError("Independent readback disagrees")
+        observed[name] = measurement
+    (dest / "archive-audit.json").write_text(json.dumps(observed, indent=2) + "\n")
+    return observed
 
 
 def main():
@@ -247,13 +274,17 @@ def main():
             HERE / "ClockChecks.swift",
             HERE / "RecoveryChecks.swift",
             HERE / "EffectChecks.swift",
+            HERE / "ArchiveChecks.swift",
             HERE / "ControllerChecks.swift",
             HERE / "ProgramChecks.swift",
             "-o",
             work / "checks",
             log=dest / "swift.log",
         )
-        raw = run(work / "checks", app, log=dest / "measurements.ndjson")
+        with tempfile.TemporaryDirectory() as audit:
+            raw = run(work / "checks", app, audit, log=dest / "measurements.ndjson")
+            report["archiveAudit"] = inspect_archives(Path(audit), dest)
+            report["results"]["finalAudit"] = 1
         cases = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
         if [c["case"] for c in cases] != [
             "signedInputs",
@@ -284,6 +315,9 @@ def main():
             "previewSteady",
             "reverb",
             "archive",
+            "finalRead",
+            "finalGap",
+            "finalGuard",
             "program",
             "programLevels",
             "playback",
@@ -314,7 +348,9 @@ def main():
                 "Refresh the verified browser export with studio/test_ui.py"
             )
         report["processRecovery"] = recorder(work, dest)
-        report["results"].update(saveCrash=1, uploadCrash=1, restartBytes=1)
+        report["results"].update(
+            saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1
+        )
         report["follow"] = follow(work, dest)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)

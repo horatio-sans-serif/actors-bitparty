@@ -32,6 +32,7 @@ func spoolBoundary(_ phase: String, _ sequence: Int) throws {
       if mode != "resume" {
         for i in 0..<3 { try spool.append(readBytes(Spool.bytes), sequence: i) }
         for i in [0, 2, 1] { try spool.upload(i) }
+        _ = try spool.finish(expectedFrames: 3 * Spool.frames)
         throw Fault.sequence
       }
       let ids = spool.entries.map(\.sequence)
@@ -40,11 +41,13 @@ func spoolBoundary(_ phase: String, _ sequence: Int) throws {
       for i in pending { try spool.upload(i) }
       var digest = SHA256()
       var length = 0
-      try spool.rebuild { bytes in
+      let archive = try spool.finish(expectedFrames: 3 * Spool.frames)
+      try archive.rebuild { bytes in
         digest.update(data: bytes)
         length += bytes.count
       }
       let result: [String: Any] = [
+        "finalSHA256": archive.digest,
         "sequence": ids, "pendingOnOpen": pending, "remaining": spool.pendingBytes,
         "startFrames": spool.entries.map(\.startFrame), "bytes": length,
         "sha256": digest.finalize().map { String(format: "%02x", $0) }.joined(),
