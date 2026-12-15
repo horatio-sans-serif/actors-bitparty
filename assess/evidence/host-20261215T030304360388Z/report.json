@@ -1,0 +1,104 @@
+{
+  "commit": "a6107eeb39b05ac9bcf6a23c9b035feafd02cefb",
+  "fingerprint": "3d83bd5ab92285cdfda3e28a36eb7eaa1e89762e65f2c61e712cd620bb254793",
+  "started": "2026-12-15T03:03:04.360388+00:00",
+  "verified": "2026-12-15T03:03:16.834068+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "class": "macOS synthetic control",
+  "command": "python3.12 -B assess/host.py",
+  "results": {
+    "poison": 1,
+    "fault": 1,
+    "history": 1,
+    "atomic": 1,
+    "authority": 1,
+    "load": 1,
+    "replay": 1,
+    "lanes": 1,
+    "domain": 1,
+    "condition": 1,
+    "assertions": 1
+  },
+  "exit": 0,
+  "artifacts": [
+    "assess/evidence/host-20261215T030304360388Z/load.json",
+    "assess/evidence/host-20261215T030304360388Z/cargo.txt"
+  ],
+  "digest": "c1968fc2bff1dbc9eff71904d998128f6913d7cd346c10391574a6d1a834e844",
+  "cases": [
+    {
+      "id": "poison",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "fault",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "history",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "atomic",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "authority",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "load",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "lanes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "domain",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "condition",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "assertions",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "load": {
+    "count": 10000,
+    "actors": 100,
+    "p50_us": 4284,
+    "p95_us": 14281,
+    "max_us": 513352,
+    "p95_limit_us": 150000
+  }
+}
