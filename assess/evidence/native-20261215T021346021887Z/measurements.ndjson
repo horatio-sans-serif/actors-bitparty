@@ -1,0 +1,14 @@
+{"case":"cues","values":{"duplicates":300,"models":3,"revision":5,"stale":297,"transitions":100,"wrongSlot":0}}
+{"case":"signedCues","values":{"committed":100,"rejectedOutOfOrder":true,"rejectedWrongSigner":true,"verifiedDeliveries":300}}
+{"case":"reconnect","values":{"appliedIntermediate":0,"lastBeforeDrift":1,"localBpm":92,"next":82,"obsoletePreview":28,"rejoinedBpm":96,"resume":81,"skipped":79}}
+{"case":"handoff","values":{"epoch":2,"prior":1,"rejectedGrantCases":5,"rejectedPostTransferCues":3,"sequence":2}}
+{"case":"media","values":{"damaged":8,"deliberateLoss":1,"depths":[2,3,6,12],"frames":96,"sampleRate":48000,"stereoPacketBytes":616,"wrongIdentities":5}}
+{"case":"mix","values":{"afterLoss":0.6015625,"beforeLoss":0.609375,"latchedMute":true,"lines":12,"players":6,"rampFrames":96}}
+{"case":"reverb","values":{"peak":[0.2304886132478714,0.1767766922712326,0.23979157209396362],"stereoFramesEach":48000,"tail8":0.0030168134052928593,"tail15":0.0056565260457875207,"tail50":0.018855086814741882}}
+{"case":"archive","values":{"missing":0,"peakSealedBytes":345606720,"rawBytes":345600000,"recovered":240,"segments":240,"separateCapacityGapFrame":240000,"sha256":"a27139a8fb8bf3112612cda40bb3c65fdecfc85a8d5ecf375fc45e79eca31cf7","virtualSeconds":1200}}
+{"case":"program","values":{"lost":0,"packets":15000,"slots":["slot-cedar","b77a422e-5029-4177-a02f-a2cb95579cd1","slot-glass"],"stereoFrames":720000}}
+{"case":"programLevels","values":{"guitarTail":[0.0035780575953075966,0.011926849495065076,0.0035780575953075966],"uniqueVocalChannels":1,"vocalSHA256":"ee85df96ce58da4ec9d7da0b60d1bffd3bd723d062afd8e52ae1fd2a0ee4af6e"}}
+{"case":"playback","values":{"bytes":4320000,"sealedSegments":3,"sha256":"a458e8ecbe2ec41881cf576dd24c53cbc9d7f513b0207cf4f53f9978da36882b","sourceEqualsRecovery":true}}
+{"case":"deskLoss","values":{"before":[0.044404294341802597,0.060232918709516525],"input":[0.1767766922712326,0.23979157209396362],"isolatedDrops":2,"restored":[0.044404294341802597,0.060232918709516525]}}
+{"case":"deskMute","values":{"afterRecall":0,"mutedVocal":0,"rampFrames":96,"stableGuitar":0.25}}
+{"case":"deskClip","values":{"afterClear":[false,false],"latchedAfterRecall":true,"onlyGuitar":[true,false]}}
