@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:11:39.174Z",
-  "commit": "acf7005",
+  "at": "2026-12-15T03:17:16.238Z",
+  "commit": "544536b",
   "values": {
     "proof": {
       "all": 41,
@@ -55,6 +55,10 @@
       "previewHold": 1,
       "previewFade": 1,
       "previewSteady": 1,
+      "recorderStart": 1,
+      "recorderQueue": 1,
+      "recorderLoss": 1,
+      "recorderMaster": 1,
       "reverb": 1,
       "archive": 1,
       "finalRead": 1,
@@ -86,6 +90,7 @@
       "inputDisplay": 1,
       "rejoinDisplay": 1,
       "previewScreen": 1,
+      "recorderScreen": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
