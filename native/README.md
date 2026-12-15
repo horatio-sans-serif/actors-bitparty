@@ -65,7 +65,7 @@ Given those embedded files, the Mac runs the shared Swift model against 100 actu
 
 The packet fixture feeds 96-frame blocks of interleaved signed 24-bit big-endian PCM at 48 kHz. It uses a version 2 RTP header, payload type 96, and a test-only AES-GCM envelope with line metadata and the header as authenticated data. Keys exist in memory. No network interface is opened. The 12-line mixer uses a 96-frame gain ramp. The fixture tests mono and stereo output buffers, limited reordering, wrap, isolated loss and return. Production transport, drift correction, route handling, physical output, live metering and audio callback timing remain open.
 
-The recorder fixture uses generated stereo pulses in 240 five-second segments. A local conditional-write sink stands in for upload. An authenticated index commits the order, timestamps in frames, sizes and checksums. The test recreates the owner with the same key, verifies collision handling and compares reconstructed bytes with the source digest. A separate capacity test records a gap and preserves the next segment. This exercises a virtual outage. Process death, power loss, physical disk exhaustion, key recovery, actual capture and S3 remain separate tests.
+The recorder fixture uses generated stereo pulses in 240 five-second segments. A local conditional-write sink stands in for upload. An authenticated index commits the order, timestamps in frames, sizes and checksums. The test recreates the owner with the same key, verifies collision handling and compares reconstructed bytes with the source digest. A separate capacity test records a gap and preserves the next segment. This exercises a virtual outage. Power loss, physical disk exhaustion, key recovery, actual capture and S3 remain separate tests.
 
 [Evidence](../assess/evidence) includes builds, receipts, inputs, measurements and content fingerprints. The wired criteria remain unmeasured. No human has evaluated sound or stage usability.
 
@@ -74,3 +74,16 @@ The recorder fixture uses generated stereo pulses in 240 five-second segments. A
 The [end-to-end check](ProgramChecks.swift) joins the signed cues, offline effects, packet queues, mixer and recorder described above. It uses the first three committed activations from the embedded sequence. Each of two synthetic players and the mixer independently verifies each activation. The generator sends one impulse per second for each channel. It routes guitar to the left and vocal to the right to expose any channel swap or leakage. Keep this routing isolated to the test.
 
 Each five-second segment carries 240,000 interleaved stereo frames at 24 bits per sample. The test reads 15,000 encrypted mono blocks in total, interrupts one upload after the receiver writes its object, reopens the recorder, reconciles outstanding uploads and checks all the reconstructed PCM bytes. The expected guitar levels are 15, 50 and 15 percent. The 8 percent vocal waveform must be byte-identical across all three. The audio remains in temporary memory and encrypted test storage. No audio is played. [Future wired measurements](../docs/REHEARSAL.md) remain separate.
+
+## Layer 5. What survives a recorder process ending
+
+Given three five-second stereo segments as in Layer 4, [the test parent](test_spool.py) sends a one-use key and generated samples to a [disposable process](SpoolCrash.swift) through a pipe. A fresh process receives only the key. It has to recover all three segments from sealed files. The signal waits are compiled only into the test executable.
+
+| Where the parent stops the child | What a fresh recorder checks |
+| --- | --- |
+| The sealed third segment exists and the index still lists two | Verify the exact next sequence, gig, byte count and authentication tag. Index the recovered bytes once. |
+| The local receiver staged the third segment | Publish only a complete object. Check the existing local source. |
+| The receiver published and the sender lost the acknowledgement | Compare the existing object's digest before confirming. Preserve its file identity. |
+| The sender recorded confirmation and still has the local copy | Check both copies before reclaiming space. |
+
+Each restart rebuilds the full stream and compares its SHA-256 with the independent input. A second restart must leave all object identities and digests unchanged. The receiver uses local files on one volume. This covers process loss with a surviving parent holding the key. A power interruption, a missing key, a real object store and a live recording need independent evidence.

@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T02:01:07.987Z",
-  "commit": "ed49c82",
+  "at": "2026-12-15T02:08:02.423Z",
+  "commit": "690bad4",
   "values": {
     "proof": {
       "all": 41,
@@ -35,6 +35,9 @@
       "program": 1,
       "programLevels": 1,
       "playback": 1,
+      "saveCrash": 1,
+      "uploadCrash": 1,
+      "restartBytes": 1,
       "fanout": 1,
       "hold": 1,
       "pin": 1,
