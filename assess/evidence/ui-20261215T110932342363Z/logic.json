@@ -1,0 +1,1841 @@
+{
+  "home": {
+    "ids": {
+      "Compare": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+      "Double": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53",
+      "Increment": "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+      "Input": "4b33d1d6-a187-4a41-8159-764b788187ff",
+      "Return": "5748f737-ccc4-4455-9a61-dba9f499deba",
+      "Branch": "942e7259-f86f-4d31-a122-1d07bca3531d",
+      "Validate": "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+      "Join": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7"
+    },
+    "threshold": 12,
+    "published": {
+      "edges": {
+        "12be1c75-c12b-407d-9a36-dd6a0004385c": "942e7259-f86f-4d31-a122-1d07bca3531d",
+        "4b33d1d6-a187-4a41-8159-764b788187ff": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+        "a8c07b9d-54ad-40f3-ac07-de5416099bd6": "5748f737-ccc4-4455-9a61-dba9f499deba",
+        "b6e6723d-34d2-4be7-adb0-b8c5751ffac7": "a8c07b9d-54ad-40f3-ac07-de5416099bd6"
+      },
+      "links": [
+        {
+          "input": "Condition",
+          "output": "Condition",
+          "source": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+          "target": "942e7259-f86f-4d31-a122-1d07bca3531d"
+        },
+        {
+          "input": "Yes",
+          "output": "Value",
+          "source": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53",
+          "target": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7"
+        },
+        {
+          "input": "No",
+          "output": "Value",
+          "source": "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+          "target": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7"
+        },
+        {
+          "input": "Value",
+          "output": "Yes",
+          "source": "942e7259-f86f-4d31-a122-1d07bca3531d",
+          "target": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53"
+        },
+        {
+          "input": "Value",
+          "output": "No",
+          "source": "942e7259-f86f-4d31-a122-1d07bca3531d",
+          "target": "49b818ef-ea5c-425e-ba72-5975faa0f23b"
+        }
+      ],
+      "nodes": {
+        "12be1c75-c12b-407d-9a36-dd6a0004385c": "Compare",
+        "1f358a3e-aa8c-4304-8cf7-407a9afb8a53": "Double",
+        "49b818ef-ea5c-425e-ba72-5975faa0f23b": "Increment",
+        "4b33d1d6-a187-4a41-8159-764b788187ff": "Input",
+        "5748f737-ccc4-4455-9a61-dba9f499deba": "Return",
+        "942e7259-f86f-4d31-a122-1d07bca3531d": "Branch",
+        "a8c07b9d-54ad-40f3-ac07-de5416099bd6": "Validate",
+        "b6e6723d-34d2-4be7-adb0-b8c5751ffac7": "Join"
+      },
+      "thresholds": {
+        "12be1c75-c12b-407d-9a36-dd6a0004385c": 12
+      }
+    },
+    "program": [
+      {
+        "id": "4b33d1d6-a187-4a41-8159-764b788187ff",
+        "inputs": [],
+        "kind": "Input"
+      },
+      {
+        "id": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "4b33d1d6-a187-4a41-8159-764b788187ff",
+            "target": "12be1c75-c12b-407d-9a36-dd6a0004385c"
+          }
+        ],
+        "kind": "Compare",
+        "threshold": 12
+      },
+      {
+        "id": "942e7259-f86f-4d31-a122-1d07bca3531d",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+            "target": "942e7259-f86f-4d31-a122-1d07bca3531d"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+            "target": "942e7259-f86f-4d31-a122-1d07bca3531d"
+          }
+        ],
+        "kind": "Branch"
+      },
+      {
+        "id": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "942e7259-f86f-4d31-a122-1d07bca3531d",
+            "target": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53"
+          }
+        ],
+        "kind": "Double"
+      },
+      {
+        "id": "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "942e7259-f86f-4d31-a122-1d07bca3531d",
+            "target": "49b818ef-ea5c-425e-ba72-5975faa0f23b"
+          }
+        ],
+        "kind": "Increment"
+      },
+      {
+        "id": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7",
+        "inputs": [
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "1f358a3e-aa8c-4304-8cf7-407a9afb8a53",
+            "target": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+            "target": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7"
+          }
+        ],
+        "kind": "Join"
+      },
+      {
+        "id": "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7",
+            "target": "a8c07b9d-54ad-40f3-ac07-de5416099bd6"
+          }
+        ],
+        "kind": "Validate"
+      },
+      {
+        "id": "5748f737-ccc4-4455-9a61-dba9f499deba",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+            "target": "5748f737-ccc4-4455-9a61-dba9f499deba"
+          }
+        ],
+        "kind": "Return"
+      }
+    ],
+    "yes": [
+      "4b33d1d6-a187-4a41-8159-764b788187ff",
+      "12be1c75-c12b-407d-9a36-dd6a0004385c",
+      "942e7259-f86f-4d31-a122-1d07bca3531d",
+      "1f358a3e-aa8c-4304-8cf7-407a9afb8a53",
+      "b6e6723d-34d2-4be7-adb0-b8c5751ffac7",
+      "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+      "5748f737-ccc4-4455-9a61-dba9f499deba"
+    ],
+    "no": [
+      "4b33d1d6-a187-4a41-8159-764b788187ff",
+      "12be1c75-c12b-407d-9a36-dd6a0004385c",
+      "942e7259-f86f-4d31-a122-1d07bca3531d",
+      "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+      "b6e6723d-34d2-4be7-adb0-b8c5751ffac7",
+      "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+      "5748f737-ccc4-4455-9a61-dba9f499deba"
+    ],
+    "saved": {
+      "graph": "d3fe4cd80f5cfec061e7a74de651b074d72a82df662f6be0b4d3e9128882fd17",
+      "input": 10,
+      "path": [
+        {
+          "arm": null,
+          "id": "4b33d1d6-a187-4a41-8159-764b788187ff",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "12be1c75-c12b-407d-9a36-dd6a0004385c",
+          "value": 10
+        },
+        {
+          "arm": "No",
+          "id": "942e7259-f86f-4d31-a122-1d07bca3531d",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "49b818ef-ea5c-425e-ba72-5975faa0f23b",
+          "value": 11
+        },
+        {
+          "arm": "No",
+          "id": "b6e6723d-34d2-4be7-adb0-b8c5751ffac7",
+          "value": 11
+        },
+        {
+          "arm": null,
+          "id": "a8c07b9d-54ad-40f3-ac07-de5416099bd6",
+          "value": 11
+        },
+        {
+          "arm": null,
+          "id": "5748f737-ccc4-4455-9a61-dba9f499deba",
+          "value": 11
+        }
+      ]
+    },
+    "result": 11
+  },
+  "brunch": {
+    "ids": {
+      "Input": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+      "Return": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+      "Validate": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+      "Branch": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+      "Double": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+      "Compare": "45908819-6367-46ae-b648-9096bad5af25",
+      "Join": "a6575675-4bbe-4a59-83db-076bf3284d81",
+      "Increment": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+    },
+    "threshold": 10,
+    "published": {
+      "edges": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+        "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+      },
+      "links": [
+        {
+          "input": "Value",
+          "output": "Yes",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+        },
+        {
+          "input": "Value",
+          "output": "No",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+        },
+        {
+          "input": "Yes",
+          "output": "Value",
+          "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        },
+        {
+          "input": "Condition",
+          "output": "Condition",
+          "source": "45908819-6367-46ae-b648-9096bad5af25",
+          "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        {
+          "input": "No",
+          "output": "Value",
+          "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        }
+      ],
+      "nodes": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+        "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+        "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+        "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+        "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+        "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+      }
+    },
+    "program": [
+      {
+        "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+        "inputs": [],
+        "kind": "Input"
+      },
+      {
+        "id": "45908819-6367-46ae-b648-9096bad5af25",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+            "target": "45908819-6367-46ae-b648-9096bad5af25"
+          }
+        ],
+        "kind": "Compare",
+        "threshold": 10
+      },
+      {
+        "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "kind": "Branch"
+      },
+      {
+        "id": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          }
+        ],
+        "kind": "Double"
+      },
+      {
+        "id": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          }
+        ],
+        "kind": "Increment"
+      },
+      {
+        "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+        "inputs": [
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "kind": "Join"
+      },
+      {
+        "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "a6575675-4bbe-4a59-83db-076bf3284d81",
+            "target": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+          }
+        ],
+        "kind": "Validate"
+      },
+      {
+        "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+            "target": "16112ade-398d-43e5-86b7-f39909e1c6f6"
+          }
+        ],
+        "kind": "Return"
+      }
+    ],
+    "yes": [
+      "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+      "45908819-6367-46ae-b648-9096bad5af25",
+      "23270e55-87cc-4bc0-aa52-32415bb00faa",
+      "305a9fb2-fbed-4a12-937e-b00f9511165b",
+      "a6575675-4bbe-4a59-83db-076bf3284d81",
+      "1e8423ab-7640-4ebe-a5de-19d0da134746",
+      "16112ade-398d-43e5-86b7-f39909e1c6f6"
+    ],
+    "no": [
+      "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+      "45908819-6367-46ae-b648-9096bad5af25",
+      "23270e55-87cc-4bc0-aa52-32415bb00faa",
+      "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+      "a6575675-4bbe-4a59-83db-076bf3284d81",
+      "1e8423ab-7640-4ebe-a5de-19d0da134746",
+      "16112ade-398d-43e5-86b7-f39909e1c6f6"
+    ],
+    "saved": {
+      "graph": "fb9c2ae09dc7a371d7fe02c58bd333d9784bd8f83c3bce7901e5267446d0c3fd",
+      "input": 10,
+      "path": [
+        {
+          "arm": null,
+          "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "45908819-6367-46ae-b648-9096bad5af25",
+          "value": 10
+        },
+        {
+          "arm": "Yes",
+          "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "value": 20
+        },
+        {
+          "arm": "Yes",
+          "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+          "value": 20
+        },
+        {
+          "arm": null,
+          "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+          "value": 20
+        },
+        {
+          "arm": null,
+          "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "value": 20
+        }
+      ]
+    },
+    "result": 20
+  },
+  "before": {
+    "draft": {
+      "edges": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+        "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+      },
+      "links": [
+        {
+          "input": "Value",
+          "output": "Yes",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+        },
+        {
+          "input": "Value",
+          "output": "No",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+        },
+        {
+          "input": "Yes",
+          "output": "Value",
+          "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        },
+        {
+          "input": "Condition",
+          "output": "Condition",
+          "source": "45908819-6367-46ae-b648-9096bad5af25",
+          "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        {
+          "input": "No",
+          "output": "Value",
+          "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        }
+      ],
+      "nodes": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+        "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+        "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+        "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+        "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+        "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+      }
+    },
+    "execution": {
+      "graph": "fb9c2ae09dc7a371d7fe02c58bd333d9784bd8f83c3bce7901e5267446d0c3fd",
+      "input": 10,
+      "path": [
+        {
+          "arm": null,
+          "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "45908819-6367-46ae-b648-9096bad5af25",
+          "value": 10
+        },
+        {
+          "arm": "Yes",
+          "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "value": 20
+        },
+        {
+          "arm": "Yes",
+          "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+          "value": 20
+        },
+        {
+          "arm": null,
+          "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+          "value": 20
+        },
+        {
+          "arm": null,
+          "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "value": 20
+        }
+      ]
+    },
+    "program": [
+      {
+        "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+        "inputs": [],
+        "kind": "Input"
+      },
+      {
+        "id": "45908819-6367-46ae-b648-9096bad5af25",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+            "target": "45908819-6367-46ae-b648-9096bad5af25"
+          }
+        ],
+        "kind": "Compare",
+        "threshold": 10
+      },
+      {
+        "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "kind": "Branch"
+      },
+      {
+        "id": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          }
+        ],
+        "kind": "Double"
+      },
+      {
+        "id": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          }
+        ],
+        "kind": "Increment"
+      },
+      {
+        "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+        "inputs": [
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "kind": "Join"
+      },
+      {
+        "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "a6575675-4bbe-4a59-83db-076bf3284d81",
+            "target": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+          }
+        ],
+        "kind": "Validate"
+      },
+      {
+        "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+        "inputs": [
+          {
+            "input": "Value",
+            "output": "Value",
+            "source": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+            "target": "16112ade-398d-43e5-86b7-f39909e1c6f6"
+          }
+        ],
+        "kind": "Return"
+      }
+    ],
+    "published": {
+      "edges": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+        "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+      },
+      "links": [
+        {
+          "input": "Value",
+          "output": "Yes",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+        },
+        {
+          "input": "Value",
+          "output": "No",
+          "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+        },
+        {
+          "input": "Yes",
+          "output": "Value",
+          "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        },
+        {
+          "input": "Condition",
+          "output": "Condition",
+          "source": "45908819-6367-46ae-b648-9096bad5af25",
+          "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        {
+          "input": "No",
+          "output": "Value",
+          "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+          "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+        }
+      ],
+      "nodes": {
+        "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+        "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+        "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+        "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+        "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+        "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+        "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+        "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+      }
+    },
+    "result": 20,
+    "revision": 1,
+    "undo": [
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {},
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25"
+        },
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25"
+        },
+        "links": [
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        "links": [
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      }
+    ]
+  },
+  "after_step": {
+    "pending": 0,
+    "unconfirmed": 1,
+    "digest": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+    "revision": 24
+  },
+  "after_resume": {
+    "pending": 0,
+    "unconfirmed": 0
+  },
+  "command": {
+    "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+    "scope_id": "brunch",
+    "target_actor_id": "logic",
+    "exchange_id": "brunch.exchange",
+    "graph_revision": 1,
+    "expected_revision": 23,
+    "authority_epoch": 1,
+    "schema_version": 1,
+    "action": "RunHandler",
+    "payload": {
+      "input": 9
+    }
+  },
+  "pending": {
+    "digest": null,
+    "error": null,
+    "input": "2be4d699af04c8cf3923ed62f6bf2a040c6e3fab76151d7bbb124b205adc3de4",
+    "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+    "phase": "target.inbox",
+    "revision": null,
+    "scope": "brunch",
+    "status": "accepted",
+    "target": "logic"
+  },
+  "receipt": {
+    "digest": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+    "error": null,
+    "input": "2be4d699af04c8cf3923ed62f6bf2a040c6e3fab76151d7bbb124b205adc3de4",
+    "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+    "phase": "committed",
+    "revision": 24,
+    "scope": "brunch",
+    "status": "committed",
+    "target": "logic"
+  },
+  "steps": [
+    {
+      "action": "RunHandler",
+      "clock": 92,
+      "cursor": 216,
+      "error": null,
+      "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+      "revision": 23,
+      "step": "outbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 93,
+      "cursor": 217,
+      "error": null,
+      "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+      "revision": 23,
+      "step": "edge.inbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 94,
+      "cursor": 218,
+      "error": null,
+      "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+      "revision": 23,
+      "step": "edge.outbox"
+    },
+    {
+      "action": "RunHandler",
+      "clock": 95,
+      "cursor": 219,
+      "error": null,
+      "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+      "revision": 23,
+      "step": "target.inbox"
+    },
+    {
+      "action": "RunHandler",
+      "after_hash": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+      "before_hash": "6bd16c16656128b909a0cb7ff380420f39e4cf3d9645bf5bf715b2495578269d",
+      "clock": 96,
+      "cursor": 220,
+      "delivery": {
+        "changed": [
+          "execution",
+          "result"
+        ],
+        "ordinal": 24,
+        "receipt": "ab350c7f-2954-42c6-9498-2876589b94fd",
+        "state": "confirmed"
+      },
+      "error": null,
+      "input_hash": "2be4d699af04c8cf3923ed62f6bf2a040c6e3fab76151d7bbb124b205adc3de4",
+      "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+      "pin": "8d1e2874314969d37caa4d586d44328be688f6071794cb7692f213c931334c20",
+      "revision": 24,
+      "step": "committed"
+    }
+  ],
+  "replay": {
+    "digest": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+    "effects": 0,
+    "revision": 24,
+    "state": {
+      "draft": {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      "execution": {
+        "graph": "fb9c2ae09dc7a371d7fe02c58bd333d9784bd8f83c3bce7901e5267446d0c3fd",
+        "input": 9,
+        "path": [
+          {
+            "arm": null,
+            "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+            "value": 9
+          },
+          {
+            "arm": null,
+            "id": "45908819-6367-46ae-b648-9096bad5af25",
+            "value": 9
+          },
+          {
+            "arm": "No",
+            "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "value": 9
+          },
+          {
+            "arm": null,
+            "id": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "value": 10
+          },
+          {
+            "arm": "No",
+            "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+            "value": 10
+          },
+          {
+            "arm": null,
+            "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+            "value": 10
+          },
+          {
+            "arm": null,
+            "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+            "value": 10
+          }
+        ]
+      },
+      "program": [
+        {
+          "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+          "inputs": [],
+          "kind": "Input"
+        },
+        {
+          "id": "45908819-6367-46ae-b648-9096bad5af25",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+              "target": "45908819-6367-46ae-b648-9096bad5af25"
+            }
+          ],
+          "kind": "Compare",
+          "threshold": 10
+        },
+        {
+          "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            }
+          ],
+          "kind": "Branch"
+        },
+        {
+          "id": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Yes",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+            }
+          ],
+          "kind": "Double"
+        },
+        {
+          "id": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            }
+          ],
+          "kind": "Increment"
+        },
+        {
+          "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+          "inputs": [
+            {
+              "input": "Yes",
+              "output": "Value",
+              "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            },
+            {
+              "input": "No",
+              "output": "Value",
+              "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            }
+          ],
+          "kind": "Join"
+        },
+        {
+          "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "a6575675-4bbe-4a59-83db-076bf3284d81",
+              "target": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+            }
+          ],
+          "kind": "Validate"
+        },
+        {
+          "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "inputs": [
+            {
+              "input": "Value",
+              "output": "Value",
+              "source": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+              "target": "16112ade-398d-43e5-86b7-f39909e1c6f6"
+            }
+          ],
+          "kind": "Return"
+        }
+      ],
+      "published": {
+        "edges": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+        },
+        "links": [
+          {
+            "input": "Value",
+            "output": "Yes",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+          },
+          {
+            "input": "Value",
+            "output": "No",
+            "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+          },
+          {
+            "input": "Yes",
+            "output": "Value",
+            "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          },
+          {
+            "input": "Condition",
+            "output": "Condition",
+            "source": "45908819-6367-46ae-b648-9096bad5af25",
+            "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          {
+            "input": "No",
+            "output": "Value",
+            "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+            "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+          }
+        ],
+        "nodes": {
+          "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+          "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+          "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+          "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+          "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+          "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+          "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+          "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+        }
+      },
+      "result": 10,
+      "revision": 1,
+      "undo": [
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {},
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25"
+          },
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25"
+          },
+          "links": [
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          "links": [
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          "links": [
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          "links": [
+            {
+              "input": "Value",
+              "output": "Yes",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+            },
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          "links": [
+            {
+              "input": "Value",
+              "output": "Yes",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+            },
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            },
+            {
+              "input": "No",
+              "output": "Value",
+              "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+          },
+          "links": [
+            {
+              "input": "Value",
+              "output": "Yes",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+            },
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            },
+            {
+              "input": "Yes",
+              "output": "Value",
+              "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            },
+            {
+              "input": "No",
+              "output": "Value",
+              "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        },
+        {
+          "edges": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "45908819-6367-46ae-b648-9096bad5af25",
+            "45908819-6367-46ae-b648-9096bad5af25": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "1e8423ab-7640-4ebe-a5de-19d0da134746"
+          },
+          "links": [
+            {
+              "input": "Value",
+              "output": "Yes",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "305a9fb2-fbed-4a12-937e-b00f9511165b"
+            },
+            {
+              "input": "Value",
+              "output": "No",
+              "source": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+              "target": "aec4c09b-f889-4654-9acf-68cfb1a7a57f"
+            },
+            {
+              "input": "Yes",
+              "output": "Value",
+              "source": "305a9fb2-fbed-4a12-937e-b00f9511165b",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            },
+            {
+              "input": "Condition",
+              "output": "Condition",
+              "source": "45908819-6367-46ae-b648-9096bad5af25",
+              "target": "23270e55-87cc-4bc0-aa52-32415bb00faa"
+            },
+            {
+              "input": "No",
+              "output": "Value",
+              "source": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+              "target": "a6575675-4bbe-4a59-83db-076bf3284d81"
+            }
+          ],
+          "nodes": {
+            "11cd3681-cac0-43db-b1af-e2e5cc26dfb1": "Input",
+            "16112ade-398d-43e5-86b7-f39909e1c6f6": "Return",
+            "1e8423ab-7640-4ebe-a5de-19d0da134746": "Validate",
+            "23270e55-87cc-4bc0-aa52-32415bb00faa": "Branch",
+            "305a9fb2-fbed-4a12-937e-b00f9511165b": "Double",
+            "45908819-6367-46ae-b648-9096bad5af25": "Compare",
+            "a6575675-4bbe-4a59-83db-076bf3284d81": "Join",
+            "aec4c09b-f889-4654-9acf-68cfb1a7a57f": "Increment"
+          }
+        }
+      ]
+    }
+  },
+  "recorded": {
+    "actual": 10,
+    "command": {
+      "action": "TestHandler",
+      "authority_epoch": 1,
+      "exchange_id": "brunch.exchange",
+      "expected_revision": 24,
+      "graph_revision": 1,
+      "operation_id": "34e3b606-d154-46c3-b369-931a0b278f36",
+      "payload": {
+        "input": 9
+      },
+      "schema_version": 1,
+      "scope_id": "brunch",
+      "target_actor_id": "logic"
+    },
+    "effects": 0,
+    "elapsed_us": 889,
+    "environment": "local-sandbox",
+    "epoch": 1,
+    "execution": {
+      "graph": "fb9c2ae09dc7a371d7fe02c58bd333d9784bd8f83c3bce7901e5267446d0c3fd",
+      "input": 9,
+      "path": [
+        {
+          "arm": null,
+          "id": "11cd3681-cac0-43db-b1af-e2e5cc26dfb1",
+          "value": 9
+        },
+        {
+          "arm": null,
+          "id": "45908819-6367-46ae-b648-9096bad5af25",
+          "value": 9
+        },
+        {
+          "arm": "No",
+          "id": "23270e55-87cc-4bc0-aa52-32415bb00faa",
+          "value": 9
+        },
+        {
+          "arm": null,
+          "id": "aec4c09b-f889-4654-9acf-68cfb1a7a57f",
+          "value": 10
+        },
+        {
+          "arm": "No",
+          "id": "a6575675-4bbe-4a59-83db-076bf3284d81",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "1e8423ab-7640-4ebe-a5de-19d0da134746",
+          "value": 10
+        },
+        {
+          "arm": null,
+          "id": "16112ade-398d-43e5-86b7-f39909e1c6f6",
+          "value": 10
+        }
+      ]
+    },
+    "expected": 10,
+    "graph": 1,
+    "input": "d3bee0434c56c786c625068e659fc396eb4ffa224b66a7ba10b521a5234aa1f0",
+    "operation": "34e3b606-d154-46c3-b369-931a0b278f36",
+    "output": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+    "result": "pass",
+    "revision": 24,
+    "runtime": "0.1.0",
+    "schema": "goatwand.assertion/1",
+    "scope": "brunch",
+    "seed": 42,
+    "steps": [
+      "outbox",
+      "edge.inbox",
+      "edge.outbox",
+      "target.inbox",
+      "would commit"
+    ],
+    "subject": "Draft handler",
+    "target": "logic",
+    "tick": 96,
+    "verified": "2026-12-15T11:09:57.828Z"
+  },
+  "retry": {
+    "digest": "ee293d61f3839646df78bbfadc3de5d9d20c629e0ee7b317a27a0a7ddf77ca1c",
+    "error": null,
+    "input": "2be4d699af04c8cf3923ed62f6bf2a040c6e3fab76151d7bbb124b205adc3de4",
+    "operation_id": "7cf7b40d-d304-421c-bcff-5ebb3c03a3c6",
+    "phase": "committed",
+    "revision": 24,
+    "scope": "brunch",
+    "status": "committed",
+    "target": "logic"
+  }
+}

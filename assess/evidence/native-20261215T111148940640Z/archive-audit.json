@@ -1,0 +1,19 @@
+{
+  "complete": {
+    "frames": 57600000,
+    "seconds": 1200.0,
+    "gaps": [],
+    "within_numeric_limits": true
+  },
+  "gap": {
+    "frames": 720000,
+    "seconds": 15.0,
+    "gaps": [
+      [
+        240000,
+        480000
+      ]
+    ],
+    "within_numeric_limits": false
+  }
+}
