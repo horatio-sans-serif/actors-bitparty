@@ -1,0 +1,4644 @@
+{
+  "cases": [
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Match exactly 100 successive signed selections per show across guitar, vocal and mixer. Match the occurrence, show hash, revision, authority epoch, sequence and active effect, with no missing or repeated process.",
+      "dimension": "activation",
+      "environment": "native",
+      "id": "activationIdentity",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Bound each native timing interval by the dispatch and its own report read on the same Mac. Confirm a common uptime clock before and after each run. Preserve strict order and the separate readout delays.",
+      "dimension": "activation",
+      "environment": "native",
+      "id": "activationClock",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "For both show formats the maximum from earliest pre-selection timestamp to last completed selection and desk binding is at most 30 ms across 100 transitions. Include the browser cue.",
+      "dimension": "activation",
+      "environment": "native",
+      "id": "activationSkew",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "From dispatch to the last completed selection and desk binding, nearest-rank p95 is at most 150 ms in each prewarmed run. Separately account for time through the final receipt.",
+      "dimension": "activation",
+      "environment": "native",
+      "id": "activationLatency",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Order Studio notes and cues by stable ID and display order. Resolve song, field, section, part, line and word IDs within the chart, including after insertion. Compare every target to the fixture.",
+      "dimension": "annotations",
+      "environment": "host",
+      "id": "annotation_target",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Shared visits use the same records. Copies and detached visits have fresh IDs, remapped targets and independent edits. Reopen, retry, undo and replay with exact equality.",
+      "dimension": "annotations",
+      "environment": "host",
+      "id": "annotation_copy",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject stale, malformed, mis-scoped or unresolved writes. A removed target requires deliberate repair or removal. Keep annotation contents out of chart pins and stage files.",
+      "dimension": "annotations",
+      "environment": "host",
+      "id": "annotation_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Review, cancel, save, repair and undo real chart annotations. Check the same text, target and position in Chromium at desktop and phone widths.",
+      "dimension": "annotations",
+      "environment": "ui",
+      "id": "annotation_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Recover a lost Studio receipt without duplicating a note. Confirm that the browser pending record, loaded cue, signed proposal and offline stage view omit the private text.",
+      "dimension": "annotations",
+      "environment": "ui",
+      "id": "annotation_recovery",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "One performer can use both stable Brunch lines on different mono or stereo channels of one simulated four-input device. Changing and clearing bindings preserves the other line and the set.",
+      "dimension": "assignments",
+      "environment": "host",
+      "id": "assignment_routes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Deny unknown identities, unsaved and incompatible roles, edits that drop a bound role, overlapping channels, split players, shared devices, forged fields and unprivileged writes before they enter the queue.",
+      "dimension": "assignments",
+      "environment": "host",
+      "id": "assignment_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject a stale edit and a queued edit that loses its owner grant. An exact retry and reopening restore the same assignment IDs, state and receipts, without new notices or replay effects.",
+      "dimension": "assignments",
+      "environment": "host",
+      "id": "assignment_replay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Review, cancel, apply, reassign and clear lines at 1280 and 375 pixels. Show conflicts, protect the original after a competing edit and persist both labels after a restart.",
+      "dimension": "assignments",
+      "environment": "ui",
+      "id": "assignment_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Sign only a complete, owner-requested soundcheck for the loaded manifest. Reject a mismatched plan. Preserve the signed show and cue and exclude people, tags and contacts from the plan.",
+      "dimension": "assignments",
+      "environment": "ui",
+      "id": "assignment_private",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Swift authenticates the browser export against the pinned set and gig revision. Reject modified signatures, additional private fields, stale pins, overlapping channels and unsupported configurations.",
+      "dimension": "assignments",
+      "environment": "native",
+      "id": "assignment_native",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Use the actual mapped channels in the native synthetic receiver. Preserve both labeled strips, ramp on loss, require two authenticated blocks to rejoin and verify exact stereo output during shared and separate device drops.",
+      "dimension": "assignments",
+      "environment": "native",
+      "id": "assignment_rejoin",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "In BANDPLAN, a valid cue for the pinned show can activate with 1,000 waiting edits. An invalid payload cannot claim priority. A stale cue cannot advance the show. Repeated activation preserves the original receipt.",
+      "dimension": "backlog",
+      "environment": "host",
+      "id": "quota_stage",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "With 999 undelivered changes plus one accepted command, refuse the next ordinary command before mutation. Preserve its identity, prior receipts and all prior positions across restart. Confirm one delivery and admit the same refused command.",
+      "dimension": "backlog",
+      "environment": "host",
+      "id": "quota_count",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Charge pending post-binding commands for their serialized bytes plus 1 KiB of notice allowance. Charge queued notices for the UTF-8 body. At exactly 15 MiB accept the last byte, refuse one byte over with the same operation and keep the stage and emergency byte reserves.",
+      "dimension": "backlog",
+      "environment": "host",
+      "id": "quota_bytes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Hold an uncertain delivery with a real matching receipt at the recipient. Keep its slot through restart. Require 1,000 ordinary, 1,016 stage and 1,024 emergency ceilings. Same actor in another scope and a different actor in that scope can still advance. Release capacity only upon confirmation.",
+      "dimension": "backlog",
+      "environment": "host",
+      "id": "quota_reserve",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bound a change notice even when a reducer changes an oversized field name. Signal an explicit whole-state refresh. Confirm once and retain replay equivalence without transmitting state.",
+      "dimension": "backlog",
+      "environment": "host",
+      "id": "quota_notice",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "In Chromium, hold an uncertain local delivery and 999 queued followers. The editor reports 1,000 unconfirmed changes and HTTP 429 before mutation. Refuse priority spoofing. Recover the exact held position, then admit the original edit and verify 1,001 independent receipts and no duplicate effects.",
+      "dimension": "backlog",
+      "environment": "ui",
+      "id": "quotaDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 41,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Library, integration and example tests",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "all",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 41
+      }
+    },
+    {
+      "actual": 29,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "No-default tests",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "minimal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 29
+      }
+    },
+    {
+      "actual": 4,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Documented examples",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "examples",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 4
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Preview, restart, duplicate and stale advance in WebKit",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "webkit",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Isolated branch and main reference match",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "branch",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Interleave the current SQLite inline checkpoint and a separate passive worker in A-B-B-A order. Each run commits 2,048 identical actor commands under FULL synchronous mode. Report every operation through actor commit, p95, p99 and maximum. No speedup requirement.",
+      "dimension": "checkpointing",
+      "environment": "host",
+      "id": "checkpointComparison",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Record the separate connection\u2019s journal mode, full sync level, copied frames and CPU and elapsed time. Require a passive checkpoint overlapping foreground work and successful catch-up before clean shutdown.",
+      "dimension": "checkpointing",
+      "environment": "host",
+      "id": "checkpointCopy",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Pin a read snapshot and cross the 2,000-frame admission threshold. Reject 16 repeated submissions before journal mutation. Require stable WAL size below the 2,500-frame test ceiling while held. Release the reader, catch up and accept the exact original operation once.",
+      "dimension": "checkpointing",
+      "environment": "host",
+      "id": "checkpointPressure",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Kill a child with an outstanding checkpoint and uncheckpointed acknowledged work. Reopen the WAL in a different process. Require the original command receipts, matching projection, zero replay effects and no extra events on retry.",
+      "dimension": "checkpointing",
+      "environment": "host",
+      "id": "checkpointKill",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Preserve the chord ID and its offset in visible characters through inserting a word, moving a section and reattaching a deleted target. Reject shortening across the selected position without mutating the draft.",
+      "dimension": "chords",
+      "environment": "host",
+      "id": "chord_target",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Shared repeats reuse an anchor. Independent copies and detached visits allocate fresh IDs and inherit the position by value. Preserve both through undo, retry and replay.",
+      "dimension": "chords",
+      "environment": "host",
+      "id": "chord_repeat",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject malformed labels, wrong revisions, bad offsets, duplicate destinations, missing targets and stale protocol writes. Verify old journal hashes and signed chart versions with no edits.",
+      "dimension": "chords",
+      "environment": "host",
+      "id": "chord_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the real desktop and narrow editor. Check the key, exact order of word and instrumental chords, shared and independent visits, character choice, review and undo. Keep the current cue pinned.",
+      "dimension": "chords",
+      "environment": "ui",
+      "id": "chord_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Load the reviewed signed chart explicitly. Reopen offline and verify character placement, ordered summary, role separation and slot overrides. Reject re-signed inconsistent and downgraded charts.",
+      "dimension": "chords",
+      "environment": "ui",
+      "id": "chord_offline",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Verify the same signed chart in Swift and compare character splits, visits, ordered summary and rejected invalid attachments. Include legacy charts.",
+      "dimension": "chords",
+      "environment": "native",
+      "id": "chord_native",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Read key, chord sequence, lyric and instrumental cue from the signed Mac rehearsal. Confirm that only the guitar view shows the chord summary.",
+      "dimension": "chords",
+      "environment": "native",
+      "id": "chord_display",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "For simulated 48 kHz senders at +180 and \u2212150 ppm with fixed offsets and bounded calibration error, estimate each rate to within 2 ppm after the first half second.",
+      "dimension": "clocks",
+      "environment": "native",
+      "id": "clockEstimate",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "For a 30-second synthetic 125 Hz pilot, each corrected read point stays within 0.12 source frames of the independent reference after 3 seconds. Per-channel absolute sample error stays below 0.001.",
+      "dimension": "clocks",
+      "environment": "native",
+      "id": "clockAlign",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Consume two authenticated PCM24 streams through the stereo mixer for 15,000 blocks. Stay within eight source blocks per line, at most 500 ppm correction, with no unintended gaps.",
+      "dimension": "clocks",
+      "environment": "native",
+      "id": "clockBuffer",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Refuse invalid offsets, implausible drift, non-monotonic calibration, stale timing, gaps and overflow. Hold a lost line until it is explicitly initialized again. No forged packet advances its sequence.",
+      "dimension": "clocks",
+      "environment": "native",
+      "id": "clockHold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "After restart and more than 100 newer trace rows, recover exactly the states on both sides of the selected commit with no database writes, even when a later command produced the same state.",
+      "dimension": "comparison",
+      "environment": "host",
+      "id": "pinned_change",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Refuse another scope, actor, event, operation, revision or digest and damaged journal data. Return no historical state on an invalid request.",
+      "dimension": "comparison",
+      "environment": "host",
+      "id": "reject_change",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "The normal Trace link in Chromium shows the copied Sea Glass at 15% and 50% guitar with unchanged vocals, stays pinned through later edits and restart and emits no command.",
+      "dimension": "comparison",
+      "environment": "ui",
+      "id": "compareView",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "On a small screen, keyboard and list work for the thermostat. Stale, cross-scope and malformed links show no state and have no editing controls.",
+      "dimension": "comparison",
+      "environment": "ui",
+      "id": "compareGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "All 100 cues match signed committed controller snapshots. Invalid signatures and conflicting slots leave the prior scene intact",
+      "dimension": "control",
+      "environment": "native",
+      "id": "signedCues",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Manual mode retains the selected local scene and rejoins at one explicitly reviewed latest snapshot with no intermediate scene",
+      "dimension": "control",
+      "environment": "native",
+      "id": "reconnect",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Only the pinned show authority may grant a tested handoff at the current sequence. Reject old epochs, forged keys and replay",
+      "dimension": "control",
+      "environment": "native",
+      "id": "handoff",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A validated value condition lets a different mix commit, pauses the matching edit at the target inbox, survives restart, rejects rearming a paused workspace and isolates the thermostat",
+      "dimension": "debug",
+      "environment": "host",
+      "id": "condition",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "The host records passing and failing predictions with the observed value and revision. Exact retry returns the same result, a conflicting retry is rejected and no live receipt, event or effect is produced",
+      "dimension": "debug",
+      "environment": "host",
+      "id": "assertions",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Independent Chromium page reads the host's previous failure and pass, ignores a fabricated cached pass, identifies stale evidence after an edit and retests without changing the set",
+      "dimension": "debug",
+      "environment": "ui",
+      "id": "recoverTests",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Chromium selects a specific reverb breakpoint, observes a different value commit, then steps the matching one through the target inbox with no early effect",
+      "dimension": "debug",
+      "environment": "ui",
+      "id": "breakDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A successful actor commit stores a scoped notice, changed field names and ordinal in its transaction. Rejects, duplicate requests and a failed outbox insert cannot cause an extra event or recipient effect.",
+      "dimension": "delivery",
+      "environment": "host",
+      "id": "feed_commit",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Kill the child at the source commit, before delivery, inside the receiver transaction, after the receiver commits and after acknowledgement. Reconcile each outcome. Require exactly one increment and one stable receipt.",
+      "dimension": "delivery",
+      "environment": "host",
+      "id": "feed_crash",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Hold later changes on the same actor while a prior delivery is uncertain. Continue unrelated routes. Pause stops delivery. A sender restored from an older backup adopts the original acknowledgement without repeating the effect.",
+      "dimension": "delivery",
+      "environment": "host",
+      "id": "feed_order",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Refuse a different recipient, changed source, incorrect acknowledgement, wrong authority epoch or modified event. Reject an unknown redrive without an authoritative local receipt check.",
+      "dimension": "delivery",
+      "environment": "host",
+      "id": "feed_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Enable the local subscription with preexisting committed and pending work. Do not retroactively target either. Replay, prediction and pinned history must change neither database. Reopening the pair preserves both receipts.",
+      "dimension": "delivery",
+      "environment": "host",
+      "id": "feed_replay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "In Chromium compare the local Trace receipt, position and change names to both SQLite files. Pause, resume, reload and restart without duplicating the counter. A browser cannot initiate a delivery or an operator redrive.",
+      "dimension": "delivery",
+      "environment": "ui",
+      "id": "feedDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "With generated stereo test signals, missing guitar or vocal shows absent input and zero settled output for only that line. Both restore to their previous measured levels",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskLoss",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Draft adjustments and Undo leave output unchanged. A committed per-line mute keeps input metering, fades to zero in 96 samples and leaves its neighbor unchanged. The master latch survives recall",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskMute",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A generated overload latches only the affected input until explicitly cleared. The next normal block and a cue change cannot clear it",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskClip",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Native Mac renders distinguish pending settings, missing guitar under control loss, muted vocal, recovered input, and latched overload with explicit signal and fader units",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The Mac rehearsal opens the verified iPad fixture bytes with no missing asset or external service",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "package",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Render native Mac guitar, singer and mixer screens with the signed 92 BPM occurrence",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "roles",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Capture the local-only screen and rejoin preview showing different songs and the explicit Rejoin button",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "manual",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Store separate IDs for two people with the same name. Preserve optional contact fields, multiple roles and custom tags. Reject empty, malformed or repeated roles.",
+      "dimension": "directory",
+      "environment": "host",
+      "id": "directory_roles",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bind a known person to the scheduled venue. Reject unknown and wrong venue IDs and invalid types. Clearing the contact leaves the person, address, hours, website and venue time zone intact.",
+      "dimension": "directory",
+      "environment": "host",
+      "id": "directory_venue",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Role tags cannot grant edit or history rights. Deny forged commands and reads from an ordinary launch. Recheck permission when queued work resumes under reduced access.",
+      "dimension": "directory",
+      "environment": "host",
+      "id": "directory_scope",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Freeze a complete copy only by explicit request. Reject stale and unconfirmed copies, deduplicate retries and verify equal historical and current states on replay after reopening.",
+      "dimension": "directory",
+      "environment": "host",
+      "id": "directory_history",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use a real browser to review, cancel, apply and change synthetic people and venue details at 1280 and 375 pixels with no horizontal overflow.",
+      "dimension": "directory",
+      "environment": "ui",
+      "id": "directory_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Inspect the saved venue after clearing its contact and restarting. Verify an owner without retention rights cannot add a copy. Ordinary access cannot retrieve the directory.",
+      "dimension": "directory",
+      "environment": "ui",
+      "id": "directory_retention",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Edit contacts with an active cue. Match signed stage documents and the set before and after. No directory values may enter the offline browser store or signed records.",
+      "dimension": "directory",
+      "environment": "ui",
+      "id": "directory_stage",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Move an independent copy and observe 15 and 50 percent guitar with vocal at 8",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "duplicate",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Sign, verify and reload offline, reject stale preview and cue exactly the saved revision",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "pinned",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Preserve word identity on insertion and report orphaned chords on removal",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "anchors",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the same renderer, test builder and stepped route on the thermostat and show",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "shared",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Preview without mutation, reject stale or unsafe proposals, persist dismissal and opt-out",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "proposal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "The host measures the ten-minute lifetime at admission for edits and stage cues. Commit one millisecond before the deadline and return an expired receipt exactly at the deadline, including at the final hop. Preserve prior revisions.",
+      "dimension": "expiry",
+      "environment": "host",
+      "id": "expiry_boundary",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Resume a paused command at each of four journal positions after restart. Expire exactly once with an audit record and unchanged actor, events and intents. Repeating the same operation never renews its deadline or runs it again.",
+      "dimension": "expiry",
+      "environment": "host",
+      "id": "expiry_restart",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Expired waiting work leaves the queue without running, frees dependent work, and cannot cross scopes. Keep existing untimed work compatible. A clock earlier than admission cannot authorize a write.",
+      "dimension": "expiry",
+      "environment": "host",
+      "id": "expiry_wait",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "A restarted browser shows the expired edit and skipped hops. Retrieve the terminal receipt, reject an identical resubmission without another effect and verify a newly reviewed edit still commits.",
+      "dimension": "expiry",
+      "environment": "ui",
+      "id": "expiryDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Given a separate 57,600,000-frame duration, reconstruct all 240 sealed stereo ranges at the local receiver without the recorder folder. The full PCM digest must equal the independent source.",
+      "dimension": "finalize",
+      "environment": "native",
+      "id": "finalRead",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Refuse pending segments, changed duration, missing data, wrong keys, changed bytes, appended audio and competing final indexes. Preserve existing objects.",
+      "dimension": "finalize",
+      "environment": "native",
+      "id": "finalGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The sealed timeline retains an exact five-second capacity gap and the valid range after it. Strict playback refuses the incomplete archive before emitting any data.",
+      "dimension": "finalize",
+      "environment": "native",
+      "id": "finalGap",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "After a real process cut immediately following final index publication, a fresh receiver opens the archive, confirms matching bytes and repeats with zero replacement files.",
+      "dimension": "finalize",
+      "environment": "native",
+      "id": "finalRetry",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "An independent Python checker consumes the Swift-generated synthetic index and sealed files. It accepts a complete 20-minute sequence and reports the exact gap in a second fixture.",
+      "dimension": "finalize",
+      "environment": "native",
+      "id": "finalAudit",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "100 signed Bitparty transitions reach three independent Swift processes over loopback in order, no missed or duplicate activation and worst-observer p95 at most 150 ms in the local workload",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "fanout",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A lost control link holds the active row, recovery requires a reviewed snapshot, newer state invalidates confirmation and a gap never replays missed changes",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "hold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A new publication cannot silently change the active revision. Wrong key, altered response and replayed challenge are refused",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "pin",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A real Chromium Advance updates the waiting native consumers through the committed Studio cue path and a repeated request leaves the sequence unchanged",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "browserFollow",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac renders the reviewed Studio revision, connected cue, manual hold and new revision with distinct role settings",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "screenFollow",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Use the gig ID, explicit owner scope and stable note or cue IDs. Sort by order and ID. Preserve schedule, actual times, assignments and active show. Check the signed routing allowlist.",
+      "dimension": "gig-annotations",
+      "environment": "host",
+      "id": "gignote_target",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject a forged target, bad payload, stale revision, duplicate ID with changed body, invalid scope or ordinary writer. Reject unauthorized queued work on restart. Block ordinary history reads after deletion and undo.",
+      "dimension": "gig-annotations",
+      "environment": "host",
+      "id": "gignote_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Check preview, cancel by omission, receipt idempotency, exact state after reopening, one-step undo scoped to the original operation, historical replay and rejection after a later gig command.",
+      "dimension": "gig-annotations",
+      "environment": "host",
+      "id": "gignote_undo",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "On desktop and phone, review and cancel, save, reorder, edit, undo and remove an owner note or cue. Reconcile an interrupted reply once. Keep the pending text out of browser storage.",
+      "dimension": "gig-annotations",
+      "environment": "ui",
+      "id": "gignote_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Verify identical signed set and active cue, both offline roles, owner-only history on restart, a blocked ordinary read of the earlier cursor and no text in exported stage documents.",
+      "dimension": "gig-annotations",
+      "environment": "ui",
+      "id": "gignote_private",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A duration derives the end in elapsed minutes. Editing the end replaces duration. Actual instants survive schedule and venue changes. An explicit clear preserves the plan.",
+      "dimension": "gig",
+      "environment": "host",
+      "id": "gig_plan",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject unknown venues, a spoofed zone, ambiguous payloads, invalid instants, nonpositive or overflowing lengths and backwards actual times. Refuse routes outside Brunch.",
+      "dimension": "gig",
+      "environment": "host",
+      "id": "gig_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Two editors cannot overwrite a newer schedule. A repeated command returns its receipt. Close and reopen, then verify the historical and final state digests with no replay effects.",
+      "dimension": "gig",
+      "environment": "host",
+      "id": "gig_replay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "In a browser set to Tokyo, compare venue times with independent Python zoneinfo. Refuse a skipped New York time. Resolve both repeated times explicitly, test elapsed duration across both transitions and verify a non-hour offset.",
+      "dimension": "gig",
+      "environment": "ui",
+      "id": "gig_clock",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the actor scene and two-step review. Change planned and actual times independently, cancel once, reject a competing save, and reopen at 375 and 1280 pixels without overflow.",
+      "dimension": "gig",
+      "environment": "ui",
+      "id": "gig_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "With a cue active, edit the schedule and verify identical signed set and activation, no venue information in stage documents, and zero external effects on actor replay.",
+      "dimension": "gig",
+      "environment": "ui",
+      "id": "gig_stage",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Recover at every persisted boundary including interrupted publication and restore",
+      "dimension": "host",
+      "environment": "host",
+      "id": "atomic",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject mutated, stale and cross-scope requests without state changes",
+      "dimension": "host",
+      "environment": "host",
+      "id": "authority",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Replay a stepped command and verify the persisted result without external effects",
+      "dimension": "host",
+      "environment": "host",
+      "id": "replay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "10,000 commands for at least 100 actors with p95 within 150 ms, ordered delivery and no missing results",
+      "dimension": "host",
+      "environment": "host",
+      "id": "load",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bound admission, reserve stage turns, prevent starvation and diagnose stalls and poison",
+      "dimension": "host",
+      "environment": "host",
+      "id": "lanes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac verifies a real Chromium export with a separately obtained publisher key and preserves its revision, order and mix",
+      "dimension": "import",
+      "environment": "native",
+      "id": "browserImport",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject a wrong publisher, a changed chart, an oversized export and a stale selection without affecting the current show",
+      "dimension": "import",
+      "environment": "native",
+      "id": "badImport",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Silent local practice activates only after explicit review and cannot issue signed controller commands or replace an armed show",
+      "dimension": "import",
+      "environment": "native",
+      "id": "practice",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Known 100-transition fixture distinguishes exact 150 ms and 30 ms bounds, a one-microsecond miss, clock error, wrong slot, duplicate and missing endpoint",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "times",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Stereo test pulse measurements recover the injected recorder offset and path delays to one sample including a 15 ms boundary",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "pulse",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Lost, doubled, clipped or ambiguous measurement pulses cannot earn a clean result",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "drops",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Manifest check rejects a missing, corrupt, conflicting or out-of-order segment and preserves declared gaps",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "ranges",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A truncated or altered pending command at each durable hop is quarantined with exactly one audit and final receipt. A later valid command commits once through restart.",
+      "dimension": "isolation",
+      "environment": "host",
+      "id": "poison",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A failing or panicking validation hook and a panicking handler cannot emit state, events or intents. Later valid work still commits. A sandbox failure is read only.",
+      "dimension": "isolation",
+      "environment": "host",
+      "id": "fault",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Replay rejects edited operation bytes even when the resulting state could match. Over 100 newer traces cannot hide quarantine status. Other actors and roots see no record.",
+      "dimension": "isolation",
+      "environment": "host",
+      "id": "history",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "After a real Studio restart Chromium shows the quarantined operation and reason on the affected actor. The rejected change never applies and the next reviewed edit succeeds.",
+      "dimension": "isolation",
+      "environment": "ui",
+      "id": "faultDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "All 10,000 unique operations have four ordered, non-overlapping transaction observations. Submit to final commit returns in at most 150 ms at p95.",
+      "dimension": "latency",
+      "environment": "host",
+      "id": "commitTiming",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Every individual commit precedes receipt inspection. Commit plus remaining batch and read time reproduces all 10,000 original durations exactly in microseconds.",
+      "dimension": "latency",
+      "environment": "host",
+      "id": "batchTiming",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "All four assigned lanes have 2,500 independently matched command IDs. Every actor has 100 consecutive revisions. Report p50, p95, p99, maximum and count over 150 ms for each lane.",
+      "dimension": "latency",
+      "environment": "host",
+      "id": "laneTiming",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Change a shared song once. Both occurrences share a new chart pin, while one retains its 92 BPM override. Mixes, anchors and the other song stay unchanged. Clear optional fields without erasing omitted fields.",
+      "dimension": "metadata",
+      "environment": "host",
+      "id": "metadata_patch",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject malformed or empty patches, stale song and set revisions, wrong targets, controls and out-of-range values without changing the draft.",
+      "dimension": "metadata",
+      "environment": "host",
+      "id": "metadata_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Recover after restart, replay and exact retry. Undo advances the chart revision and restores Studio notes without moving the active cue or loaded show. Preserve the original fixture digest.",
+      "dimension": "metadata",
+      "environment": "host",
+      "id": "metadata_history",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use Studio to review, cancel, apply and undo changes. Show affected copies and tempo sources, reject competing edits, verify fresh state and check layout at 1280 and 375 pixels.",
+      "dimension": "metadata",
+      "environment": "ui",
+      "id": "metadata_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "After publishing a second version, the loaded show, cue and signed input plan match the originals. No Studio note enters the stage documents or offline rehearsal. Review changes by slot while offline.",
+      "dimension": "metadata",
+      "environment": "ui",
+      "id": "metadata_stage",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Swift authenticates both browser exports, reports public field changes for each occurrence, retains the override and rejects invalid metadata and private notes even when signed.",
+      "dimension": "metadata",
+      "environment": "native",
+      "id": "metadata_native",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Match 10,000 admissions and 40,000 delivery commits to the measured operations exactly once. Compare monotonic elapsed time and writer-thread CPU for every commit. Exclude observation time from the commit interval.",
+      "dimension": "mixed-writer",
+      "environment": "host",
+      "id": "mixedClocks",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Keep WAL, FULL synchronization and the automatic 1,000-page threshold. For every write in the single-connection fixture, verify frame progress below the threshold and full copy at each crossing. Observe both types of commit.",
+      "dimension": "mixed-writer",
+      "environment": "host",
+      "id": "mixedCheckpoint",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Separate sleep and CPU work inside disposable commits. The sleep must add at least 20 ms of elapsed time beyond CPU use and the busy loop must use at least 20 ms of writer CPU. Keep both controls outside the timed workload.",
+      "dimension": "mixed-writer",
+      "environment": "host",
+      "id": "mixedControls",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Build the unsigned developer rehearsal fixture for physical arm64 iPads",
+      "dimension": "native",
+      "environment": "native",
+      "id": "ipad",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Two player models and the mixer accept 100 ordered Bitparty cues with no wrong slot or duplicate",
+      "dimension": "native",
+      "environment": "native",
+      "id": "cues",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic signed-show and packet validation rejects wrong identity, replay, corruption, stale epoch and bad frames",
+      "dimension": "native",
+      "environment": "native",
+      "id": "media",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic 12-line render preserves labels, ramps gains and holds master mute during scene recall",
+      "dimension": "native",
+      "environment": "native",
+      "id": "mix",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Apple offline render gives the 50 percent preset more tail energy than the 15 percent preset and unclipped finite samples for both and vocal 8 percent",
+      "dimension": "native",
+      "environment": "native",
+      "id": "reverb",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic encrypted spool recovers all sealed segments through a 20-minute virtual outage and reports exhaustion",
+      "dimension": "native",
+      "environment": "native",
+      "id": "archive",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Calculate in whole five-second stereo segments including seal overhead. Match the indexed bytes, on-disk lengths and measured 20-minute pending queue exactly. No rounding up partial free segments.",
+      "dimension": "outage",
+      "environment": "native",
+      "id": "sealedCapacity",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Before writing, check the smaller of two free-space readings against the full recording plus headroom. Recheck on start, preserve the reserve while filling, and reject stale, unknown or insufficient readings. A failed run cannot report success.",
+      "dimension": "outage",
+      "environment": "native",
+      "id": "storageFloor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Project concurrent capture and recovery using the sealed bitrate. Refuse a drain time at or below that rate. Round the projected seconds up. Keep assumed transfer rates separate from observations.",
+      "dimension": "outage",
+      "environment": "native",
+      "id": "drainEstimate",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The generated 20-minute mixer run enqueues 240 sealed segments with no acknowledgements. Reopen the queue and confirm all 57,600,000 stereo frames with zero gaps and no remaining local audio objects.",
+      "dimension": "outage",
+      "environment": "native",
+      "id": "longRecording",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The rendered Mac recorder displays the outage budget, selected rate, storage refusal, successful 20-minute recovery, watermarks and the separate five-second gap in the limited test.",
+      "dimension": "outage",
+      "environment": "native",
+      "id": "storageScreen",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "On each of 100 isolated actors submit 100 alternating edits in the original mixed workload with the recipient enabled. Commit p95 stays at or below 150 ms. Keep the four lane distributions, admissions, readbacks and confirmation times separate.",
+      "dimension": "paired",
+      "environment": "host",
+      "id": "pairedCommit",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Independently reconstruct 10,000 notices, all changed field names, committed state hashes and receipt stamps. Require one receiver increment per position in order and one matching acknowledgement per command across a fresh reopen.",
+      "dimension": "paired",
+      "environment": "host",
+      "id": "pairedOrder",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Repeat every tenth admission before commit and after delivery. The 1,000 retried operations keep their original receipts and cause zero additional attempts or effects. Foreign-scope reads reveal no receipts.",
+      "dimension": "paired",
+      "environment": "host",
+      "id": "pairedDuplicates",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Require monotonic durable boundaries for every actor commit, readback, sender claim, recipient acceptance and acknowledgement. Each single-writer pass completes its batch before the next batch. Report paired throughput and slow calls without attributing causes from elapsed time alone.",
+      "dimension": "paired",
+      "environment": "host",
+      "id": "pairedTimes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Hold two ordered changes on one route with a real receiver lock and injected actor clock. Require the other 99 actors and an overlapping identity in a second scope to finish before that route becomes eligible. Confirm all 202 operations once, in route order.",
+      "dimension": "paired",
+      "environment": "host",
+      "id": "pairedWait",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Two independent player processes send distinct 96-frame PCM24 blocks into a third muted Mac process. Verified peaks are 0.25 and 0.5 and the program peak is zero.",
+      "dimension": "peercheck",
+      "environment": "native",
+      "id": "peerSignals",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Replayed, swapped, duplicate, altered and foreign requests or packets cannot authorize the check, including changes to the signed show, publisher, revision and epoch.",
+      "dimension": "peercheck",
+      "environment": "native",
+      "id": "peerIdentity",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A missing sender, timeout or reassignment invalidates an earlier success. A late result cannot arm the mixer. A new check restores readiness.",
+      "dimension": "peercheck",
+      "environment": "native",
+      "id": "peerRetry",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The rendered Mac soundcheck and Studio review name the local simulation, show both verified strips after a successful check, and leave Arm or Join gated on failure.",
+      "dimension": "peercheck",
+      "environment": "native",
+      "id": "peerDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A show default and a sparse occurrence override resolve field by field. Capo 0 beats fret 3. Reset inherits. A duplicated, reordered occurrence keeps a separate identity and edits. Undo and reopen match.",
+      "dimension": "notes",
+      "environment": "host",
+      "id": "notes_fields",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Publish freezes resolved guitar and singer notes. Later edits cannot change an active cue. Legacy drafts and publications retain their original digests and a mixer scene can accompany notes.",
+      "dimension": "notes",
+      "environment": "host",
+      "id": "notes_pin",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Invalid roles, layers, strings, instrument references, capos, unknown fields, stale edits and malformed resets cannot mutate the editor.",
+      "dimension": "notes",
+      "environment": "host",
+      "id": "notes_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use Chromium to edit role defaults, duplicate a song and reset one field independently. Check the review and actual published rows.",
+      "dimension": "notes",
+      "environment": "ui",
+      "id": "notesEditor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "After an offline reload the published song and preview display only the selected stage role\u2019s cues, including no capo. No draft changes leak into the show.",
+      "dimension": "notes",
+      "environment": "ui",
+      "id": "notesOffline",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The Mac imports the signed browser export, displays the correct guitar and vocal instructions and leaves mixer instructions separate.",
+      "dimension": "notes",
+      "environment": "native",
+      "id": "notesNative",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A trusted signature cannot make an invalid, empty or downgraded performer record load in the native player.",
+      "dimension": "notes",
+      "environment": "native",
+      "id": "notesInvalid",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "The performer can read the next song, chords and local mode at playing distance",
+      "dimension": "performer",
+      "environment": "performer",
+      "id": "readability",
+      "judge": "human",
+      "result": "not_run",
+      "threshold": {
+        "max": 5,
+        "min": 4
+      },
+      "why": "How easy was it to read the chord and tell which song was coming next at playing distance?"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Musicians hear the intended effect change without a click or dropout on the qualified route",
+      "dimension": "performer",
+      "environment": "performer",
+      "id": "sound",
+      "judge": "human",
+      "result": "not_run",
+      "threshold": {
+        "max": 5,
+        "min": 4
+      },
+      "why": "How usable did the two guitar presets sound on the measured route? Document any clicks, dropouts and scene errors independently."
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Accept the original browser profile alongside a native player only under a reviewed grant. Verify each command with the approved format. Reject missing, unknown and downgraded formats, even if signed by the owner.",
+      "dimension": "private-player",
+      "environment": "host",
+      "id": "mail_format",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Approve a four-field Swift player code alongside the existing browser code. Verify the two fingerprints, both destinations and the unchanged signed show, and reject a missing grant.",
+      "dimension": "private-player",
+      "environment": "ui",
+      "id": "mail_pair",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Recover a lost reply across a worker restart via the original browser delivery. Swift opens the exact UTF-8 line at the first Sea Glass only. The browser recipient still opens the original format. Two distinct messages, two receipts and two effects.",
+      "dimension": "private-player",
+      "environment": "ui",
+      "id": "mail_receive",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use a fresh Swift process and an encrypted profile to reopen the signed note offline. Deny another unlock key, another role, modified cache, expired grant, forged show and changed publication. No plaintext note, unlock key or raw signing or decryption key in stored or transmitted records.",
+      "dimension": "private-player",
+      "environment": "ui",
+      "id": "mail_offline",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Render the native pairing, online and offline results with the SwiftUI views used on stage. Check the role and occurrence, distinguish saved copies, and show no plaintext for the duplicate.",
+      "dimension": "private-player",
+      "environment": "ui",
+      "id": "mail_display",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A separate signed Mac copy pins the temporary worker's public key and port. Load the signed test export in the actual app. Show the private note control for Vocal at the correct occurrence. Preserve the original app.",
+      "dimension": "private-player",
+      "environment": "native",
+      "id": "mail_bundle",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Three signed activations drive Apple preset rendering, two labeled encrypted mono packet streams and a stereo mix without changing the vocal channel",
+      "dimension": "program",
+      "environment": "native",
+      "id": "program",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Isolated stereo exercise uses the exact 15, 50, 15 percent guitar order with eight percent vocal. Only the middle guitar tail has more energy",
+      "dimension": "program",
+      "environment": "native",
+      "id": "programLevels",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The re-opened encrypted recorder reconstructs 720000 stereo frames in signed slot order with identical SHA-256 after an interrupted acknowledgement",
+      "dimension": "program",
+      "environment": "native",
+      "id": "playback",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "A dismissal suppresses the same simulated room and target even after another identical sensor event. A different reading enables a new review. Neither a revision number alone nor switching tabs can override dismissal.",
+      "dimension": "proposals",
+      "environment": "ui",
+      "id": "proposalCause",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "For a 19 \u00b0C room, compare 20 \u00b0C with heat on against 19 \u00b0C with heat off. Show the exact test path, current and proposed settings at 375 and 1280 px. Leave the live projection, receipts, events and intents unchanged before Apply.",
+      "dimension": "proposals",
+      "environment": "ui",
+      "id": "proposalDiff",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Changing the local subscription in another tab closes an open suggestion and prevents a delayed test response from reviving it. Reject a stale click without submitting a command. Persist opt-out across a service restart.",
+      "dimension": "proposals",
+      "environment": "ui",
+      "id": "proposalRevoke",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Distinguish a test from commitment and reject a tampered preview. Apply exactly one reviewed SetTarget through the existing command route. Check the resulting actor state, operation ID and trace and keep the other workspace unchanged.",
+      "dimension": "proposals",
+      "environment": "ui",
+      "id": "proposalApply",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The signed Brunch fixture identifies both stable lines, source, channel, mixer, format and route. Absent or altered plans cannot authorize rehearsal.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "signedInputs",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Both mono test patterns survive a sealed 96-frame round trip and produce distinct measured peaks on their assigned mixer strips with zero master output.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputProbe",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Unverified, missing, swapped, duplicate and stale inputs and edited assignments fail closed at Arm. Repair requires another successful check.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A receipt for another revision, manifest, epoch or publisher cannot authorize this show. Joining Studio also refuses missing and foreign checks without moving the local cursor.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "pinGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Apple Vision reads the show revision, line status and corrective actions on the rendered SwiftUI soundcheck, plus the checked state before Studio join.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Recreate the built-in medium hall from bounded state. Require the same component ID, version, approved wet value and 48 kHz two-channel graph with a reported delay no greater than one 96-frame block.",
+      "dimension": "recall",
+      "environment": "native",
+      "id": "unitPreset",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "For each of 8, 15 and 50 percent wet, start a new Mac process and compare all 48,000 frames on both channels with the independently configured reference. Require identical signal digests and distinct responses.",
+      "dimension": "recall",
+      "environment": "native",
+      "id": "unitRestart",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject incompatible component, version, setting, format, state size, state content and delay before accepting a new preset. Keep the prior selection on failure.",
+      "dimension": "recall",
+      "environment": "native",
+      "id": "unitGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Host receipts expose the original scope, target and admitted command digest for accepted, committed and rejected work. A changed payload does not replace the receipt.",
+      "dimension": "receipts",
+      "environment": "host",
+      "id": "receipt_binding",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "When a committed response is lost, Chromium reloads and finds the exact saved operation once. A later refresh 404 causes no retry.",
+      "dimension": "receipts",
+      "environment": "ui",
+      "id": "lostReply",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "When the first request never reaches the actor, retry requires a second confirmation, uses the identical command and applies once. A concurrent edit invalidates that preview.",
+      "dimension": "receipts",
+      "environment": "ui",
+      "id": "missingReply",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Wrong receipt and route errors leave the browser pending and issue no resend. A later terminal rejection reconciles without mutating current settings.",
+      "dimension": "receipts",
+      "environment": "ui",
+      "id": "heldReply",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "After SIGKILL between sealing the five-second synthetic segment and publishing its index, a fresh process recovers the authenticated segment once without regenerating it. Wrong key and altered bytes refuse recovery",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "saveCrash",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "At staging, after conditional publication before acknowledgement and after confirmation before reclamation, fresh processes resume each killed local receiver with no partial, replaced or missing object",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "uploadCrash",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "After every process cut the synthetic receiver reconstructs all three ordered stereo ranges with the independent source SHA-256 and zero pending bytes. A second launch produces the same digest with zero additional uploads",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "restartBytes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The silent mixer requires an explicit scenario selection and separate start. Dismissal and a replaced request discard stale results.",
+      "dimension": "recorderview",
+      "environment": "native",
+      "id": "recorderStart",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "During a synthetic outage two accepted segments show ten seconds queued and five free. After one acknowledgement and a new segment, five seconds are confirmed. The complete archive has all fifteen seconds.",
+      "dimension": "recorderview",
+      "environment": "native",
+      "id": "recorderQueue",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "With one segment of capacity the second interval is missing from seconds five to ten. A later successful interval does not conceal that loss. Report only ten confirmed seconds.",
+      "dimension": "recorderview",
+      "environment": "native",
+      "id": "recorderLoss",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A muted test remains silent and a generated unmuted test has signal. The test preserves the master, saved faders, clip hold and slot. A failed test cannot show a verified archive.",
+      "dimension": "recorderview",
+      "environment": "native",
+      "id": "recorderMaster",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Read back the silent test, both final outcomes, the three storage measurements and exact missing interval on rendered Mac screens.",
+      "dimension": "recorderview",
+      "environment": "native",
+      "id": "recorderScreen",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Expire one simulated clock at a time. Every sample on the other bus must match an uninterrupted reference, with the same label, gain and timing.",
+      "dimension": "rejoin",
+      "environment": "native",
+      "id": "rejoinIsolation",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject wrong routes, prior sessions, altered timing, forged packets and stale approvals. No unverified source enters the mix.",
+      "dimension": "rejoin",
+      "environment": "native",
+      "id": "rejoinIdentity",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Require two fresh authenticated timing observations, bounded drift and an explicit review. Hold on starvation or late timing and invalidate the prior review.",
+      "dimension": "rejoin",
+      "environment": "native",
+      "id": "rejoinTiming",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A lost line fades to zero over 96 frames, stays zero until reviewed, then ramps up over 96 frames. Preserve the master and line mute latches.",
+      "dimension": "rejoin",
+      "environment": "native",
+      "id": "rejoinRamp",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Read back the simulated interruption, clock and identity review and restored state on the Mac Mixer screen with the other channel labeled.",
+      "dimension": "rejoin",
+      "environment": "native",
+      "id": "rejoinDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A busy recipient before its transaction begins schedules a durable delay, without an effect attempt. Restart preserves the time. An earlier tick and a paused route leave the ledger unchanged.",
+      "dimension": "retry",
+      "environment": "host",
+      "id": "retry_busy",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Check actual SQLite locks with injected host times. Exactly five scheduled retries use distinct deterministic offsets inside exponential windows. The sixth busy check stops. Only an exact operator retry can release the route.",
+      "dimension": "retry",
+      "environment": "host",
+      "id": "retry_budget",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bound retries by the original ten-minute admission deadline. At the cutoff or on clock regression block the call, expose the held position past the trace window and preserve the original command receipt.",
+      "dimension": "retry",
+      "environment": "host",
+      "id": "retry_expiry",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "With the release worker and Chromium, confirm the visible wait, idle recovery after releasing the busy writer without another command, and delivery after restart. A failure inside a claimed call still requires reconciliation and never retries itself.",
+      "dimension": "retry",
+      "environment": "ui",
+      "id": "retryDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Publishing another set leaves the loaded signed bundle, current song and live stage response intact. New commands cannot bypass review through the old publish request. Old receipts and legacy replay stay valid.",
+      "dimension": "revision",
+      "environment": "host",
+      "id": "revision_hold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A revision change applies only against the reviewed pair and sequence in maintenance. Confirm a stale, armed or live request fails. Reopen and replay yield the committed show exactly once.",
+      "dimension": "revision",
+      "environment": "host",
+      "id": "revision_apply",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "The Studio review compares stable IDs for moved, missing, changed and added occurrences, chart versions, effects, notes and mixer scenes. Cancel and a competing publication preserve the loaded show.",
+      "dimension": "revision",
+      "environment": "ui",
+      "id": "revisionReview",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Reload offline with two verified revisions. Keep the original current and block changes, verify signed inputs, reconnect and explicitly apply. A stale preview cannot select the new song.",
+      "dimension": "revision",
+      "environment": "ui",
+      "id": "revisionOffline",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac practice compares the same two signed exports using stable IDs. Confirm the orphan report and chart, notes, scene and position changes on the rendered review and select the retained occurrence by ID.",
+      "dimension": "revision",
+      "environment": "native",
+      "id": "revisionNative",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Refuse same or older revisions, another authority, stale selection, stale review and armed or live replacements. A missing current occurrence never silently transfers to another song.",
+      "dimension": "revision",
+      "environment": "native",
+      "id": "revisionGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Three independent players apply the intended slot, gains and mutes on 100 signed Studio cues. All 300 reports match the fixture by stable ID and the local dispatch p95 stays at or below 150 ms.",
+      "dimension": "scenefollow",
+      "environment": "native",
+      "id": "sceneFanout",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The mixer renders both lines on all 100 cues. Muted lines are silent, unmuted post-fader levels match within 0.001 dB and the master stays silent.",
+      "dimension": "scenefollow",
+      "environment": "native",
+      "id": "sceneOutput",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Disconnect, skipped cues, stale confirmations, local override and replacement retain the reviewed scene and local settings until an approved change. Rejoin clears the previous occurrence\u2019s edits.",
+      "dimension": "scenefollow",
+      "environment": "native",
+      "id": "sceneHold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Two Sea Glass occurrences share a title and tempo. The Mac shows distinct slot numbers and the proposed gain and mute before switching. Its confirmed display matches recorded signed frames.",
+      "dimension": "scenefollow",
+      "environment": "native",
+      "id": "sceneReview",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bitparty stores sparse defaults and independent occurrences. Replay and reset preserve explicit zero and false. Invalid writes leave revision unchanged.",
+      "dimension": "scenes",
+      "environment": "host",
+      "id": "scenes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "The browser reviews each field and scope, displays inheritance after reset and reload, then exports the two different signed settings.",
+      "dimension": "scenes",
+      "environment": "ui",
+      "id": "sceneEditor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Signed show v2 requires the duo inputs and only known slots, lines and fields. Legacy shows stay readable. Malformed scenes fail before use.",
+      "dimension": "scenes",
+      "environment": "native",
+      "id": "sceneGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Returning to the original restores the signed levels, drops temporary edits and keeps master mute and routes. The synthetic post-fader peaks match recall.",
+      "dimension": "scenes",
+      "environment": "native",
+      "id": "sceneLevels",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The native Mixer imports the browser-signed show, displays source, mute and level for the two versions of Sea Glass and repeats the original on return.",
+      "dimension": "scenes",
+      "environment": "native",
+      "id": "sceneDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "One signed command for the enabled role and show stores one sealed note, retries identically and recovers through journal replay. Two occurrences remain separate. The published and active set stays identical.",
+      "dimension": "sealed",
+      "environment": "host",
+      "id": "sealed_actor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Deny wrong grant, wrong signature, missing scope, stale show, invalid target, unsigned reads, malformed fields and changed operation. Keep ordinary state and history closed.",
+      "dimension": "sealed",
+      "environment": "host",
+      "id": "sealed_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Recheck the approved identities, time window and loaded publication after a queued restart. Historical replay survives closing the grant. No admission of a revoked delivery.",
+      "dimension": "sealed",
+      "environment": "host",
+      "id": "sealed_restart",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use distinct owner and player profiles. Review the exact role and occurrence. Cancel without a send, recover a lost reply using ciphertext only and accept one effect.",
+      "dimension": "sealed",
+      "environment": "ui",
+      "id": "sealed_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Read only at the approved occurrence with the authorized profile key, including after an offline reload. Check the other role, a different profile and changed ciphertext. No note text on the wire, in the journal, web storage or public export.",
+      "dimension": "sealed",
+      "environment": "ui",
+      "id": "sealed_reader",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Reject delivery reviewed before switching publications. Verify the original shared package, controller and activation stay unchanged until an explicit switch. Do not surface the old note on the next show.",
+      "dimension": "sealed",
+      "environment": "ui",
+      "id": "sealed_revision",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Import the legacy line without changing word IDs. Reorder sections, lyric and instrumental parts, lines and bar/beat cues by ID. Preserve exact punctuation, Unicode words and spacing.",
+      "dimension": "sections",
+      "environment": "host",
+      "id": "section_order",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Shared repeats follow a change. Independent copies remap section, part, line, word and cue IDs and copy chords. Detaching one visit preserves its position ID. Undo and replay survive reopening.",
+      "dimension": "sections",
+      "environment": "host",
+      "id": "section_repeat",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Deny stale edits, invalid anchors, wrong part types and invalid counts. Preserve a deleted chord target as an orphan and refuse publication until reattachment. Older journals retain their digests.",
+      "dimension": "sections",
+      "environment": "host",
+      "id": "section_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the section scene and inspector to order, share, copy and change lyrics at 1280 and 375 pixels. Preview, cancel, apply and undo. Keep stable anchors and resolve a blocked publication.",
+      "dimension": "sections",
+      "environment": "ui",
+      "id": "section_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Load an earlier show, review a new arrangement by slot, and activate it only on request. Reopen offline and verify ordered text, chords, instrumental cues, performer notes and mixer overrides. Reject malformed signed section graphs.",
+      "dimension": "sections",
+      "environment": "ui",
+      "id": "section_offline",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Verify the browser export in Swift. Check both playback roles, every shared and independent line, legacy compatibility and refusal of signed invalid graphs and schema downgrades.",
+      "dimension": "sections",
+      "environment": "native",
+      "id": "section_native",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Display the verified arrangement in the native Mac rehearsal. Read the expected lyrics, section names, cue and correct role from each captured frame.",
+      "dimension": "sections",
+      "environment": "native",
+      "id": "section_display",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Use the set actor ID and occurrence IDs from the initial draft. Keep sorted notes and cues on their original targets after a move. Duplicate only text notes with independent IDs, and preserve chart notes.",
+      "dimension": "set-annotations",
+      "environment": "host",
+      "id": "setnote_target",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "When an occurrence goes away keep missing IDs, block publication until repair or removal, then check undo, retried receipts, replay and the loaded show for exact agreement.",
+      "dimension": "set-annotations",
+      "environment": "host",
+      "id": "setnote_repair",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject wrong owner, stale, malformed, unknown, over-capacity and cross-target writes without changing the draft. No Studio record, text or ID may enter the show.",
+      "dimension": "set-annotations",
+      "environment": "host",
+      "id": "setnote_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the real Structure inspector to review, cancel, duplicate, move, edit, remove, undo and repair notes. Confirm the selected occurrence and displayed target at 375 and 1280 pixels.",
+      "dimension": "set-annotations",
+      "environment": "ui",
+      "id": "setnote_editor",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Drop a response, reload and reconcile one committed note by receipt. Verify identical signed loaded show, proposal free of notes, replay, active cue, offline player and clean browser storage.",
+      "dimension": "set-annotations",
+      "environment": "ui",
+      "id": "setnote_recovery",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Exactly 1,000 committed turns for one actor produce its first snapshot in the same transaction. Duplicates, rejections and work on a different actor do not count. Preserve the journal and historical comparisons.",
+      "dimension": "snapshots",
+      "environment": "host",
+      "id": "snapshot_count",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "When the first unsaved change is 900,000 ms old, snapshot the dirty actor even without more commands. No snapshot before that time, no repeat on idle and no dispatch through pause. Carry the deadline over restart.",
+      "dimension": "snapshots",
+      "environment": "host",
+      "id": "snapshot_age",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reopen from the saved revision and replay only the later events. Reconstruct the last reversible draft and repair the derived projections. Preserve a pending command at the last hop, commit once and recover the original receipt on retry.",
+      "dimension": "snapshots",
+      "environment": "host",
+      "id": "snapshot_tail",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Refuse wrong identity, state, undo, event, trace, receipt and intent data before resuming. Check the old schema and retain independent full-history replay.",
+      "dimension": "snapshots",
+      "environment": "host",
+      "id": "snapshot_refusal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Kill a child process on each side of the boundary commit. Reopen with either the old pending turn and no new snapshot or the new revision and exactly one snapshot, with no repeated effect.",
+      "dimension": "snapshots",
+      "environment": "host",
+      "id": "snapshot_atomic",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Six simulated players each supply two distinct mono streams over 1,000 blocks of 96 frames. Reverse each packet pair across a 16-bit wrap and verify every available sample against its channel and time.",
+      "dimension": "streams",
+      "environment": "native",
+      "id": "streamOrder",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject unknown stream, wrong epoch, wrong participant, duplicate, corrupt and late packets without losing the next valid block or allowing mismatched strip order.",
+      "dimension": "streams",
+      "environment": "native",
+      "id": "streamGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Remove three blocks from each line in turn. Count exactly 36 gaps, keep the other eleven strips unchanged and retain every label, route, gain target and cursor.",
+      "dimension": "streams",
+      "environment": "native",
+      "id": "streamLoss",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "On each of twelve losses, hold the first valid block after the gap, fade in on the second and compare every mixed sample including fade-out with the reference sum to within 0.000001.",
+      "dimension": "streams",
+      "environment": "native",
+      "id": "streamReturn",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Each separate Studio consumer renders the three distinct presets in the signed three-slot rehearsal exactly once before joining. A failed or invalid preset blocks the whole check and a successful retry admits it.",
+      "dimension": "studioeffects",
+      "environment": "native",
+      "id": "studioPreflight",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject a canceled or superseded result, a different publisher or manifest, and an effect check from an earlier show before changing the selected song.",
+      "dimension": "studioeffects",
+      "environment": "native",
+      "id": "studioBinding",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "For all 300 loopback deliveries, bind both prepared responses to the signed slot and sequence. Compare each full response digest against a separately rendered reference. Enforce the existing 150 ms control p95.",
+      "dimension": "studioeffects",
+      "environment": "native",
+      "id": "studioResponses",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "On disconnect, skipped sequence, local selection, stale rejoin and republish, retain the expected verified samples. Applying an explicitly confirmed cue refreshes the selection without rendering again.",
+      "dimension": "studioeffects",
+      "environment": "native",
+      "id": "studioHolds",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac screens identify the failed role and preset, retry, verified readiness, and the prepared cue used by the Mixer.",
+      "dimension": "studioeffects",
+      "environment": "native",
+      "id": "studioEffectDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Only the checked signed cue can apply once. A changed cue, source, expired or disconnected mode cannot apply the prepared scene.",
+      "dimension": "transitions",
+      "environment": "native",
+      "id": "previewBinding",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Bad settings, nonfinite output, truncated data or failed offline render leave the current selection and tested response unchanged. A fresh retry works.",
+      "dimension": "transitions",
+      "environment": "native",
+      "id": "previewHold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "In a one-second offline impulse, crossfade guitar reverb 15 to 50 and back at a 96-frame boundary over 480 frames. Check every frame against the weighted reference within 0.0000001 with no sample at full scale.",
+      "dimension": "transitions",
+      "environment": "native",
+      "id": "previewFade",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Vocal stays identical across 96,000 samples. Reuse prepared output for Mixer meters, keeping current gain, mute and clip hold.",
+      "dimension": "transitions",
+      "environment": "native",
+      "id": "previewSteady",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Read current and next song settings, ready and held status and the applied scene on the rendered Mac rehearsal screens.",
+      "dimension": "transitions",
+      "environment": "native",
+      "id": "previewScreen",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A separate commit reverses a draft edit after restart, preserves original receipts and the active published cue, deduplicates retries, and replays both changes without effects.",
+      "dimension": "undo",
+      "environment": "host",
+      "id": "undo_draft",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject an invented source, a stale preview, damaged history, extra restore fields and attempts to reverse another undo, a publication or a cue. No rejected attempt changes state.",
+      "dimension": "undo",
+      "environment": "host",
+      "id": "undo_guard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Restore slot identity, sparse zero and false settings, chart anchors and order. Chart revisions advance. Old state digests remain replayable.",
+      "dimension": "undo",
+      "environment": "host",
+      "id": "undo_fields",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "In Chromium review and cancel, then confirm a reversal of only the duplicate\u2019s guitar setting. Verify the same pinned cue, the recorded comparison and its state after reload.",
+      "dimension": "undo",
+      "environment": "ui",
+      "id": "undoReview",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "A second browser saves another change between preview and confirmation. The original undo is rejected without reversing either edit.",
+      "dimension": "undo",
+      "environment": "ui",
+      "id": "undoRace",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "100 physical two-player stage transitions meet cue timing and skew limits",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B2",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B2"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Physical loopback meets 15 ms p95, two-hour soak, AUv3 and cover-band load limits",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B3",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B3"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Physical fault isolation and manual hardware cutover rehearsed",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B4",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B4"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Real recorder and 20-minute uploader outage recover without missing committed audio",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B5",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B5"
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "In a disposable WAL database keep synchronous FULL and the original automatic page threshold. Route 2,048 edits through Bitparty, commit all of them once, verify the ordered effects and reproduce the last state after reopening.",
+      "dimension": "writer",
+      "environment": "host",
+      "id": "writer_profile",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Measure 10,240 nonoverlapping host calls on one thread. Order admission and four deliveries per revision. Collect monotonic wall and thread CPU times around each, with no missing calls or reversed samples.",
+      "dimension": "writer",
+      "environment": "host",
+      "id": "writerClock",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Record one WAL callback for every successful call. At the configured threshold invoke a passive checkpoint, record wall and thread CPU time within the enclosing call and check exact page coverage. Report calls with and without checkpoint work separately.",
+      "dimension": "writer",
+      "environment": "host",
+      "id": "writerWal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    }
+  ],
+  "configuration": {
+    "browser": "c23824d8f5a2ebacd50165dcc8919d5c65fe1f0707fc043f933431917d3e4b8d",
+    "host": "e643902b89ba014e9a2a72f0b56ddaf27d8ab17b63d8c8e5be33050041efb9c7",
+    "machine": "Mac15,5",
+    "native": "f42c5d10477a4f23ece7229afb0fd7715cf583ea93a451a291da2846f108c45a",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "testedCommit": "4ce0455fdbca7011664062435963a496e6a75e18"
+  },
+  "evidence": {
+    "baseline": {
+      "environment": "historical reproduction at f35cb7f",
+      "files": {
+        "assess/evidence/f35cb7f/all.txt": "044a508491a956d31dbba944bd4f5d17442cc33e7b06ca275eb572830e71aea7",
+        "assess/evidence/f35cb7f/bandplan.txt": "ad5fdec7ae77f88bf90cb6982301fbb17bf2585374f25b379d5091cc65d98283",
+        "assess/evidence/f35cb7f/broadcast.txt": "7bab0c1bad5baadc8216d8a5e80e93e2f1589400d9d37b6114a48dc5f1050110",
+        "assess/evidence/f35cb7f/driver.txt": "535eb45dd3ab2b684ff61f7a859ace94ea267f90b8da2eebdc7c583bb128225e",
+        "assess/evidence/f35cb7f/example-tests.txt": "bdfc3baa3d6392e76894b6235f08a53f4a13721f4dce8abb375b97287caddf5b",
+        "assess/evidence/f35cb7f/machine.txt": "ce76497655c07b4bca6ff32d9e56c414efb55453eeadb3971d84720fe604ce27",
+        "assess/evidence/f35cb7f/minimal.txt": "86728fcf1d175973e5c73b991b8203b7111b1b7b8d9c849ab110fdd5d9f51b46",
+        "assess/evidence/f35cb7f/ping_pong.txt": "c43bebc5c89d81a9975dbf7f4d3fc12ee46322aae18f5aa331325fd2137cd51d",
+        "assess/evidence/f35cb7f/supervisor.txt": "3ecbdce273dc0cdee01237756abca4f1ac9f0f65e45b92670a5cdd6fd5db83fa",
+        "assess/evidence/f35cb7f/webkit.txt": "646788eeb7ddfebf29c6d443ac5e3a22513af0e0e451c0dc1c2748fcf00cd1be"
+      }
+    },
+    "host": {
+      "environment": "macOS synthetic control",
+      "files": {
+        "assess/evidence/host-20261215T104632009619Z/cargo.txt": "7fc3521f65f4d04bd87321bfd40548c76d181130e4cae130f6288c1b4e85ae90",
+        "assess/evidence/host-20261215T104632009619Z/checkpoint-abba.json": "700ffeeb79ad466f83d7f189ac4f4b3028f87e660625de526379dd5343fee95e",
+        "assess/evidence/host-20261215T104632009619Z/checkpoint-kill.json": "a20ab98d1c1342c3505e90a66e2d7482be9f8e20a9c286000249bdce6522d732",
+        "assess/evidence/host-20261215T104632009619Z/checkpoint-reader.json": "294b417107b911092ace84f7f7ffdf7dae39be64b77c99f97674e0414a6df3d7",
+        "assess/evidence/host-20261215T104632009619Z/load.json": "a09cf12f5e70641899ab935aebcdcae912cb3b6b3521cd04954e579e683e3c10",
+        "assess/evidence/host-20261215T104632009619Z/mixed-controls.json": "c5dfae893dfe4eea2a1700c9bc7ed6484ed79a98bb2f32b0fba1c8680bbe2862",
+        "assess/evidence/host-20261215T104632009619Z/mixed-writer.json": "66a2b8a82651c474893754000464ec075fbec3c90513ae9193bd1b726f9799ca",
+        "assess/evidence/host-20261215T104632009619Z/paired.json": "87b1bdd64fcbc08df15b57361295fed4f68737fd423b23b3bb1d4707a8ec0008",
+        "assess/evidence/host-20261215T104632009619Z/paused-route.json": "1ccc6b651060a5302669950660a99dfec8ab2eed83f76e49ef3ae23d56fc304a",
+        "assess/evidence/host-20261215T104632009619Z/timing.json": "700748b511fe88b51299a2bfc4c2e0e46f6790f5a69e6241b2585cf074df0201",
+        "assess/evidence/host-20261215T104632009619Z/writer.json": "d4ba90dd0f762f107c3a70d4646c77ae11e9a9c0d41476de911f91b667b3855f"
+      },
+      "report": "assess/evidence/host-20261215T104632009619Z/report.json",
+      "reportSHA256": "b6b5a0af475e98dd1f61566b2b286a9eccf672e61ff8af664871601b79b010c4",
+      "verified": "2026-12-15T10:47:07.825999+00:00"
+    },
+    "instruments": {
+      "environment": "synthetic calibration on Mac",
+      "files": {
+        "assess/rig.py": "9939606b5a358e40fbea3edd4e0617f88eea9b23e83ef8e95f3ac97f80aabb3b",
+        "assess/test_rig.py": "82d6fc67f7858fa0d1d778953a6834b556492f7820319057c7a8403ff0f33bf2"
+      }
+    },
+    "native": {
+      "environment": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
+      "files": {
+        "assess/evidence/native-20261215T104910803639Z/archive-audit.json": "aaad63a3debbfa0334852f95db85d560c194edff5be474f5310223e26dfb6296",
+        "assess/evidence/native-20261215T104910803639Z/browser/chords.json": "dc1f41e00808a847e65a74690a4587f4c2d1e5a831f331559f284f92b6645dbc",
+        "assess/evidence/native-20261215T104910803639Z/browser/mail-show.json": "0627184dfd8150f484a7e01d232f18e3d263b27c299ecdbb82812baf96ba2df8",
+        "assess/evidence/native-20261215T104910803639Z/browser/notes-publisher.json": "cf1dcb73429f01eb3b4c54bda917f485f6f494dffb1fff5872f08fc31b66e66e",
+        "assess/evidence/native-20261215T104910803639Z/browser/notes-show.json": "1447a4987c6909d40dd01a6f77fc326d243fb9c37d2f76dded61fbfb84336c9e",
+        "assess/evidence/native-20261215T104910803639Z/browser/publisher.json": "aeeded76d7e2b1bfd6fa6b8f4518f41e26ff8def9b7c676f01456bafec548e3a",
+        "assess/evidence/native-20261215T104910803639Z/browser/revision-incoming.json": "6b4745c0ed027a915b9b62977d243ef8bab7f52bb79685edb77ee50ba82c26fb",
+        "assess/evidence/native-20261215T104910803639Z/browser/revision-loaded.json": "83ed817771e36128930a7e8f6bc59fba734e0126ad0d8d8dc0123883a9633e84",
+        "assess/evidence/native-20261215T104910803639Z/browser/revision-publisher.json": "84b3d3843b7ae5940eb1cf60f8f86e1e47eda09921cfa08414c155e3bd628871",
+        "assess/evidence/native-20261215T104910803639Z/browser/scene-publisher.json": "87cfa46dbf25c06cb2446c7d15b2de449ce31315acad4bfa9861aff587c3d1eb",
+        "assess/evidence/native-20261215T104910803639Z/browser/scene-show.json": "cbaafc04d18a8e8dc47e76d0eb276fd55751c0fc73aa41f089593a7474b52b31",
+        "assess/evidence/native-20261215T104910803639Z/browser/sections.json": "ab79ebe75944090c1ed0796b7ae9756bf4fad5fd9f80bbc7fa394ad200a735a9",
+        "assess/evidence/native-20261215T104910803639Z/browser/show.json": "068f1c17094d3873ea4214cac3d0ac4deca331ece6368f0cb60ac281d3f3ed4a",
+        "assess/evidence/native-20261215T104910803639Z/build.json": "2d378262550baba84e0e60207bfb7540294034e00cb28f589866986fb30fc912",
+        "assess/evidence/native-20261215T104910803639Z/chords.log": "5ee122256c2bc709b12917faa7cb3940fe8eddf71bdb1bcd63a4573b45fb8f46",
+        "assess/evidence/native-20261215T104910803639Z/chords.ndjson": "6da2d94236fa20a5cf280220662139f4af0af91b6025510835b497b2b5f969ec",
+        "assess/evidence/native-20261215T104910803639Z/chords/guitar.png": "7010d0acc6dc33830aae3f53e87b6efbc38883ff6ceb88e1119874acaea091f6",
+        "assess/evidence/native-20261215T104910803639Z/chords/guitar.txt": "8f5e1742fce6c6255833be72e479a3625d50388488ba5bba442b2fe51695260b",
+        "assess/evidence/native-20261215T104910803639Z/chords/vocal.png": "f41f097ad984775343622ba30e3df1f1b979daf6f8cd697259a371a3fef29532",
+        "assess/evidence/native-20261215T104910803639Z/chords/vocal.txt": "7a0e88861d0892f3530bd2b066284887fb53665f9d9007292c56614d95660f87",
+        "assess/evidence/native-20261215T104910803639Z/cues.json": "d387962108c7767532e67b31e8cf786d17ba2a8538e63d91380c7fb8227da985",
+        "assess/evidence/native-20261215T104910803639Z/desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T104910803639Z/follow.log": "b4115e74470b140da4f66be2da9390f1d1b22619d01ad19b2c57b87032fab451",
+        "assess/evidence/native-20261215T104910803639Z/follow/advance.png": "de1c6fb942af2a9e4fecea2af28227f6ac45a02966d001e183dd4bf4caf240d2",
+        "assess/evidence/native-20261215T104910803639Z/follow/challenge.json": "44c155cf010a505356cadcd23a8aa6faa68ead09fe81ae3ce8f4f1fff25998b5",
+        "assess/evidence/native-20261215T104910803639Z/follow/current-challenge.json": "d07f94093063040fbaf6290c7dcb27caefcea2d423247bf523ecfc7b5ca200a7",
+        "assess/evidence/native-20261215T104910803639Z/follow/current.json": "bcc40cdf529000217c69e5bb3a55a7ca211a8a0709c8dd92ccce2fc27580bc5b",
+        "assess/evidence/native-20261215T104910803639Z/follow/data.json": "04eadecd157b94f7f86193d0c2ad1a77d20fe5eeb373624a585f2d648c739c9e",
+        "assess/evidence/native-20261215T104910803639Z/follow/first.json": "54399c4bc44a64a3ea73d878e377b9670d3782b9ccc2b190cdbd7f7d9f3b1c23",
+        "assess/evidence/native-20261215T104910803639Z/follow/held-publication-challenge.json": "b71d79cc466bbc3610f359de93ead695bf645bda44152d73d76f41a2ff23adde",
+        "assess/evidence/native-20261215T104910803639Z/follow/held-publication.json": "f9481061693d73024bb19b1b3886d905be126263c397f3c77f7d2afee52ffc31",
+        "assess/evidence/native-20261215T104910803639Z/follow/latest-challenge.json": "6cded1e707378a0d36d7dd3ad26804123a5a8862d2a9d7ae521cac455d5a2e67",
+        "assess/evidence/native-20261215T104910803639Z/follow/latest.json": "3c9e722afc5d84af788fa8414bbe00bb8d65dc502e5ea58ba545e2102388e249",
+        "assess/evidence/native-20261215T104910803639Z/follow/publisher.json": "848434670daaef9765ed62c6a0107fa7cc8b9d879ae7dff965e99d495da8a7d5",
+        "assess/evidence/native-20261215T104910803639Z/follow/replacement-challenge.json": "1964ac572c72d601194d4dac7b64a14f20773e7594a6947e247169ea02963b88",
+        "assess/evidence/native-20261215T104910803639Z/follow/replacement-show.json": "22b61e50996ecabb8308759b7ca642942a5a7117b5e90a55de81224b55e133cf",
+        "assess/evidence/native-20261215T104910803639Z/follow/replacement.json": "4ee27c8a0a4333c82a1d5ff354f73a303bc11da12f7edbb050e020ae15ee7a42",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/advance.png": "ce63be2a2fedee1915bbf4e1aa8e3b9aa59ce239b504db0b59c08277c58a72dc",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/challenge.json": "30eb11e2ff3482f6e167e473d9077d2a4331027ba901df54ce194532950b4624",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/current-challenge.json": "3bd7cae0c3cecc50ce9a883bf99ca060c3ca915af7e8f82accf8633aa66177b1",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/current.json": "5ea7da963d0b4b603ac301316b7dda5c216eaf5cd054121e893ca1f6e6b86630",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/data.json": "96642439c546445fcfb449b3c4a8c81986530fd78f510b725ae7a92e29deac96",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/first.json": "3c90da89db12fa1c9d58d5e001b26d019a79e1583e9343623980f6b3d6e22f0d",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/held-publication-challenge.json": "75d492ae48764f6fadb4169cc3e99a8f6bf74e3e9ac84351c012cb1792f40a6f",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/held-publication.json": "0affab9d7c30e555d1c59fdaeac4f8c1add9febecd35b6a9a42e39aca2468894",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/latest-challenge.json": "21e6e048485a81f2b8294c2c00aa76a6fd6fb225ec71cd770503fd15055a097c",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/latest.json": "95438d510f1d1f953936d2b80a1047f374c6acd950b8b9d9070562d4f2986d64",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/publisher.json": "395c382cf59577c774ff14ef5b432ca09bac95f763e1b8ef8091a8862d96e167",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/replacement-challenge.json": "d3063e33d9b382657346f12ec5217140c9e84479eaaa3347ad1fabd48f0aa9e5",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/replacement-show.json": "ef4bf9243bccd1f32f9fb64b7c53dcdd5a206ebdd9f93e0caa5be524427d08dd",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/replacement.json": "d014cf790bb4d6a635c1607a4ceae93ba63594205e321ca3b5a7742badf1204f",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/show.json": "db3fe1b99ade1ad8a3b89607bc83934a452ed24f1794a5debfd66b6d15c3abce",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/slot-two-challenge.json": "79f97dc7e05a06e6a88da474d19b0eab4b3ad7842bcd827571c26e8e2e54bc11",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/slot-two.json": "b6a8f4ef5453f93008f750d99ffd8822417c9e2b2e1ed8c8f6a554b01086f144",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/snapshot.json": "a1a1425b49102e6d5a759682392552db46050c9b238fa4aaa87c5c935edfb30a",
+        "assess/evidence/native-20261215T104910803639Z/follow/scenes/trace.ndjson": "7d96029cecec337d3a9ee997b77a4349d21c237fc27701c7ac2379a6276069c6",
+        "assess/evidence/native-20261215T104910803639Z/follow/show.json": "f7c0968995726c9d35c8fbe3c87e54062d8f63df3f7b6ba612a101687cc4f5f9",
+        "assess/evidence/native-20261215T104910803639Z/follow/snapshot.json": "87d42fb29ec27d0d26199cc40cb3dd8f4ce1e7bebc5b167c2a6d2aeea398c04f",
+        "assess/evidence/native-20261215T104910803639Z/follow/trace.ndjson": "e7e8cf509438f5700788c7e2e46ac8e31d29560897d664583c7f0d4b51e3463c",
+        "assess/evidence/native-20261215T104910803639Z/hall-reopen.ndjson": "728de2a2b56d2bea0123dc726f6b7219e8ba829fffb09a9ae9c7b677c95cd967",
+        "assess/evidence/native-20261215T104910803639Z/hall-save.ndjson": "fb8d103b09c74fd33807a7bd7a72dae0e9b6ee49cd8eeff09ee81ba944abbcb1",
+        "assess/evidence/native-20261215T104910803639Z/inputs.ndjson": "05eb9f856c26983c497e00b54ba298acadc578291b21927763ceafed3358f077",
+        "assess/evidence/native-20261215T104910803639Z/mac-signature.log": "33f5505bc774e53699bb3e78d67125cfb670bf8a6c7e3ad5af592764c2e3b605",
+        "assess/evidence/native-20261215T104910803639Z/measurements.ndjson": "8043f3d1a0bcbbf10166c59e89474b7d2ad5c791a7fb1848202b6a569c403c37",
+        "assess/evidence/native-20261215T104910803639Z/metadata.ndjson": "1d00a0949db02b3169c35256f44ff91e119d37fa2f63f61077106d73919544f8",
+        "assess/evidence/native-20261215T104910803639Z/notes.log": "2bf93eaba6ad7540abeb48d7cd82efdb458893f214efb871fc76cd4782db0e7f",
+        "assess/evidence/native-20261215T104910803639Z/notes/default.png": "51015b32b15bf2c6dd627a8e2d011587507f9510a70195290a8c11b706af5c08",
+        "assess/evidence/native-20261215T104910803639Z/notes/default.txt": "0fd9370a4af87c0a98c343593d73f3764969263adc38e58edadb7ac64c0d1a5c",
+        "assess/evidence/native-20261215T104910803639Z/notes/guitar.png": "a8dd095939ba6dad2f5a4f70cf4526c52219e8d0040fbbdb48b6490df0db6dbe",
+        "assess/evidence/native-20261215T104910803639Z/notes/guitar.txt": "749597dd8c912515599f6d37e9d76220ac82f91156737b8f0d4ef7cfe04973b5",
+        "assess/evidence/native-20261215T104910803639Z/notes/mixer.png": "a9beb883850ec731f06e01f07e8ae692e679be0b2c740f5561617ea339ef81a9",
+        "assess/evidence/native-20261215T104910803639Z/notes/mixer.txt": "6f48727da14f5c4090ba40865317b16d25639a8b73f38a32c8a43471d56a3d1f",
+        "assess/evidence/native-20261215T104910803639Z/notes/original.png": "7516bc7ad2ab357fdfa74c99b7a14133dd5e0b4af229dba94a3d32741914a13d",
+        "assess/evidence/native-20261215T104910803639Z/notes/original.txt": "563df8e8d401e35c9923255b05ef4427ed8e780022ee7ca078b26f0b1841bfc3",
+        "assess/evidence/native-20261215T104910803639Z/notes/refused.json": "3c2ae1d30160a1d0b23e74f86842fc3a7b48464cd30bf5400913a9957e769ea3",
+        "assess/evidence/native-20261215T104910803639Z/notes/singer.png": "17481aac707fc291b0a3330fdd3ebaca6780eab1a6bff517f6cc2430bef6780d",
+        "assess/evidence/native-20261215T104910803639Z/notes/singer.txt": "f192ed83a4da4e704151f0f02e3a0fbe8001776768a8371487366315db264f33",
+        "assess/evidence/native-20261215T104910803639Z/player.log": "effc692bccfe746ca7e51ad083257082a8fe3e5b45dd2495e48d176ef0f55732",
+        "assess/evidence/native-20261215T104910803639Z/player/singer.png": "bf22a9f051dd33825218eb2ec91fb97841dd784820b537cd151d174f692262b8",
+        "assess/evidence/native-20261215T104910803639Z/player/singer.txt": "f54da30fdbc497abd595e01b14a78a10893364cc3418856cfec51f3018cb9c1e",
+        "assess/evidence/native-20261215T104910803639Z/probe.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T104910803639Z/process-recovery.ndjson": "18d6b79385dd4e9004edb3034f1f1fc336028d8a2d7fb74adf3702aaf033bf2d",
+        "assess/evidence/native-20261215T104910803639Z/receipts.json": "c329cc5ff09fde62a615986dfa015ee4ff2dd16055c37affb503af17ac74a76c",
+        "assess/evidence/native-20261215T104910803639Z/recorder-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T104910803639Z/recorder-test.log": "e865d645ba0dfb9d665cdbe41b7071b8126d267616954908d21c47edb6eb5e46",
+        "assess/evidence/native-20261215T104910803639Z/review.log": "f0e3b58287fa3289012a0a4d0180c371681108bad6165b1b5c0a73f3aecafd71",
+        "assess/evidence/native-20261215T104910803639Z/revision.log": "ed0f7ac13f53d7fcfff045ed30888b6827af7195ee5d0dcf74b638d480922614",
+        "assess/evidence/native-20261215T104910803639Z/revision/applied.png": "2bff6ca35e3b17f9e7257d3c91cb53f51285c25a0f13340e0a28fb975b67ea4b",
+        "assess/evidence/native-20261215T104910803639Z/revision/applied.txt": "0e0c7d3f6579615920fbf701e9511d97f8e3877dbe23398832d0b92b509ccd8f",
+        "assess/evidence/native-20261215T104910803639Z/revision/copy.png": "959aa25eeaca4b52b85f155dea75ec93b5564575bc27358e0b61544126f7a6a3",
+        "assess/evidence/native-20261215T104910803639Z/revision/copy.txt": "0629d86536ac4fdff62a42f5712d69e4087505eb9de61be2578ca4fde3225ed7",
+        "assess/evidence/native-20261215T104910803639Z/revision/orphan.png": "e3b02c7176975dfa5f9b8e8efe1f2f085554dfc2c56bfa44ec9805dce69cd9dd",
+        "assess/evidence/native-20261215T104910803639Z/revision/orphan.txt": "2bd9783c36158757cd7c2d0bff6715b36c535c95e0b4c90ae81effd8b098f0a2",
+        "assess/evidence/native-20261215T104910803639Z/revision/review.json": "299919f77fff289427024406d5251af61dab57f14218d71d6e29a1df8de8bc4d",
+        "assess/evidence/native-20261215T104910803639Z/revision/review.png": "eb6596449c5523a3bf4891607e7210cf314b90d2a830d0fbecf58c54b78ff056",
+        "assess/evidence/native-20261215T104910803639Z/revision/review.txt": "3fdc29f55efa892a28fa6a1614dbb8c81f56e0254768054563c1a53a7db52c4c",
+        "assess/evidence/native-20261215T104910803639Z/rust.log": "bf61eca0bd38100727008c5309b25731142fc8a0db4638f250cc8b98056dcaf9",
+        "assess/evidence/native-20261215T104910803639Z/screens/01-start.png": "63b478a2303e24e035aa784d3acc569555db3dc72169d49750ad3a949d96db32",
+        "assess/evidence/native-20261215T104910803639Z/screens/01-start.txt": "83e2740e67bf8936b6350dab372b0430e5a70b21ceab1dff0ad5932db9327eb7",
+        "assess/evidence/native-20261215T104910803639Z/screens/02-guitar.png": "f5d14282843191c577c753c4e13584962e463a0e9737f8b1e1233413a8d4e3ca",
+        "assess/evidence/native-20261215T104910803639Z/screens/02-guitar.txt": "4bfc5304b7edef2f0c2046643e3849216194789a1f0b48bfbb79e798c6b27093",
+        "assess/evidence/native-20261215T104910803639Z/screens/03-vocal.png": "1583779ffd402f09bdb60b18861b114d02124724962138ef78f18e55db6deafe",
+        "assess/evidence/native-20261215T104910803639Z/screens/03-vocal.txt": "35301ffa159526952e62560c3bc6141a2c1fbff215948a413d49eb337b7635be",
+        "assess/evidence/native-20261215T104910803639Z/screens/04-mixer.png": "74841673f46a3d0ecf79ef340bd4fdf83601d2f8e88e5d2c5e25a44b84b4b644",
+        "assess/evidence/native-20261215T104910803639Z/screens/04-mixer.txt": "95522a6d3b08a52296078f842cb9eb77a8d409a83df41e4462472a92d499cb00",
+        "assess/evidence/native-20261215T104910803639Z/screens/05-rejoin.png": "0eb1ffe5abb39a0c82ade24374ec1dcdee4f5e02e781b971af2c1344c2400220",
+        "assess/evidence/native-20261215T104910803639Z/screens/05-rejoin.txt": "90a8803dc7c45927cc832f15a3cb4a065c130d300c6f439b7aa00e4879dfb01d",
+        "assess/evidence/native-20261215T104910803639Z/screens/06-export.png": "d9b38c463f0c2582ab1aade9c14b2b383eebd0211fb54facdb77c87a4bd00bb5",
+        "assess/evidence/native-20261215T104910803639Z/screens/06-export.txt": "06898656cfc9cdad9f6ee20cc2d2750199a672220343726134faa2bcdfa5d04d",
+        "assess/evidence/native-20261215T104910803639Z/screens/07-practice.png": "0b0c8e392631802307240d2e6f811d229eab335dc290b84845c1e1160bcc41ff",
+        "assess/evidence/native-20261215T104910803639Z/screens/07-practice.txt": "f306b17a1a4a5c1ef016b932c93a5a763d33c1ff6aa1c77d9292c4bad0c40b34",
+        "assess/evidence/native-20261215T104910803639Z/screens/08-connect.png": "dacb123849513a5fc6344fda4d04c2979f42e92ae85e599f258c74f88dec65c4",
+        "assess/evidence/native-20261215T104910803639Z/screens/08-connect.txt": "13e80140f4e9759433eeb00e69aba66b7bcc9b27f4e936c1e5c363495480c4c5",
+        "assess/evidence/native-20261215T104910803639Z/screens/09-follow.png": "4297b56d6308b5b689d4202423f660de7cded1e04a2bd7ad5cfa6878dbed4109",
+        "assess/evidence/native-20261215T104910803639Z/screens/09-follow.txt": "3a9dc8261070d26ec05d78163911f89c6906aeac8553996cba980c7495c88238",
+        "assess/evidence/native-20261215T104910803639Z/screens/10-held.png": "4cbcfc01a5f0a1ef4caaea9a9ff82c4f0a862bbe0fbba8477382402a24a0fe03",
+        "assess/evidence/native-20261215T104910803639Z/screens/10-held.txt": "e08f5303b9c2f9bee41371df5c7f9d25cdb8e1829688858c1b1bb463b6ab4ff3",
+        "assess/evidence/native-20261215T104910803639Z/screens/11-changed.png": "1866ddffcdaec6db630b7e1cae6902b7b0eb991e5082a76bf166829b307728c2",
+        "assess/evidence/native-20261215T104910803639Z/screens/11-changed.txt": "ffd275901ba2c526b00e10f232b99f908e9cdeb14bf7d54f28750049e6d21f00",
+        "assess/evidence/native-20261215T104910803639Z/screens/12-waiting.png": "d9c81c5b4b57599dc865f662fb861ca28cde4c50c6b0a5242acef6ad5be4f71a",
+        "assess/evidence/native-20261215T104910803639Z/screens/12-waiting.txt": "ceb1e40a164c14d492f06b75bf60ca1868e9aa16d7a538ea4bfc6d3d1fdbc619",
+        "assess/evidence/native-20261215T104910803639Z/screens/13-offline.png": "7d61accf17bec18afc385b309e8104ee155c18f04b9c0a04bb73516a557688e2",
+        "assess/evidence/native-20261215T104910803639Z/screens/13-offline.txt": "4f109dc266b9e3cca62df2cec6f97c4840404584e511ff437567e2e75b6fa1de",
+        "assess/evidence/native-20261215T104910803639Z/screens/14-pending.png": "ee31ea64cebd1c5fd08ebde5ad84c3a25f7c024eceab3823285b2e771ff8cfe5",
+        "assess/evidence/native-20261215T104910803639Z/screens/14-pending.txt": "fd2bb03a6afd5968b253bef709015d19728ff97431379db5420ab6365b390e9d",
+        "assess/evidence/native-20261215T104910803639Z/screens/15-missing.png": "f3dee4a2a99f64d6b9971df9ec86721085d0fd3da8f59301d011bc7b4a8a9ed2",
+        "assess/evidence/native-20261215T104910803639Z/screens/15-missing.txt": "7e2bdfdade62390b15f2c15bebe3c05b4d0d63c85f747b7e2cd8d49640d0e01a",
+        "assess/evidence/native-20261215T104910803639Z/screens/16-clip.png": "9d96a51913bbea56b4d2a524655a745a328423b9741b7779d802260a46bffad1",
+        "assess/evidence/native-20261215T104910803639Z/screens/16-clip.txt": "75ca74fab0e4b97e01cfd28e11278e313d33e06da77ee2ce791574faa8957e58",
+        "assess/evidence/native-20261215T104910803639Z/screens/17-restored.png": "e21517fb06699329bf745535c882428143704b7ce6b424d69cf1e51f1a6ef3c0",
+        "assess/evidence/native-20261215T104910803639Z/screens/17-restored.txt": "fd31a8e062583967e0db68336bc9ff7346423fa5767858bfb84899ae4971562e",
+        "assess/evidence/native-20261215T104910803639Z/screens/18-input.png": "577e2f90329b3d802882ac3794cdfdcf5e91ff76e41017fac293179bce6d1fbf",
+        "assess/evidence/native-20261215T104910803639Z/screens/18-input.txt": "d3a14e635dced9f666ed352d514a84aa3edaf4af64ace347efcd1a55fc94d411",
+        "assess/evidence/native-20261215T104910803639Z/screens/19-swapped.png": "72b06b0284334e4bb89b77901e778e281a3bbdcafd17055ae717671c48e52f60",
+        "assess/evidence/native-20261215T104910803639Z/screens/19-swapped.txt": "2367a72ed4e8556babfd6745ae1799b193e3711693a073c8468be18fc383be4e",
+        "assess/evidence/native-20261215T104910803639Z/screens/20-checked.png": "b83335b453118e6ed98d16092231dd73878b501e524e993815c4f188009b343d",
+        "assess/evidence/native-20261215T104910803639Z/screens/20-checked.txt": "d6d378d6bc5ed1ad80fd65a2f70e3172437f04c214d8bd4eea332318610e743d",
+        "assess/evidence/native-20261215T104910803639Z/screens/21-stale.png": "784d596e9ba23876c0615f826e6c4527c34da2bfcde0d2e46f21f8e06846aef7",
+        "assess/evidence/native-20261215T104910803639Z/screens/21-stale.txt": "eb31fc79cbfe86db708e2e9432de463a383d121b25cfaee26a206cbeea31fee0",
+        "assess/evidence/native-20261215T104910803639Z/screens/22-clock.png": "12a1f58fc8e3351b7cdce6b0759158f756d78404ba2e519253bd66b1a0898a00",
+        "assess/evidence/native-20261215T104910803639Z/screens/22-clock.txt": "69214dc6a5919ae48ff8df3649e1954ff66ce31a735e7e94ec611fa9db4751a7",
+        "assess/evidence/native-20261215T104910803639Z/screens/23-held.png": "9348fbec635abbaa6a52f8cc91c68ec6da2f22876f53b91f8368f830f8a87a70",
+        "assess/evidence/native-20261215T104910803639Z/screens/23-held.txt": "70f02f34010cf6669a15d5c19775bbe07d1ecd5193e856660d09288c5e7cae77",
+        "assess/evidence/native-20261215T104910803639Z/screens/24-check.png": "06905bea155e24ff39f575d303de49361e58f3fd0be9f76351ca4b93c5fb38d9",
+        "assess/evidence/native-20261215T104910803639Z/screens/24-check.txt": "4f8c772ea4af8a809c124c2896c37433346e0e00d1cd38ba949e6cccbd4afa02",
+        "assess/evidence/native-20261215T104910803639Z/screens/25-resume.png": "5fc4b3ab7f8366999013efc4be85feaccc40d12e53287b05dd96f386aeb65f31",
+        "assess/evidence/native-20261215T104910803639Z/screens/25-resume.txt": "304b15906f3053b7c2c0dd40967aa0bd2e167dcabbfcee81f1340758edb00152",
+        "assess/evidence/native-20261215T104910803639Z/screens/26-effect-held.png": "3bb77ccf0af4a859808419a6279f875d3b5590e16846bc8ea6ea2e14f223f59c",
+        "assess/evidence/native-20261215T104910803639Z/screens/26-effect-held.txt": "aa8662579e6dee3cd14c8622b5b45daa7418f35c8b52bc03d4c30a9f4ee19332",
+        "assess/evidence/native-20261215T104910803639Z/screens/27-effect-ready.png": "5bbd294800e1a31c32312692191680a37d28fa0d2995255985bf9e417be9e820",
+        "assess/evidence/native-20261215T104910803639Z/screens/27-effect-ready.txt": "6bd0bde7fa9272a2fba9e2c988a7f370ba2fc461ad4fa6a83c747547792232f4",
+        "assess/evidence/native-20261215T104910803639Z/screens/28-effect-applied.png": "6e4a230eb5aec79a8b49b43c29ff94bbf6bdf6866d68db16d3e15e60a60f6fa8",
+        "assess/evidence/native-20261215T104910803639Z/screens/28-effect-applied.txt": "2e2bb15828c31e65ffc3cdb0300ab14eaa8014ec889809c61f6cbfb1e7ab7c83",
+        "assess/evidence/native-20261215T104910803639Z/screens/29-recorder.png": "be707bf91f6093e8a1d546d129ab015931cc71dafc9cccc9c01e5ee740227a11",
+        "assess/evidence/native-20261215T104910803639Z/screens/29-recorder.txt": "92691083122a411d1a29395396ddae8ef2b907b40761be29e84e5cae3e26cabb",
+        "assess/evidence/native-20261215T104910803639Z/screens/30-complete.png": "8c5fade2ca14e5b150ce2219d98b9621f4b2e62da7a1fc5a66fe3bef1772b7aa",
+        "assess/evidence/native-20261215T104910803639Z/screens/30-complete.txt": "8273fd58c7fcd10db35a70ec2b5eac9ab56522fce323c1aeec55dc1918330295",
+        "assess/evidence/native-20261215T104910803639Z/screens/31-gap.png": "c970bb910699507f60cbc879d6aa41759938992b215a04bcd938a4a55bb5affa",
+        "assess/evidence/native-20261215T104910803639Z/screens/31-gap.txt": "bed0051aafba83200fff39f37e56c3c8105305a6c99e085d98340ae0be3cd997",
+        "assess/evidence/native-20261215T104910803639Z/screens/32-preset-held.png": "87e60ab60f291d3cd03e505df7ef594d60bf6d48863c87a99d7fb05f6ad067b7",
+        "assess/evidence/native-20261215T104910803639Z/screens/32-preset-held.txt": "6dcdee4abff29bc50bd4cb5073ba5de06a800f173bd4e6b1810dad47165bb125",
+        "assess/evidence/native-20261215T104910803639Z/screens/33-preset-local.png": "ce8668dd141b6a3528f9b8b8583d57cbdaaadf52fe5df8b646e31b8718f418b6",
+        "assess/evidence/native-20261215T104910803639Z/screens/33-preset-local.txt": "09366ab4c073123a719c72d47ee362bbe475d8c8ddafd056f52f598fa5677425",
+        "assess/evidence/native-20261215T104910803639Z/screens/34-scene-show.png": "3a0433fa51814ead6d7487f2192cd34681e74dc92b4eca34ecee4b17eaf38126",
+        "assess/evidence/native-20261215T104910803639Z/screens/34-scene-show.txt": "3ef95116637a4de7c774531fb7632343774c097bd4d908ab9f26b7dab3c20293",
+        "assess/evidence/native-20261215T104910803639Z/screens/35-scene-copy.png": "41c3227ec3ada9a6c69c491c2544949a3181f8b5dd14e51f5bda99083cea73aa",
+        "assess/evidence/native-20261215T104910803639Z/screens/35-scene-copy.txt": "481a6694fc624a4943f47e5e48d6c2d30dc3334e8133fcda413771118283968a",
+        "assess/evidence/native-20261215T104910803639Z/screens/36-scene-return.png": "3a0433fa51814ead6d7487f2192cd34681e74dc92b4eca34ecee4b17eaf38126",
+        "assess/evidence/native-20261215T104910803639Z/screens/36-scene-return.txt": "3ef95116637a4de7c774531fb7632343774c097bd4d908ab9f26b7dab3c20293",
+        "assess/evidence/native-20261215T104910803639Z/screens/37-scene-review.png": "237372150b23c0042e01215f8920f034d84638374868c88cd8914c5953be3217",
+        "assess/evidence/native-20261215T104910803639Z/screens/37-scene-review.txt": "b8dbad26a9026fc22c3c92f69666257c10532cb60d98ffca2b4a4a32301eebd6",
+        "assess/evidence/native-20261215T104910803639Z/screens/38-scene-rejoined.png": "21145f458907738235d2b185f8c84413a23b8908dd36a4be71aaf6b6237d45ff",
+        "assess/evidence/native-20261215T104910803639Z/screens/38-scene-rejoined.txt": "3498eb27a3536937ab574f6f8197369809ababa12a40159ecc1b3b8390fd1a3a",
+        "assess/evidence/native-20261215T104910803639Z/screens/39-timeout.png": "16debf76a142e1e1fec5e10caebb0349da5413a60cb5715888c24d1b29b18cfb",
+        "assess/evidence/native-20261215T104910803639Z/screens/39-timeout.txt": "9b282232cf5bd7ca7ffd7739f7cb3d84b56ab496e13b7b72a8fb670016164aec",
+        "assess/evidence/native-20261215T104910803639Z/screens/40-storage.png": "908af51b077d34c3df870f3907d68cbff98403da53e5ea4f70f9650bdb6af994",
+        "assess/evidence/native-20261215T104910803639Z/screens/40-storage.txt": "c84d6bfa8e789574e8a0f6a8fe48bb8ba357604ae58583e2c226905d17c56179",
+        "assess/evidence/native-20261215T104910803639Z/screens/41-space-held.png": "a8e4a35f7bffd31e2b1663204c253d5d1034f73a1706aae47621c6798a8c82b4",
+        "assess/evidence/native-20261215T104910803639Z/screens/41-space-held.txt": "34c7c359950cc8874a6a1bb834a5dc95bb2a9d3cfdf8e1dc75486d979d4992ce",
+        "assess/evidence/native-20261215T104910803639Z/screens/42-restored.png": "88ce3ef87ba02b0c5856a2d35f7d3c558f5f213f6dce5671af9552266db95241",
+        "assess/evidence/native-20261215T104910803639Z/screens/42-restored.txt": "b137f1f525fdb1698ba808c67b110792aaa4576f8bf641a4b23b8828fd4a8da3",
+        "assess/evidence/native-20261215T104910803639Z/sections.log": "bb199fd3d6894966a99a67a758193dc01410dde61d1e4010df4d8e32f5a0ffc7",
+        "assess/evidence/native-20261215T104910803639Z/sections.ndjson": "8de345ab2ee80f49434b7c1945cff3ed4d30dfa266f324f8cad975ec41eb7f72",
+        "assess/evidence/native-20261215T104910803639Z/sections/guitar.png": "f2796bef9a70ffa84996ca077c990b6eaa8aca2ba8712e63fd4db583bf9fffd6",
+        "assess/evidence/native-20261215T104910803639Z/sections/guitar.txt": "4d2e6c109b414105a12770e100edde1085a0a6eb8e287482d580bc5b73da7c88",
+        "assess/evidence/native-20261215T104910803639Z/sections/vocal.png": "a227ba4ac6055769edb7de1a62229b4f0a5474df73920564d9caf023773b1c06",
+        "assess/evidence/native-20261215T104910803639Z/sections/vocal.txt": "913d5cc379a1bf885350713c21618862e16671802a9f16a99357c2527f2b06ea",
+        "assess/evidence/native-20261215T104910803639Z/sender-audit.json": "9caae0e8e4cdb5f715630368e2679aec17a46fe72842484396dc0ce53bddeeb2",
+        "assess/evidence/native-20261215T104910803639Z/senders.json": "e5f0c8fa38c35b349f4dd2e6ff1cf76f6400c34509cf33c6f804750e70f70e3a",
+        "assess/evidence/native-20261215T104910803639Z/show.json": "b9f4f65c539fbcb2239f9c8ab3a2614207990ae83b072d9f06c531a4f99de180",
+        "assess/evidence/native-20261215T104910803639Z/swift.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T104910803639Z/trusted.json": "9dcb11da93af7ff0f6c9e3c651666a2730f9ca2e44b65e6cc6243038946959a4"
+      },
+      "report": "assess/evidence/native-20261215T104910803639Z/report.json",
+      "reportSHA256": "34061ab9d6fac89e5cc6f20a54398b9a016b39b882517d9a3f8787fa92203563",
+      "verified": "2026-12-15T10:51:40.463381+00:00"
+    },
+    "ui": {
+      "environment": "Mac Chromium, local Bitparty, synthetic fixtures",
+      "files": {
+        "assess/evidence/ui-20261215T104708051821Z/01-start.png": "fdebc5fafdbdee86c7ff94ee1564e8cb6a99086e5a86826a93797c4a743f6d3d",
+        "assess/evidence/ui-20261215T104708051821Z/02-breakpoint.png": "bd1d416dcc40e57c15c99cf814a5b6f07a38a4fa0d68e1ae0a13ab630fdb829c",
+        "assess/evidence/ui-20261215T104708051821Z/03-replay.png": "d6515a2c85bb19e8835cb7128bb525e899f801871ed1e4dcd914c8aca87f2c65",
+        "assess/evidence/ui-20261215T104708051821Z/04-assertion.png": "4c03463709d27f1819434b9a391301c803b129b4acbfcd3d31b010e104cf998b",
+        "assess/evidence/ui-20261215T104708051821Z/05-mix.png": "32c938e7362bc329a484c5026705a03ef7e7048ff5bfb2c62641a58417ff120e",
+        "assess/evidence/ui-20261215T104708051821Z/06-stale.png": "7eb92a35c97551abc0e3a0b595928f500e096e9d9277faec552d5ef0a9ffe7e7",
+        "assess/evidence/ui-20261215T104708051821Z/07-offline.png": "94415bcc2a988d1f2bb633ceb99f197a7ef5a8decdd40619988bc053da821994",
+        "assess/evidence/ui-20261215T104708051821Z/08-mixer.png": "48d417937e856a783f2261cd9c8131368e8078f4bb941df110672afa1cffa48e",
+        "assess/evidence/ui-20261215T104708051821Z/09-orphan.png": "13dbb9875db6a1ee27675f9611e5af0ae7543d205f5b7cc60c41b4fa9191a7fa",
+        "assess/evidence/ui-20261215T104708051821Z/10-logic.png": "557452ab9e9563e857115da501bf327a6aceac41075e468530d286abd60dff8b",
+        "assess/evidence/ui-20261215T104708051821Z/11-home.png": "6e35f6d575cc5bbafbaf27a13bd9fc2d36d8eef6b2f04a851f7107caaacb2a71",
+        "assess/evidence/ui-20261215T104708051821Z/12-mobile.png": "b7dd0fe2f8477b0717ce6686d8e705beed2626b2e7338ed11617d66aac6c1a24",
+        "assess/evidence/ui-20261215T104708051821Z/13-condition.png": "b0a4962abad80babbcceaa248aaf79010cc82f3d5b9d162f0ad73c828eadb0fe",
+        "assess/evidence/ui-20261215T104708051821Z/14-failure.png": "bfbce278fe2dad96345015d40cf3bf61d222a3bd473d12f376cf052251cd2c8c",
+        "assess/evidence/ui-20261215T104708051821Z/15-persisted.png": "85e1ffb90d03bae95cc070a10d8c832b530df941a14805f9f03a69a0b930ca62",
+        "assess/evidence/ui-20261215T104708051821Z/16-rejected.png": "7af8b0f3ff2c7fd536532f01680a7efb30de0c14b5f92c458ba6ae350451fc4b",
+        "assess/evidence/ui-20261215T104708051821Z/17-isolated.png": "6a0ec21684ccc5ab37f062181784df6900399c140fec6b77216dd11be23ba232",
+        "assess/evidence/ui-20261215T104708051821Z/18-override.png": "80b6732c5ffa972fa7fca381bfd7b4a767dc1465af483080c68683f61a3cc462",
+        "assess/evidence/ui-20261215T104708051821Z/19-inherit.png": "39b59d3879829e55cb1f7aeced3b0ed85a8c335ddbab1c7e481ac15ab0d7065f",
+        "assess/evidence/ui-20261215T104708051821Z/20-scene-offline.png": "e68f268ce60318496a715599062c7532b50b883aeb07f4e11c5d441ac27ef398",
+        "assess/evidence/ui-20261215T104708051821Z/21-lost.png": "9271bf40c946577a420f4b4a81e21c2f59db887b615e5ce69660a67e2e3d2e26",
+        "assess/evidence/ui-20261215T104708051821Z/22-retry.png": "c0bdc50476c4d85890ee497259ad2a1c4124a98ec764d2701b9dee6ba719c8cc",
+        "assess/evidence/ui-20261215T104708051821Z/23-wrong-receipt.png": "d5787f4bd33a4348f5f751daf8353af9fbf380a45d1ed8bffb0654887324c50b",
+        "assess/evidence/ui-20261215T104708051821Z/24-edited-copy.png": "b296d7cd296ee88987f0d631c36fa2811ffe9ee1f82bb842da58e63c5035ae37",
+        "assess/evidence/ui-20261215T104708051821Z/25-room-comparison.png": "281113c0041ee762c9685091a78953dfb438a61fcd37aa42f3e4d1a62709a59f",
+        "assess/evidence/ui-20261215T104708051821Z/26-mismatched-comparison.png": "7ea5d0bf97e18558cc5d7f29d264bd9d48b8818da49571680c607be590794eec",
+        "assess/evidence/ui-20261215T104708051821Z/27-undo-review.png": "9875658dbb30ad8e5013eb188c15554393041d98db8b71816ffaa505cfbaee28",
+        "assess/evidence/ui-20261215T104708051821Z/28-undo-comparison.png": "6aa4413174314e47f6aea7cbb846bc9c3de749dfd029ba83fa2dbe970af99092",
+        "assess/evidence/ui-20261215T104708051821Z/29-undo-conflict.png": "2a8a7331874449ab24f5c5a948568553ff31c23f2b43db8adcff158c2def301f",
+        "assess/evidence/ui-20261215T104708051821Z/30-expired.png": "147d61923b596cc1e5c080bdcfc420c367cc704656e5d77b2f77bc5a78216496",
+        "assess/evidence/ui-20261215T104708051821Z/annotations-copy.png": "e19b94d459b96d17b97da9858a4629d20ec5530217ebd0605acd457867f27167",
+        "assess/evidence/ui-20261215T104708051821Z/annotations-editor.png": "93bf3895bd14bd15eef14cea2378fa66ef4a412d6093ad4944fcb33fa0ce96af",
+        "assess/evidence/ui-20261215T104708051821Z/annotations-repair.png": "2b9c943f23b5ce891d65e754930fa4ee97350b8bd604d3502733958f420de159",
+        "assess/evidence/ui-20261215T104708051821Z/annotations-review.png": "e35b8d0a0cf578a16f4b237c4b662a3057a905f49b24331ff9951edb918919ce",
+        "assess/evidence/ui-20261215T104708051821Z/annotations.json": "83d8e4ed3fa1a1c4de48cec1bd929b2c3df3a0b9d71dc61ece03367d9a6994c8",
+        "assess/evidence/ui-20261215T104708051821Z/chords-editor.png": "2a29e6316af11b27a53e8d28c95a23a08d2dab8ad1ecf791f88f79ed9d8c4531",
+        "assess/evidence/ui-20261215T104708051821Z/chords-guitar.png": "d7fdf32aec49469747546ba5f2f6e149928cae524c694b8ce564ff3db2993242",
+        "assess/evidence/ui-20261215T104708051821Z/chords-last.png": "f81cc6337374d3a2f4846e26acf935891d9923758f1f5abdd8bc0703e106adb5",
+        "assess/evidence/ui-20261215T104708051821Z/chords-offline.png": "f947a1e38985d94d38a9ef66295462af802fd89fc884434a95b6f91735db7196",
+        "assess/evidence/ui-20261215T104708051821Z/chords-repair.png": "8df190b94934791ef132522f712007368fb2b016008ba3fec71b49f23d3252be",
+        "assess/evidence/ui-20261215T104708051821Z/chords-review.png": "be91a69f71a2ae5b387fe22509090861295dabf45a5af9013048360f753cb5ad",
+        "assess/evidence/ui-20261215T104708051821Z/chords-vocal.png": "c45fdf63b9cacd5fb99f22251e09a9c8072a297b446999d8f7f10d3b6f6d820f",
+        "assess/evidence/ui-20261215T104708051821Z/chords.json": "dc1f41e00808a847e65a74690a4587f4c2d1e5a831f331559f284f92b6645dbc",
+        "assess/evidence/ui-20261215T104708051821Z/directory-history.png": "4a4b876fbe80362d0aa95962dc6262c783aa886d86148ee8cfa0f5b74be04b31",
+        "assess/evidence/ui-20261215T104708051821Z/directory-people.png": "296f8ba63d7716aa26c0d06d03b447f4f21e1a04c864a324de642a2e1ac19e89",
+        "assess/evidence/ui-20261215T104708051821Z/directory-review.png": "d2a55a013ff71decf5b8e606287fe53c19c865aff58335af507477e1a9daa5ff",
+        "assess/evidence/ui-20261215T104708051821Z/directory-venue.png": "63ee9f8a307336175add9d1acbc03cdf73c016a0a483ecdfa7ed82c07cc33d80",
+        "assess/evidence/ui-20261215T104708051821Z/directory.json": "8766732504ca1744074c4b03ac9fb853231b2ec6ab874a652d0418a282540f73",
+        "assess/evidence/ui-20261215T104708051821Z/gig-actual.png": "a5583162378543d5f73937329eb9f8666ffb8cf1b36825ac2bd2d3ad53aef548",
+        "assess/evidence/ui-20261215T104708051821Z/gig-fold.png": "c9a6b41fb02102a9707e8069d3e31dcb88490d3fc6f507a3b0e0572124ad6307",
+        "assess/evidence/ui-20261215T104708051821Z/gig-narrow.png": "25fd5d0f0d212f43d1bd5bb0bb59edff40150c00c7a09bd80affc2738f0307ec",
+        "assess/evidence/ui-20261215T104708051821Z/gig-notes-editor.png": "8379c977fddd6379989d100d351a91b0e3da1095ae3967f9630a797d26e6b255",
+        "assess/evidence/ui-20261215T104708051821Z/gig-notes-ordinary.png": "852101906d00cabc47aef51ceb4189a7b646a0bd1348576cb0f25590c1fad5d7",
+        "assess/evidence/ui-20261215T104708051821Z/gig-notes-review.png": "ad55cdf33d2ff1c06a437ab85deba1b0a4b6ad9099eeb0cefc00d6f355498140",
+        "assess/evidence/ui-20261215T104708051821Z/gig-notes-undo.png": "28b21b4ce42306a67e7881dcd54b9d262d53f302c7f7aad7c7d4295854c4d637",
+        "assess/evidence/ui-20261215T104708051821Z/gig-notes.json": "3fcbabd0f2a09662a34942cde94866d4d531b3775e10cb272a4607019a956b02",
+        "assess/evidence/ui-20261215T104708051821Z/gig-spring.png": "29a6bf9a2f85d87682a993e98db8e410186257a3305f829bd1aeff2bf9c6a9d9",
+        "assess/evidence/ui-20261215T104708051821Z/gig.json": "47af30475813290aaf0c39bab91f81beb51bea78f512d0202329790770a82429",
+        "assess/evidence/ui-20261215T104708051821Z/input-conflict.png": "5da4ab01cf3c68a191f7c647491f6a4cc27c2ea24fe88e4965fb24aa4eedde70",
+        "assess/evidence/ui-20261215T104708051821Z/input-loss.png": "4d47ca7dae479d79a54aae0127ca99f42cc01b728b30da8e5e229d433a99dbe6",
+        "assess/evidence/ui-20261215T104708051821Z/input-narrow.png": "4da94824b0cfda63974c91a381217588bbf4533e85c98222a41263fe4eff9035",
+        "assess/evidence/ui-20261215T104708051821Z/input-readings.json": "749d4bdadba1569e4404ab24286ec28458901279f302a8dad1e4ce9302d8fb12",
+        "assess/evidence/ui-20261215T104708051821Z/input-rejoin.png": "2f209644560a97dd88b1184ada99acc25cd02cf02f67a1e8fd5a545cd6f2a9b5",
+        "assess/evidence/ui-20261215T104708051821Z/inputs.json": "42fdaa6d657fb434260b6977590fb3a969c312c896adb55c6278fa9176047e91",
+        "assess/evidence/ui-20261215T104708051821Z/local-delay.png": "cbf9a72e1022d2f9aab77e01fccac134680c41e227f06c12c59947dd49a3edef",
+        "assess/evidence/ui-20261215T104708051821Z/local-hold.png": "3ddfcf43a08fa3a4a4ce0d8e43aec8377253dc6627d934f55a130ccd534a8fb5",
+        "assess/evidence/ui-20261215T104708051821Z/local-receipt.png": "6d0a4b8455e9523b4f0a1429277f76fb4506d6ecf01611208bd2bcb6199935a1",
+        "assess/evidence/ui-20261215T104708051821Z/mail-link.json": "3dff2f63ff60b66b4def32a23905f0f2fdaaa6c205a607ae26d91a99bf20412c",
+        "assess/evidence/ui-20261215T104708051821Z/mail-live.png": "21aed0c6713092bda821f997da5c29e944ef8aefaf12d16f5a4666a1896bded5",
+        "assess/evidence/ui-20261215T104708051821Z/mail-offline.png": "2adc17fb4421b3d84c7f1ee6b7dab9f1dc68ebdfaba06de256ec9df40682e7a5",
+        "assess/evidence/ui-20261215T104708051821Z/mail-owner.png": "1ff712779c939894874e215800b725fcb8ae9f0671b044eb1893698f3fe1d267",
+        "assess/evidence/ui-20261215T104708051821Z/mail-pair.png": "14f887b171c6df8011760a96b8e1157e77d1f0258939129dccb6489fda13ea20",
+        "assess/evidence/ui-20261215T104708051821Z/mail-repeat.png": "8a7da0397555bb7b4e644cf3033cd933386e7d9e0fc14c6019da72d9bd81944b",
+        "assess/evidence/ui-20261215T104708051821Z/mail.json": "4144937a77acd1dbc2bc538c62e91733d4136cbd372212ac7862caad4f8eec9b",
+        "assess/evidence/ui-20261215T104708051821Z/metadata-narrow.png": "cbc4b9b6fed08361fb1b2f903c969698d7087d3b651314776acaf8990308cd21",
+        "assess/evidence/ui-20261215T104708051821Z/metadata-offline.png": "36006a77c9999666a0be48ad3bc316aed8d436b145664fe8aef4b5d5d2db5e58",
+        "assess/evidence/ui-20261215T104708051821Z/metadata-review.png": "f4eea2efcdf8c983040ff677b0cff7e3374791e9a4f76f684732ab00d9c9066e",
+        "assess/evidence/ui-20261215T104708051821Z/metadata-song.png": "171d5fdea5f212a701887b2312de8d5d83196e2b6e3b9f79587befba7157c6d1",
+        "assess/evidence/ui-20261215T104708051821Z/metadata.json": "ff4624c7af7a49450d42b13a2d2fb026feafa80ea2d8006a7af7d7267f058d1f",
+        "assess/evidence/ui-20261215T104708051821Z/notes-editor.png": "84277e3a21fbcd13b796c55421c35567331060b78bd6f104bb57c9e28a64c389",
+        "assess/evidence/ui-20261215T104708051821Z/notes-guitar.png": "9579221749c42748b085371049948455cd489d0a2341f6496c9ac7b9eb295c4a",
+        "assess/evidence/ui-20261215T104708051821Z/notes-publisher.json": "cf1dcb73429f01eb3b4c54bda917f485f6f494dffb1fff5872f08fc31b66e66e",
+        "assess/evidence/ui-20261215T104708051821Z/notes-review.png": "e91c55c887ba2f7ff4f030b8e110a52ffb4c3735eb18d4bab656b0e783c102c4",
+        "assess/evidence/ui-20261215T104708051821Z/notes-show.json": "1447a4987c6909d40dd01a6f77fc326d243fb9c37d2f76dded61fbfb84336c9e",
+        "assess/evidence/ui-20261215T104708051821Z/notes-vocal.png": "d86a00a82141db63d1b3bbcd44222f143b731471c2465bc42fd881672e1ed43a",
+        "assess/evidence/ui-20261215T104708051821Z/publisher.json": "aeeded76d7e2b1bfd6fa6b8f4518f41e26ff8def9b7c676f01456bafec548e3a",
+        "assess/evidence/ui-20261215T104708051821Z/queue-full.png": "d0a90412b6321c37f2907caf42d90c3bfd839a90a3ba30246d8148f5e4974316",
+        "assess/evidence/ui-20261215T104708051821Z/queue-narrow.png": "d2cbb80ecdc14f81e614dff3316145e11553e5e6e4fc08b70aaf9d8fa1e8f7c2",
+        "assess/evidence/ui-20261215T104708051821Z/queue-resumed.png": "4bc1e00b456021a96353df8c4be06101744f036ea206070cfe3fa9cbcac97a05",
+        "assess/evidence/ui-20261215T104708051821Z/queue.json": "184fcb29a21adc60a9093f4d5e2c909e81a1111f1290024ec009f90204887b62",
+        "assess/evidence/ui-20261215T104708051821Z/revision-applied.png": "e25f301f921191c60d1297d2acd310b21c8b8acd387235bb71b60c54eaa38f36",
+        "assess/evidence/ui-20261215T104708051821Z/revision-held.json": "83ed817771e36128930a7e8f6bc59fba734e0126ad0d8d8dc0123883a9633e84",
+        "assess/evidence/ui-20261215T104708051821Z/revision-held.png": "aa1b431cebd76e2d2875a245e518fe702f857e05be5cc1b522bb18b04e5ba544",
+        "assess/evidence/ui-20261215T104708051821Z/revision-incoming.json": "6b4745c0ed027a915b9b62977d243ef8bab7f52bb79685edb77ee50ba82c26fb",
+        "assess/evidence/ui-20261215T104708051821Z/revision-loaded.json": "83ed817771e36128930a7e8f6bc59fba734e0126ad0d8d8dc0123883a9633e84",
+        "assess/evidence/ui-20261215T104708051821Z/revision-offline.png": "75a41699ded57fc98d071265225a92e84ba8f121b227b0913a4387d1c1a6a658",
+        "assess/evidence/ui-20261215T104708051821Z/revision-publisher.json": "84b3d3843b7ae5940eb1cf60f8f86e1e47eda09921cfa08414c155e3bd628871",
+        "assess/evidence/ui-20261215T104708051821Z/revision-review.png": "78e21cc97eb99849e3bb71c7de8994ea9e5e482dcb32dde642edb0bde8080e5f",
+        "assess/evidence/ui-20261215T104708051821Z/room-proposal-1280.png": "1d00ec1bfc3c71f37214780e33230c050bb4a15a41aba194ab6a22f292e62c44",
+        "assess/evidence/ui-20261215T104708051821Z/room-proposal-375.png": "a914149a31470569837d6f03d1c700c6fec06b5a093b1f116e394a23dc9e773e",
+        "assess/evidence/ui-20261215T104708051821Z/scene-publisher.json": "87cfa46dbf25c06cb2446c7d15b2de449ce31315acad4bfa9861aff587c3d1eb",
+        "assess/evidence/ui-20261215T104708051821Z/scene-show.json": "cbaafc04d18a8e8dc47e76d0eb276fd55751c0fc73aa41f089593a7474b52b31",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-denied.png": "b858e54658ec2dc3874300f2a6aa5a23765f843f0bd568f481f34165c04a7ad8",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-lost.png": "bb1c02a7da16645c89a9a8ef2b2ecaad0cab4730b1596ee22f8c4203e2fcbf01",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-offline.png": "65c746276438c89557d6b4d1d702f22ed66bf64c035a51e87e99436e3e1b09de",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-pair.png": "7a4d577cd5f3e020952b42480598c20a03b17fedc94c50a7c854b8221040579e",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-review.png": "a18cc1d475b7534fc1f7eae9760194de4a28bdbc2e069efc4928f9bccaa5cdd0",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-stale.png": "2f4e8f2675e32f58be0b5831bcfdbc4e16fb0393b815f46d03d8a7674019f3d1",
+        "assess/evidence/ui-20261215T104708051821Z/sealed-vocal.png": "42d5405628ad7b431f350f2bfde102b18f7f1b82ee52e3e0d2da9e7e182284fd",
+        "assess/evidence/ui-20261215T104708051821Z/sealed.json": "b39f14d8530743a581840b9587b0a52bd4b02c4d22967529b928e360108b8e7b",
+        "assess/evidence/ui-20261215T104708051821Z/sections-guitar.png": "3303802cc691692250479a7a1908aed497a07bf9b40ff261ba75d44482bea75f",
+        "assess/evidence/ui-20261215T104708051821Z/sections-last.png": "07f2b2f60893886bb13c2cd95b498617693d01752378d185d460d2191dd8f1c1",
+        "assess/evidence/ui-20261215T104708051821Z/sections-narrow.png": "b33c68512dc859770d920cc75e2671eb98f8e7b5c78f271c45ee9e7bcc5e07a3",
+        "assess/evidence/ui-20261215T104708051821Z/sections-offline.png": "30b13383fbf982cf9c5eadc21ee3859c02fe7dbed944e3cb145c3261d1cb6bb1",
+        "assess/evidence/ui-20261215T104708051821Z/sections-review.png": "fe4e9fd510f89d90c955f3124edeb3ca5782436c5809c686285b913f01b0894c",
+        "assess/evidence/ui-20261215T104708051821Z/sections-scene.png": "8011e24776778df34d88e94795f46b06cb37a8476a758c7ee3374da7784e6b8e",
+        "assess/evidence/ui-20261215T104708051821Z/sections-vocal.png": "ab993581a541a9be2231d49f8f99da7dd2192119f189e50e62ad7f095885bd6a",
+        "assess/evidence/ui-20261215T104708051821Z/sections.json": "ab79ebe75944090c1ed0796b7ae9756bf4fad5fd9f80bbc7fa394ad200a735a9",
+        "assess/evidence/ui-20261215T104708051821Z/set-notes-copy.png": "173ecd554cd86a21dd5548d33eb856757b34317948e23b17d211a3850021292a",
+        "assess/evidence/ui-20261215T104708051821Z/set-notes-editor.png": "192c50bbbc1f963eeaa69894d20c4181ed5cb865813945eb22a49da86855c7ed",
+        "assess/evidence/ui-20261215T104708051821Z/set-notes-missing.png": "996e9e2df1308735c89f7b316a421a0eca19e0e11a75c0ceb5949a86b15bf329",
+        "assess/evidence/ui-20261215T104708051821Z/set-notes-repair.png": "f02435f82488e548bfa741187e67a856f480f21da8827ecab1249da168e17289",
+        "assess/evidence/ui-20261215T104708051821Z/set-notes.json": "d8e178699c9e6914c41b253621b2f138799f597c12228e266564475ce604c7ac",
+        "assess/evidence/ui-20261215T104708051821Z/show.json": "068f1c17094d3873ea4214cac3d0ac4deca331ece6368f0cb60ac281d3f3ed4a"
+      },
+      "report": "assess/evidence/ui-20261215T104708051821Z/report.json",
+      "reportSHA256": "9f218dc1e180716d97734dd14985dfd1e3b215cda45a84fa92d7ed48480c6e46",
+      "verified": "2026-12-15T10:49:10.714639+00:00"
+    }
+  },
+  "releaseEligible": false,
+  "schema": "local-codex.acceptance/1",
+  "scope": "local software only",
+  "scoreSHA256": "a3076fbc71ad29c4319c098ac9cb3985f4935335c9b8ac8346e16f6ee8267fd0",
+  "scorecard": "assess/assessments/2026-12-15-10-52-02-370-e32ed9d.json",
+  "scoredTree": "e32ed9d99220a1aae19ba4d7cfbea0fc39d1da67",
+  "verified": "2026-12-15T10:52:02.370Z"
+}
