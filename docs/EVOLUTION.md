@@ -296,3 +296,15 @@ The [Mac app](../target/Brunch.app) passed strict local signature verification a
 **Risks.** These identifiers bind local development operations. They do not authenticate remote devices. Recovery depends on the same browser storage and Studio journal. Faults were limited to Chromium interception in a separate temporary store. The idle Studio on port 31908 restarted with the original publisher, two unpublished songs and four empty queues.
 
 **Annotations.** [Assessment](../assess/assessments/2026-12-15-03-48-19-826-d758bb3.md) for beaa22e. I reviewed 23 Chromium and 38 Mac images. See [lost response](../assess/evidence/ui-20261215T034621788496Z/21-lost.png), [review](../assess/evidence/ui-20261215T034621788496Z/22-retry.png) and [mismatch](../assess/evidence/ui-20261215T034621788496Z/23-wrong-receipt.png). The [host trace](../assess/evidence/host-20261215T034611719294Z/load.json) records a 10.654 ms p95 over 10,000 commands. Eight adjacent observations exceeded 150 ms, reaching 678.895 ms. The harness checks each receipt after draining its batch. The trace cannot identify the cause. The scene follow run reached 4.576 ms p95 on a separate workload.
+
+### 2026-12-14 · Time individual host commits
+
+**Subject.** Separate the time before each command commits from the wait for the remaining batch and receipt read.
+
+**Claims.** [The test build](R0.md#reading-the-two-load-timers) observes admission and all four transaction steps. The collector matched 40,000 steps to 10,000 operations and reproduced every original receipt duration. The p95 time from submission to commit return was 9.076 ms. Observing the receipt after draining the batch took 10.235 ms at p95. For the slowest receipt, the commit took 4.058 ms and the remaining time was 13.964 ms. Each service lane contributed 2,500 operations.
+
+**Questions.** Can the operator inspect open checks, numeric claims and linked evidence from a single local view?
+
+**Risks.** The previous maximum of 678.895 ms did not recur. The older trace lacks the new probes. Its cause remains unknown. SQLite call durations include OS scheduling. The control test has no hardware timing authority.
+
+**Annotations.** Source 09d498e. [Raw samples](../assess/evidence/host-20261215T035036569927Z/timing.json), [summary](../assess/evidence/host-20261215T035036569927Z/report.json) and [scorecard](../assess/assessments/2026-12-15-03-52-36-742-cdc3f68.md). The four lane p95 values ranged from 6.793 to 9.660 ms. I checked both local 100-cue runs, 23 Chromium and 38 Mac images, the signed Mac build, the unsigned iPad build, the idle Studio key and unchanged unpublished songs. The probes compile only in Rust tests.

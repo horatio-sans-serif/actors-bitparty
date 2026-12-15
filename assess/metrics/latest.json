@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:48:19.826Z",
-  "commit": "d758bb3",
+  "at": "2026-12-15T03:52:36.742Z",
+  "commit": "cdc3f68",
   "values": {
     "proof": {
       "all": 41,
@@ -21,6 +21,9 @@
       "receipt_binding": 1,
       "condition": 1,
       "assertions": 1,
+      "commitTiming": 1,
+      "batchTiming": 1,
+      "laneTiming": 1,
       "duplicate": 1,
       "pinned": 1,
       "anchors": 1,
