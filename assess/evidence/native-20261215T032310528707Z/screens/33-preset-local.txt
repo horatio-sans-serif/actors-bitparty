@@ -1,0 +1,35 @@
+•l||' BRUNCH
+Guitar | Vocal
+Mixer
+Silent rehearsal
+Local only
+Cue 2 / r5
+Cedar Street
+104 BPM / G
+Guitar
+Input -12.7 dBFS
+Vocal
+Input -12.4 dBFS
+Reverb 15%
+Reverb 8%
+-12.0 dB
+Mute
+After fader -24.7 dBFS
+-12.0 dB
+Mute
+After fader -24.4 dBFS
+Master muted
+Program test peak / silent
+Checked locally
+Recorder test
+Test signal
+Both inputs
+Recovery drill
+Undo changes
+Apply levels
+Studio / Sea Glass / 92 BPM / Cue 2
+Rejoin
+Local song
+1 • Cedar Street • 104 BPM
+Use locally
+Leave Studio

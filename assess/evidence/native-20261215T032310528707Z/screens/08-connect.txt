@@ -1,0 +1,37 @@
+•l||' BRUNCH
+Guitar
+Vocal
+Mixer
+Review Studio connection / r5
+Tonight's set
+Song
+Tempo
+01 Cedar Street
+104 ВPМ
+02 Sea Glass
+92 ВPМ
+03 Sea Glass
+96 ВPМ
+Simulated inputs 48 kHz • mono • master muted
+Guitar
+Vocal
+Missing
+Missing
+Current / Sea Glass / 92 BPM / Cue 2
+→ Strip 1
+→ Strip 2
+Join as Guitar
+Cancel
+4 Silent rehearsal
+Effects verified
+Guitar reverb
+Vocal reverb
+15%
+8%
+50%
+8%
+15%
+8%
+Check lines
+Signal verified
+Signal verified
