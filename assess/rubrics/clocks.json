@@ -1,0 +1,54 @@
+{
+  "dimension": "clocks",
+  "title": "Can bounded rate correction follow two independent sample clocks in an offline rehearsal?",
+  "criteria": [
+    {
+      "id": "clockEstimate",
+      "claim": "For simulated 48 kHz senders at +180 and −150 ppm with fixed offsets and bounded calibration error, estimate each rate to within 2 ppm after the first half second.",
+      "metric": "proof.clockEstimate",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+      "weight": 1
+    },
+    {
+      "id": "clockAlign",
+      "claim": "For a 30-second synthetic 125 Hz pilot, each corrected read point stays within 0.12 source frames of the independent reference after 3 seconds. Per-channel absolute sample error stays below 0.001.",
+      "metric": "proof.clockAlign",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+      "weight": 1
+    },
+    {
+      "id": "clockBuffer",
+      "claim": "Consume two authenticated PCM24 streams through the stereo mixer for 15,000 blocks. Stay within eight source blocks per line, at most 500 ppm correction, with no unintended gaps.",
+      "metric": "proof.clockBuffer",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+      "weight": 1
+    },
+    {
+      "id": "clockHold",
+      "claim": "Refuse invalid offsets, implausible drift, non-monotonic calibration, stale timing, gaps and overflow. Hold a lost line until it is explicitly initialized again. No forged packet advances its sequence.",
+      "metric": "proof.clockHold",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+      "weight": 1
+    }
+  ]
+}

@@ -114,3 +114,11 @@ The [generated stream test](StreamChecks.swift) runs in the normal native verifi
 After a gap the receiver holds the first valid packet back. When the next packet also verifies, the mixer fades that line in over 96 frames. Another gap resets the check. The test compares the entire program against a separate reference sum. The same receiver checks the two inputs before Arm or Join.
 
 These streams share one synthetic clock and stay in memory. The check cannot measure independent device clocks, wireless or wired transport, audible quality or an audio callback deadline. It adds no live route.
+
+## Check two independent sample clocks
+
+The [clock check](ClockChecks.swift) runs two generated 125 Hz tones through separate mono receivers and a stereo mixer. The source clocks run 180 parts per million fast and 150 parts per million slow. A known delay shifts one source by three frames and the other by fourteen. Markers link the first sample of a packet to a fractional mixer frame every 24,000 input frames. The test adds a small alternating timing error to those markers.
+
+The [receiver](Stage/ClockedLine.swift) measures the rate between markers. It also corrects the remaining position error over half a second. It limits the total adjustment to 500 parts per million and uses a fixed eight-block buffer. A gap, an expired calibration, impossible timing or a buffer fault holds that receiver. The test explicitly creates a new receiver before restarting.
+
+This is a separate offline experiment with a low-frequency pilot. It assumes the reference markers and fixed delays are already trustworthy. It does not estimate physical delays, synchronize devices or qualify the interpolation method for music. The Brunch input check continues to use the shared-clock receiver.
