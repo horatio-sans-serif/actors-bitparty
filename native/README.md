@@ -102,7 +102,15 @@ The Mac build uses a local ad hoc signature. No developer identity or publishing
 
 [The sender review](desktop/SenderReview.swift) checks the actual child processes, faults, timeout and retry. [The independent reader](audit_senders.mjs) opens the generated blocks in Node, checks the headers and all 192 samples, and sends eight invalid requests. Run the reader alone with `node native/audit_senders.mjs target/Brunch.app/Contents/MacOS/Brunch`. Keys and packet contents stay in memory. The private pipes and single-use keys are only for this Mac test. They do not provide device enrollment or an audio transport for a show.
 
-[The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
+[The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
+
+### Compare cue changes on one Mac
+
+1. **Check the clock.** Before and after each 100-cue run, Python records a request and response using the Mac monotonic clock. Each Swift process must report an uptime reading inside that interval. All three process IDs must stay distinct and stable.
+2. **Check the change.** The [Swift probe](FollowProbe.swift) records the times before and after it updates the player and again when the desk has applied the selected controls. Each process must match the published version, epoch, sequence and song occurrence. The [trace check](activation.py) bounds the spread using the earliest start and the last completed desk update. A pause inside those operations counts against the 30 ms ceiling.
+3. **Check the wait.** In the native report, see `follow.activation` and `follow.scenes.activation`. For each run the 95th fastest dispatch through final update must take at most 150 ms. The first dispatch includes the browser click. The remaining delay through collection includes hashing, meter rendering and reading responses. The original full delivery check also keeps its 150 ms p95 limit. The raw trace stores integer nanoseconds in each run's `trace.ndjson`.
+
+The numbers describe the silent models with effects prepared on one Mac. They exclude display refresh, sound and time differences between physical clocks. Only a wired rehearsal can establish B2.
 
 ## Layer 1. What the player loads
 

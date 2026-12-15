@@ -1,0 +1,54 @@
+{
+  "dimension": "activation",
+  "title": "How closely do three prewarmed Mac processes apply the same signed cue?",
+  "criteria": [
+    {
+      "id": "activationIdentity",
+      "claim": "Match exactly 100 successive signed selections per show across guitar, vocal and mixer. Match the occurrence, show hash, revision, authority epoch, sequence and active effect, with no missing or repeated process.",
+      "metric": "proof.activationIdentity",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+      "weight": 1
+    },
+    {
+      "id": "activationClock",
+      "claim": "Bound each native timing interval by the dispatch and its own report read on the same Mac. Confirm a common uptime clock before and after each run. Preserve strict order and the separate readout delays.",
+      "metric": "proof.activationClock",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+      "weight": 1
+    },
+    {
+      "id": "activationSkew",
+      "claim": "For both show formats the maximum from earliest pre-selection timestamp to last completed selection and desk binding is at most 30 ms across 100 transitions. Include the browser cue.",
+      "metric": "proof.activationSkew",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+      "weight": 1
+    },
+    {
+      "id": "activationLatency",
+      "claim": "From dispatch to the last completed selection and desk binding, nearest-rank p95 is at most 150 ms in each prewarmed run. Separately account for time through the final receipt.",
+      "metric": "proof.activationLatency",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+      "weight": 1
+    }
+  ]
+}

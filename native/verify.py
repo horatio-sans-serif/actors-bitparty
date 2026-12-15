@@ -13,6 +13,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from activation import audit
 from desktop import review
 from fixture import ROOT, capture
 
@@ -175,6 +176,8 @@ def follow(work, dest):
         or scenes["holdChecked"] is not True
     ):
         raise ValueError((measurements, scenes))
+    measurements["activation"] = audit(dest / "follow", measurements)
+    scenes["activation"] = audit(dest / "follow/scenes", scenes)
     measurements["scenes"] = scenes
     return measurements
 
@@ -532,6 +535,16 @@ def main():
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1
         )
         report["follow"] = follow(work, dest)
+        timings = [
+            run_data["activation"]
+            for run_data in (report["follow"], report["follow"]["scenes"])
+        ]
+        report["results"].update(
+            activationIdentity=1,
+            activationClock=1,
+            activationSkew=int(all(t["withinSkew"] for t in timings)),
+            activationLatency=int(all(t["withinLatency"] for t in timings)),
+        )
         report["results"].update(studioResponses=1, studioHolds=1)
         report["results"].update(sceneFanout=1, sceneOutput=1, sceneHold=1)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)

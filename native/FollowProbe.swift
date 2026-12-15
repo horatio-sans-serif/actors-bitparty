@@ -1,3 +1,4 @@
+import Dispatch
 import Foundation
 
 // Console transport for the process-boundary test. No UI-only method changes the report.
@@ -36,10 +37,14 @@ import Foundation
       inputs.run(for: proposal.review.source)
       try player.join(proposal, confirmed: fresh.frame, check: inputs, effects: effects)
       var desk = RehearsalDesk()
-      func emit(_ action: String) throws {
+      func emit(_ action: String, selection: (begin: UInt64, end: UInt64)? = nil) throws {
         guard let session = player.session else { throw Fault.sequence }
         desk.bind(player.selectedScene)
+        // End the interval before hashing samples, rendering meters or writing a report.
+        let bound = DispatchTime.now().uptimeNanoseconds
         var report: [String: Any] = [
+          "pid": ProcessInfo.processInfo.processIdentifier,
+          "epoch": session.applied.epoch, "revision": session.applied.revision,
           "renders": loads, "effectCue": session.signal?.cue?.sequence ?? 0,
           "responses": session.signal?.samples.map(hashSamples) ?? [],
           "role": role, "action": action, "manifest": player.manifest,
@@ -48,6 +53,12 @@ import Foundation
           "slot": player.active?.id ?? "", "bpm": player.active?.bpm ?? 0,
           "wet": role == "vocal" ? player.active?.vocal ?? 0 : player.active?.guitar ?? 0,
         ]
+        if action == "clock" { report["uptime_ns"] = bound }
+        if let selection {
+          report["begin_ns"] = selection.begin
+          report["selected_ns"] = selection.end
+          report["bound_ns"] = bound
+        }
         if action == "ready" { report["reference"] = reference }
         if let row = player.active {
           let meter = desk.request(
@@ -85,6 +96,8 @@ import Foundation
       try emit("ready")
       while let action = readLine() {
         switch action {
+        case "clock":
+          break
         case "trim":
           guard role == "mixer", desk.scene != nil else { throw Fault.identity }
           desk.draft.level[1] = -24
@@ -94,9 +107,11 @@ import Foundation
           while player.session!.applied.sequence < 100 {
             let update = try await client.current(after: ticket)
             ticket = update.ticket
+            let begin = DispatchTime.now().uptimeNanoseconds
             let changed = try player.observe(update.frame)
+            let end = DispatchTime.now().uptimeNanoseconds
             guard player.session?.state == .following else { throw Fault.gap }
-            if changed { try emit("cue") }
+            if changed { try emit("cue", selection: (begin, end)) }
           }
           continue
         case "refresh":

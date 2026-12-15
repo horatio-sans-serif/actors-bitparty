@@ -187,8 +187,11 @@ def receive(peers, action):
     for role, proc in peers.items():
         assert select.select([proc.stdout], [], [], 8)[0], (role, action, "timeout")
         line = proc.stdout.readline()
+        received = time.monotonic_ns()
         assert line, (role, action, proc.poll())
         report = json.loads(line)
+        assert report["pid"] == proc.pid
+        report["read_ns"] = received
         assert (report["role"], report["action"]) == (role, action), report
         results[role] = report
     return results
@@ -292,6 +295,14 @@ def run(binary, out, store, trace, scenes=False):
                 validate(reports, state, applied, latest, row)
 
             check("ready", FOLLOW, 0, 0)
+
+            def check_clock(at):
+                start = time.monotonic_ns()
+                command(peers, "clock")
+                reports = receive(peers, "clock")
+                trace.append({"step": "clock", "start_ns": start, "reports": reports})
+                validate(reports, FOLLOW, at, at)
+
             samples = []
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(headless=True, args=flags)
@@ -304,6 +315,7 @@ def run(binary, out, store, trace, scenes=False):
 
                 click("Rehearsal")
                 click("Preview 1 / Cedar Street")
+                check_clock(0)
                 command(peers, "stream")
                 for seq in range(1, 101):
                     start = time.monotonic_ns()
@@ -318,12 +330,15 @@ def run(binary, out, store, trace, scenes=False):
                     else:
                         director.cue()
                     reports = receive(peers, "cue")
-                    elapsed = (time.monotonic_ns() - start + 999) // 1000
+                    collected = time.monotonic_ns()
+                    elapsed = (collected - start + 999) // 1000
                     samples.append(elapsed)
                     trace.append(
                         {
                             "step": "cue",
                             "sequence": seq,
+                            "start_ns": start,
+                            "collected_ns": collected,
                             "all_us": elapsed,
                             "reports": reports,
                         }
@@ -355,6 +370,7 @@ def run(binary, out, store, trace, scenes=False):
                             director.snapshot("current")["slot"]
                             == director.rows[1]["id"]
                         )
+                check_clock(100)
                 browser.close()
             director.verify_cursor()
             check("guard", FOLLOW, 100, 100)
