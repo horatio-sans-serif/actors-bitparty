@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:17:16.238Z",
-  "commit": "544536b",
+  "at": "2026-12-15T03:24:50.466Z",
+  "commit": "b4a2406",
   "values": {
     "proof": {
       "all": 41,
@@ -33,6 +33,8 @@
       "inputProbe": 1,
       "inputGuard": 1,
       "checkBinding": 1,
+      "studioPreflight": 1,
+      "studioBinding": 1,
       "cues": 1,
       "signedCues": 1,
       "reconnect": 1,
@@ -74,6 +76,8 @@
       "uploadCrash": 1,
       "restartBytes": 1,
       "finalRetry": 1,
+      "studioResponses": 1,
+      "studioHolds": 1,
       "fanout": 1,
       "hold": 1,
       "pin": 1,
@@ -91,6 +95,7 @@
       "rejoinDisplay": 1,
       "previewScreen": 1,
       "recorderScreen": 1,
+      "studioEffectDisplay": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,

@@ -248,3 +248,15 @@ The [Mac app](../target/Brunch.app) passed strict local signature verification a
 **Risks.** The screen shows snapshots of a completed offline exercise. It cannot show live hardware, network capture or S3 health. Temporary test files remain encrypted and are removed after a normal return. No microphone, audio route, real identities or uploads were involved. Mac rendering and unsigned iPad compilation leave all four physical and two performer checks open.
 
 **Annotations.** Source 72c02c1 produced the [measurements](../assess/evidence/native-20261215T031537306403Z/measurements.ndjson) and [assessment](../assess/assessments/2026-12-15-03-17-16-238-544536b.md). I checked 17 browser captures, 31 Mac renders, app signature, publisher pin and idle Studio. The 10,000-command run reached 10.314 ms p95. All 300 loopback cue deliveries reached the three processes with 4.290 ms p95 to the last process. Measured audio latency remains open.
+
+### 2026-12-14 · Prepare Studio effects before joining
+
+**Subject.** Can Guitar, Vocal and Mixer follow signed Studio cues using only verified settings?
+
+**Claims.** Each window checks the entire pinned show, prepares each distinct preset once and reuses those samples. A pending check cannot enable Join. A fresh request supersedes the previous one. Changing the publisher, epoch, manifest or show revision invalidates the bank. The [failed preset view](../assess/evidence/native-20261215T032310528707Z/screens/32-preset-held.png) names the line and percentage and offers a retry. The [local Mixer](../assess/evidence/native-20261215T032310528707Z/screens/33-preset-local.png) distinguishes local selection from a signed cue. The [process trace](../assess/evidence/native-20261215T032310528707Z/follow/trace.ndjson) includes full response digests. Each of three processes prepared three settings. All 600 channel responses across 300 cue deliveries matched an independently generated reference. Disconnection, changed confirmation, skipped sequence and replacement show preserved the last checked scene until a valid transition.
+
+**Questions.** Can a saved mixer level for a specific occurrence override the show default without changing its duplicate or the master mute?
+
+**Risks.** Silent generated tests on this Mac do not assess physical equipment, actual sound or recording uptime. The timing is local control delivery only. The review covers the built-in reverb. The offline fixture has no third-party effect host.
+
+**Annotations.** The [scorecard](../assess/assessments/2026-12-15-03-24-50-466-b4a2406.md) covers source 6578750. The control run reached 3.008 ms p95 to the last process. The separate 10,000-command host run reached 10.083 ms p95. I verified 17 browser and 33 Mac screenshots, the ad hoc signature, local pin and two unpublished songs. [Follow Studio](../native/README.md#follow-studio-in-separate-mac-windows) describes the operating steps.
