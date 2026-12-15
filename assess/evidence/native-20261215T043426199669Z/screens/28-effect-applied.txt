@@ -1,0 +1,36 @@
+•|I|' BRUNCH
+Slot 2 Following controller
+Sea Glass
+Guitar
+Input -15.1 dBFS
+Vocal
+Input -12.4 dBFS
+Reverb 50%
+Reverb 8%
+Master muted
+Program test peak /
+Test signal
+Both inputs
+Local song
+Sea Glass • 92 BPM
+Preview next
+Advance
+Guitar | Vocal
+Mixer
+After fader -27.1 dBFS
+After fader -24.4 dBFS
+silent
+Checked cue 2
+Recovery drill
+Undo changes
+Use locally
+• Silent rehearsal
+Cue 2 of 100 / r5
+92 BPM / G
+-12.0 dB
+Mute
+-12.0 dB
+Mute
+Recorder test
+Apply levels
+End
