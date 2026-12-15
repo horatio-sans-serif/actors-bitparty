@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T04:45:16.640Z",
-  "commit": "2f7682e",
+  "at": "2026-12-15T04:55:07.298Z",
+  "commit": "3ae62f0",
   "values": {
     "proof": {
       "all": 41,
@@ -82,6 +82,10 @@
       "recorderQueue": 1,
       "recorderLoss": 1,
       "recorderMaster": 1,
+      "storageFloor": 1,
+      "drainEstimate": 1,
+      "sealedCapacity": 1,
+      "longRecording": 1,
       "reverb": 1,
       "archive": 1,
       "finalRead": 1,
@@ -125,6 +129,7 @@
       "rejoinDisplay": 1,
       "previewScreen": 1,
       "recorderScreen": 1,
+      "storageScreen": 1,
       "studioEffectDisplay": 1,
       "sceneDisplay": 1,
       "sceneReview": 1,
