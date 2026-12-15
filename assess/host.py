@@ -52,6 +52,9 @@ def ui_source():
             STUDIO / "serve.py",
             STUDIO / "test_ui.py",
             ROOT / "native/InputsMain.swift",
+            ROOT / "native/PrivateProbe.swift",
+            ROOT / "native/desktop/ReviewText.swift",
+            STUDIO / "private_player.py",
             *(ROOT / "native/Stage").glob("*.swift"),
             ROOT / "examples/bandplan/editor.py",
         ]
@@ -302,6 +305,7 @@ def main():
         "setnote_target",
         "setnote_repair",
         "setnote_guard",
+        "mail_format",
         "sealed_actor",
         "sealed_guard",
         "sealed_restart",

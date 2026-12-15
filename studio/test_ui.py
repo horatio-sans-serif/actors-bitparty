@@ -13,6 +13,7 @@ import uuid
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+import private_player
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +32,13 @@ flags = [
 
 @contextmanager
 def service(
-    storage, port=0, *, directory_owner=False, venue_history=False, note_grants=None
+    storage,
+    port=0,
+    *,
+    directory_owner=False,
+    venue_history=False,
+    note_grants=None,
+    player_link=None,
 ):
     proc = subprocess.Popen(
         [
@@ -43,6 +50,7 @@ def service(
             "--port",
             str(port),
             *(["--note-grants", str(note_grants)] if note_grants else []),
+            *(["--player-link", str(player_link)] if player_link else []),
             *(["--directory-owner"] if directory_owner else []),
             *(["--venue-history"] if venue_history else []),
         ],
@@ -5061,6 +5069,7 @@ def main():
             check_directory(browser, out, report)
             check_gig_notes(browser, out, report)
             check_sealed(browser, out, report)
+            private_player.check(browser, service, out, report)
             check_assignments(browser, out, report)
             check_metadata(browser, out, report)
             check_sections(browser, out, report)
@@ -5101,6 +5110,10 @@ def main():
                 "sealed_editor",
                 "sealed_reader",
                 "sealed_revision",
+                "mail_pair",
+                "mail_receive",
+                "mail_offline",
+                "mail_display",
                 "setnote_editor",
                 "setnote_recovery",
                 "chord_editor",

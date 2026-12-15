@@ -1,6 +1,6 @@
 import Foundation
 
-// Development transport for Studio on this machine. It never sends commands.
+// Local Studio transport. The only POST is a signed read of a private inbox.
 private final class NoRedirect: NSObject, URLSessionTaskDelegate {
   func urlSession(
     _ session: URLSession, task: URLSessionTask,
@@ -47,7 +47,7 @@ struct StudioLink: Sendable {
     let snapshot: SignedDocument
   }
   private let port: UInt16
-  private let publisher: Data
+  let publisher: Data
   private let session: URLSession
   init(port: UInt16, publisher: Data) throws {
     guard port > 0, publisher.count == 32 else { throw Fault.identity }
@@ -71,14 +71,23 @@ struct StudioLink: Sendable {
     let bytes = try JSONDecoder().decode([UInt8].self, from: Data(contentsOf: file))
     return try Self(port: number, publisher: Data(bytes))
   }
-  private func fetch(_ resource: String, limit: Int) async throws -> Data {
-    guard let url = URL(string: "http://127.0.0.1:\(port)/v1/gigs/brunch/" + resource) else {
+  private func fetch(_ resource: String, limit: Int, inbox: Data? = nil) async throws -> Data {
+    let origin = "http://127.0.0.1:\(port)"
+    let path = inbox == nil ? "/v1/gigs/brunch/" + resource : "/v1/workspaces/brunch/commands"
+    guard let url = URL(string: origin + path) else {
       throw Fault.identity
     }
     var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData)
     request.setValue("1", forHTTPHeaderField: "X-Studio")
+    if let inbox {
+      request.httpMethod = "POST"
+      request.httpBody = inbox
+      request.setValue(origin, forHTTPHeaderField: "Origin")
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    }
     let (bytes, response) = try await session.bytes(for: request, delegate: NoRedirect())
     guard let http = response as? HTTPURLResponse, http.url == url else { throw Fault.identity }
+    if http.statusCode == 403 { throw Fault.identity }
     guard http.statusCode != 404 else { throw Fault.manifest }
     guard http.statusCode == 200, http.mimeType == "application/json",
       http.expectedContentLength > 0, http.expectedContentLength <= limit
@@ -89,7 +98,16 @@ struct StudioLink: Sendable {
       result.append(byte)
     }
     try Task.checkCancellation()
+    guard result.count == http.expectedContentLength else { throw Fault.payload }
     return result
+  }
+  func noteGrant() async throws -> SignedDocument {
+    try JSONDecoder().decode(SignedDocument.self, from: await fetch("note-grant", limit: 16384))
+  }
+  func inbox(message: [Any], signature: String) async throws -> SignedDocument {
+    let command: [String:Any] = ["message":message, "signature":signature]
+    let payload = try JSONSerialization.data(withJSONObject: ["op":"inbox","target":"mail","command":command] as [String:Any])
+    return try JSONDecoder().decode(SignedDocument.self, from: await fetch("", limit: 16384, inbox:payload))
   }
   func current(after ticket: String? = nil) async throws -> StageReply {
     let challenge = UUID().uuidString.lowercased()

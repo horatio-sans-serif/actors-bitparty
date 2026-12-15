@@ -10,7 +10,7 @@ import Vision
       return
     }
     if CommandLine.arguments.count == 3
-      && ["--review", "--review-notes", "--review-revision", "--review-sections", "--review-chords"].contains(CommandLine.arguments[1])
+      && ["--review", "--review-notes", "--review-revision", "--review-sections", "--review-chords", "--review-player"].contains(CommandLine.arguments[1])
     {
       do {
         try self.render(into: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
@@ -73,12 +73,7 @@ import Vision
           throw Fault.payload
         }
         guard let cg = rep.cgImage else { throw Fault.payload }
-        let read = VNRecognizeTextRequest()
-        read.recognitionLevel = .accurate
-        read.recognitionLanguages = ["en-US"]
-        read.usesLanguageCorrection = false
-        try VNImageRequestHandler(cgImage: cg, options: [:]).perform([read])
-        let seen = read.results?.compactMap { $0.topCandidates(1).first?.string } ?? []
+        let seen = try reviewText(cg)
         let words = seen.joined(separator: " ")
         let loaded =
           (!needsMeters || words.contains("test peak"))
@@ -104,6 +99,18 @@ import Vision
           ].joined(separator: "|"))
         break
       }
+    }
+    if CommandLine.arguments[1] == "--review-player" {
+      let doc = dir.deletingLastPathComponent().appendingPathComponent("browser/mail-show.json")
+      let paired = try StudioLink.paired()
+      let review = try StudioReview(Data(contentsOf: doc), publisher: paired.publisher, current: player)
+      try player.loadPractice(review)
+      try player.choose(slot: "slot-glass", inManifest: player.manifest)
+      guard let address = NoteAddress(player, role: "Vocal"), address.occurrence == 2,
+        NoteAddress(player, role: "Mixer") == nil else { throw Fault.identity }
+      try capture("singer", .vocal)
+      print("Player export", player.manifest)
+      return
     }
     let chordReview = CommandLine.arguments[1] == "--review-chords"
     if chordReview || CommandLine.arguments[1] == "--review-sections" {

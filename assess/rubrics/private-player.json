@@ -1,0 +1,78 @@
+{
+  "dimension": "private-player",
+  "title": "Can a native player read only its approved note for this occurrence, including after a restart?",
+  "criteria": [
+    {
+      "id": "mail_format",
+      "claim": "Accept the original browser profile alongside a native player only under a reviewed grant. Verify each command with the approved format. Reject missing, unknown and downgraded formats, even if signed by the owner.",
+      "metric": "proof.mail_format",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    },
+    {
+      "id": "mail_pair",
+      "claim": "Approve a four-field Swift player code alongside the existing browser code. Verify the two fingerprints, both destinations and the unchanged signed show, and reject a missing grant.",
+      "metric": "proof.mail_pair",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    },
+    {
+      "id": "mail_receive",
+      "claim": "Recover a lost reply across a worker restart via the original browser delivery. Swift opens the exact UTF-8 line at the first Sea Glass only. The browser recipient still opens the original format. Two distinct messages, two receipts and two effects.",
+      "metric": "proof.mail_receive",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    },
+    {
+      "id": "mail_offline",
+      "claim": "Use a fresh Swift process and an encrypted profile to reopen the signed note offline. Deny another unlock key, another role, modified cache, expired grant, forged show and changed publication. No plaintext note, unlock key or raw signing or decryption key in stored or transmitted records.",
+      "metric": "proof.mail_offline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    },
+    {
+      "id": "mail_display",
+      "claim": "Render the native pairing, online and offline results with the SwiftUI views used on stage. Check the role and occurrence, distinguish saved copies, and show no plaintext for the duplicate.",
+      "metric": "proof.mail_display",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    },
+    {
+      "id": "mail_bundle",
+      "claim": "A separate signed Mac copy pins the temporary worker's public key and port. Load the signed test export in the actual app. Show the private note control for Vocal at the correct occurrence. Preserve the original app.",
+      "metric": "proof.mail_bundle",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md §§4, 6, 8 and 10. Compare the public grant, signatures, exact receipts, known synthetic line hashes, two independent profile keys and the rendered view to the browser and Swift fixtures. Local Mac only."
+    }
+  ]
+}

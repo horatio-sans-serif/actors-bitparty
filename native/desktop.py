@@ -189,6 +189,26 @@ def review(run, work, app, dest, browser):
     revisions = dest / "revision"
     run(binary, "--review-revision", revisions, log=dest / "revision.log")
     revision_result = check_revision(revisions, export)
+    from player_copy import pair
+
+    # Pin a fresh copy to the disposable Studio issuer. Its process is already
+    # gone. Verify that a cold launch accepts the matching signed offline show.
+    pinned = work / "Paired.app"
+    key_file = browser / "mail-link.json"
+    public = json.loads(key_file.read_bytes())
+    signed = json.loads((browser / "mail.json").read_bytes())["bundle"]
+    (export / "mail-show.json").write_text(json.dumps(signed))
+    pair(product, key_file, pinned)
+    card = dest / "player"
+    player_trace = run(pinned/"Contents/MacOS/Brunch","--review-player",card,log=dest/"player.log")
+    seen = (card/"singer.txt").read_text()
+    if (signed["publicKey"] != public["publisher"]
+        or "Player export "+signed["manifest"] not in player_trace
+        or plistlib.loads((pinned/"Contents/Info.plist").read_bytes())["StudioPort"] != public["port"]
+        or "Private note" not in seen or "Sea Glass" not in seen
+        or "Sunlit harbor" in seen or "Silver bridge" in seen):
+        raise ValueError("Private player pairing or stage control mismatch")
+    run("codesign","--verify","--strict",product)
     link = ROOT / "target/Brunch.app"
     if link.exists() and not link.is_symlink():
         raise FileExistsError(link)
@@ -200,6 +220,7 @@ def review(run, work, app, dest, browser):
         "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "resourcesMatch": True,
         "publisherPinned": paired.exists(),
+        "playerExport": signed["manifest"],
         "studioPort": props.get("StudioPort"),
         "exportEvidence": str(browser.relative_to(ROOT)),
         "screens": states,

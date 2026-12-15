@@ -34,6 +34,11 @@ private struct PrimaryAction: ButtonStyle {
 struct LocalRehearsal: View {
   @State private var role: Role = .guitar
   @State private var player: Player?
+  @State private var note: NoteAddress?
+  private var noteAddress: NoteAddress? {
+    guard joining == nil, proposal == nil, let player else { return nil }
+    return NoteAddress(player,role:role.rawValue)
+  }
   @State private var cues: [SignedDocument] = []
   @State private var localChoice = ""
   @State private var notice: String?
@@ -61,6 +66,9 @@ struct LocalRehearsal: View {
           ForEach(Role.allCases, id: \.self) { role in Text(role.rawValue).tag(role) }
         }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 320)
         Spacer()
+        if let address = noteAddress {
+          Button("Private note", systemImage:"lock") { note=address }
+        }
         Label("Silent rehearsal", systemImage: "speaker.slash").foregroundStyle(.secondary)
       }
       Divider()
@@ -201,6 +209,10 @@ struct LocalRehearsal: View {
       .tint(accent)
       .environment(\.colorScheme, .dark)
       .task { if player == nil { load() } }
+      .sheet(item:$note) { address in
+        if address == noteAddress { PrivateNotePanel(address:address) }
+      }
+      .onChange(of:noteAddress) { _,_ in note=nil }
       .onChange(of: player?.selectedScene, initial: true) { _, scene in desk.bind(scene) }
       .task(id: studioEffects.request) {
         guard let id = studioEffects.request, let source = joining?.review.source else { return }

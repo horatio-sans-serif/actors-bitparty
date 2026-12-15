@@ -197,3 +197,58 @@ pub(super) fn restart() -> Result<()> {
     }
     Ok(())
 }
+
+pub(super) fn format() -> Result<()> {
+    let tmp = Scratch::new();
+    let (mut h, k, owner, player, mut g) = setup(&tmp.0)?;
+    g["players"][0]
+        .as_array_mut()
+        .unwrap()
+        .push(json!("brunch.sealed/2"));
+    assert!(sealed::configure(&mut h, &k, g.clone()).is_err());
+    g["schema"] = json!("brunch.grants/2");
+    g["players"].as_array_mut().unwrap().push(json!([
+        "Guitar",
+        public(&SigningKey::from_bytes(&[43; 32])),
+        "bc".repeat(422)
+    ]));
+    sealed::configure(&mut h, &k, g.clone())?;
+    for version in [None, Some("brunch.sealed/3"), Some("brunch.sealed/1")] {
+        let mut bad = g.clone();
+        if let Some(tag) = version {
+            bad["players"][0][3] = json!(tag);
+        } else {
+            bad["players"][0].as_array_mut().unwrap().pop();
+        }
+        assert!(sealed::configure(&mut h, &k, bad).is_err());
+        let mut letter = letter(&owner, &g, "slot-glass", 0);
+        if let Some(tag) = version {
+            letter.payload["format"] = json!(tag);
+        }
+        letter.payload["signature"] = json!(sign(&owner, sealed::message(&letter)));
+        assert_eq!(send(&mut h, &letter)?["error"], "PermissionDenied");
+    }
+    let mut a = letter(&owner, &g, "slot-glass", 0);
+    a.payload["format"] = json!("brunch.sealed/2");
+    assert_eq!(send(&mut h, &a)?["error"], "PermissionDenied");
+    a.payload["signature"] = json!(sign(&owner, sealed::message(&a)));
+    let saved = send(&mut h, &a)?;
+    assert_eq!(saved["status"], "committed");
+    assert_eq!(send(&mut h, &a)?, saved);
+    let mut b = letter(&owner, &g, "slot-glass", 1);
+    b.payload["role"] = json!("Guitar");
+    b.payload["format"] = json!("brunch.sealed/2");
+    b.payload["signature"] = json!(sign(&owner, sealed::message(&b)));
+    assert_eq!(send(&mut h, &b)?["error"], "PermissionDenied");
+    b.payload.as_object_mut().unwrap().remove("format");
+    b.payload["signature"] = json!(sign(&owner, sealed::message(&b)));
+    assert_eq!(send(&mut h, &b)?["status"], "committed");
+    let reply = respond(&mut h, &k, read(&player, &g, 2))?;
+    let body: Value = serde_json::from_str(reply["body"].as_str().unwrap())?;
+    assert_eq!(body["letter"]["packet"], a.payload);
+    assert_eq!(
+        h.replay("brunch", "mail", i64::MAX)?["state"],
+        h.projection("brunch", "mail")?
+    );
+    Ok(())
+}

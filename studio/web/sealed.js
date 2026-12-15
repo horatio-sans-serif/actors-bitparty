@@ -1,4 +1,4 @@
-// Private messages have their own Bitparty actor. Only the enrolled browser
+// Private messages have their own Bitparty actor. Only the enrolled player
 // decrypts them. Keep the ordinary show, controller and export paths untouched.
 import { el, button } from './scene.js';
 
@@ -71,22 +71,32 @@ function dbCall(method, id, value) {
 }
 const read = (id) => dbCall('get', id);
 const player = (device) => [device.role, device.verify, device.encryption];
-const label = (p, id, revision) => ['brunch.sealed/1', p.grant, p.role, p.slot, id, revision];
+const nativeFormat = 'brunch.sealed/2';
+const schema = (players) =>
+  players.some((p) => p.length === 4) ? 'brunch.grants/2' : 'brunch.grants/1';
+const label = (p, id, revision) => [
+  p.format ?? 'brunch.sealed/1', p.grant, p.role, p.slot, id, revision,
+];
 async function seal(device, recipient, slot, text, catalog) {
   const id = crypto.randomUUID(),
     rev = catalog.revision;
   const p = { grant: catalog.pin, role: recipient[0], slot };
-  const pad = new Uint8Array(256);
-  pad.set(utf8(text));
+  const native = recipient.length === 4;
+  ensure(native ? recipient[3] === nativeFormat : recipient.length === 3);
+  if (native) p.format = nativeFormat;
   const header = label(p, id, rev);
-  p.cipher = hex(
-    await cryptoAPI.encrypt(
-      { name: 'RSA-OAEP', label: encoded(header) },
-      await wrappingKey(recipient[2]),
-      pad,
-    ),
-  );
-  pad.fill(0);
+  const pad = new Uint8Array(native ? 288 : 256);
+  // Security.framework uses the empty OAEP label. Bind the same routing
+  // fields inside the encrypted bytes as well as in the owner's signature.
+  const params = { name: 'RSA-OAEP' };
+  if (native) pad.set(new Uint8Array(await cryptoAPI.digest('SHA-256', encoded(header))));
+  else params.label = encoded(header);
+  pad.set(utf8(text), native ? 32 : 0);
+  try {
+    p.cipher = hex(await cryptoAPI.encrypt(params, await wrappingKey(recipient[2]), pad));
+  } finally {
+    pad.fill(0);
+  }
   p.signature = await sign(device, [...header, p.cipher]);
   return {
     operation_id: id,
@@ -113,7 +123,8 @@ async function decrypt(device, catalog, reply, slot, nonce) {
   if (reply.letter === null) return null;
   const { packet: p, id, expected } = reply.letter;
   ensure(
-    p.slot === slot &&
+    p.format === undefined &&
+      p.slot === slot &&
       p.role === device.role &&
       p.grant === pin &&
       Number.isSafeInteger(expected) &&
@@ -304,18 +315,18 @@ export async function openNotes({
           for (const p of players) {
             ensure(
               Array.isArray(p) &&
-                p.length === 3 &&
+                (p.length === 3 || (p.length === 4 && p[3] === nativeFormat)) &&
                 ['Vocal', 'Guitar'].includes(p[0]) &&
                 p[1] !== device.verify,
             );
             bytes(p[1], 32);
             await wrappingKey(p[2]);
-            list.push(stat('Player', p[0]), el('code', await stamp(p)));
+            list.push(stat(p[3] ? 'Native player' : 'Player', p[0]), el('code', await stamp(p)));
           }
           for (let i = 0; i < 3; i++)
             ensure(new Set(players.map((p) => p[i])).size === players.length);
           const grant = {
-            schema: 'brunch.grants/1',
+            schema: schema(players),
             publisher: pub,
             manifest: show.manifest,
             issued: Date.now(),
@@ -494,7 +505,7 @@ export async function openNotes({
     ensure(
       catalog.schema === 'brunch.catalog/1' &&
         catalog.pin === (await inputHash(g)) &&
-        g.schema === 'brunch.grants/1' &&
+        g.schema === schema(g.players) &&
         g.publisher === pub &&
         g.manifest === show.manifest &&
         Date.now() >= g.issued &&

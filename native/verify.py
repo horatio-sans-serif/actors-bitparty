@@ -632,7 +632,7 @@ def main():
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
         report["results"].update(notesNative=1, notesInvalid=1, section_display=1, chord_display=1)
-        report["results"].update(revisionNative=1, revisionGuard=1)
+        report["results"].update(revisionNative=1, revisionGuard=1, mail_bundle=1)
         report["results"].update(
             peerSignals=1, peerIdentity=1, peerRetry=1, peerDisplay=1
         )

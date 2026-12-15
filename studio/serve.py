@@ -369,7 +369,13 @@ class Web(Handler):
 
 
 def serve(
-    binary, store, port, directory_owner=False, venue_history=False, note_grants=None
+    binary,
+    store,
+    port,
+    directory_owner=False,
+    venue_history=False,
+    note_grants=None,
+    player_link=None,
 ):
     os.umask(0o077)
     if store.is_symlink():
@@ -385,6 +391,19 @@ def serve(
                 "state"
             ):
                 raise RuntimeError("Studio not ready")
+            if player_link is not None:
+                public = server.worker.request(
+                    {"op": "key", "target": "set", "scope": "brunch"}
+                )
+                with player_link.open("x") as output:
+                    json.dump(
+                        {
+                            "schema": "brunch.player-link/1",
+                            "port": server.server_port,
+                            "publisher": public,
+                        },
+                        output,
+                    )
             print("http://" + server.authority, flush=True)
             server.serve_forever()
         finally:
@@ -398,6 +417,11 @@ if __name__ == "__main__":
     )
     parser.add_argument("--store", type=Path, required=True)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument(
+        "--player-link",
+        type=Path,
+        help="Write a new public Mac pairing file for this local worker",
+    )
     parser.add_argument(
         "--note-grants",
         type=Path,

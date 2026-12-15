@@ -1639,3 +1639,7 @@ fn sealed_guard() -> Result<()> {
 fn sealed_restart() -> Result<()> {
     sealed_checks::restart()
 }
+#[test]
+fn mail_format() -> Result<()> {
+    sealed_checks::format()
+}

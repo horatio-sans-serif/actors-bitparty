@@ -8,6 +8,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+const NATIVE: &str = "brunch.sealed/2";
 pub const WINDOW: i64 = 4 * 60 * 60 * 1000;
 
 pub fn hex(bytes: &[u8]) -> String {
@@ -46,7 +47,7 @@ struct Grant {
     manifest: String,
     issued: i64,
     owner: String,
-    players: Vec<(String, String, String)>,
+    players: Vec<Vec<String>>,
 }
 
 pub struct Grants {
@@ -61,7 +62,12 @@ impl Grants {
         let valid = |s: &str| {
             decode(s).is_some_and(|b| VerifyingKey::from_bytes(&b).is_ok_and(|k| !k.is_weak()))
         };
-        if g.schema != "brunch.grants/1"
+        let version = if g.players.iter().any(|p| p.len() == 4) {
+            "brunch.grants/2"
+        } else {
+            "brunch.grants/1"
+        };
+        if g.schema != version
             || hex(&key.verifying_key().to_bytes()) != g.publisher
             || !exact(&g.manifest, 32)
             || g.issued <= 0
@@ -72,7 +78,13 @@ impl Grants {
         {
             return Err("invalid performer grant".into());
         }
-        for (i, (role, id, encryption)) in g.players.iter().enumerate() {
+        for (i, player) in g.players.iter().enumerate() {
+            let [role, id, encryption, rest @ ..] = player.as_slice() else {
+                return Err("incomplete player grant".into());
+            };
+            if !rest.is_empty() && !matches!(rest,[format] if format==NATIVE) {
+                return Err("invalid player format".into());
+            }
             if !matches!(role.as_str(), "Guitar" | "Vocal")
                 || id == &g.owner
                 || id == &g.publisher
@@ -80,7 +92,7 @@ impl Grants {
                 || !exact(encryption, 422)
                 || g.players[..i]
                     .iter()
-                    .any(|(r, k, e)| role == r || id == k || encryption == e)
+                    .any(|prev| role == &prev[0] || id == &prev[1] || encryption == &prev[2])
             {
                 return Err("invalid or repeated player identity".into());
             }
@@ -119,7 +131,9 @@ pub fn configure(h: &mut Host, key: &SigningKey, g: Value) -> Result<()> {
 pub fn message(c: &Command) -> Value {
     let p = &c.payload;
     json!([
-        "brunch.sealed/1",
+        p.get("format")
+            .and_then(Value::as_str)
+            .unwrap_or("brunch.sealed/1"),
         p["grant"],
         p["role"],
         p["slot"],
@@ -139,7 +153,10 @@ fn shape(c: &Command) -> bool {
         && c.exchange_id == "brunch.exchange"
         && !c.operation_id.is_nil()
         && c.expected_revision >= 0
-        && p.as_object().is_some_and(|o| o.len() == 5)
+        && p.as_object().is_some_and(|o| match o.get("format") {
+            None => o.len() == 5,
+            Some(tag) => o.len() == 6 && tag == NATIVE,
+        })
         && p["grant"].as_str().is_some_and(|s| exact(s, 32))
         && matches!(p["role"].as_str(), Some("Vocal" | "Guitar"))
         && p["slot"].as_str().is_some_and(|s| {
@@ -155,11 +172,9 @@ pub fn permits(grants: Option<&Grants>, db: &Connection, c: &Command, now: i64) 
     let p = &c.payload;
     Ok(shape(c)
         && p["grant"] == auth.pin
-        && auth
-            .grant
-            .players
-            .iter()
-            .any(|(role, _, _)| p["role"] == *role)
+        && auth.grant.players.iter().any(|player| {
+            p["role"] == player[0] && player.get(3).map(String::as_str) == p["format"].as_str()
+        })
         && verify(
             &auth.grant.owner,
             message(c),
@@ -232,8 +247,7 @@ pub fn route(h: &mut Host, key: &SigningKey, request: &Value) -> Result<Value> {
         }
         Some("inbox") => {
             let m = &payload["message"];
-            let Some((_, player, _)) = auth.grant.players.iter().find(|(role, _, _)| m[2] == *role)
-            else {
+            let Some(player) = auth.grant.players.iter().find(|p| m[2] == p[0]) else {
                 return deny(h);
             };
             if m.as_array().is_none_or(|a| a.len() != 6)
@@ -245,7 +259,7 @@ pub fn route(h: &mut Host, key: &SigningKey, request: &Value) -> Result<Value> {
                     Uuid::parse_str(n).is_ok_and(|id| !id.is_nil() && id.to_string() == n)
                 })
                 || !verify(
-                    player,
+                    &player[1],
                     m.clone(),
                     payload["signature"].as_str().unwrap_or(""),
                 )
