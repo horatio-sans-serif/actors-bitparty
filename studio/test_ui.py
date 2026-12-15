@@ -1946,6 +1946,303 @@ def check_annotations(browser, out, report):
     ctx.close()
 
 
+def check_chords(browser, out, report):
+    """Check the character actually under each chord on a signed player."""
+    ctx = browser.new_context(
+        viewport={"width": 1280, "height": 850}, reduced_motion="reduce"
+    )
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4600)
+    ui = page.locator
+    headers = {"X-Studio": "1"}
+    base = "/v1/workspaces/brunch"
+
+    def get(path=base + "/actors/set"):
+        r = ctx.request.get(url + path, headers=headers)
+        assert r.ok, r.status
+        return r.json()
+
+    def send(name, **payload):
+        actor = get()
+        command = {
+            "operation_id": str(uuid.uuid4()),
+            "scope_id": "brunch",
+            "target_actor_id": "set",
+            "exchange_id": "brunch.exchange",
+            "authority_epoch": actor["epoch"],
+            "expected_revision": actor["revision"],
+            "graph_revision": actor["graph"],
+            "schema_version": 1,
+            "action": name,
+            "payload": payload,
+        }
+        reply = ctx.request.post(
+            url + base + "/commands",
+            headers={**headers, "Origin": url},
+            data={"op": "send", "command": command},
+        )
+        assert reply.ok and reply.json()["status"] == "committed"
+        return command["operation_id"]
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def check(selector, value):
+        expect(ui(selector)).to_contain_text(value)
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+        ['#inspect','#diff','#surface'].every(q=>{const n=document.querySelector(q);return n.scrollWidth<=n.clientWidth+1;})"""), (
+            name
+        )
+        page.screenshot(path=out / ("chords-" + name + ".png"), full_page=True)
+
+    def apply(name, fragment="After"):
+        before = get()["revision"]
+        click(name)
+        check("#diff", fragment)
+        assert get()["revision"] == before
+        click("Apply")
+        check("#revision", f"r{before + 1} /")
+
+    def arrangement():
+        return get()["state"]["charts"]["glass"]["arrangement"]
+
+    def pick(n):
+        uid = arrangement()["order"][n - 1]["id"]
+        ui(f'[data-node="{uid}"]').click()
+        check("#inspect", f"{n} of ")
+
+    def choose(mode):
+        ui("#section-mode").select_option(mode)
+
+    with tempfile.TemporaryDirectory() as store, service(store) as url:
+        copy = send("Duplicate", slot="slot-glass")
+        send("SetReverb", slot=copy, wet=50)
+        send("SetTempo", slot=copy, bpm=92)
+        send("EditMetadata", song="glass", revision=1, patch={"key": "Dm"})
+        page.goto(url)
+        page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+        page.wait_for_function("navigator.serviceWorker.controller !== null")
+        ui('[data-node="slot-glass"]').click()
+        click("Open chart")
+        ui("#chord-offset").select_option("3")
+        apply("Review chord", "mor[G]ning")
+        check("#inspect .chord-summary", "Chords in Dm · G")
+        click("Structure")
+        apply("Publish show", "Pin all")
+        click("Rehearsal")
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        check("#surface", "Current / show r6")
+        click("Guitar")
+        check("#surface .chord-summary", "Chords in Dm · G")
+        expect(ui('#surface [data-word="glass.w1"] [data-chord]')).to_have_text("ning")
+        original = get("/v1/gigs/brunch/bundle")
+        cue = get()["state"]["active"]
+        old = json.loads(original["body"])["rows"][1]["chart"]
+        first = old["chordAnchors"]["glass.w1"]
+        assert first["offset"] == 3
+        click("Structure")
+        ui('[data-node="slot-glass"]').click()
+        click("Open chart")
+        click("Song sections")
+        apply("Use current line")
+        choose("Lines and cues")
+        ui("#token-text").fill("day")
+        click("Review word")
+        check("#status", "Move the chord")
+        assert get()["revision"] == 8
+        ui("#token-text").fill("morning")
+        ui("#token-chord").fill("Am")
+        ui("#chord-offset").select_option("2")
+        ui("#chord-offset").scroll_into_view_if_needed()
+        capture("editor")
+        apply("Review chord", "mo[Am]rning")
+        choose("Parts")
+        ui("#part-type").select_option("Instrumental")
+        ui("#section-bar").fill("3")
+        ui("#section-beat").fill("2")
+        ui("#cue-text").fill("Hold")
+        ui("#cue-chord").fill("Dm")
+        apply("Add part", "Chords in Dm · Am → Dm")
+        choose("Section")
+        apply("Repeat shared", "Shared × 2")
+        apply("Repeat copy", "Independent")
+        pick(3)
+        choose("Lines and cues")
+        copied = get()["state"]["charts"]["glass"]
+        tokens = arrangement()["sections"][1]["parts"][0]["lines"][0]["words"]
+        other = copied["chordAnchors"][tokens[1]]
+        assert other["id"] != first["id"] and other["offset"] == 2
+        assert copied["chordAnchors"]["glass.w1"] == {**first, "offset": 2}
+        page.set_viewport_size({"width": 375, "height": 812})
+        apply("Delete word", "Reattach before publishing")
+        assert get()["state"]["orphans"] == [
+            {"chord": "Am", "id": tokens[1], "song": "glass"}
+        ]
+        ui("#token-id").select_option(tokens[4])
+        check("#inspect", "Previous character 3")
+        ui("#chord-offset").select_option("1")
+        ui("#chord-offset").scroll_into_view_if_needed()
+        capture("repair")
+        apply("Reattach Am", "p[Am]ier")
+        ui("#token-chord").fill("F")
+        click("Review chord")
+        check("#diff", "p[F]ier")
+        capture("review")
+        click("Cancel")
+        assert get()["revision"] == 14
+        apply("Review chord", "p[F]ier")
+        apply("Undo last edit", "p[Am]ier")
+        ui("#token-chord").fill("F")
+        apply("Review chord", "p[F]ier")
+        summary = "Chords in Dm · Am → Dm → Am → Dm → F → Dm"
+        check("#inspect .chord-summary", summary)
+        click("Structure")
+        apply("Publish show", "loaded show")
+        pending = get("/v1/gigs/brunch/candidate")
+        assert (
+            original == get("/v1/gigs/brunch/bundle")
+            and get()["state"]["active"] == cue
+        )
+        body = json.loads(pending["body"])
+        assert body["revision"] == 18 and body["schema"] == "bandplan.show/5"
+        chart = body["rows"][1]["chart"]
+        assert chart["chordAnchors"] == {
+            "glass.w1": {**first, "offset": 2},
+            tokens[4]: {**other, "offset": 1},
+        }
+        assert chart["chords"] == {"glass.w1": "Am", tokens[4]: "F"}
+        assert body["rows"][1]["pin"] == body["rows"][2]["pin"]
+        assert [r["bpm"] for r in body["rows"]] == [104, 96, 92] and [
+            r["guitar"] for r in body["rows"]
+        ] == [15, 15, 50]
+        assert all(r["vocal"] == 8 for r in body["rows"])
+        click("Rehearsal")
+        check("#surface .chord-summary", "Chords in Dm · G")
+        click("Review revision")
+        check("#diff", summary)
+        click("Cancel")
+        apply("Review revision", summary)
+        click("Preview 2 / Sea Glass")
+        click("Advance")
+        check("#surface", "Current / show r18")
+        assert get("/v1/gigs/brunch/bundle") == pending
+        latest = get()
+        assert (
+            get(base + "/actors/set/replay?cursor=" + str(latest["cursor"]))["state"]
+            == latest["state"]
+        )
+        trust = get("/v1/key")
+        report["results"]["chord_editor"] = 1
+        ctx.set_offline(True)
+        page.reload()
+        check("#mode", "Offline")
+        check("#surface .chord-summary", summary)
+        lines = ["Pale morning at the pier"] * 2 + ["Pale at the pier"]
+        assert ui("#surface .lyric").all_text_contents() == lines
+        markings = ui("#surface [data-chord]")
+        assert markings.all_text_contents() == ["rning", "rning", "ier"]
+        assert markings.evaluate_all(
+            """spans=>spans.map(s=>[s.dataset.chord,s.previousSibling.textContent])"""
+        ) == [["Am", "mo"], ["Am", "mo"], ["F", "p"]]
+        assert markings.evaluate_all("""spans=>spans.every(s=>{
+          const r=document.createRange(); r.selectNode(s.previousSibling);
+          const a=r.getBoundingClientRect(),b=s.getBoundingClientRect();
+          return b.left>a.left && Math.abs(a.right-b.left)<1 && getComputedStyle(s,'::before').content.includes(s.dataset.chord)
+        })""")
+        assert ui("#surface .chord-summary").evaluate("e=>e.scrollWidth<=e.clientWidth && e.scrollHeight<=e.clientHeight")
+        capture("offline")
+        ui("#surface .bar-cue").last.scroll_into_view_if_needed()
+        expect(ui("#surface .bar-cue").last).to_be_in_viewport(ratio=0.96)
+        capture("last")
+        page.set_viewport_size({"width": 1280, "height": 850})
+        ui("#surface").evaluate("e=>e.scrollTop=0")
+        expect(ui("#surface .bar-cue").last).to_be_in_viewport(ratio=0.96)
+        capture("guitar")
+        click("Vocal")
+        assert not ui("#surface [data-chord],#surface .chord-summary").count()
+        assert ui("#surface .lyric").all_text_contents() == lines
+        assert (
+            ui("#surface .bar-cue").all_text_contents() == ["Bar 3 · Beat 2 · Hold"] * 3
+        )
+        capture("vocal")
+        (out / "chords.json").write_text(
+            json.dumps(
+                {
+                    "loaded": original,
+                    "incoming": pending,
+                    "trusted": trust,
+                    "copy": copy,
+                    "summary": summary,
+                },
+                indent=2,
+                sort_keys=True,
+            )
+            + "\n"
+        )
+        # Re-sign the modified chart and its containing show so the reader
+        # has to check the graph itself. The ephemeral signer stays in Chromium.
+        for bad in [
+            "valid",
+            "downgrade",
+            "old",
+            "absent",
+            "dangling",
+            "fraction",
+            "negative",
+            "overflow",
+            "duplicate",
+            "extra",
+            "summary",
+            "tamper",
+            "outside",
+            "empty",
+        ]:
+            page.evaluate(
+                """async ([base,bad])=>{
+             const encode=s=>new TextEncoder().encode(s);
+             const hash=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',encode(s)))].map(n=>n.toString(16).padStart(2,'0')).join('');
+             const body=structuredClone(base);
+             if(bad==='downgrade')body.schema='bandplan.show/4';
+             if(bad==='old')body.schema='bandplan.show/3';
+             for(const row of body.rows.slice(1)){
+              const c=row.chart,m=c.chordAnchors,w=m['glass.w1'];
+              if(bad==='absent')delete c.chordAnchors;
+              if(bad==='dangling')m['glass.w0']={id:'unbound',offset:1};
+              if(bad==='outside')m['gone']={id:'x',offset:1};
+              if(bad==='fraction')w.offset=1.5;
+              if(bad==='negative')w.offset=-1;
+              if(bad==='overflow')w.offset=7;
+              if(bad==='duplicate')Object.values(m).forEach(x=>x.id=w.id);
+              if(bad==='extra')w.text='invalid';
+              if(bad==='empty')c.chordAnchors={};
+              if(bad==='summary')c.chordSummary='stale';
+              if(bad==='tamper'){w.offset=1;continue;}
+              row.pin=await hash(JSON.stringify(c,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v));
+             }
+             const key=await crypto.subtle.generateKey('Ed25519',false,['sign','verify']);
+             const publicKey=[...new Uint8Array(await crypto.subtle.exportKey('raw',key.publicKey))];
+             const text=JSON.stringify(body),manifest=await hash(text);
+             const signature=[...new Uint8Array(await crypto.subtle.sign('Ed25519',key.privateKey,encode(text)))];
+             for(const k of ['activeShow','controller','preview'])localStorage.removeItem('studio/1/'+k);
+             localStorage.setItem('studio/1/publicKey',JSON.stringify(publicKey));
+             localStorage.setItem('studio/1/bundle',JSON.stringify({body:text,manifest,signature,publicKey}));
+            }""",
+                [body, bad],
+            )
+            page.reload()
+            check("#mode", "Offline" if bad == "valid" else "Unverified")
+            if bad != "valid":
+                expect(ui("#surface")).to_be_empty()
+        assert not errors, errors
+        report["results"]["chord_offline"] = 1
+    ctx.close()
+
+
 def check_sections(browser, out, report):
     """Drive the real section editor and both offline roles on a local worker."""
     ctx = browser.new_context(
@@ -3994,6 +4291,7 @@ def main():
             check_assignments(browser, out, report)
             check_metadata(browser, out, report)
             check_sections(browser, out, report)
+            check_chords(browser, out, report)
             check_annotations(browser, out, report)
             browser.close()
             report["completed"] = True
@@ -4024,6 +4322,8 @@ def main():
                 "notesOffline",
                 "annotation_editor",
                 "annotation_recovery",
+                "chord_editor",
+                "chord_offline",
                 "section_editor",
                 "section_offline",
                 "metadata_editor",

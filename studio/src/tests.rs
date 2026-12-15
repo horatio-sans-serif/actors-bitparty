@@ -1581,3 +1581,18 @@ fn annotation_copy() -> Result<()> {
 fn annotation_guard() -> Result<()> {
     annotation_checks::guard()
 }
+
+#[path = "chord_checks.rs"]
+mod chord_checks;
+#[test]
+fn chord_target() -> Result<()> {
+    chord_checks::target()
+}
+#[test]
+fn chord_repeat() -> Result<()> {
+    chord_checks::repeat()
+}
+#[test]
+fn chord_guard() -> Result<()> {
+    chord_checks::guard()
+}

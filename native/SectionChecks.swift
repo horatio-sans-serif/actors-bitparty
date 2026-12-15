@@ -110,3 +110,85 @@ func checkSections(_ url: URL) throws {
     "section_native",
     ["manifest": player.manifest, "lines": lines, "visits": guitar.map(\.id), "invalid": bad])
 }
+
+func checkChords(_ url: URL) throws {
+  let sample = try JSONDecoder().decode(SectionExport.self, from: Data(contentsOf: url))
+  let trust = Data(sample.trusted)
+  var player = try Player(bundle: sample.loaded, trust: trust)
+  try player.loadPractice(StudioReview(JSONEncoder().encode(sample.loaded), publisher:trust, current:player))
+  try player.choose(slot:"slot-glass",inManifest:player.manifest)
+  let update = try StudioReview(JSONEncoder().encode(sample.incoming),publisher:trust,current:player)
+  guard let old = player.active?.chart, let first = old.chordAnchors?["glass.w1"],
+    let changes = update.comparison?.changes else { throw Fault.manifest }
+  let expected = "Chords in Dm · Am → Dm → Am → Dm → F → Dm"
+  try check(old.progression == "Chords in Dm · G" && old.leading("glass.w1","morning") == "mor")
+  try check(changes.map(\.id) == ["slot-glass",sample.copy] && changes.allSatisfy {
+    $0.fields.contains(expected) && $0.fields.contains("Am · morning · character 3")
+      && $0.fields.contains("F · pier · character 2")
+  })
+  try player.loadPractice(update)
+  guard let row = player.active, let markers = row.chart.chordAnchors else { throw Fault.slot }
+  let chart = row.chart
+  try check(markers.count == 2 && markers["glass.w1"]?.id == first.id && chart.progression == expected)
+  try check(row.bpm == 96 && row.guitar == 15 && row.vocal == 8)
+  let guitar = chart.score(guitar:true)
+  let vocal = chart.score(guitar:false)
+  let lines = ["Pale morning at the pier","Pale morning at the pier","Pale at the pier"]
+  for score in [guitar,vocal] {
+    try check(score.flatMap(\.rows).filter { !$0.cue }.map(\.text) == lines)
+  }
+  let marked = guitar.flatMap(\.rows).flatMap(\.pieces).filter { $0.chord != nil }
+  let split = marked.map { [$0.leading, $0.chord!, $0.rest.trimmingCharacters(in:.whitespaces)] }
+  try check(split == [["mo","Am","rning"],["mo","Am","rning"],["p","F","ier"]])
+  try check(marked[0].id == marked[1].id && marked[0].id != marked[2].id)
+  try check(guitar.flatMap(\.rows).filter(\.cue).map(\.text) == Array(repeating:"Bar 3 · Beat 2 · Dm · Hold",count:3))
+  try check(vocal.flatMap(\.rows).filter(\.cue).map(\.text) == Array(repeating:"Bar 3 · Beat 2 · Hold",count:3))
+  try check(vocal.flatMap(\.rows).flatMap(\.pieces).allSatisfy { $0.chord == nil && $0.leading.isEmpty })
+  try player.choose(slot: sample.copy, inManifest: player.manifest)
+  try check(player.active?.pin == row.pin && player.active?.bpm == 92 && player.active?.guitar == 50)
+  let signer = Curve25519.Signing.PrivateKey()
+  let key = signer.publicKey.rawRepresentation
+  typealias Object = [String: Any]
+  func sign(_ object:Object) throws -> SignedDocument {
+    let bytes = try JSONSerialization.data(withJSONObject:object,options:[.sortedKeys,.withoutEscapingSlashes])
+    return SignedDocument(body:String(decoding:bytes,as:UTF8.self),manifest:checksum(bytes),
+      signature:Array(try signer.signature(for:bytes)),publicKey:Array(key))
+  }
+  let base = try JSONSerialization.jsonObject(with:Data(sample.incoming.body.utf8)) as! Object
+  _ = try sign(base).verified(trust:key)
+  let bad = ["downgrade","old","absent","dangling","fraction","negative","overflow","duplicate",
+    "extra","summary","tamper","outside","empty"]
+  for variant in bad {
+    var doc = base
+    if variant == "downgrade" { doc["schema"] = "bandplan.show/4" }
+    if variant == "old" { doc["schema"] = "bandplan.show/3" }
+    var rows = doc["rows"] as! [Object]
+    for i in [1,2] {
+      var c = rows[i]["chart"] as! Object
+      var table = c["chordAnchors"] as! [String:Object]
+      let word = "glass.w1"
+      switch variant {
+      case "outside": table["gone"] = ["id":"unused","offset":0]
+      case "dangling": table["glass.w0"] = ["id":"unbound","offset":1]
+      case "fraction": table[word]?["offset"] = 1.5
+      case "negative": table[word]?["offset"] = -1
+      case "overflow": table[word]?["offset"] = 7
+      case "duplicate": table[word]?["id"] = markers[marked[2].id]!.id
+      case "extra": table[word]?["text"] = "invalid"
+      case "summary": c["chordSummary"] = "stale"
+      case "tamper": table[word]?["offset"] = 1
+      case "empty": table = [:]
+      default: break
+      }
+      if variant == "absent" { c.removeValue(forKey:"chordAnchors") } else { c["chordAnchors"] = table }
+      rows[i]["chart"] = c
+      if variant != "tamper" { rows[i]["pin"] = try chartDigest(c) }
+    }
+    doc["rows"] = rows
+    let signed = try sign(doc)
+    _ = try signed.authenticate(trust:key)
+    try reject { try signed.verified(trust:key) }
+  }
+  try result("chord_native",["manifest":player.manifest,"lines":lines,"split":split,
+    "summary":chart.progression,"invalid":bad])
+}

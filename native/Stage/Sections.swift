@@ -116,6 +116,8 @@ struct ScoreVisit: Identifiable {
   struct Piece: Identifiable {
     let id, text: String
     let chord: String?
+    let leading: String
+    var rest: String { String(text.dropFirst(leading.count)) }
   }
   struct Row: Identifiable {
     let id: String
@@ -128,6 +130,26 @@ struct ScoreVisit: Identifiable {
   let rows: [Row]
 }
 extension Chart {
+  var progression: String {
+    let sequence: [String]
+    if let a = arrangement {
+      sequence = a.order.flatMap { v -> [String] in
+        guard let s = a.sections.first(where:{ $0.id == v.section }) else { return [] }
+        return s.parts.flatMap { p in
+          p.lines.flatMap { line in line.words.compactMap { chords[$0] } }
+            + p.cues.map(\.chord).filter { !$0.isEmpty }
+        }
+      }
+    } else {
+      sequence = words.compactMap { chords[$0.id] }
+    }
+    return "Chords in " + key + " · " + (sequence.isEmpty ? "None" : sequence.joined(separator:" → "))
+  }
+
+  func leading(_ id:String, _ text:String) -> String {
+    String(text.prefix(chordAnchors?[id]?.offset ?? 0))
+  }
+
   /// Used only after SignedDocument has validated IDs, gaps and cue bounds.
   func score(guitar: Bool) -> [ScoreVisit] {
     guard let a = arrangement else { return [] }
@@ -141,7 +163,8 @@ extension Chart {
           for (j, id) in l.words.enumerated() {
             pieces.append(
               .init(
-                id: id, text: (words[id] ?? "") + l.gaps[j + 1], chord: guitar ? chords[id] : nil))
+                id: id, text: (words[id] ?? "") + l.gaps[j + 1], chord: guitar ? chords[id] : nil,
+                leading: guitar ? leading(id,words[id] ?? "") : ""))
           }
           rows.append(.init(id: l.id, prefix: l.gaps[0], pieces: pieces, cue: false))
         }

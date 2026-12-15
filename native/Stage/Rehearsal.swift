@@ -133,7 +133,15 @@ struct LocalRehearsal: View {
           HStack(alignment: .firstTextBaseline) {
             Text(slot.chart.title).font(.system(size: 54, weight: .bold))
             Spacer()
-            Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
+            VStack(alignment: .trailing, spacing: 4) {
+              Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
+              if role == .guitar {
+                ScrollView(.horizontal) {
+                  Text(verbatim: slot.chart.progression).font(.title3.bold())
+                    .foregroundStyle(accent).fixedSize()
+                }.frame(maxWidth: 460).defaultScrollAnchor(.leading)
+              }
+            }
           }
           if let notes = stageNotes(slot) {
             Text(verbatim: notes).font(.title2.weight(.semibold)).foregroundStyle(accent)
@@ -154,10 +162,8 @@ struct LocalRehearsal: View {
             ScrollView(.horizontal) {
               HStack(alignment: .bottom, spacing: 10) {
                 ForEach(slot.chart.words) { word in
-                  VStack(alignment: .leading) {
-                    Text(slot.chart.chords[word.id] ?? "").foregroundStyle(accent).fontWeight(.bold)
-                    Text(word.text)
-                  }
+                  ChordWord(text: word.text, leading: slot.chart.leading(word.id,word.text),
+                            chord: slot.chart.chords[word.id], accent: accent, large: true)
                 }
               }.font(.system(size: 36, weight: .medium)).padding(.top, 32)
             }
@@ -1090,6 +1096,25 @@ extension MixerPanel {
   }
 }
 
+private struct ChordWord: View {
+  let text, leading: String
+  let chord: String?
+  let accent: Color
+  var large = false
+
+  var body: some View {
+    HStack(alignment: .bottom, spacing: 0) {
+      if !leading.isEmpty { Text(verbatim: leading) }
+      VStack(alignment: .leading, spacing: 0) {
+        if let chord {
+          Text(verbatim: chord).font(large ? .title.bold() : .title2.bold()).foregroundStyle(accent)
+        }
+        Text(verbatim: String(text.dropFirst(leading.count)))
+      }
+    }.fixedSize()
+  }
+}
+
 private struct SectionScore: View {
   let visits: [ScoreVisit]
   let accent: Color
@@ -1104,17 +1129,12 @@ private struct SectionScore: View {
               if row.cue {
                 Text(verbatim: row.text).font(.title2)
               } else if row.pieces.contains(where: { $0.chord != nil }) {
-                HStack(spacing: 0) {
+                HStack(alignment: .bottom, spacing: 0) {
                   Text(verbatim: row.prefix)
                   ForEach(row.pieces) { piece in
-                    Text(verbatim: piece.text).overlay(alignment: .topLeading) {
-                      if let chord = piece.chord {
-                        Text(verbatim: chord).font(.title2.bold()).foregroundStyle(accent)
-                          .fixedSize().offset(y: -26)
-                      }
-                    }
+                    ChordWord(text: piece.text, leading: piece.leading, chord: piece.chord, accent: accent)
                   }
-                }.padding(.top, 26)
+                }
               } else {
                 Text(verbatim: row.text)
               }

@@ -16,6 +16,11 @@ struct Chart: Codable, Equatable {
   let words: [Word]
   let arrangement: Arrangement?
   let chords: [String: String]
+  struct Anchor: Codable, Equatable {
+    let id: String
+    let offset: Int
+  }
+  let chordAnchors: [String: Anchor]?
 
   func validate(_ raw: Any?) throws {
     func text(_ value: String?, _ limit: Int) -> Bool {
@@ -32,7 +37,7 @@ struct Chart: Codable, Equatable {
     guard let fields = raw as? [String: Any],
       Set(fields.keys).isSubset(of: [
         "title", "bpm", "key", "revision", "words", "chords", "originalArtist", "year",
-        "copyright", "provenance", "arrangement",
+        "copyright", "provenance", "arrangement", "chordAnchors",
       ]), !fields.values.contains(where: { $0 is NSNull }),
       text(title, 120), text(originalArtist, 120), text(copyright, 240), text(provenance, 240),
       text(key, 16), key.range(of: #"^[A-G][#b♯♭]?(m| major| minor)?$"#, options: .regularExpression) != nil,
@@ -41,6 +46,24 @@ struct Chart: Codable, Equatable {
       revision.map({ $0 > 0 }) ?? true
     else { throw Fault.manifest }
     try arrangement?.validate(self,raw:fields["arrangement"])
+    if let chordAnchors {
+      guard (1...256).contains(chordAnchors.count), words.count <= 256,
+        let raw = fields["chordAnchors"] as? [String: [String: Any]],
+        raw.count == chordAnchors.count, Set(words.map(\.id)).count == words.count,
+        words.allSatisfy({ text($0.id,96) && text($0.text,80) }),
+        chords.values.allSatisfy({ text($0,16) })
+      else { throw Fault.manifest }
+      let lyrics = Dictionary(uniqueKeysWithValues: words.map { ($0.id,$0.text) })
+      var ids = Set(lyrics.keys)
+      guard Set(chords.keys).isSubset(of:ids) else { throw Fault.manifest }
+      for (word, anchor) in chordAnchors {
+        guard let object = raw[word], Set(object.keys) == ["id","offset"],
+          chords[word] != nil, let token = lyrics[word], (0..<token.count).contains(anchor.offset),
+          text(anchor.id,96), anchor.id.range(of: #"^[a-zA-Z0-9.-]+$"#,options:.regularExpression) != nil,
+          ids.insert(anchor.id).inserted
+        else { throw Fault.manifest }
+      }
+    }
   }
 }
 struct PerformerNotes: Codable {
@@ -179,13 +202,20 @@ struct SignedDocument: Codable {
     let raw = try JSONSerialization.jsonObject(with: bytes) as? [String: Any]
     guard let rows = raw?["rows"] as? [[String: Any]], rows.count == show.rows.count,
       rows.count <= 128,
-      show.rows.contains(where: { $0.chart.arrangement != nil }) == (show.schema == "bandplan.show/4"),
-      show.schema == "bandplan.show/4" || rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
+      show.rows.contains(where: { $0.chart.chordAnchors != nil }) == (show.schema == "bandplan.show/5"),
+      show.schema == "bandplan.show/5" ||
+        show.rows.contains(where: { $0.chart.arrangement != nil }) == (show.schema == "bandplan.show/4"),
+      show.schema == "bandplan.show/5" || show.schema == "bandplan.show/4" || rows.contains(where: { $0["notes"] != nil }) == (show.schema == "bandplan.show/3")
     else { throw Fault.manifest }
-    guard raw?["studioNotes"] == nil else { throw Fault.manifest }
+    let privateFields = ["studioNotes","studioAnnotations","annotationOrphans","chordSummary","summary"]
+    guard privateFields.allSatisfy({ raw?[$0] == nil }) else { throw Fault.manifest }
     var songs: [String: Occurrence] = [:]
     for (row, fields) in zip(show.rows, rows) {
+      guard privateFields.allSatisfy({ fields[$0] == nil }) else { throw Fault.manifest }
       try row.chart.validate(fields["chart"])
+      if show.schema == "bandplan.show/5" {
+        guard let chart = fields["chart"], try chartDigest(chart) == row.pin else { throw Fault.manifest }
+      }
       if let prior = songs[row.song], prior.pin != row.pin || prior.chart != row.chart {
         throw Fault.manifest
       }
@@ -197,7 +227,7 @@ struct SignedDocument: Codable {
     switch show.schema {
     case "bandplan.show/1":
       guard raw?["mix"] == nil else { throw Fault.manifest }
-    case "bandplan.show/2", "bandplan.show/3", "bandplan.show/4":
+    case "bandplan.show/2", "bandplan.show/3", "bandplan.show/4", "bandplan.show/5":
       guard show.inputs == .duo else { throw Fault.manifest }
       if show.schema == "bandplan.show/2" || raw?["mix"] != nil {
         guard let mix = show.mix else { throw Fault.manifest }
@@ -208,6 +238,24 @@ struct SignedDocument: Codable {
     return show
   }
 }
+// Rust hashes JSON with lexicographically sorted keys. Natural sorting would
+// reorder ".10" and ".2" in a copied section's word table.
+func chartDigest(_ object: Any) throws -> String {
+  func canonical(_ v: Any) throws -> String {
+    if let map = v as? [String:Any] {
+      let items = try map.keys.sorted().map { k in
+        try canonical(k) + ":" + canonical(map[k]!)
+      }
+      return "{" + items.joined(separator:",") + "}"
+    }
+    if let list = v as? [Any] {
+      return "[" + (try list.map(canonical)).joined(separator:",") + "]"
+    }
+    return String(decoding: try JSONSerialization.data(withJSONObject: v,options:[.fragmentsAllowed,.withoutEscapingSlashes]),as: UTF8.self)
+  }
+  return checksum(Data(try canonical(object).utf8))
+}
+
 func checksum(_ data: Data) -> String {
   SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()
 }

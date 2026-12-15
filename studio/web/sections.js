@@ -113,9 +113,112 @@ function visits(c) {
     count: a.order.filter((x) => x.section === v.section).length,
   }));
 }
-function lineText(l, words, chords = {}) {
+// One offset is one user-perceived character, including its combining marks.
+const segmenter = new Intl.Segmenter('und', { granularity: 'grapheme' });
+const glyphs = text => Array.from(segmenter.segment(text), part => part.segment);
+export function validAnchors(chart) {
+  const map = chart.chordAnchors;
+  if (!map || typeof map !== 'object' || Array.isArray(map) || !items(Object.keys(map), 256) ||
+      !items(chart.words, 256) || !chart.chords || typeof chart.chords !== 'object' ||
+      Array.isArray(chart.chords)) return false;
+  const words = wordMap(chart);
+  const ids = new Set(words.keys());
+  if (words.size !== chart.words.length || chart.words.some(w => !exact(w, 'id text') ||
+      !clean(w.text, 80) || !w.text.trim() || !clean(w.id, 96) || !/^[a-zA-Z0-9.-]+$/.test(w.id))) return false;
+  for (const [word, label] of Object.entries(chart.chords))
+    if (!words.has(word) || !label || !clean(label, 16)) return false;
+  return Object.entries(map).every(([word, mark]) =>
+    Object.hasOwn(chart.chords, word) && exact(mark, 'id offset') &&
+    clean(mark.id, 96) && /^[a-zA-Z0-9.-]+$/.test(mark.id) &&
+    !ids.has(mark.id) && ids.add(mark.id) && Number.isInteger(mark.offset) &&
+    mark.offset >= 0 && mark.offset < glyphs(words.get(word)).length);
+}
+function parts(text, offset) {
+  if (!offset) return ['', text];
+  const chars = glyphs(text);
+  return [chars.slice(0, offset).join(''), chars.slice(offset).join('')];
+}
+function marked(c, id, text) {
+  const chord = c.chords[id];
+  if (!chord) return text;
+  const [a,b] = parts(text, c.chordAnchors?.[id]?.offset);
+  return a + '[' + chord + ']' + b;
+}
+export function progression(c) {
+  const labels = [];
+  const word = id => { if (c.chords[id]) labels.push(c.chords[id]); };
+  if (!c.arrangement) c.words.forEach(w => word(w.id));
+  else for (const visit of visits(c)) for (const part of visit.definition.parts) {
+    for (const line of part.lines) line.words.forEach(word);
+    for (const cue of part.cues) if (cue.chord) labels.push(cue.chord);
+  }
+  return 'Chords in ' + c.key + ' · ' + (labels.join(' → ') || 'None');
+}
+export function summaryLine(chart) {
+  const summary = el('div', progression(chart), 'chord-summary');
+  summary.tabIndex = 0;
+  return summary;
+}
+function token(c, id, text, guitar) {
+  const span = el('span');
+  span.dataset.word = id;
+  const label = guitar && c.chords[id];
+  const offset = c.chordAnchors?.[id]?.offset || 0;
+  if (!label || !offset) {
+    span.textContent = text;
+    if (label) span.dataset.chord = label;
+  } else {
+    const [prefix, rest] = parts(text,offset);
+    const suffix = el('span', rest);
+    suffix.dataset.chord = label;
+    span.append(prefix, suffix);
+  }
+  return span;
+}
+export function flat(chart) {
+  const line = el('div', null, 'lyric');
+  for (const [i,w] of chart.words.entries()) {
+    if (i) line.append(' ');
+    line.append(token(chart,w.id,w.text,true));
+  }
+  return line;
+}
+export function chordControls(state, song, word, ui) {
+  const {action, field, input, select, propose} = ui;
+  const chart = state.charts[song], revision = chart.revision;
+  const box = el('div',null,'section-fields');
+  const label = chart.chords[word] ?? '';
+  const chord = input('token-chord', label);
+  const text = chart.words.find(w => w.id === word)?.text;
+  const choices = text ? glyphs(text).map((c,i) => [i, (i+1)+' · '+c]) : [];
+  const offset = select('chord-offset', choices, chart.chordAnchors?.[word]?.offset ?? 0);
+  const send = change => propose('EditChord',{song,revision,change});
+  const save = () => {
+    if (!chord.value.trim()) throw Error('Enter a chord first.');
+    return send({op:'Place', word, chord:chord.value.trim(), offset:Number(offset.value)});
+  };
+  if (text) {
+    box.append(field('Chord',chord), field('Above character',offset),
+      action(label ? 'Review chord' : 'Attach chord',save));
+    if (label) box.append(action('Remove chord', () => send({op:'Remove',word})));
+  }
+  for (const o of state.orphans.filter(o => o.song === song)) {
+    const mark = chart.chordAnchors?.[o.id];
+    box.append(el('p', o.chord + ' needs a new anchor.' +
+      (mark ? ' Previous character ' + (mark.offset+1) + '.' : ''), 'alert'));
+    if (text) box.append(action('Reattach '+o.chord, () => {
+      if (!mark && offset.value === '0')
+        return propose('AttachChord', {song,word,orphan:o.id,chord:o.chord});
+      return send({op:'Place',word,chord:o.chord,offset:Number(offset.value),orphan:o.id});
+    },'',!!label));
+    box.append(action('Discard '+o.chord, () => send({op:'Remove',word:o.id})));
+  }
+  return box;
+}
+
+function lineText(l, words, chart) {
   return l.words.reduce(
-    (s, id, i) => s + (chords[id] ? '[' + chords[id] + ']' : '') + words.get(id) + l.gaps[i + 1],
+    (s, id, i) => s + (chart ? marked(chart, id, words.get(id)) : words.get(id)) + l.gaps[i + 1],
     l.gaps[0],
   );
 }
@@ -140,10 +243,7 @@ export function display(chart, guitar = true, only = null) {
         item.dataset.line = line.id;
         item.append(line.gaps[0]);
         for (const [i, id] of line.words.entries()) {
-          const span = el('span', words.get(id));
-          span.dataset.word = id;
-          if (guitar && chart.chords[id]) span.dataset.chord = chart.chords[id];
-          item.append(span, line.gaps[i + 1]);
+          item.append(token(chart, id, words.get(id), guitar), line.gaps[i + 1]);
         }
         box.append(item);
       }
@@ -183,11 +283,12 @@ export function comparison(old, next, orphans) {
   ]) {
     const detail = el('div', null, 'score-review');
     detail.append(el('strong', name + ' · r' + c.revision));
+    detail.append(summaryLine(c));
     if (!c.arrangement)
       detail.append(
         el(
           'p',
-          c.words.map((w) => (c.chords[w.id] ? '[' + c.chords[w.id] + ']' : '') + w.text).join(' '),
+          c.words.map((w) => marked(c,w.id,w.text)).join(' '),
         ),
       );
     else {
@@ -203,7 +304,7 @@ export function comparison(old, next, orphans) {
           ),
         );
         for (const p of v.definition.parts) {
-          for (const l of p.lines) detail.append(el('p', lineText(l, words, c.chords)));
+          for (const l of p.lines) detail.append(el('p', lineText(l, words, c)));
           for (const q of p.cues) detail.append(el('p', cueText(q)));
         }
       }
@@ -259,6 +360,7 @@ export function inspect(state, r, selected, ui) {
     );
   };
   box.append(action('Back to chart', close), el('h2', v ? label(so) : 'Song sections'));
+  box.append(summaryLine(chart));
   if (v) {
     box.append(stat('Position', v.index + ' of ' + a.order.length), display(chart, true, visit));
     if (v.count > 1)
@@ -395,7 +497,7 @@ export function inspect(state, r, selected, ui) {
     right = input('token-right', line.gaps[index + 1]);
   const chord = input('token-chord', chart.chords[word] ?? '');
   box.append(field('Line', lines), field('Word', target));
-  for (const o of state.orphans.filter((o) => o.song === song)) {
+  if (!ui.placement) for (const o of state.orphans.filter((o) => o.song === song)) {
     box.append(
       el('small', 'Missing anchor · ' + o.chord, 'alert'),
       action(
@@ -415,8 +517,10 @@ export function inspect(state, r, selected, ui) {
         send('SetWord', { ...base, word, text: text.value, left: left.value, right: right.value }),
       'solid',
     ),
-    field('Chord', chord),
-    action('Attach chord', () => propose('AttachChord', { song, word, chord: chord.value.trim() })),
+    ...(ui.placement ? [chordControls(state,song,word,ui)] : [
+      field('Chord', chord),
+      action('Attach chord', () => propose('AttachChord', { song, word, chord: chord.value.trim() })),
+    ]),
   );
   const add = input('insert-token', ''),
     extra = input('new-line', '');

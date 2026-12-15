@@ -723,9 +723,13 @@ label[hidden] {
 .score h4, .score-review h4 { font-size:14px; color:var(--pine); font-weight:600; margin:0; }
 .score-review p { white-space:pre-wrap; overflow-wrap:anywhere; }
 .lyric { white-space:pre; overflow-x:auto; padding:5px 0; }
-.lyric:has([data-chord]) { padding-top:1.25em; }
-.lyric [data-chord] { position:relative; }
-.lyric [data-chord]::before { content:attr(data-chord); position:absolute; top:-1.2em; left:0; font-weight:650; font-size:.82em; color:var(--amber); }
+.lyric [data-chord] { display:inline-grid; vertical-align:bottom; justify-items:start; }
+.lyric [data-chord]::before { content:attr(data-chord); font-weight:650; font-size:.82em; color:var(--amber); }
+.chord-summary { min-width:0; max-width:100%; font-weight:600; color:var(--pine); overflow-wrap:anywhere; }
+.perform .chord-summary { flex:none; color:#ffc577; font-size:clamp(17px,1.6vw,27px); line-height:1.3; max-height:3.9em; overflow:auto; }
+.perform > .lyric { max-width:100%; flex:none; font-size:clamp(24px,3.3vw,56px); }
+#surface.perform:has(.chord-summary) { justify-content:safe center; }
+#surface.perform:has(.chord-summary):has(.score) { justify-content:flex-start; }
 .bar-cue { font-size:.87em; padding:6px 0; overflow-wrap:anywhere; }
 #surface.perform:has(.score) { justify-content:flex-start; gap:14px; }
 .perform .score { font-size:clamp(21px,2.5vw,42px); gap:20px; flex:none; }
@@ -735,6 +739,9 @@ label[hidden] {
   #surface.perform:has(.score) { gap:8px; padding:24px 5%; }
   .perform:has(.score) h1 { font-size:clamp(32px,3vw,52px); }
   .perform .score { gap:9px; font-size:clamp(23px,2.1vw,36px); }
-  .perform .score .lyric { padding-bottom:1px; }
+  .perform .score section { display:grid; min-width:0; row-gap:2px; }
+  .perform .score .lyric { padding:1px 0; }
+  .perform .score h4 { margin:0; }
+  .perform .score { line-height:1.19; }
   .perform .score .bar-cue { padding:1px 0; }
 }

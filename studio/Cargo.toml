@@ -12,6 +12,7 @@ serde_json = "1"
 uuid = { version = "1", features = ["v4", "serde"] }
 sha2 = "0.10"
 ed25519-dalek = "2"
+unicode-segmentation = "1"
 
 [dev-dependencies]
 libc = "0.2"

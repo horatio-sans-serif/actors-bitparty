@@ -595,6 +595,23 @@ def main():
         ):
             raise RuntimeError("Missing native section validation")
         report["results"]["section_native"] = 1
+        chords = json.loads(
+            run(
+                work / "checks",
+                browser / "chords.json",
+                "--chords",
+                log=dest / "chords.ndjson",
+            )
+        )
+        authored = json.loads((browser / "chords.json").read_bytes())
+        if (
+            chords["case"] != "chord_native"
+            or chords["values"]["manifest"] != authored["incoming"]["manifest"]
+            or chords["values"]["summary"] != authored["summary"]
+            or len(chords["values"]["invalid"]) != 13
+        ):
+            raise RuntimeError("Missing native chord validation")
+        report["results"]["chord_native"] = 1
         report["processRecovery"] = recorder(work, dest)
         report["results"].update(
             saveCrash=1, uploadCrash=1, restartBytes=1, finalRetry=1
@@ -614,7 +631,7 @@ def main():
         report["results"].update(sceneFanout=1, sceneOutput=1, sceneHold=1)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
-        report["results"].update(notesNative=1, notesInvalid=1,section_display=1)
+        report["results"].update(notesNative=1, notesInvalid=1, section_display=1, chord_display=1)
         report["results"].update(revisionNative=1, revisionGuard=1)
         report["results"].update(
             peerSignals=1, peerIdentity=1, peerRetry=1, peerDisplay=1

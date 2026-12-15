@@ -10,7 +10,7 @@ import Vision
       return
     }
     if CommandLine.arguments.count == 3
-      && ["--review", "--review-notes", "--review-revision", "--review-sections"].contains(CommandLine.arguments[1])
+      && ["--review", "--review-notes", "--review-revision", "--review-sections", "--review-chords"].contains(CommandLine.arguments[1])
     {
       do {
         try self.render(into: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true))
@@ -105,20 +105,21 @@ import Vision
         break
       }
     }
-    if CommandLine.arguments[1] == "--review-sections" {
+    let chordReview = CommandLine.arguments[1] == "--review-chords"
+    if chordReview || CommandLine.arguments[1] == "--review-sections" {
       struct ScoreExport: Decodable {
         let trusted: [UInt8]
         let incoming: SignedDocument
       }
-      let file = dir.deletingLastPathComponent().appendingPathComponent("browser/sections.json")
+      let file = dir.deletingLastPathComponent().appendingPathComponent(chordReview ? "browser/chords.json" : "browser/sections.json")
       let export = try JSONDecoder().decode(ScoreExport.self, from: Data(contentsOf: file))
       let review = try StudioReview(JSONEncoder().encode(export.incoming), publisher: Data(export.trusted), current: player)
       try player.loadPractice(review)
       try player.choose(slot: "slot-glass", inManifest: player.manifest)
-      guard player.active?.chart.arrangement?.order.count == 4 else { throw Fault.manifest }
+      guard player.active?.chart.arrangement?.order.count == (chordReview ? 3 : 4) else { throw Fault.manifest }
       try capture("guitar", .guitar)
       try capture("vocal", .vocal)
-      print("Verified sections", player.manifest)
+      print(chordReview ? "Verified chords" : "Verified sections", player.manifest)
       return
     }
     if CommandLine.arguments[1] == "--review-revision" {

@@ -50,6 +50,7 @@ def review(run, work, app, dest, browser):
         "revision-incoming.json",
         "revision-publisher.json",
         "sections.json",
+        "chords.json",
     ]:
         shutil.copy(browser / name, export)
     binary = mac / "Brunch"
@@ -172,6 +173,10 @@ def review(run, work, app, dest, browser):
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = check_screens(shots, paired.exists(), storage=True)
+    chords = dest / "chords"
+    chord_result = check_chords(
+        chords, run(binary,"--review-chords",chords,log=dest/"chords.log"),export
+    )
     sections = dest / "sections"
     section_result = check_sections(
         sections,
@@ -203,7 +208,53 @@ def review(run, work, app, dest, browser):
         "checkedText": expected,
         "performerNotes": notes_result,
         "sections": section_result,
+        "chords": chord_result,
         "revisionComparison": revision_result,
+    }
+
+
+def check_chords(folder, trace, browser):
+    sample = json.loads((browser / "chords.json").read_bytes())
+    doc = sample["incoming"]
+    summary = "Chords in Dm · Am → Dm → Am → Dm → F → Dm"
+    if (
+        "Verified chords " + doc["manifest"] not in trace
+        or hashlib.sha256(doc["body"].encode()).hexdigest() != doc["manifest"]
+        or doc["publicKey"] != sample["trusted"]
+        or sample["summary"] != summary
+    ):
+        raise ValueError("Wrong chord chart")
+
+    def normalize(text):
+        return " ".join(text.replace("•", " ").replace("·", " ").split())
+
+    for role in ["guitar", "vocal"]:
+        text = normalize((folder / (role + ".txt")).read_text())
+        guitar = role == "guitar"
+        if ("Chords in" in text) != guitar or ("Beat 2 Dm" in text) != guitar:
+            raise ValueError("Wrong role on chord chart")
+        expected = ["Sea Glass", "96 BPM / Dm"]
+        if guitar:
+            expected.append(normalize(summary))
+        for i, mark in enumerate(["Am", "Am", "F"], 1):
+            expected.append(str(i) + " Verse")
+            if guitar:
+                expected.append(mark)
+            expected.append("Pale morning at the pier" if i < 3 else "Pale at the pier")
+            expected.append("Bar 3 Beat 2 Dm Hold" if guitar else "Bar 3 Beat 2 Hold")
+        expected.extend(["92 BPM", "Guitar 50%"])
+        offset = 0
+        for phrase in expected:
+            pos = text.find(phrase, offset)
+            if pos < 0:
+                raise ValueError(f"Missing {role} chord chart text {phrase}")
+            offset = pos + len(phrase)
+        if not (folder / (role + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError("No native chord image")
+    return {
+        "manifest": doc["manifest"],
+        "roles": ["guitar", "vocal"],
+        "summary": summary,
     }
 
 

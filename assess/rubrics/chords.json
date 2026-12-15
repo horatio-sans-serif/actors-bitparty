@@ -1,0 +1,90 @@
+{
+  "dimension": "chords",
+  "title": "Can a guitarist see which character takes the chord and follow the playing order offline?",
+  "criteria": [
+    {
+      "id": "chord_target",
+      "claim": "Preserve the chord ID and its offset in visible characters through inserting a word, moving a section and reattaching a deleted target. Reject shortening across the selected position without mutating the draft.",
+      "metric": "proof.chord_target",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the original word IDs and expected graphemes in studio/src/chord_checks.rs."
+    },
+    {
+      "id": "chord_repeat",
+      "claim": "Shared repeats reuse an anchor. Independent copies and detached visits allocate fresh IDs and inherit the position by value. Preserve both through undo, retry and replay.",
+      "metric": "proof.chord_repeat",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the original word IDs and expected graphemes in studio/src/chord_checks.rs."
+    },
+    {
+      "id": "chord_guard",
+      "claim": "Reject malformed labels, wrong revisions, bad offsets, duplicate destinations, missing targets and stale protocol writes. Verify old journal hashes and signed chart versions with no edits.",
+      "metric": "proof.chord_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the original word IDs and expected graphemes in studio/src/chord_checks.rs."
+    },
+    {
+      "id": "chord_editor",
+      "claim": "Use the real desktop and narrow editor. Check the key, exact order of word and instrumental chords, shared and independent visits, character choice, review and undo. Keep the current cue pinned.",
+      "metric": "proof.chord_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the scripted set and signed chart in studio/test_ui.py."
+    },
+    {
+      "id": "chord_offline",
+      "claim": "Load the reviewed signed chart explicitly. Reopen offline and verify character placement, ordered summary, role separation and slot overrides. Reject re-signed inconsistent and downgraded charts.",
+      "metric": "proof.chord_offline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the scripted set and signed chart in studio/test_ui.py."
+    },
+    {
+      "id": "chord_native",
+      "claim": "Verify the same signed chart in Swift and compare character splits, visits, ordered summary and rejected invalid attachments. Include legacy charts.",
+      "metric": "proof.chord_native",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the Chromium export and independent native chord checks in native/SectionChecks.swift."
+    },
+    {
+      "id": "chord_display",
+      "claim": "Read key, chord sequence, lyric and instrumental cue from the signed Mac rehearsal. Confirm that only the guitar view shows the chord summary.",
+      "metric": "proof.chord_display",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §§6 and 10 B1. Compare to the exported show and role-specific strings in native/desktop.py. This checks captured text only."
+    }
+  ]
+}

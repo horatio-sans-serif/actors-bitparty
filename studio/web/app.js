@@ -100,6 +100,9 @@ const titles = {
   NoRoute: 'No route to this actor.',
   StaleEpoch: 'The controller changed.',
   PortMismatch: 'These ports cannot connect.',
+  ChordOffset: 'Move the chord to a character that will remain in the word first.',
+  UnchangedChord: 'Change the chord or its character before reviewing.',
+  UseChordEditor: 'Refresh the chart and choose a chord position.',
   MissingAnchor: 'Reattach each missing chord or Studio annotation first.',
   WaitCycle: 'That wire creates a cycle.',
   PortOccupied: 'This port already has a wire.',
@@ -165,7 +168,10 @@ async function authenticated(record) {
 }
 async function verify(record) {
   const body = await authenticated(record);
-  if (body.schema === 'bandplan.show/4') sections ??= await import('./sections.js');
+  if (['bandplan.show/4','bandplan.show/5'].includes(body.schema)) sections ??= await import('./sections.js');
+  else if (!sections) {
+    try { sections = await import('./sections.js'); } catch { /* Older flat-chart shell. */ }
+  }
   if (body.scope !== 'brunch' || !validScenes(body)) throw Error('Invalid show format.');
   const pins = new Map();
   for (const { song, chart, pin } of body.rows) {
@@ -392,6 +398,7 @@ const songLabels = {
 function songDiff(current, next, song) {
   const a = current.charts[song], b = next.charts[song];
   const group = el('section', null, 'song-changes');
+  if (sections && a.key !== b.key) group.append(sections.summaryLine(b));
   group.append(stat('Chart', 'r' + a.revision + ' → r' + b.revision));
   for (const [k, label] of Object.entries(songLabels)) {
     const left = k === 'notes' ? current.studioNotes?.[song] : a[k];
@@ -458,7 +465,7 @@ function undoPreview(current, proposed, original) {
   for (const [song, chart] of Object.entries(proposed.charts)) {
     const old = current.charts[song];
     if (old.revision === chart.revision) continue;
-    if (original.action === 'EditSection' || (original.action === 'AttachChord' && chart.arrangement)) {
+    if (['EditSection','EditChord'].includes(original.action) || (original.action === 'AttachChord' && chart.arrangement)) {
       info.append(sections.comparison(old, chart, proposed.orphans.filter(o => o.song === song)));
       continue;
     }
@@ -514,7 +521,7 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     stat('Live changes', 'None'),
   );
   const songEdit = cmd.action === 'UndoDraft' ? snapshot.undo?.action : cmd.action;
-  if (['EditMetadata', 'EditSection', 'EditAnnotation'].includes(songEdit) ||
+  if (['EditMetadata', 'EditSection', 'EditAnnotation', 'EditChord'].includes(songEdit) ||
       (cmd.action === 'AttachChord' && snapshot.state.charts[cmd.payload.song]?.arrangement)) {
     const next = prediction.state;
     if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
@@ -522,9 +529,9 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
         ['published', 'candidate', 'active', 'slots', 'show_seq', 'lock'].some(
           (k) => JSON.stringify(next[k]) !== JSON.stringify(snapshot.state[k])))
       throw Error('The song preview changed. Refresh before editing.');
-    if (cmd.action === 'EditSection' || cmd.action === 'AttachChord') {
+    if (['EditSection','AttachChord','EditChord'].includes(cmd.action)) {
       const { song } = cmd.payload;
-      $('change').textContent = 'Review arrangement';
+      $('change').textContent = cmd.action === 'EditChord' ? 'Review chord' : 'Review arrangement';
       $('diff').replaceChildren(sections.comparison(snapshot.state.charts[song], next.charts[song],
         next.orphans.filter(o => o.song === song)));
     }
@@ -811,6 +818,7 @@ async function control(mode, action, equals) {
 }
 function words(chart) {
   if (chart.arrangement) return sections.display(chart);
+  if (chart.chordAnchors) return sections.flat(chart);
   const line = el('div', null, 'words');
   for (const word of chart.words) {
     const span = el('span');
@@ -1142,17 +1150,28 @@ function validScenes(body) {
   if (!Array.isArray(body.rows) || !body.rows.every(recordOf)) return false;
   if (Object.hasOwn(body, 'studioNotes') || body.rows.some((r) => !recordOf(r.chart) ||
       Object.hasOwn(r.chart, 'notes') || Object.hasOwn(r.chart, 'studioNotes'))) return false;
+  const v5 = body.schema === 'bandplan.show/5';
+  if (v5) {
+    const fields = new Set(['title','bpm','key','revision','words','chords','year','originalArtist',
+      'copyright','provenance','arrangement','chordAnchors']);
+    if (body.rows.some(r => Object.entries(r.chart).some(([k,v]) => !fields.has(k) || v == null))) return false;
+  }
+  const marked = body.rows.filter(r => Object.hasOwn(r.chart, 'chordAnchors'));
+  if (v5 !== !!marked.length || !marked.every(r => sections.validAnchors(r.chart))) return false;
+  const forbidden = ['chordSummary','summary','studioAnnotations','annotationOrphans'];
+  if (forbidden.some(k => Object.hasOwn(body,k) || body.rows.some(r =>
+      Object.hasOwn(r,k) || Object.hasOwn(r.chart,k)))) return false;
   const v4 = body.schema === 'bandplan.show/4';
   const withSections = body.rows.filter(r => Object.hasOwn(r.chart, 'arrangement'));
-  if (v4 !== (withSections.length > 0) || !withSections.every(r => sections.valid(r.chart))) return false;
+  if ((!v5 && v4 !== (withSections.length > 0)) || !withSections.every(r => sections.valid(r.chart))) return false;
   const v3 = body.schema === 'bandplan.show/3';
   const withNotes = body.rows.filter((r) => Object.hasOwn(r, 'notes'));
-  if ((!v4 && v3 !== (withNotes.length > 0)) || !withNotes.every((r) => validNotes(r.notes))) return false;
+  if ((!v4 && !v5 && v3 !== (withNotes.length > 0)) || !withNotes.every((r) => validNotes(r.notes))) return false;
   if (body.schema === 'bandplan.show/1') return !Object.hasOwn(body, 'mix');
   const record = recordOf;
   const mix = body.mix;
   if (
-    (!v3 && !v4 && body.schema !== 'bandplan.show/2') ||
+    (!v3 && !v4 && !v5 && body.schema !== 'bandplan.show/2') ||
     body.inputs?.profile !== 'brunch.synthetic/1' ||
     body.inputs.mixer !== 'desk' ||
     body.inputs.format !== 'pcm24' ||
@@ -1175,7 +1194,7 @@ function validScenes(body) {
     body.rows.length > 128 ||
     new Set(body.rows.map((r) => r.id)).size !== body.rows.length
   ) return false;
-  if ((v3 || v4) && !Object.hasOwn(body, 'mix')) return true;
+  if ((v3 || v4 || v5) && !Object.hasOwn(body, 'mix')) return true;
   if (
     !record(mix) ||
     Object.keys(mix).length !== 2 ||
@@ -1324,7 +1343,7 @@ function inspect() {
   }
   const index = s.rows.indexOf(r);
   if (child && editingSections) return sections.inspect(s, r, selected, {
-    inspector, action, field, input, select, stat, row, propose,
+    inspector, action, field, input, select, stat, row, propose, placement: snapshot.chordAnchors,
     close: () => { editingSections = false; selected = 'guitar'; render(); },
   });
   if (!child && mixerSlot === r.id) return mixerInspector(s, r);
@@ -1394,6 +1413,7 @@ function inspect() {
       }),
     );
   if (child) {
+    if (snapshot.chordAnchors) inspector.append(sections.summaryLine(r.chart));
     if (snapshot.songMetadata) inspector.append(
       action('Edit shared song', async () => {
         const editor = await import('./metadata.js');
@@ -1431,7 +1451,13 @@ function inspect() {
           action('Delete word', () => propose('RemoveWord', { song: r.song, word: anchors.value })),
         ),
       );
-      for (const orphan of s.orphans.filter((o) => o.song === r.song)) {
+      if (snapshot.chordAnchors) {
+        const controls = el('div');
+        anchors.onchange = () => controls.replaceChildren(sections.chordControls(
+          s, r.song, anchors.value, {action,field,input,select,propose}));
+        anchors.onchange();
+        inspector.append(controls);
+      } else for (const orphan of s.orphans.filter((o) => o.song === r.song)) {
         inspector.append(
           el('p', orphan.chord + ' needs a new anchor.', 'alert'),
           action('Reattach ' + orphan.chord, () =>
@@ -2026,7 +2052,9 @@ function revisionPanel(loaded, next) {
       change('Song', x.song, y.song);
       if (x.pin !== y.pin) {
         group.append(stat('Chart', 'r' + x.chart.revision + ' → r' + y.chart.revision));
-        if (x.chart.arrangement || y.chart.arrangement) {
+        if (x.chart.chordAnchors || y.chart.chordAnchors)
+          group.append(sections.summaryLine(y.chart));
+        if (x.chart.arrangement || y.chart.arrangement || x.chart.chordAnchors || y.chart.chordAnchors) {
           const parts = el('details');
           parts.append(el('summary', 'Arrangement · ' + sections.summary(y.chart)),
             sections.comparison(x.chart, y.chart, []));
@@ -2117,7 +2145,10 @@ function rehearsal() {
             el('p', label + ' · ' + m.db.toFixed(1) + ' dB · ' + (m.mute ? 'Muted' : 'Unmuted')),
           );
         }
-    } else if (role === 'Guitar') surface.append(words(shown.chart));
+    } else if (role === 'Guitar') {
+      if (sections) surface.append(sections.summaryLine(shown.chart));
+      surface.append(words(shown.chart));
+    }
     else if (shown.chart.arrangement) surface.append(sections.display(shown.chart, false));
     else surface.append(el('p', shown.chart.words.map((w) => w.text).join(' ')));
     if (preview)

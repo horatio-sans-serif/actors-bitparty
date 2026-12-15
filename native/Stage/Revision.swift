@@ -77,6 +77,19 @@ struct RevisionComparison {
       if x.chart.arrangement != y.chart.arrangement || (y.chart.arrangement != nil && x.chart.words != y.chart.words) {
         fields.append("Arrangement · " + (y.chart.arrangement?.summary ?? "Single line"))
       }
+      if x.chart.chordAnchors != nil || y.chart.chordAnchors != nil {
+        if x.chart.progression != y.chart.progression {
+          fields.append(y.chart.progression)
+        }
+        if x.chart.chordAnchors != y.chart.chordAnchors {
+          for w in y.chart.words {
+            if let mark = y.chart.chordAnchors?[w.id],
+               x.chart.chordAnchors?[w.id] != mark, let label = y.chart.chords[w.id] {
+              fields.append("\(label) · \(w.text) · character \(mark.offset + 1)")
+            }
+          }
+        }
+      }
       field("Title", x.chart.title, y.chart.title)
       field("Original artist", x.chart.originalArtist, y.chart.originalArtist)
       field("Key", x.chart.key, y.chart.key)

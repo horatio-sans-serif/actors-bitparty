@@ -10,6 +10,8 @@ mod notes;
 use notes::Notes;
 #[path = "annotations.rs"]
 mod annotations;
+#[path = "chords.rs"]
+mod chords;
 #[path = "metadata.rs"]
 mod metadata;
 #[path = "sections.rs"]
@@ -42,6 +44,12 @@ struct Chart {
     arrangement: Option<sections::Arrangement>,
     words: Vec<Word>,
     chords: BTreeMap<String, String>,
+    #[serde(
+        default,
+        rename = "chordAnchors",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    chord_anchors: BTreeMap<String, chords::Anchor>,
 }
 // Missing fields inherit independently. A zero gain or false mute is a stored value.
 #[derive(Clone, Default, Serialize, Deserialize)]
@@ -139,6 +147,7 @@ fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
         .collect();
     Chart {
         arrangement: None,
+        chord_anchors: BTreeMap::new(),
         artist: None,
         year: None,
         copyright: None,
@@ -292,6 +301,11 @@ enum Edit {
         song: String,
         word: String,
     },
+    EditChord {
+        song: String,
+        revision: i64,
+        change: chords::Change,
+    },
     AttachChord {
         song: String,
         word: String,
@@ -343,6 +357,7 @@ pub fn reversible(c: &Command) -> bool {
                 | "InsertWord"
                 | "RemoveWord"
                 | "AttachChord"
+                | "EditChord"
         )
 }
 // A user-provided action name alone cannot claim the reserved stage lane.
@@ -482,6 +497,7 @@ pub fn reduce(
                 change,
                 &new_id,
             )?;
+            chords::duplicate(d.charts.get_mut(&song).ok_or("MissingChart")?, &ids)?;
             annotations::copy(&mut d.annotations, &song, ids, &new_id)?;
         }
         Edit::EditMetadata {
@@ -518,6 +534,16 @@ pub fn reduce(
             chart.words.remove(pos);
             chart.revision += 1;
         }
+        Edit::EditChord {
+            song,
+            revision,
+            change,
+        } => chords::edit(
+            d.charts.get_mut(&song).ok_or("MissingChart")?,
+            revision,
+            change,
+            &new_id,
+        )?,
         Edit::AttachChord {
             song,
             word,
@@ -527,6 +553,13 @@ pub fn reduce(
             let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
             if !chart.words.iter().any(|w| w.id == word) {
                 return Err("MissingAnchor");
+            }
+            if chart.chord_anchors.contains_key(&word)
+                || orphan
+                    .as_ref()
+                    .is_some_and(|old| chart.chord_anchors.contains_key(old))
+            {
+                return Err("UseChordEditor");
             }
             if chord.is_empty()
                 || chord.len() > 16
@@ -600,6 +633,21 @@ pub fn reduce(
                     return Err("UnknownProfile");
                 }
                 body["schema"] = json!("bandplan.show/4");
+                if body.to_string().len() >= 1_048_576 {
+                    return Err("QueueFull");
+                }
+            }
+            if d.slots
+                .iter()
+                .any(|s| !d.charts[&s.song].chord_anchors.is_empty())
+            {
+                if body.get("inputs").is_none() {
+                    return Err("UnknownProfile");
+                }
+                for chart in d.charts.values() {
+                    chords::check(chart)?;
+                }
+                body["schema"] = json!("bandplan.show/5");
                 if body.to_string().len() >= 1_048_576 {
                     return Err("QueueFull");
                 }
