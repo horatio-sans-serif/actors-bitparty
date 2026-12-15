@@ -64,6 +64,32 @@ struct Spool {
         _ = try checked(entry, at: dir)
       }
     }
+    // One writer can leave at most one complete unindexed segment. Authenticate it
+    // against this gig and exact sequence before admitting it. Never infer a gap.
+    let allowed = Set(entries.map(\.identifier))
+    let next = name(entries.count)
+    for folder in [local, sink] {
+      let files = try fs.contentsOfDirectory(atPath: folder.path)
+      for file in files where file.hasPrefix(gig + "-stereo-") && !allowed.contains(file) {
+        guard folder == local && file == next else { throw Fault.gap }
+      }
+    }
+    let orphan = local.appendingPathComponent(next)
+    if fs.fileExists(atPath: orphan.path) {
+      let sealed = try Data(contentsOf: orphan)
+      guard sealed.count == Self.bytes + 28 else { throw Fault.checksum }
+      let pcm = try open(sealed, id: next)
+      try record(sealed, pcm: pcm)
+    }
+    // A confirmed copy can remain if the recorder stopped after committing the
+    // acknowledgement. Verify both copies before reclaiming that local file.
+    for entry in entries where entry.confirmed {
+      let source = local.appendingPathComponent(entry.identifier)
+      if fs.fileExists(atPath: source.path) {
+        _ = try checked(entry, at: local)
+        try fs.removeItem(at: source)
+      }
+    }
   }
 
   private mutating func commit(_ next: [Segment]) throws {
@@ -81,6 +107,9 @@ struct Spool {
   mutating func append(_ pcm: Data, sequence: Int, interrupt: Bool = false) throws {
     guard sequence == entries.count, pcm.count == Self.bytes else { throw Fault.sequence }
     let id = name(sequence)
+    guard !FileManager.default.fileExists(atPath: local.appendingPathComponent(id).path) else {
+      throw Fault.sequence
+    }
     let start = sequence * Self.frames
     guard pendingBytes + pcm.count + 28 <= limit else {
       try commit(
@@ -93,9 +122,18 @@ struct Spool {
       throw Fault.budget
     }
     let bytes = try seal(pcm, id: id)
-    // Only this next, uncommitted sequence can have an orphan from a prior interrupted write.
     try bytes.write(to: local.appendingPathComponent(id), options: .atomic)
+    #if SPOOL_CRASH_TESTS
+      try spoolBoundary("save", sequence)
+    #endif
     if interrupt { throw Cut.beforeCommit }
+    try record(bytes, pcm: pcm)
+  }
+
+  private mutating func record(_ bytes: Data, pcm: Data) throws {
+    let sequence = entries.count
+    let id = name(sequence)
+    let start = sequence * Self.frames
     try commit(
       entries + [
         Segment(
@@ -112,16 +150,33 @@ struct Spool {
     let destination = sink.appendingPathComponent(entry.identifier)
     if !entry.confirmed {
       let bytes = try checked(entry, at: local)
-      do { try bytes.write(to: destination, options: .withoutOverwriting) } catch CocoaError
-        .fileWriteFileExists
-      { /* Reconcile the actual bytes below. */  }
+      let fs = FileManager.default
+      // The synthetic sink publishes a completed file atomically. Linking cannot
+      // replace a previous object. Compare an existing object below before ACK.
+      let incoming = sink.appendingPathComponent("." + entry.identifier + ".incoming")
+      if !fs.fileExists(atPath: destination.path) {
+        try bytes.write(to: incoming, options: .atomic)
+        #if SPOOL_CRASH_TESTS
+          try spoolBoundary("staged", sequence)
+        #endif
+        do { try fs.linkItem(at: incoming, to: destination) } catch {
+          if !fs.fileExists(atPath: destination.path) { throw error }
+        }
+      }
+      if fs.fileExists(atPath: incoming.path) { try fs.removeItem(at: incoming) }
     }
     _ = try checked(entry, at: sink)
+    #if SPOOL_CRASH_TESTS
+      try spoolBoundary("published", sequence)
+    #endif
     if interrupt { throw Cut.beforeAck }
     if !entry.confirmed {
       var next = entries
       next[sequence].confirmed = true
       try commit(next)
+      #if SPOOL_CRASH_TESTS
+        try spoolBoundary("confirmed", sequence)
+      #endif
     }
     let source = local.appendingPathComponent(entry.identifier)
     if FileManager.default.fileExists(atPath: source.path) {

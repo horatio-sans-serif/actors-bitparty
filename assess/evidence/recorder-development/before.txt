@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/Users/brianhammond/projects/actors/bitparty-bandplan-proof/native/test_spool.py", line 124, in <module>
+    main(Path(sys.argv[1]), Path(sys.argv[2]))
+  File "/Users/brianhammond/projects/actors/bitparty-bandplan-proof/native/test_spool.py", line 118, in main
+    item = exercise(binary, Path(temp), phase)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/brianhammond/projects/actors/bitparty-bandplan-proof/native/test_spool.py", line 79, in exercise
+    restored = resume(key)
+               ^^^^^^^^^^^
+  File "/Users/brianhammond/projects/actors/bitparty-bandplan-proof/native/test_spool.py", line 70, in resume
+    assert result.returncode == 0, result.stderr.decode()
+           ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Recovery refused gap
+

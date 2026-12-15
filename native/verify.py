@@ -156,6 +156,52 @@ def follow(work, dest):
     return measurements
 
 
+def recorder(work, dest):
+    probe = work / "recorder-probe"
+    run(
+        "xcrun",
+        "--sdk",
+        "macosx",
+        "swiftc",
+        "-parse-as-library",
+        "-warnings-as-errors",
+        "-O",
+        "-D",
+        "SPOOL_CRASH_TESTS",
+        work / "Stage/Show.swift",
+        work / "Stage/StudioLink.swift",
+        work / "Stage/Spool.swift",
+        HERE / "SpoolCrash.swift",
+        "-o",
+        probe,
+        log=dest / "recorder-compile.log",
+    )
+    log = dest / "process-recovery.ndjson"
+    run(
+        sys.executable,
+        "-B",
+        HERE / "test_spool.py",
+        probe,
+        log,
+        log=dest / "recorder-test.log",
+    )
+    records = [json.loads(line) for line in log.read_text().splitlines()]
+    if [r["phase"] for r in records] != [
+        "save",
+        "staged",
+        "published",
+        "confirmed",
+    ] or any(
+        r["remaining"]
+        or r["secondOpenPending"]
+        or r["bytes"] != 4320000
+        or r["exit"] != -9
+        for r in records
+    ):
+        raise ValueError("Incomplete process recovery")
+    return records
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     uid = stamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -236,6 +282,8 @@ def main():
             raise RuntimeError(
                 "Refresh the verified browser export with studio/test_ui.py"
             )
+        report["processRecovery"] = recorder(work, dest)
+        report["results"].update(saveCrash=1, uploadCrash=1, restartBytes=1)
         report["follow"] = follow(work, dest)
         report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)

@@ -158,12 +158,13 @@ func checkSpool(_ gig: String) throws {
     throw Fault.sequence
   } catch Cut.beforeCommit {}
   recorder = try resume()
-  try check(recorder.entries.isEmpty)
+  try check(recorder.entries.count == 1 && recorder.entries[0].pcmDigest == checksum(first))
+  try reject { try recorder.append(first, sequence: 0) }
   var expected = SHA256()
   for i in 0..<count {
     let pcm = signal(i)
     expected.update(data: pcm)
-    try recorder.append(pcm, sequence: i)
+    if i > 0 { try recorder.append(pcm, sequence: i) }
     if i == 99 { recorder = try resume() }
   }
   let peak = recorder.pendingBytes
