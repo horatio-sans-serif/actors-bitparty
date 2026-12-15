@@ -1,0 +1,54 @@
+{
+  "dimension": "retry",
+  "title": "Does a temporarily busy local recipient recover without calling an uncertain effect twice?",
+  "criteria": [
+    {
+      "id": "retry_busy",
+      "claim": "A busy recipient before its transaction begins schedules a durable delay, without an effect attempt. Restart preserves the time. An earlier tick and a paused route leave the ledger unchanged.",
+      "metric": "proof.retry_busy",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3 and 4 and Appendix A. Compare the original admission time, real SQLite write reservations, scoped retry history, recipient counter and receipt, and trace. Required wait bands in ms are 200–399, 400–799, 800–1599, 1600–3199 and 3200–6399, clipped at expiry."
+    },
+    {
+      "id": "retry_budget",
+      "claim": "Check actual SQLite locks with injected host times. Exactly five scheduled retries use distinct deterministic offsets inside exponential windows. The sixth busy check stops. Only an exact operator retry can release the route.",
+      "metric": "proof.retry_budget",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3 and 4 and Appendix A. Compare the original admission time, real SQLite write reservations, scoped retry history, recipient counter and receipt, and trace. Required wait bands in ms are 200–399, 400–799, 800–1599, 1600–3199 and 3200–6399, clipped at expiry."
+    },
+    {
+      "id": "retry_expiry",
+      "claim": "Bound retries by the original ten-minute admission deadline. At the cutoff or on clock regression block the call, expose the held position past the trace window and preserve the original command receipt.",
+      "metric": "proof.retry_expiry",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3 and 4 and Appendix A. Compare the original admission time, real SQLite write reservations, scoped retry history, recipient counter and receipt, and trace. Required wait bands in ms are 200–399, 400–799, 800–1599, 1600–3199 and 3200–6399, clipped at expiry."
+    },
+    {
+      "id": "retryDisplay",
+      "claim": "With the release worker and Chromium, confirm the visible wait, idle recovery after releasing the busy writer without another command, and delivery after restart. A failure inside a claimed call still requires reconciliation and never retries itself.",
+      "metric": "proof.retryDisplay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3 and 4 and Appendix A. Compare the original admission time, real SQLite write reservations, scoped retry history, recipient counter and receipt, and trace. Required wait bands in ms are 200–399, 400–799, 800–1599, 1600–3199 and 3200–6399, clipped at expiry."
+    }
+  ]
+}

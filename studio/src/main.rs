@@ -278,14 +278,16 @@ fn main() -> Result<()> {
     });
     let mut dispatch = true;
     loop {
-        if dispatch {
+        if dispatch || host::feed::due_in(feed.as_ref(), &host)?.is_zero() {
             dispatch = if let Some(f) = &mut feed {
                 f.pass(&mut host)?
             } else {
                 false
             };
         }
-        let wait = host.snapshot_wait()?;
+        let wait = host
+            .snapshot_wait()?
+            .min(host::feed::due_in(feed.as_ref(), &host)?);
         let line = match lines.recv_timeout(if dispatch {
             std::time::Duration::ZERO
         } else {

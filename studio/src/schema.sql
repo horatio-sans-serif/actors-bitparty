@@ -67,3 +67,11 @@ CREATE TABLE IF NOT EXISTS feed_outbox(
  PRIMARY KEY(scope,op), UNIQUE(scope,target,ordinal),
  FOREIGN KEY(scope,op) REFERENCES intents(scope,op));
 CREATE INDEX IF NOT EXISTS feed_pending ON feed_outbox(scope,target,ordinal) WHERE state!='confirmed';
+-- No effect call has been made at a recorded preflight failure.
+CREATE TABLE IF NOT EXISTS feed_delay(
+ scope TEXT NOT NULL, op TEXT NOT NULL, seq INTEGER NOT NULL CHECK(seq BETWEEN 1 AND 6),
+ observed INTEGER NOT NULL, due INTEGER, reason TEXT NOT NULL
+ CHECK(reason IN ('Busy','Expired','ClockInvalid','Exhausted')),
+ CHECK((reason='Busy')=(due IS NOT NULL)),
+ CHECK(due IS NULL OR (seq<=5 AND due>observed)),
+ PRIMARY KEY(scope,op,seq), FOREIGN KEY(scope,op) REFERENCES feed_outbox(scope,op));

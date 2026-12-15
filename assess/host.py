@@ -281,6 +281,9 @@ def main():
     results = {}
     expected = [
         "feed_commit",
+        "retry_busy",
+        "retry_budget",
+        "retry_expiry",
         "feed_crash",
         "feed_order",
         "feed_guard",

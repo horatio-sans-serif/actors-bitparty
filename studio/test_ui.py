@@ -8,6 +8,7 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
+import time
 import uuid
 from contextlib import closing, contextmanager
 from pathlib import Path
@@ -1585,15 +1586,17 @@ def check_delivery(browser, out, report):
             pair = counters(2, 2, [1, 1])
             assert pair[0] == first and pair[1][2] == second["operation_id"]
 
-            # Stall the separate recipient. Reads still work. Acceptance cannot commit.
+            # Interrupt a write inside the actual receiver transaction, after claim.
             third = command(2)
             op = third["operation_id"]
             with closing(sqlite3.connect(root / "local-changes.sqlite")) as db:
-                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "CREATE TRIGGER interrupt_delivery BEFORE INSERT ON received BEGIN SELECT raise(ABORT,'interrupt'); END"
+                )
                 source_receipt = post("send", command=third)
                 assert source_receipt["status"] == "committed"
                 assert state()["uncertainDelivery"] == op
-                db.rollback()
+                db.execute("DROP TRIGGER interrupt_delivery")
             assert post("send", command=third) == source_receipt
             assert state()["uncertainDelivery"] == op
             page.reload()
@@ -1641,6 +1644,66 @@ def check_delivery(browser, out, report):
             assert ledger(
                 "studio", "SELECT op FROM audit WHERE code='LocalChangeRedrive'"
             ) == [(op,)]
+            # Busy before a claim. Stop the first worker with the retry pending.
+            fourth = command(3)
+            with closing(sqlite3.connect(root / "local-changes.sqlite")) as db:
+                db.execute("BEGIN IMMEDIATE")
+                original = post("send", command=fourth)
+                wait = state()["deliveryDelay"]
+                assert (
+                    wait["operation"] == fourth["operation_id"]
+                    and wait["reason"] == "Busy"
+                )
+                assert counters(4, 3, [1, 1, 2, 0])[:3] == end
+                page.reload()
+                expect(page.locator("#delivery-delay summary")).to_have_text(
+                    "Local recipient busy"
+                )
+                expect(page.locator("#delivery-delay code")).to_have_text(
+                    fourth["operation_id"]
+                )
+                page.screenshot(path=out / "local-delay.png", full_page=True)
+                # Pause separate from delivery so the store remains waiting across shutdown.
+                assert post("control", mode="pause")["paused"]
+                paused = state()["deliveryDelay"]
+                db.rollback()
+
+        with service(tmp, port) as url:
+            assert state()["deliveryDelay"] == paused
+            uri = (root / "local-changes.sqlite").as_uri() + "?mode=rw"
+            with closing(sqlite3.connect(uri, uri=True)) as db:
+                db.execute("BEGIN IMMEDIATE")
+                post("control", mode="resume")
+                after = state()["deliveryDelay"]
+                assert after["reason"] == "Busy"
+                assert counters(4, 3, [1, 1, 2, 0])[:3] == end
+                db.rollback()
+            # Only observe SQLite, with no request to the idle Studio worker.
+            until = time.monotonic() + 9
+            while ledger("studio", "SELECT state FROM feed_outbox WHERE ordinal=4") != [
+                ("confirmed",)
+            ]:
+                assert time.monotonic() < until, "Studio did not wake for its retry"
+                time.sleep(0.02)
+            history = ledger(
+                "studio", "SELECT seq,observed,due,reason FROM feed_delay ORDER BY seq"
+            )
+            assert 1 <= len(history) <= 5
+            for i, (seq, at, due, reason) in enumerate(history):
+                assert (
+                    seq == i + 1
+                    and reason == "Busy"
+                    and 200 * 2**i <= due - at < 400 * 2**i
+                )
+                if i:
+                    assert history[i - 1][2] <= at
+            done = counters(4, 4, [1, 1, 2, 1])
+            assert done[:3] == end and done[3][2] == fourth["operation_id"]
+            assert post("send", command=fourth) == original
+            page.reload()
+            inspect(done[3])
+            expect(page.locator("#delivery-delay")).to_have_count(0)
+            assert counters(4, 4, [1, 1, 2, 1]) == done
             assert not errors, errors
         context.close()
         facts = {
@@ -1657,6 +1720,18 @@ def check_delivery(browser, out, report):
         report["observations"]["feedDisplay"] = facts
         report["results"]["feedDisplay"] = 1
         print("feedDisplay", facts, flush=True)
+        report["observations"]["retryDisplay"] = {
+            "wait": wait,
+            "paused": paused,
+            "afterRestart": after,
+            "history": history,
+            "id": done[3][2],
+            "receipt": done[3][6],
+            "calls": done[3][9],
+            "total": len(done),
+        }
+        report["results"]["retryDisplay"] = 1
+        print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
 def main():
@@ -1713,6 +1788,7 @@ def main():
                 "proposalApply",
                 "breakDisplay",
                 "feedDisplay",
+                "retryDisplay",
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",

@@ -4,6 +4,8 @@ use super::*;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, time::Duration};
 use uuid::Uuid;
+#[path = "retry.rs"]
+mod retry;
 
 #[derive(PartialEq)]
 pub(super) struct Binding {
@@ -13,6 +15,15 @@ pub(super) struct Binding {
 
 pub(crate) fn paired(host: &Host) -> bool {
     host.binding.is_some()
+}
+
+pub(crate) fn due_in(feed: Option<&LocalFeed>, h: &Host) -> Result<Duration> {
+    let Some(due) = feed.and_then(|f| f.wake) else {
+        return Ok(Duration::MAX);
+    };
+    Ok(Duration::from_millis(
+        due.saturating_sub(h.clock.now()?).max(0) as u64,
+    ))
 }
 
 pub(super) fn binding(db: &Connection) -> Result<Option<Binding>> {
@@ -174,6 +185,7 @@ const SCHEMA:&str="
 pub(crate) struct LocalFeed {
     db: Connection,
     recipient: String,
+    wake: Option<i64>,
 }
 
 impl LocalFeed {
@@ -219,7 +231,11 @@ impl LocalFeed {
         if actual != recipient {
             return Err("wrong local change recipient".into());
         }
-        Ok(Self { db, recipient })
+        Ok(Self {
+            db,
+            recipient,
+            wake: None,
+        })
     }
 
     // Return None only for a provably empty next position. A missing or
@@ -267,16 +283,13 @@ impl LocalFeed {
         Ok(None)
     }
 
-    fn accept(&mut self, item: &Pending) -> Result<String> {
-        let tx = self
-            .db
-            .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)?;
+    fn accept(tx: Transaction<'_>, item: &Pending) -> Result<String> {
         if let Some(receipt) = Self::lookup(&tx, item)? {
             return Ok(receipt);
         }
         let n = &item.notice;
         let receipt = Uuid::new_v4().to_string();
-        let stamp = hash(&json!([self.recipient, item.pin, receipt]));
+        let stamp = hash(&json!([n.recipient, item.pin, receipt]));
         tx.execute("INSERT INTO counters VALUES(?,?,1) ON CONFLICT(scope,actor) DO UPDATE SET total=total+1",
             params![n.scope,n.actor])?;
         tx.execute(
@@ -318,8 +331,9 @@ impl LocalFeed {
             return Ok(false);
         };
         let n = &item.notice;
+        let plan = retry::Plan::load(h, n)?;
         if let Some(op) = redrive
-            && (!item.uncertain || op != n.operation)
+            && (op != n.operation || (!item.uncertain && !plan.exhausted()))
         {
             return Err("redrive does not match the held delivery".into());
         }
@@ -328,6 +342,29 @@ impl LocalFeed {
             Some(found) => found,
             None if item.uncertain && redrive.is_none() => return Ok(false),
             None => {
+                if !item.uncertain && !plan.eligible(h, n, redrive.is_some(), &mut self.wake)? {
+                    return Ok(false);
+                }
+                // Reserve the recipient writer before the durable claim. Only a
+                // failed reservation proves we never entered the effect call.
+                let reservation = match self
+                    .db
+                    .transaction_with_behavior(rusqlite::TransactionBehavior::Immediate)
+                {
+                    Ok(tx) => tx,
+                    Err(error)
+                        if redrive.is_none()
+                            && error.sqlite_error_code()
+                                == Some(rusqlite::ErrorCode::DatabaseBusy) =>
+                    {
+                        plan.defer(h, n, &mut self.wake)?;
+                        return Ok(false);
+                    }
+                    Err(error) => return Err(error.into()),
+                };
+                if !item.uncertain && !plan.eligible(h, n, redrive.is_some(), &mut self.wake)? {
+                    return Ok(false);
+                }
                 // Durable uncertainty starts BEFORE the side-effecting call.
                 let tx = h.db.transaction()?;
                 if tx.execute("UPDATE feed_outbox SET state='unknown',attempts=attempts+1 WHERE scope=? AND op=? AND digest=? AND state=?",
@@ -340,7 +377,7 @@ impl LocalFeed {
                 tx.commit()?;
                 #[cfg(test)]
                 crate::tests::barrier("feed-claimed")?;
-                self.accept(&item)?
+                Self::accept(reservation, &item)?
             }
         };
         let stamp = hash(&json!([self.recipient, item.pin, receipt]));
@@ -358,6 +395,7 @@ impl LocalFeed {
 // actor. Receipts are attached only to the live view, never to the event pin.
 impl LocalFeed {
     pub(crate) fn pass(&mut self, h: &mut Host) -> Result<bool> {
+        self.wake = None;
         let routes=h.db.prepare("SELECT DISTINCT f.scope,f.target FROM feed_outbox f JOIN control c ON f.scope=c.scope
                 WHERE f.state!='confirmed' AND c.paused=0 ORDER BY f.scope,f.target")?
             .query_map([],|r|Ok((r.get::<_,String>(0)?,r.get::<_,String>(1)?)))?
@@ -436,5 +474,6 @@ pub(super) fn decorate(
     if let Some(op) = held {
         view["uncertainDelivery"] = json!(op)
     }
+    retry::decorate(db, scope, target, view)?;
     Ok(())
 }

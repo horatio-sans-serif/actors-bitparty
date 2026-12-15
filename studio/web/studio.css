@@ -611,21 +611,25 @@ label[hidden] {
   color: var(--pine);
   font-weight: 600;
 }
+#delivery-delay,
 #delivery-hold,
 #quarantine {
   border-bottom: 1px solid var(--rule);
   padding-bottom: 16px;
 }
+#delivery-delay summary,
 #delivery-hold summary,
 #quarantine summary {
   cursor: pointer;
   font-weight: 600;
   color: #9e3518;
 }
+#delivery-delay p,
 #delivery-hold p,
 #quarantine p {
   margin-top: 10px;
 }
+#delivery-delay code,
 #delivery-hold code,
 #local-delivery code,
 #quarantine code {

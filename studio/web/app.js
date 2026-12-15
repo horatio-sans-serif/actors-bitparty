@@ -1273,6 +1273,31 @@ function handlerPanel() {
   inspector.append(result);
 }
 function tracePanel() {
+  const delay = snapshot.deliveryDelay;
+  if (delay) {
+    const waiting = delay.reason === 'Busy';
+    const notice = el('details');
+    notice.id = 'delivery-delay';
+    notice.open = true;
+    const heading = {
+      Busy: 'Local recipient busy',
+      Exhausted: 'Local delivery stopped after five retries',
+      Expired: 'Local delivery expired',
+      ClockInvalid: 'Check the local clock',
+    };
+    notice.append(el('summary', heading[delay.reason]), el('code', delay.operation));
+    if (waiting) {
+      const at = new Date(delay.dueMs);
+      notice.append(
+        stat('Retry', delay.retry + ' of 5'),
+        stat('Scheduled', at.toLocaleTimeString()),
+        el('p', snapshot.paused ? 'Paused until you resume.' : 'Refresh to check for a receipt.'),
+      );
+    } else {
+      notice.append(el('p', 'No change was sent. Later changes on this route are on hold.'));
+    }
+    inspector.append(notice);
+  }
   if (snapshot.uncertainDelivery || snapshot.deliveryFault) {
     const hold = el('details');
     hold.id = 'delivery-hold';
@@ -1387,8 +1412,9 @@ function tracePanel() {
     const label = { confirmed: 'Received', queued: 'Waiting', unknown: 'Needs review' };
     const details = el('details');
     details.id = 'local-delivery';
+    const held = delay?.operation === id && delay.reason !== 'Busy';
     details.append(
-      el('summary', 'Local change · ' + label[state]),
+      el('summary', 'Local change · ' + (held ? 'On hold' : label[state])),
       stat('Position', String(ordinal)),
       stat('Changed fields', changed.join(', ') || 'None'),
     );

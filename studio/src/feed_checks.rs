@@ -155,11 +155,11 @@ pub fn order() -> Result<()> {
     let home = assert_once(&d, &h, &room)?;
     assert_eq!(totals(&d, "brunch")?, (0, 0));
     h.control("brunch", false, None)?;
-    // Hold the destination writer so BEGIN IMMEDIATE fails after the durable claim.
+    // A failure inside the recipient transaction follows the durable claim.
     let db = independent(&d)?;
-    db.execute_batch("BEGIN IMMEDIATE")?;
+    db.execute_batch("CREATE TRIGGER stop_accept BEFORE INSERT ON received BEGIN SELECT raise(ABORT,'interrupt'); END;")?;
     assert!(f.advance(&mut h, "brunch", "set", None).is_err());
-    db.execute_batch("ROLLBACK")?;
+    db.execute_batch("DROP TRIGGER stop_accept")?;
     assert_eq!(change(&h, &c)?["state"], "unknown");
     assert_eq!(change(&h, &second)?["state"], "queued");
     assert!(!f.pass(&mut h)?);
@@ -354,6 +354,157 @@ pub fn crash() -> Result<()> {
         assert_eq!(count(&h, "events")?, 1);
         println!(
             "{boundary} sender={initial} receiver={received} redrive={redrive} attempts={attempts} total=1 receipt={stable}"
+        );
+    }
+    Ok(())
+}
+
+fn delay_view(h: &Host) -> Result<Value> {
+    Ok(h.view("brunch", "set", 0)?["deliveryDelay"].clone())
+}
+
+fn attempts(h: &Host) -> Result<i64> {
+    Ok(h.db.query_row("SELECT sum(attempts) FROM feed_outbox", [], |r| r.get(0))?)
+}
+
+pub fn busy() -> Result<()> {
+    let d = Scratch::new();
+    let (mut h, mut f) = connected(&d)?;
+    let c = edit();
+    h.clock.test_now_ms = Some(1_000_000);
+    let receipt = send(&mut h, &c)?;
+    let other = independent(&d)?;
+    other.execute_batch("BEGIN IMMEDIATE")?;
+    assert!(!f.pass(&mut h)?);
+    let blocked = delay_view(&h)?;
+    assert_eq!(blocked["reason"], "Busy");
+    assert_eq!(blocked["retry"], 1);
+    assert_eq!(blocked["operation"], c.operation_id.to_string());
+    let due = blocked["dueMs"].as_i64().unwrap();
+    assert!((1_000_200..1_000_400).contains(&due));
+    assert_eq!(attempts(&h)?, 0);
+    other.execute_batch("ROLLBACK")?;
+    drop((other, h, f));
+    let (mut h, mut f) = connected(&d)?;
+    h.clock.test_now_ms = Some(due - 1);
+    assert!(!f.pass(&mut h)?);
+    assert_eq!(host::feed::due_in(Some(&f), &h)?.as_millis(), 1);
+    assert_eq!(delay_view(&h)?, blocked);
+    h.control("brunch", true, None)?;
+    h.clock.test_now_ms = Some(due);
+    assert!(!f.pass(&mut h)?);
+    assert_eq!(host::feed::due_in(Some(&f), &h)?, Duration::MAX);
+    assert_eq!(attempts(&h)?, 0);
+    assert_eq!(totals(&d, "brunch")?, (0, 0));
+    h.control("brunch", false, None)?;
+    assert!(f.pass(&mut h)?);
+    assert!(delay_view(&h)?.is_null());
+    assert_once(&d, &h, &c)?;
+    assert_eq!(attempts(&h)?, 1);
+    assert_eq!(send(&mut h, &c)?, receipt);
+    println!("Persisted retry {blocked} through restart and pause. One recipient call.");
+    Ok(())
+}
+
+pub fn budget() -> Result<()> {
+    let d = Scratch::new();
+    let (mut h, mut f) = connected(&d)?;
+    let c = edit();
+    let next = cmd("SetTempo", json!({"slot":"slot-glass","bpm":90}), 1);
+    let mut now = 1_000_000;
+    h.clock.test_now_ms = Some(now);
+    send(&mut h, &c)?;
+    send(&mut h, &next)?;
+    let other = independent(&d)?;
+    other.execute_batch("BEGIN IMMEDIATE")?;
+    for (i, width) in [200, 400, 800, 1600, 3200].into_iter().enumerate() {
+        assert!(!f.pass(&mut h)?);
+        let wait = delay_view(&h)?;
+        let at = wait["dueMs"].as_i64().unwrap();
+        assert_eq!(wait["reason"], "Busy");
+        assert_eq!(wait["observedMs"], now);
+        assert_eq!(wait["retry"], i + 1);
+        assert!((width..2 * width).contains(&(at - now)));
+        h.clock.test_now_ms = Some(at - 1);
+        assert!(!f.pass(&mut h)?);
+        assert_eq!(delay_view(&h)?, wait);
+        assert_eq!(attempts(&h)?, 0);
+        println!("Retry {wait}");
+        now = at;
+        h.clock.test_now_ms = Some(now);
+    }
+    assert!(!f.pass(&mut h)?);
+    other.execute_batch("ROLLBACK")?;
+    assert_eq!(delay_view(&h)?["reason"], "Exhausted");
+    assert_eq!(count(&h, "feed_delay")?, 6);
+    assert_eq!(attempts(&h)?, 0);
+    drop((h, f));
+    let (mut h, mut f) = connected(&d)?;
+    h.clock.test_now_ms = Some(now + 100);
+    assert!(!f.pass(&mut h)?);
+    assert_eq!(totals(&d, "brunch")?, (0, 0));
+    assert!(
+        f.advance(&mut h, "brunch", "set", Some(next.operation_id))
+            .is_err()
+    );
+    assert!(f.advance(&mut h, "brunch", "set", Some(c.operation_id))?);
+    assert_once(&d, &h, &c)?;
+    assert!(f.pass(&mut h)?);
+    assert_eq!(totals(&d, "brunch")?, (2, 2));
+    assert_eq!(change(&h, &next)?["ordinal"], 2);
+    assert_eq!(count(&h, "audit")?, 1);
+    println!(
+        "Stopped at five retries, two queued. Operator released position one, two then followed."
+    );
+    Ok(())
+}
+
+pub fn expiry() -> Result<()> {
+    for (now, reason) in [(1_600_000, "Expired"), (1_599_998, "ClockInvalid")] {
+        let d = Scratch::new();
+        let (mut h, mut f) = connected(&d)?;
+        let c = edit();
+        h.clock.test_now_ms = Some(1_000_000);
+        let receipt = send(&mut h, &c)?;
+        h.clock.test_now_ms = Some(1_599_999);
+        let other = independent(&d)?;
+        other.execute_batch("BEGIN IMMEDIATE")?;
+        assert!(!f.pass(&mut h)?);
+        assert_eq!(delay_view(&h)?["dueMs"], 1_600_000);
+        other.execute_batch("ROLLBACK")?;
+        h.clock.test_now_ms = Some(now);
+        assert!(!f.pass(&mut h)?);
+        assert_eq!(delay_view(&h)?["reason"], reason);
+        h.clock.test_now_ms = Some(1_600_001);
+        for rev in 1..=22 {
+            send(
+                &mut h,
+                &cmd("SetTempo", json!({"slot":"slot-glass","bpm":92+rev}), rev),
+            )?;
+        }
+        let view = h.view("brunch", "set", 0)?;
+        assert_eq!(view["trace"].as_array().unwrap().len(), 100);
+        assert!(
+            view["trace"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .all(|row| row["operation_id"] != c.operation_id.to_string())
+        );
+        assert_eq!(
+            view["deliveryDelay"]["operation"],
+            c.operation_id.to_string()
+        );
+        assert_eq!(send(&mut h, &c)?, receipt);
+        assert!(!f.pass(&mut h)?);
+        assert!(
+            f.advance(&mut h, "brunch", "set", Some(c.operation_id))
+                .is_err()
+        );
+        assert_eq!(attempts(&h)?, 0);
+        assert_eq!(totals(&d, "brunch")?, (0, 0));
+        println!(
+            "{reason} at {now} after last millisecond wait. No effect, original receipt retained past trace window."
         );
     }
     Ok(())

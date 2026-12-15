@@ -3,6 +3,19 @@ use super::*;
 mod feed;
 
 #[test]
+fn retry_busy() -> Result<()> {
+    feed::busy()
+}
+#[test]
+fn retry_budget() -> Result<()> {
+    feed::budget()
+}
+#[test]
+fn retry_expiry() -> Result<()> {
+    feed::expiry()
+}
+
+#[test]
 fn feed_commit() -> Result<()> {
     feed::commit()
 }
