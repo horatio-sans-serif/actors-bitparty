@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T07:35:48.347Z",
-  "commit": "4611195",
+  "at": "2026-12-15T07:50:28.576Z",
+  "commit": "be55f15",
   "values": {
     "proof": {
       "all": 41,
@@ -12,6 +12,9 @@
       "notes_fields": 1,
       "notes_pin": 1,
       "notes_guard": 1,
+      "gig_plan": 1,
+      "gig_guard": 1,
+      "gig_replay": 1,
       "revision_hold": 1,
       "revision_apply": 1,
       "quota_bytes": 1,
@@ -104,6 +107,9 @@
       "notesOffline": 1,
       "revisionReview": 1,
       "revisionOffline": 1,
+      "gig_clock": 1,
+      "gig_stage": 1,
+      "gig_editor": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
