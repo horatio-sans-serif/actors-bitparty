@@ -1735,6 +1735,284 @@ def check_delivery(browser, out, report):
         print("retryDisplay", report["observations"]["retryDisplay"], flush=True)
 
 
+def check_gig(browser, out, report):
+    """Independent wall time oracle on a machine and browser outside the venue."""
+    from zoneinfo import ZoneInfo
+
+    def instant(zone, text, fold=0):
+        value = dt.datetime.fromisoformat(text).replace(
+            tzinfo=ZoneInfo(zone), fold=fold
+        )
+        return int(value.timestamp()) * 1000
+
+    east = "America/New_York"
+    spring = "2027-03-14T01:30"
+    autumn = "2027-11-07T01:30"
+    spring_ms = instant(east, spring)
+    first, second = instant(east, autumn), instant(east, autumn, 1)
+    assert second - first == 3_600_000
+    missing = "2027-03-14T02:30"
+    assert (
+        dt.datetime.fromtimestamp(
+            instant(east, missing) / 1000, ZoneInfo(east)
+        ).strftime("%Y-%m-%dT%H:%M")
+        != missing
+    )
+    errors = []
+    cases = []
+    context = browser.new_context(
+        viewport={"width": 1280, "height": 832},
+        timezone_id="Asia/Tokyo",
+        reduced_motion="reduce",
+    )
+    page = context.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.set_default_timeout(4500)
+    ui = page.locator
+    headers = {"X-Studio": "1"}
+    base = "/v1/workspaces/brunch"
+    gig = base + "/actors/gig"
+    show = "/v1/gigs/brunch/bundle"
+    stage = "/v1/gigs/brunch/stage?challenge=" + str(uuid.uuid4())
+
+    def read(path=gig):
+        r = context.request.get(url + path, headers=headers)
+        assert r.ok, (path, r.status)
+        return r.json()
+
+    def state():
+        return read()["state"]
+
+    def click(name):
+        page.get_by_role("button", name=name, exact=True).click()
+
+    def capture(name):
+        assert page.evaluate("""() => document.documentElement.scrollWidth<=innerWidth &&
+            ['#inspect','#tabs','#surface'].every(q=>{const el=document.querySelector(q);return el.scrollWidth<=el.clientWidth+1;})"""), (
+            page.evaluate(
+                """() => ['#inspect','#tabs','#surface'].map(q=>[q,document.querySelector(q).scrollWidth,document.querySelector(q).clientWidth])"""
+            )
+        )
+        page.screenshot(path=out / ("gig-" + name + ".png"), full_page=True)
+
+    def review(name="Review schedule"):
+        click(name)
+        expect(ui("#review")).to_be_visible()
+
+    def commit():
+        previous = read()["revision"]
+        click("Apply")
+        expect(ui("#revision")).to_contain_text(f"r{previous + 1} /")
+        record = read()
+        assert record["revision"] == previous + 1
+        cases.append(
+            {
+                "revision": record["revision"],
+                "schedule": record["state"]["schedule"],
+                "actual": record["state"]["actual"],
+            }
+        )
+        return record["state"]
+
+    with tempfile.TemporaryDirectory() as store:
+        with service(store) as url:
+            page.goto(url)
+            click("Publish show")
+            click("Apply")
+            expect(ui("#revision")).to_contain_text("r1 /")
+            click("Rehearsal")
+            click("Preview 2 / Sea Glass")
+            click("Advance")
+            expect(ui("#revision")).to_contain_text("r2 /")
+            pinned = read(show)
+            activated = read(stage)
+            assert json.loads(activated["snapshot"]["body"])["slot"] == "slot-glass"
+            original = read(base + "/actors/set")
+            click("Gig")
+            expect(ui("#gig-zone")).to_have_text(east)
+            assert (
+                page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone")
+                == "Asia/Tokyo"
+            )
+            assert state()["schedule"] is None
+            ui("#gig-start").fill(missing)
+            expect(ui(".gig-result")).to_contain_text("does not exist")
+            expect(page.get_by_role("button", name="Review schedule")).to_be_disabled()
+            ui("#gig-start").fill(spring)
+            ui("#gig-duration").fill("90")
+            expect(ui(".gig-result")).to_contain_text("2027-03-14 04:00")
+            review()
+            expect(ui("#diff")).to_contain_text("01:30 · UTC−05:00")
+            expect(ui("#diff")).to_contain_text("04:00 · UTC−04:00")
+            click("Cancel")
+            assert read()["revision"] == 0 and state()["schedule"] is None
+            review()
+            plan = commit()["schedule"]
+            assert plan == {
+                "venue": "harbor",
+                "zone": east,
+                "startMs": spring_ms,
+                "endMs": instant(east, "2027-03-14T04:00"),
+                "durationMinutes": 90,
+            }
+            expect(ui('[data-node="schedule"]')).to_contain_text("Clock change")
+            capture("spring")
+            ui("#gig-mode").select_option("end")
+            ui("#gig-end").fill("2027-03-14T01:00")
+            expect(ui(".gig-result")).to_contain_text("End must follow start")
+            expect(page.get_by_role("button", name="Review schedule")).to_be_disabled()
+            ui("#gig-end").fill("2027-03-14T04:20")
+            review()
+            expect(ui("#diff")).to_contain_text("110 min")
+            updated = commit()["schedule"]
+            assert updated == dict(
+                plan, endMs=instant(east, "2027-03-14T04:20"), durationMinutes=110
+            )
+            ui("#gig-start").fill(autumn)
+            expect(page.get_by_role("button", name="Review schedule")).to_be_disabled()
+            expect(ui("#gig-start-fold")).to_be_visible()
+            ui("#gig-start-fold").select_option(index=1)
+            ui("#gig-mode").select_option("end")
+            ui("#gig-end").fill("2027-11-07T01:20")
+            expect(page.get_by_role("button", name="Review schedule")).to_be_disabled()
+            ui("#gig-end-fold").select_option(index=2)
+            expect(ui(".gig-result")).to_contain_text("50 min")
+            review()
+            expect(ui("#diff")).to_contain_text("01:30 · UTC−04:00")
+            expect(ui("#diff")).to_contain_text("01:20 · UTC−05:00")
+            capture("fold")
+            folded = commit()["schedule"]
+            assert folded == dict(
+                plan, startMs=first, endMs=second - 600000, durationMinutes=50
+            )
+            expect(ui("#gig-start-fold")).to_have_value(str(first))
+            ui("#gig-start-fold").select_option(index=2)
+            review()
+            late = commit()["schedule"]
+            assert late == dict(folded, startMs=second, endMs=second + 50 * 60000)
+            ui('[data-node="actual"]').click()
+            ui("#gig-start").fill(autumn)
+            ui("#gig-start-fold").select_option(index=2)
+            ui("#gig-end").fill("2027-11-07T02:28")
+            review("Review actual times")
+            measured = commit()
+            assert measured["actual"] == {
+                "startMs": second,
+                "endMs": instant(east, "2027-11-07T02:28"),
+            }
+            assert measured["schedule"] == late
+            capture("actual")
+            page.keyboard.press("Escape")
+            ui('[data-node="schedule"]').click()
+            ui("#gig-venue").select_option("patan")
+            expect(ui("#gig-start")).to_have_value("2027-11-07T12:15")
+            assert instant("Asia/Kathmandu", "2027-11-07T12:15") == second
+            review()
+            expect(ui("#diff")).to_contain_text("UTC+05:45")
+            moved = commit()
+            assert moved["schedule"] == dict(late, zone="Asia/Kathmandu", venue="patan")
+            assert moved["actual"] == measured["actual"]
+            report["results"]["gig_clock"] = 1
+
+            ui("#gig-duration").fill("80")
+            review()
+            peer = context.new_page()
+            peer.goto(url + "/#brunch/Gig")
+            peer.locator("#gig-duration").fill("70")
+            peer.get_by_role("button", name="Review schedule").click()
+            peer.get_by_role("button", name="Apply", exact=True).click()
+            expect(peer.locator("#revision")).to_contain_text("r7 /")
+            peer.close()
+            click("Apply")
+            expect(ui("#status")).to_contain_text("Revision changed")
+            saved = read()
+            assert saved["revision"] == 7 and saved["state"]["schedule"] == dict(
+                moved["schedule"], durationMinutes=70, endMs=second + 70 * 60000
+            )
+            assert saved["state"]["actual"] == measured["actual"]
+            click("Inspect trace")
+            expect(ui("#crumb")).to_contain_text("Gig trace")
+            click("Replay")
+            expect(ui("#replay")).to_contain_text("70 min")
+            expect(ui("#replay")).to_contain_text("External effects0")
+            actor_replay = read(gig + "/replay?cursor=" + str(saved["cursor"]))
+            assert (
+                actor_replay["state"] == saved["state"] and actor_replay["effects"] == 0
+            )
+            assert read(stage) == activated and read(show) == pinned
+            after = read(base + "/actors/set")
+            assert (
+                after["state"] == original["state"]
+                and after["revision"] == original["revision"]
+            )
+            for word in [
+                "Harbor Hall",
+                "Patan Loft",
+                "America/New_York",
+                "Asia/Kathmandu",
+                "contact",
+                "actual",
+                "schedule",
+            ]:
+                assert (
+                    word not in pinned["body"]
+                    and word not in activated["snapshot"]["body"]
+                )
+            report["results"]["gig_stage"] = 1
+            page.goto("about:blank")
+        with service(store) as url:
+            page.set_viewport_size({"width": 375, "height": 812})
+            page.goto(url + "/#brunch/Gig")
+            expect(ui("#gig-duration")).to_have_value("70")
+            assert read()["state"] == saved["state"] and read(show) == pinned
+            assert read(stage)["snapshot"] == activated["snapshot"]
+            ui('[data-node="venue"]').click()
+            expect(ui("#inspect")).to_contain_text("Unknown")
+            click("Edit schedule")
+            ui("#gig-duration").focus()
+            page.keyboard.press("Tab")
+            page.keyboard.press("Enter")
+            expect(ui("#review")).to_be_visible()
+            page.keyboard.press("Escape")
+            assert read()["revision"] == 7
+            ui("#gig-start").fill("2027-11-07T23:30")
+            expect(ui(".gig-result")).to_contain_text("2027-11-08 00:40")
+            review()
+            overnight = commit()
+            assert overnight["schedule"]["endMs"] == instant(
+                "Asia/Kathmandu", "2027-11-08T00:40"
+            )
+            assert overnight["actual"] == measured["actual"]
+            assert (
+                read(stage)["snapshot"] == activated["snapshot"]
+                and read(show) == pinned
+            )
+            expect(ui('[data-node="schedule"]')).to_contain_text(
+                "2027-11-07 → 2027-11-08"
+            )
+            capture("narrow")
+            saved = read()
+            actor_replay = read(gig + "/replay?cursor=" + str(saved["cursor"]))
+            assert actor_replay["effects"] == 0 and actor_replay["state"] == overnight
+            assert not errors, errors
+            report["results"]["gig_editor"] = 1
+    context.close()
+    (out / "gig.json").write_text(
+        json.dumps(
+            {
+                "browserZone": "Asia/Tokyo",
+                "observations": cases,
+                "final": saved["state"],
+                "replay": actor_replay,
+                "show": pinned,
+                "stage": activated["snapshot"],
+            },
+            indent=2,
+        )
+        + "\n"
+    )
+
+
 def check_revision(browser, out, report):
     """Run the editor against two actual signed publications and a competing writer."""
     with tempfile.TemporaryDirectory() as temp, service(temp) as url:
@@ -2457,6 +2735,7 @@ def main():
             check_capacity(browser, out, report)
             check_notes(browser, out, report)
             check_revision(browser, out, report)
+            check_gig(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -2484,6 +2763,9 @@ def main():
                 "quotaDisplay",
                 "notesEditor",
                 "notesOffline",
+                "gig_clock",
+                "gig_stage",
+                "gig_editor",
                 "revisionReview",
                 "revisionOffline",
                 "recoverTests",

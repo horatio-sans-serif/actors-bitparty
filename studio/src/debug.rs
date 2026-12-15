@@ -25,10 +25,11 @@ pub fn compile(target: &str, request: &Value) -> Option<String> {
     if scalar.is_none()
         && !matches!(
             (target, action),
-            (
-                "set",
-                "Duplicate" | "Move" | "Publish" | "Cue" | "SaveScene"
-            )
+            ("gig", "ScheduleGig" | "RecordGigTimes")
+                | (
+                    "set",
+                    "Duplicate" | "Move" | "Publish" | "Cue" | "SaveScene"
+                )
         )
     {
         return None;

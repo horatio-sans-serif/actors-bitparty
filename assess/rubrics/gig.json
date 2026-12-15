@@ -1,0 +1,78 @@
+{
+  "dimension": "gig",
+  "title": "Does the local gig schedule preserve real elapsed time, independently of recorded times and the loaded show?",
+  "criteria": [
+    {
+      "id": "gig_plan",
+      "claim": "A duration derives the end in elapsed minutes. Editing the end replaces duration. Actual instants survive schedule and venue changes. An explicit clear preserves the plan.",
+      "metric": "proof.gig_plan",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the committed Bitparty actor, event digests and fixed epoch arithmetic in studio/src/gig_checks.rs."
+    },
+    {
+      "id": "gig_guard",
+      "claim": "Reject unknown venues, a spoofed zone, ambiguous payloads, invalid instants, nonpositive or overflowing lengths and backwards actual times. Refuse routes outside Brunch.",
+      "metric": "proof.gig_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the committed Bitparty actor, event digests and fixed epoch arithmetic in studio/src/gig_checks.rs."
+    },
+    {
+      "id": "gig_replay",
+      "claim": "Two editors cannot overwrite a newer schedule. A repeated command returns its receipt. Close and reopen, then verify the historical and final state digests with no replay effects.",
+      "metric": "proof.gig_replay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the committed Bitparty actor, event digests and fixed epoch arithmetic in studio/src/gig_checks.rs."
+    },
+    {
+      "id": "gig_clock",
+      "claim": "In a browser set to Tokyo, compare venue times with independent Python zoneinfo. Refuse a skipped New York time. Resolve both repeated times explicitly, test elapsed duration across both transitions and verify a non-hour offset.",
+      "metric": "proof.gig_clock",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the disposable HTTP journal, signed documents, Python zoneinfo and actual Chromium views in studio/test_ui.py."
+    },
+    {
+      "id": "gig_editor",
+      "claim": "Use the actor scene and two-step review. Change planned and actual times independently, cancel once, reject a competing save, and reopen at 375 and 1280 pixels without overflow.",
+      "metric": "proof.gig_editor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the disposable HTTP journal, signed documents, Python zoneinfo and actual Chromium views in studio/test_ui.py."
+    },
+    {
+      "id": "gig_stage",
+      "claim": "With a cue active, edit the schedule and verify identical signed set and activation, no venue information in stage documents, and zero external effects on actor replay.",
+      "metric": "proof.gig_stage",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md §6 and §8. Match every assertion against the disposable HTTP journal, signed documents, Python zoneinfo and actual Chromium views in studio/test_ui.py."
+    }
+  ]
+}

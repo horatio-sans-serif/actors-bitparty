@@ -22,7 +22,10 @@ ASSETS = {
     "/history.html": ("history.html", "text/html"),
     "/history.js": ("history.js", "text/javascript"),
     "/studio.css": ("studio.css", "text/css"),
-    **{"/" + s: (s, "text/javascript") for s in ("app.js", "scene.js", "sw.js")},
+    **{
+        "/" + s: (s, "text/javascript")
+        for s in ("app.js", "scene.js", "sw.js", "gig.js")
+    },
 }
 
 
@@ -60,7 +63,10 @@ class Studio(Worker):
             result = json.loads(raw)
             if data["op"] == "stage" and result and "error" not in result:
                 return {"ticket": self.ticket, "snapshot": result}
-            if data["scope"] == "brunch" and data["op"] in ("send", "control"):
+            if data["scope"] == "brunch" and (
+                data["op"] == "control"
+                or (data["op"] == "send" and data.get("target") != "gig")
+            ):
                 self.ticket = uuid.uuid4().hex
                 self.changed.notify_all()
             return result
@@ -161,7 +167,8 @@ class Web(Handler):
                 {"op": "receipt", "scope": q.get("scope", [""])[0], "id": match[1]}
             )
         if match := re.fullmatch(
-            r"/v1/workspaces/(home|brunch)/actors/(room|set|logic)(/replay)?", url.path
+            r"/v1/workspaces/(home|brunch)/actors/(room|set|logic|gig)(/replay)?",
+            url.path,
         ):
             scope, target, replay = match.groups()
             cursor = q.get("cursor", ["0"])[0]

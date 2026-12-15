@@ -44,7 +44,8 @@ function say(msg, err = false) {
   $('status').textContent = msg;
   $('status').classList.toggle('error', err);
 }
-const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Rehearsal'];
+const tabs = ['Structure', 'Handler', 'Trace', 'Tests', 'Gig', 'Rehearsal'];
+let gig;
 let scope = 'brunch',
   tab = 'Structure',
   child = '',
@@ -70,6 +71,12 @@ const forget = (k) => localStorage.removeItem('studio/1/' + k);
 const pendingKey = () => scope + '/' + target + '/pending';
 const testKey = () => scope + '/' + target + '/test';
 const titles = {
+  UnknownVenue: 'Choose a venue in this workspace.',
+  NoSchedule: 'Set the venue and schedule first.',
+  BadDuration: 'Enter a positive duration in whole minutes.',
+  BadInstant: 'Enter a valid date and time in whole minutes.',
+  VenueZone: 'The venue time zone changed. Refresh the schedule.',
+  EndBeforeStart: 'End must follow start.',
   NoHistory: 'The draft has changed. Refresh to check the last edit.',
   PoisonedInput: 'The saved command was damaged.',
   Expired: 'The ten-minute limit passed. Review the change again.',
@@ -177,7 +184,12 @@ async function refresh() {
   let result;
   try {
     result = await read();
+    if (target === 'gig' && !gig) gig = await import('./gig.js');
   } catch (err) {
+    if (err.code === 'NoRoute' && target === 'gig') {
+      await go('Structure');
+      return say('The running Studio has no gig schedule yet.', true);
+    }
     if (err.code || scope !== 'brunch' || !load('bundle')) throw err;
     offline = true;
     tab = 'Rehearsal';
@@ -248,17 +260,18 @@ async function refresh() {
 function go(next, root = scope, sub = '', focus = '') {
   scope = root;
   tab = next;
-  child = sub;
-  selected = focus;
-  if (scope === 'home' && tab === 'Rehearsal') tab = 'Structure';
-  target = tab === 'Handler' ? 'logic' : scope === 'brunch' ? 'set' : 'room';
+  if (scope === 'home' && ['Rehearsal', 'Gig'].includes(tab)) tab = 'Structure';
+  const gigTrace = tab === 'Trace' && scope === 'brunch' && sub === 'gig';
+  child = tab === 'Structure' && scope === 'brunch' ? sub : '';
+  selected = focus || (tab === 'Gig' ? 'schedule' : '');
+  target = tab === 'Gig' || gigTrace ? 'gig' : tab === 'Handler' ? 'logic' : scope === 'brunch' ? 'set' : 'room';
   rootName = scope === 'brunch' ? 'Brunch' : 'Studio thermostat';
   $('scope').value = scope;
   document.title = rootName + ' / ' + tab + ' | GOATWAND';
   history.replaceState(
     null,
     '',
-    '#' + [scope, tab, child].filter(Boolean).map(encodeURIComponent).join('/'),
+    '#' + [scope, tab, gigTrace ? 'gig' : child].filter(Boolean).map(encodeURIComponent).join('/'),
   );
   say('Drag to orbit. Shift-drag to pan. Double-click to enter.');
   return refresh();
@@ -459,6 +472,14 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
         if (before !== after) $('diff').append(stat('On stage · ' + (i + 1) + ' · ' + noteNames[key], before + ' → ' + after));
       }
     });
+  }
+  if (target === 'gig') {
+    if (prediction.effects !== 0 || prediction.basedOn !== cmd.expected_revision ||
+        prediction.input !== await inputHash(cmd) || prediction.digest !== await inputHash(prediction.state))
+      throw Error('The review did not match the requested change. Nothing sent.');
+    const actual = cmd.action === 'RecordGigTimes';
+    $('change').textContent = actual ? 'Review actual times' : 'Review schedule';
+    $('diff').replaceChildren(gig.review(snapshot.state, prediction.state, actual, { el, stat }));
   }
   if (suggestion) roomComparison(suggestion, prediction);
   if (cmd.action === 'Rebase') {
@@ -691,6 +712,7 @@ function tree(root, nodes) {
   };
 }
 const renderers = {
+  'bandplan.gig/1': (s) => gig.model(s),
   'bandplan.set/1': (s) => {
     if (child) {
       const item = s.rows.find((r) => r.id === child);
@@ -797,9 +819,9 @@ function render() {
     $('revision').textContent += ' / ' + snapshot.quarantine.count + ' quarantined';
   $('tabs').replaceChildren(
     ...tabs
-      .filter((t) => scope === 'brunch' || t !== 'Rehearsal')
+      .filter((t) => t === 'Gig' ? snapshot.gigSchedule === 1 && scope === 'brunch' : scope === 'brunch' || t !== 'Rehearsal')
       .map((t) => {
-        const b = action(t, () => go(t));
+        const b = action(t, () => go(t, scope, t === 'Trace' && target === 'gig' ? 'gig' : ''));
         b.setAttribute('aria-pressed', t === tab);
         b.disabled = offline && t !== 'Rehearsal';
         return b;
@@ -812,6 +834,7 @@ function render() {
     $('crumb').append(
       el('span', '/ ' + (snapshot.state.rows.find((r) => r.id === child)?.chart.title || 'Chart')),
     );
+  if (target === 'gig') $('crumb').append(el('span', tab === 'Trace' ? '/ Gig trace' : '/ Gig'));
   $('view').replaceChildren();
   track.replaceChildren();
   surface.replaceChildren();
@@ -860,7 +883,7 @@ function render() {
   if (event)
     track.append(
       el('span', event.error || event.step),
-      action('Inspect trace', () => go('Trace')),
+      action('Inspect trace', () => go('Trace', scope, target === 'gig' ? 'gig' : '')),
     );
   if (tab === 'Trace' || snapshot.paused) {
     track.replaceChildren(
@@ -1142,6 +1165,8 @@ function mixerInspector(s, r) {
 }
 function inspect() {
   inspector.replaceChildren();
+  if (tab === 'Gig') return gig.inspect(snapshot.state, selected,
+    { el, field, input, select, stat, action, inspector, propose, pick });
   if (tab === 'Trace') return tracePanel();
   if (tab === 'Handler') return handlerPanel();
   if (tab === 'Tests') return testPanel();
@@ -1560,7 +1585,7 @@ function tracePanel() {
     : snapshot.trace.at(-1)?.operation_id;
   const rows = snapshot.trace.filter((e) => e.operation_id === id);
   const current = rows.find((e) => e.step === selected) || rows.at(-1);
-  const choices =
+  const choices = target === 'gig' ? ['ScheduleGig', 'RecordGigTimes'] :
     scope === 'home'
       ? ['SetTarget', 'ReadSensor']
       : ['SetReverb', 'Duplicate', 'Move', 'Publish', 'Cue', 'SetTempo', 'SaveScene'];
@@ -1621,7 +1646,7 @@ function tracePanel() {
   }
   inspector.append(el('h3', current.action), el('code', id));
   const committed = rows.find((e) => e.step === 'committed' && e.pin);
-  if (committed) {
+  if (committed && target !== 'gig') {
     const link = el('a', 'Compare before and after', 'history-link');
     link.href = '/history.html#' + [scope, target, committed.cursor, committed.pin].join('/');
     link.target = '_blank';
@@ -1663,7 +1688,11 @@ function tracePanel() {
       );
       if (v.state.rows)
         for (const r of v.state.rows) replay.append(stat(r.chart.title, r.guitar + '% guitar'));
-      else replay.append(stat('Target', v.state.target + ' °C'));
+      else if (target === 'gig') {
+        const schedule = v.state.schedule;
+        replay.append(stat('Venue zone', schedule?.zone || 'Unscheduled'));
+        if (schedule) replay.append(stat('Duration', schedule.durationMinutes + ' min'));
+      } else replay.append(stat('Target', v.state.target + ' °C'));
     }),
     replay,
   );

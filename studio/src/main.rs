@@ -2,6 +2,7 @@
 mod actor;
 mod band;
 mod debug;
+mod gig;
 mod host;
 mod logic;
 #[cfg(test)]
@@ -25,6 +26,13 @@ fn fixtures(path: &Path) -> Result<Host> {
         "bandplan.set/1",
         band::initial(),
         band::reduce,
+    )?;
+    h.install(
+        "brunch",
+        "gig",
+        "bandplan.gig/1",
+        gig::initial(),
+        gig::reduce,
     )?;
     h.install(
         "home",
@@ -78,6 +86,7 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
     let target = match request.get("target") {
         None => target,
         Some(v) if v == target => target,
+        Some(v) if scope == "brunch" && v == "gig" => "gig",
         Some(v) if v == "logic" => "logic",
         _ => return h.deny(scope, "NoRoute"),
     };
@@ -85,6 +94,9 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
     match request["op"].as_str() {
         Some("state") => {
             let mut v = h.view(scope, target, request["cursor"].as_i64().unwrap_or(0))?;
+            if scope == "brunch" {
+                v["gigSchedule"] = json!(1);
+            }
             if scope == "brunch" && target == "set" {
                 v["revisionReview"] = json!(1);
             }

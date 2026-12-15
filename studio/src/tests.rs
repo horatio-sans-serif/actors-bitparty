@@ -1,4 +1,18 @@
 use super::*;
+#[path = "gig_checks.rs"]
+mod gig_checks;
+#[test]
+fn gig_plan() -> Result<()> {
+    gig_checks::plan()
+}
+#[test]
+fn gig_guard() -> Result<()> {
+    gig_checks::guard()
+}
+#[test]
+fn gig_replay() -> Result<()> {
+    gig_checks::replay()
+}
 #[path = "revision_checks.rs"]
 mod revision_checks;
 #[test]

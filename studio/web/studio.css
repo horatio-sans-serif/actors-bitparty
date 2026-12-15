@@ -682,3 +682,18 @@ label[hidden] {
  .historical #track code {font-size:11px;}
  .historical footer {position:static;}
 }
+
+.gig-preview, .gig-time:not([hidden]) {display:grid; gap:12px; min-width:0;}
+.gig-time > label {min-width:0;}
+.gig-preview .row, .gig-result .row {font-variant-numeric:tabular-nums;}
+.gig-preview small {border-top:1px solid var(--rule); padding-top:14px;}
+.gig-result {font-size:14px; line-height:1.45;}
+.gig-result:empty {display:none;}
+.gig-result strong {color:var(--pine);}
+@media (max-width: 780px) {
+  body:has(.gig-time) footer {position:static;}
+}
+@media (max-width: 520px) {
+  #tabs {gap:12px; padding-inline:10px;}
+  #tabs button {font-size:13px; white-space:nowrap;}
+}
