@@ -1,13 +1,33 @@
 import SwiftUI
 
-@main struct RehearsalApp: App {
-  var body: some Scene { WindowGroup { LocalRehearsal() } }
+#if !os(macOS)
+  @main
+#endif
+struct RehearsalApp: App {
+  var body: some Scene {
+    WindowGroup {
+      LocalRehearsal()
+        #if os(macOS)
+          .frame(minWidth: 800, idealWidth: 960, minHeight: 690, idealHeight: 740)
+        #endif
+    }
+  }
 }
 
 enum Role: String, CaseIterable {
   case guitar = "Guitar"
   case vocal = "Vocal"
   case mixer = "Mixer"
+}
+
+private struct PrimaryAction: ButtonStyle {
+  @Environment(\.isEnabled) private var enabled
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label.font(.system(size: 16, weight: .semibold)).foregroundStyle(.black)
+      .padding(.horizontal, 19).padding(.vertical, 11)
+      .background(Color(red: 0.52, green: 0.92, blue: 0.73), in: Capsule())
+      .opacity(!enabled ? 0.42 : configuration.isPressed ? 0.76 : 1)
+  }
 }
 
 struct LocalRehearsal: View {
@@ -25,111 +45,172 @@ struct LocalRehearsal: View {
   @State private var measurements: [Impulse] = []
   @State private var analysisError = false
   @State private var confirmMute = false
+  private let accent = Color(red: 0.52, green: 0.92, blue: 0.73)
   var body: some View {
-    NavigationStack {
-      VStack(alignment: .leading, spacing: 28) {
+    VStack(alignment: .leading, spacing: 22) {
+      HStack {
+        Label("BRUNCH", systemImage: "waveform")
+          .font(.headline.weight(.bold)).foregroundStyle(accent)
+        Spacer()
+        Picker("View", selection: $role) {
+          ForEach(Role.allCases, id: \.self) { role in Text(role.rawValue).tag(role) }
+        }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 320)
+        Spacer()
+        Label("Silent rehearsal", systemImage: "speaker.slash").foregroundStyle(.secondary)
+      }
+      Divider()
+      if let failure {
+        ContentUnavailableView(
+          "Show unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
+      } else if let p = player {
         HStack {
-          Picker("View", selection: $role) {
-            ForEach(Role.allCases, id: \.self) { role in Text(role.rawValue).tag(role) }
-          }.pickerStyle(.segmented).frame(maxWidth: 440)
+          Text(p.mode.rawValue).fontWeight(.medium).foregroundStyle(
+            p.mode == .manual ? Color.orange : accent)
           Spacer()
-          Label("Rehearsal only / no audio", systemImage: "speaker.slash")
+          Text("Cue \(p.last?.sequence ?? 0) of \(cues.count)    /    r\(p.show.revision)")
+            .foregroundStyle(.secondary)
         }
-        if let failure {
-          ContentUnavailableView(
-            "Show unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
-        } else if let p = player {
-          Text(
-            "Brunch    /    r\(p.show.revision)    /    \(p.last?.sequence ?? 0) of \(cues.count)    /    \(p.mode.rawValue)"
-          ).foregroundStyle(.secondary)
-          if let slot = p.active {
-            Text(slot.chart.title).font(.system(size: 58, weight: .bold))
-            Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title)
-            if role == .mixer {
-              ForEach(0..<2, id: \.self) { i in
-                HStack {
-                  Text(i == 0 ? "Guitar" : "Vocal").frame(width: 110, alignment: .leading)
-                  Text("Reverb \(i == 0 ? slot.guitar : slot.vocal)%").frame(width: 150)
-                  Slider(value: $gain[i], in: -60...0)
-                  Text(String(format: "%.1f dB", gain[i])).monospacedDigit().frame(width: 92)
-                }
+        if let slot = p.active, p.mode != .ended {
+          HStack(alignment: .firstTextBaseline) {
+            Text(slot.chart.title).font(.system(size: 54, weight: .bold))
+            Spacer()
+            Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
+          }
+          if role == .mixer {
+            ForEach(0..<2, id: \.self) { i in
+              HStack {
+                Text(i == 0 ? "Guitar" : "Vocal").frame(width: 110, alignment: .leading)
+                Text("Reverb \(i == 0 ? slot.guitar : slot.vocal)%").frame(width: 150)
+                Slider(value: $gain[i], in: -60...0).accessibilityLabel(
+                  i == 0 ? "Guitar level" : "Vocal level")
+                Text(String(format: "%.1f dB", gain[i])).monospacedDigit().frame(width: 92)
               }
-              HStack(spacing: 24) {
-                Button("Apply levels") { applied = gain }.disabled(applied == gain)
-                Button("Undo changes") { gain = applied }.disabled(applied == gain)
-                Button(muted ? "Master muted" : "Master active") { confirmMute = true }
-                  .confirmationDialog("Change simulated master mute?", isPresented: $confirmMute) {
-                    Button(muted ? "Unmute simulation" : "Mute simulation") { muted.toggle() }
-                  }
-              }.buttonStyle(.bordered)
-              if analysisError {
-                Text("Offline soundcheck unavailable").foregroundStyle(.orange)
-              } else if measurements.count == 2 {
-                HStack(spacing: 32) {
-                  ForEach(0..<2, id: \.self) { i in
-                    let peak = 20 * log10(Double(measurements[i].peak)) + applied[i]
-                    Text(
-                      (i == 0 ? "Guitar" : "Vocal") + String(format: " test peak %.1f dBFS", peak))
-                  }
-                }.monospacedDigit().foregroundStyle(.secondary)
-              } else {
-                Text("Analyzing test signal…")
-              }
-            } else if role == .guitar {
-              HStack(alignment: .bottom, spacing: 10) {
-                ForEach(slot.chart.words) { word in
-                  VStack(alignment: .leading) {
-                    Text(slot.chart.chords[word.id] ?? "").foregroundStyle(.orange)
-                    Text(word.text)
-                  }
-                }
-              }.font(.title)
-            } else {
-              Text(slot.chart.words.map(\.text).joined(separator: " ")).font(.largeTitle)
             }
+            HStack(spacing: 24) {
+              Button("Apply levels") { applied = gain }.disabled(applied == gain)
+              Button("Undo changes") { gain = applied }.disabled(applied == gain)
+              Button(muted ? "Master muted" : "Master active") { confirmMute = true }
+                .confirmationDialog("Change simulated master mute?", isPresented: $confirmMute) {
+                  Button(muted ? "Unmute simulation" : "Mute simulation") { muted.toggle() }
+                }
+            }.buttonStyle(.bordered)
+            if analysisError {
+              Text("Offline soundcheck unavailable").foregroundStyle(.orange)
+            } else if measurements.count == 2 {
+              HStack(spacing: 32) {
+                ForEach(0..<2, id: \.self) { i in
+                  let peak = 20 * log10(Double(measurements[i].peak)) + applied[i]
+                  Text(
+                    (i == 0 ? "Guitar" : "Vocal") + String(format: " test peak %.1f dBFS", peak))
+                }
+              }.monospacedDigit().foregroundStyle(.secondary)
+            } else {
+              Text("Analyzing test signal…")
+            }
+          } else if role == .guitar {
+            HStack(alignment: .bottom, spacing: 10) {
+              ForEach(slot.chart.words) { word in
+                VStack(alignment: .leading) {
+                  Text(slot.chart.chords[word.id] ?? "").foregroundStyle(accent).fontWeight(.bold)
+                  Text(word.text)
+                }
+              }
+            }.font(.system(size: 36, weight: .medium)).padding(.top, 32)
           } else {
-            Text(p.mode == .armed ? "Choose the first cue" : "Check the signed show").font(
-              .largeTitle)
+            Text(slot.chart.words.map(\.text).joined(separator: " ")).font(
+              .system(size: 42, weight: .medium)
+            ).padding(.top, 32)
           }
+        } else {
+          setList(p.show)
+        }
+        Spacer()
+        if let cue = preview, let row = p.show.rows.first(where: { $0.id == cue.slot }) {
+          Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
+            .foregroundStyle(accent).fontWeight(.medium)
+        }
+        if let notice { Text(notice).foregroundStyle(.orange) }
+        Divider()
+        controls(p).controlSize(.large).buttonStyle(.bordered)
+      }
+    }.font(.system(size: 16)).padding(34)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      .background(Color(red: 0.045, green: 0.115, blue: 0.095).ignoresSafeArea())
+      .tint(accent)
+      .environment(\.colorScheme, .dark)
+      .task { if player == nil { load() } }
+      .task(id: player?.active?.id) {
+        measurements = []
+        analysisError = false
+        guard let slot = player?.active else { return }
+        let values = [slot.guitar, slot.vocal]
+        do {
+          let result = try await Task.detached(priority: .utility) {
+            try values.map { try Impulse.render(wet: $0) }
+          }.value
+          guard !Task.isCancelled else { return }
+          measurements = result
+        } catch { if !Task.isCancelled { analysisError = true } }
+      }
+  }
+  private func setList(_ show: Show) -> some View {
+    VStack(alignment: .leading, spacing: 18) {
+      Text("Tonight’s set").font(.system(size: 46, weight: .bold))
+      HStack {
+        Text("Song")
+        Spacer()
+        Text("Tempo").frame(width: 112, alignment: .trailing)
+        Text("Guitar reverb").frame(width: 112, alignment: .trailing)
+        Text("Vocal reverb").frame(width: 112, alignment: .trailing)
+      }.foregroundStyle(.secondary).padding(.top, 15)
+      ForEach(Array(show.rows.enumerated()), id: \.element.id) { index, row in
+        Divider()
+        HStack {
+          Text(String(format: "%02d", index + 1)).foregroundStyle(accent).monospacedDigit()
+          Text(row.chart.title).font(.title2.weight(.medium))
           Spacer()
-          if let cue = preview, let row = p.show.rows.first(where: { $0.id == cue.slot }) {
-            Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
-          }
-          if let notice { Text(notice).foregroundStyle(.orange) }
-          controls(p).controlSize(.large).buttonStyle(.bordered)
-        }
-      }.padding(36).task { if player == nil { load() } }
-        .task(id: player?.active?.id) {
-          measurements = []
-          analysisError = false
-          guard let slot = player?.active else { return }
-          let values = [slot.guitar, slot.vocal]
-          do {
-            let result = try await Task.detached(priority: .utility) {
-              try values.map { try Impulse.render(wet: $0) }
-            }.value
-            guard !Task.isCancelled else { return }
-            measurements = result
-          } catch { if !Task.isCancelled { analysisError = true } }
-        }
+          Text("\(row.bpm) BPM").frame(width: 112, alignment: .trailing)
+          Text("\(row.guitar)%").frame(width: 112, alignment: .trailing)
+          Text("\(row.vocal)%").frame(width: 112, alignment: .trailing)
+        }.monospacedDigit()
+      }
     }
   }
+  static func loadResources() throws -> (Player, [SignedDocument]) {
+    func file(_ id: String) throws -> Data {
+      guard let url = Bundle.main.url(forResource: id, withExtension: "json") else {
+        throw Fault.manifest
+      }
+      return try Data(contentsOf: url)
+    }
+    let signed = try JSONDecoder().decode(SignedDocument.self, from: file("show"))
+    let trusted = try JSONDecoder().decode([UInt8].self, from: file("trusted"))
+    let cues = try JSONDecoder().decode([SignedDocument].self, from: file("cues"))
+    let loaded = try Player(bundle: signed, trust: Data(trusted))
+    guard !cues.isEmpty else { throw Fault.gap }
+    for (i, signed) in cues.enumerated() {
+      guard try loaded.read(signed).sequence == i + 1 else { throw Fault.gap }
+    }
+    return (loaded, cues)
+  }
+  init() {}
+  #if os(macOS)
+    init(snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil) throws {
+      _player = State(initialValue: snapshot)
+      _cues = State(initialValue: signed)
+      _role = State(initialValue: role)
+      _preview = State(initialValue: preview)
+      _localChoice = State(initialValue: snapshot.active?.id ?? snapshot.show.rows[0].id)
+      if let slot = snapshot.active {
+        _measurements = State(
+          initialValue: try [slot.guitar, slot.vocal].map { try Impulse.render(wet: $0) })
+      }
+    }
+  #endif
   private func load() {
     do {
-      func file(_ id: String) throws -> Data {
-        guard let url = Bundle.main.url(forResource: id, withExtension: "json") else {
-          throw Fault.manifest
-        }
-        return try Data(contentsOf: url)
-      }
-      let signed = try JSONDecoder().decode(SignedDocument.self, from: file("show"))
-      let trusted = try JSONDecoder().decode([UInt8].self, from: file("trusted"))
-      cues = try JSONDecoder().decode([SignedDocument].self, from: file("cues"))
-      let loaded = try Player(bundle: signed, trust: Data(trusted))
-      guard !cues.isEmpty else { throw Fault.gap }
-      for (i, signed) in cues.enumerated() {
-        guard try loaded.read(signed).sequence == i + 1 else { throw Fault.gap }
-      }
+      let (loaded, list) = try Self.loadResources()
+      cues = list
       localChoice = loaded.show.rows[0].id
       player = loaded
     } catch { failure = "The local fixture could not be verified." }
@@ -144,9 +225,11 @@ struct LocalRehearsal: View {
     switch p.mode {
     case .prepared:
       Button("Start soundcheck") { handle { try player?.soundcheck() } }
+        .buttonStyle(PrimaryAction())
     case .soundcheck:
-      Text("Verified \(p.show.rows.count) songs and \(cues.count) cues")
+      Text("Verified \(p.show.rows.count) slots and \(cues.count) cues")
       Button("Arm rehearsal") { handle { try player?.arm(first: cues[0]) } }
+        .buttonStyle(PrimaryAction())
     case .armed, .live, .manual:
       if p.mode != .armed {
         HStack {
@@ -177,7 +260,8 @@ struct LocalRehearsal: View {
           {
             Text(
               "Controller  /  \(row.chart.title)  /  \(row.bpm) BPM  /  Cue \(reviewed.sequence)")
-            Button("Rejoin") { handle { try player?.rejoin(reviewed: reviewed) } }
+            Button("Rejoin") { handle { try player?.rejoin(reviewed: reviewed) } }.buttonStyle(
+              PrimaryAction())
           } else {
             Button("Check controller") {
               handle { try player?.review(snapshot: cues[min(p.nextSequence + 2, cues.count - 1)]) }
@@ -193,7 +277,7 @@ struct LocalRehearsal: View {
               }
               preview = try current.read(cues[current.nextSequence - 1])
             }
-          }.disabled(p.nextSequence > cues.count)
+          }.disabled(p.nextSequence > cues.count).keyboardShortcut("j", modifiers: [])
           Button("Advance") {
             handle {
               guard let selected = preview, let current = player, current.nextSequence <= cues.count
@@ -203,7 +287,8 @@ struct LocalRehearsal: View {
               try player?.accept(signed)
               preview = nil
             }
-          }.disabled(preview == nil).buttonStyle(.borderedProminent)
+          }.disabled(preview == nil).buttonStyle(PrimaryAction())
+            .keyboardShortcut(.return, modifiers: [])
         }
       }
     case .ended:

@@ -1,0 +1,42 @@
+{
+  "dimension": "desktop",
+  "title": "Local desktop fixture",
+  "criteria": [
+    {
+      "id": "package",
+      "claim": "The Mac rehearsal opens the verified iPad fixture bytes with no missing asset or external service",
+      "metric": "proof.package",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "roles",
+      "claim": "Render native Mac guitar, singer and mixer screens with the signed 92 BPM occurrence",
+      "metric": "proof.roles",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "manual",
+      "claim": "Capture the local-only screen and rejoin preview showing different songs and the explicit Rejoin button",
+      "metric": "proof.manual",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

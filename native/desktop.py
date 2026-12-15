@@ -1,0 +1,132 @@
+"""Build the same SwiftUI screen for local offscreen review and optional Mac use."""
+
+import hashlib
+import os
+import plistlib
+import shutil
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def review(run, work, app, dest):
+    product = work / "Brunch.app"
+    mac = product / "Contents/MacOS"
+    assets = product / "Contents/Resources"
+    for directory in [mac, assets]:
+        directory.mkdir(parents=True)
+    props = {
+        "CFBundleIdentifier": "local.goatwand.brunch.rehearsal.mac",
+        "CFBundleName": "Brunch",
+        "CFBundleExecutable": "Brunch",
+        "CFBundlePackageType": "APPL",
+        "CFBundleVersion": "1",
+        "NSHighResolutionCapable": True,
+        "LSMinimumSystemVersion": "14.0",
+    }
+    (product / "Contents/Info.plist").write_bytes(plistlib.dumps(props))
+    for name in ["show.json", "cues.json", "trusted.json"]:
+        shutil.copy(app / name, assets)
+        if (assets / name).read_bytes() != (dest / name).read_bytes():
+            raise ValueError("Different show in desktop and iPad bundle")
+    binary = mac / "Brunch"
+    run(
+        "xcrun",
+        "--sdk",
+        "macosx",
+        "swiftc",
+        "-target",
+        "arm64-apple-macosx14.0",
+        "-parse-as-library",
+        "-warnings-as-errors",
+        *sorted((work / "Stage").glob("*.swift")),
+        HERE / "desktop/Main.swift",
+        "-o",
+        binary,
+        log=dest / "desktop.log",
+    )
+    # Bind the Mac resources to this local build. "-" selects an ad hoc signature with no account.
+    run("codesign", "--force", "--sign", "-", "--timestamp=none", product)
+    run(
+        "codesign",
+        "--verify",
+        "--strict",
+        "--verbose=2",
+        product,
+        log=dest / "mac-signature.log",
+    )
+    shots = dest / "screens"
+    trace = run(binary, "--review", shots, log=dest / "review.log")
+    states = [
+        line.split("|")[:4] for line in trace.splitlines() if line.count("|") == 5
+    ]
+    if states != [
+        ["01-start", "Guitar", "Prepared", "0"],
+        ["02-guitar", "Guitar", "Following controller", "92"],
+        ["03-vocal", "Vocal", "Following controller", "92"],
+        ["04-mixer", "Mixer", "Following controller", "92"],
+        ["05-rejoin", "Guitar", "Local only", "104"],
+    ]:
+        raise RuntimeError("Unexpected rehearsal screen")
+    expected = {
+        "01-start": [
+            "Start soundcheck",
+            "Cedar Street",
+            "Sea Glass",
+            "104 BPM",
+            "92 BPM",
+            "96 BPM",
+            "50%",
+            "15%",
+        ],
+        "02-guitar": [
+            "Sea Glass",
+            "92 BPM",
+            "Pale morning at the pier",
+            "96 BPM",
+            "Guitar 15%",
+            "Advance",
+        ],
+        "03-vocal": ["Sea Glass", "92 BPM", "Pale morning at the pier", "Preview next"],
+        "04-mixer": [
+            "Sea Glass",
+            "92 BPM",
+            "Reverb 50%",
+            "Reverb 8%",
+            "Master muted",
+            "test peak",
+        ],
+        "05-rejoin": [
+            "Local only",
+            "Cedar Street",
+            "104 BPM",
+            "Controller",
+            "Sea Glass",
+            "96 BPM",
+            "Rejoin",
+        ],
+    }
+    for name, required in expected.items():
+        # The recognizer can choose lookalike Cyrillic letters for BPM.
+        words = (
+            (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
+        )
+        text = " ".join(words.split())
+        if missing := [term for term in required if term not in text]:
+            raise ValueError(f"Missing rendered text in {name}: {missing}")
+        if not (shots / (name + ".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
+            raise ValueError(name)
+    link = ROOT / "target/Brunch.app"
+    if link.exists() and not link.is_symlink():
+        raise FileExistsError(link)
+    temp = link.with_name(f".brunch-{work.name}")
+    temp.symlink_to(product.relative_to(link.parent), target_is_directory=True)
+    os.replace(temp, link)
+    return {
+        "path": str(product.relative_to(ROOT)),
+        "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
+        "resourcesMatch": True,
+        "screens": states,
+        "checkedText": expected,
+    }

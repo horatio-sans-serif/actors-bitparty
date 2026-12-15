@@ -11,6 +11,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from desktop import review
 from fixture import ROOT, capture
 
 sys.path.insert(0, str(ROOT / "assess"))
@@ -178,10 +179,16 @@ def main():
         if source() != report["fingerprint"] or native_source() != report["native"]:
             raise RuntimeError("Sources changed during verification")
         report["results"].update({case["case"]: 1 for case in cases})
+        report["desktop"] = review(run, work, app, dest)
+        if source() != report["fingerprint"] or native_source() != report["native"]:
+            raise RuntimeError("Sources changed during desktop review")
+        report["results"].update(package=1, roles=1, manual=1)
         report["completed"] = True
         print(raw)
     finally:
-        files = sorted(p for p in dest.iterdir() if p.name != "report.json")
+        files = sorted(
+            p for p in dest.rglob("*") if p.is_file() and p.name != "report.json"
+        )
         report.update(
             artifacts=[str(p.relative_to(ROOT)) for p in files],
             digest=fingerprint(files),

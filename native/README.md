@@ -1,5 +1,15 @@
 # Brunch rehearsal on this Mac
 
+[Open Brunch](../target/Brunch.app) for a silent local rehearsal. If the build folder is missing, use the verification command below. The Mac app opens the same signed show, signed cue list and test public key packaged for iPad. It is independent of the browser editor and does not contain later browser edits.
+
+1. Select a view, then choose **Start soundcheck** and **Arm rehearsal**.
+2. Press **J** to preview and **Return** to advance. Repeat once for the 92 BPM Sea Glass copy. The original follows at 96 BPM.
+3. Select **Mixer**. Change a slider and choose **Apply levels** or **Undo changes**. The readings are based on a generated test signal. Nothing is played.
+4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
+5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
+
+## Build and verify
+
 Can an unsigned iPad build load the same signed show that the local Bitparty controller cued?
 
 Run this in the proof checkout on a Mac with Xcode, XcodeGen, the Rust dependencies and Python 3.12 available.
@@ -10,6 +20,8 @@ assess run --no-judge
 ```
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
+
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in five images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 ## Layer 1. What the player loads
 
