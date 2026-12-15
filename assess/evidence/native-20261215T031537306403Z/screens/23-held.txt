@@ -1,0 +1,23 @@
+•||I|' BRUNCH
+Guitar | Vocal
+Mixer
+\ Silent rehearsal
+Following Studio
+Cue 105 / r5
+Sea Glass
+Clock recovery Step by step with test tones
+Master muted
+96 BPM / G
+Back to levels
+Guitar
+Vocal
+Input A
+Clock lost
+Input B In sync -150 ppm
+Held silent
+After fader -24.0 dBFS
+Check the source and timing before restoring Guitar.
+Check source
+Local song 3 • Sea Glass • 96 BPM
+Use locally
+Leave Studio
