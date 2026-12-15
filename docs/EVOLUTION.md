@@ -260,3 +260,15 @@ The [Mac app](../target/Brunch.app) passed strict local signature verification a
 **Risks.** Silent generated tests on this Mac do not assess physical equipment, actual sound or recording uptime. The timing is local control delivery only. The review covers the built-in reverb. The offline fixture has no third-party effect host.
 
 **Annotations.** The [scorecard](../assess/assessments/2026-12-15-03-24-50-466-b4a2406.md) covers source 6578750. The control run reached 3.008 ms p95 to the last process. The separate 10,000-command host run reached 10.083 ms p95. I verified 17 browser and 33 Mac screenshots, the ad hoc signature, local pin and two unpublished songs. [Follow Studio](../native/README.md#follow-studio-in-separate-mac-windows) describes the operating steps.
+
+### 2026-12-14 · Recall a mixer scene by show, slot and line
+
+**Subject.** Can an operator set a common level and mute while reserving a different mix for one Sea Glass?
+
+**Claims.** Studio now previews and commits one field at a time through Bitparty. Gain uses tenths of a dB in half-dB increments between −60 and 0. Mute is boolean. Clearing a field restores inheritance. Explicit zero and false survive replay. The signed show carries the changes in version 2. Version 1 retains the manual workflow. The Mac checks the pinned duo profile and uses its line IDs. A recalled scene cannot move a route, clear clip holds or switch the master. The Mac rejected 17 independently signed invalid documents.
+
+**Questions.** Will Guitar, Vocal and Mixer hold the last verified scene when Studio disappears, then apply only the reviewed replacement after reconnect?
+
+**Risks.** This is a local synthetic fixture. Only the local editor writes the draft. Stage changes stay temporary. Production role enforcement, physical I/O and performer ratings remain open. Both original Studio songs were untouched. I restarted the idle local Studio after checking its process, port and empty queues. Its key and two unpublished songs matched afterward.
+
+**Annotations.** Source 1cd5129 passed [five scene checks](../assess/assessments/2026-12-15-03-36-09-249-de7a6bb.md). I reviewed 20 Chromium and 36 native images. Compare [show](../assess/evidence/native-20261215T033408660737Z/screens/34-scene-show.png), [copy](../assess/evidence/native-20261215T033408660737Z/screens/35-scene-copy.png) and [return](../assess/evidence/native-20261215T033408660737Z/screens/36-scene-return.png). The [offline measurements](../assess/evidence/native-20261215T033408660737Z/measurements.ndjson) show guitar peaks of 0, 0.176777 and 0 after the fader and a zero master peak throughout. Studio's separate 10,000-command run had a 12.205 ms p95 and 306.837 ms maximum. The existing control fixture's p95 was 4.897 ms. Neither measures physical sound latency.

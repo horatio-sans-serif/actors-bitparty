@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:24:50.466Z",
-  "commit": "b4a2406",
+  "at": "2026-12-15T03:36:09.249Z",
+  "commit": "de7a6bb",
   "values": {
     "proof": {
       "all": 41,
@@ -17,6 +17,7 @@
       "replay": 1,
       "lanes": 1,
       "domain": 1,
+      "scenes": 1,
       "condition": 1,
       "assertions": 1,
       "duplicate": 1,
@@ -27,6 +28,7 @@
       "breakDisplay": 1,
       "recoverTests": 1,
       "faultDisplay": 1,
+      "sceneEditor": 1,
       "ipad": 1,
       "finalAudit": 1,
       "signedInputs": 1,
@@ -72,6 +74,8 @@
       "deskLoss": 1,
       "deskMute": 1,
       "deskClip": 1,
+      "sceneGuard": 1,
+      "sceneLevels": 1,
       "saveCrash": 1,
       "uploadCrash": 1,
       "restartBytes": 1,
@@ -96,6 +100,7 @@
       "previewScreen": 1,
       "recorderScreen": 1,
       "studioEffectDisplay": 1,
+      "sceneDisplay": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
