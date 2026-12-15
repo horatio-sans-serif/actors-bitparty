@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T05:10:08.946Z",
-  "commit": "2b6de78",
+  "at": "2026-12-15T05:17:33.712Z",
+  "commit": "183b134",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,7 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "writer_profile": 1,
       "expiry_boundary": 1,
       "expiry_restart": 1,
       "expiry_wait": 1,
@@ -29,6 +30,8 @@
       "receipt_binding": 1,
       "condition": 1,
       "assertions": 1,
+      "writerClock": 1,
+      "writerWal": 1,
       "commitTiming": 1,
       "batchTiming": 1,
       "laneTiming": 1,

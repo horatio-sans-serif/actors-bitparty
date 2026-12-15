@@ -1,0 +1,2353 @@
+{
+  "at": "2026-12-15T05:17:33.712Z",
+  "commit": "183b134",
+  "decision": "Can the isolated Bitparty host support the Brunch and thermostat development workflows?",
+  "dimensions": [
+    {
+      "dimension": "activation",
+      "title": "How closely do three prewarmed Mac processes apply the same signed cue?",
+      "results": [
+        {
+          "id": "activationIdentity",
+          "claim": "Match exactly 100 successive signed selections per show across guitar, vocal and mixer. Match the occurrence, show hash, revision, authority epoch, sequence and active effect, with no missing or repeated process.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "activationClock",
+          "claim": "Bound each native timing interval by the dispatch and its own report read on the same Mac. Confirm a common uptime clock before and after each run. Preserve strict order and the separate readout delays.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "activationSkew",
+          "claim": "For both show formats the maximum from earliest pre-selection timestamp to last completed selection and desk binding is at most 30 ms across 100 transitions. Include the browser cue.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "activationLatency",
+          "claim": "From dispatch to the last completed selection and desk binding, nearest-rank p95 is at most 150 ms in each prewarmed run. Separately account for time through the final receipt.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 B2. Apply the timing limits separately to two local rehearsal traces and compare with their published show and timestamped Swift reports. One Mac clock, one outstanding cue. This cannot qualify wired hardware.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "baseline",
+      "title": "Did the original two-song proof reproduce?",
+      "results": [
+        {
+          "id": "all",
+          "claim": "Library, integration and example tests",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 41,
+          "band": [
+            41,
+            41
+          ]
+        },
+        {
+          "id": "minimal",
+          "claim": "No-default tests",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 29,
+          "band": [
+            29,
+            29
+          ]
+        },
+        {
+          "id": "examples",
+          "claim": "Documented examples",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 4,
+          "band": [
+            4,
+            4
+          ]
+        },
+        {
+          "id": "webkit",
+          "claim": "Preview, restart, duplicate and stale advance in WebKit",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "branch",
+          "claim": "Isolated branch and main reference match",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "clocks",
+      "title": "Can bounded rate correction follow two independent sample clocks in an offline rehearsal?",
+      "results": [
+        {
+          "id": "clockEstimate",
+          "claim": "For simulated 48 kHz senders at +180 and −150 ppm with fixed offsets and bounded calibration error, estimate each rate to within 2 ppm after the first half second.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "clockAlign",
+          "claim": "For a 30-second synthetic 125 Hz pilot, each corrected read point stays within 0.12 source frames of the independent reference after 3 seconds. Per-channel absolute sample error stays below 0.001.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "clockBuffer",
+          "claim": "Consume two authenticated PCM24 streams through the stereo mixer for 15,000 blocks. Stay within eight source blocks per line, at most 500 ppm correction, with no unintended gaps.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "clockHold",
+          "claim": "Refuse invalid offsets, implausible drift, non-monotonic calibration, stale timing, gaps and overflow. Hold a lost line until it is explicitly initialized again. No forged packet advances its sequence.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 7.2. Analytic pilot signal, prescribed clock rates, synthetic timing markers and local engineering tolerances. No device timestamps or real-time guarantees.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "comparison",
+      "title": "Can the operator reopen a specific edit without replaying live effects?",
+      "results": [
+        {
+          "id": "pinned_change",
+          "claim": "After restart and more than 100 newer trace rows, recover exactly the states on both sides of the selected commit with no database writes, even when a later command produced the same state.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "reject_change",
+          "claim": "Refuse another scope, actor, event, operation, revision or digest and damaged journal data. Return no historical state on an invalid request.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "compareView",
+          "claim": "The normal Trace link in Chromium shows the copied Sea Glass at 15% and 50% guitar with unchanged vocals, stays pinned through later edits and restart and emits no command.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "compareGuard",
+          "claim": "On a small screen, keyboard and list work for the thermostat. Stale, cross-scope and malformed links show no state and have no editing controls.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5 and 10 R4. Compare the committed SQLite receipt, state digest, command trace and prior state with the isolated Rust replay and rendered Chromium page.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "control",
+      "title": "Local control fixture",
+      "results": [
+        {
+          "id": "signedCues",
+          "claim": "All 100 cues match signed committed controller snapshots. Invalid signatures and conflicting slots leave the prior scene intact",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "reconnect",
+          "claim": "Manual mode retains the selected local scene and rejoins at one explicitly reviewed latest snapshot with no intermediate scene",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "handoff",
+          "claim": "Only the pinned show authority may grant a tested handoff at the current sequence. Reject old epochs, forged keys and replay",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "debug",
+      "title": "Local debug fixture",
+      "results": [
+        {
+          "id": "condition",
+          "claim": "A validated value condition lets a different mix commit, pauses the matching edit at the target inbox, survives restart, rejects rearming a paused workspace and isolates the thermostat",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "assertions",
+          "claim": "The host records passing and failing predictions with the observed value and revision. Exact retry returns the same result, a conflicting retry is rejected and no live receipt, event or effect is produced",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "recoverTests",
+          "claim": "Independent Chromium page reads the host's previous failure and pass, ignores a fabricated cached pass, identifies stale evidence after an edit and retests without changing the set",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "breakDisplay",
+          "claim": "Chromium selects a specific reverb breakpoint, observes a different value commit, then steps the matching one through the target inbox with no early effect",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "desk",
+      "title": "Local desk fixture",
+      "results": [
+        {
+          "id": "deskLoss",
+          "claim": "With generated stereo test signals, missing guitar or vocal shows absent input and zero settled output for only that line. Both restore to their previous measured levels",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deskMute",
+          "claim": "Draft adjustments and Undo leave output unchanged. A committed per-line mute keeps input metering, fades to zero in 96 samples and leaves its neighbor unchanged. The master latch survives recall",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deskClip",
+          "claim": "A generated overload latches only the affected input until explicitly cleared. The next normal block and a cue change cannot clear it",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "deskDisplay",
+          "claim": "Native Mac renders distinguish pending settings, missing guitar under control loss, muted vocal, recovered input, and latched overload with explicit signal and fader units",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "desktop",
+      "title": "Local desktop fixture",
+      "results": [
+        {
+          "id": "package",
+          "claim": "The Mac rehearsal opens the verified iPad fixture bytes with no missing asset or external service",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "roles",
+          "claim": "Render native Mac guitar, singer and mixer screens with the signed 92 BPM occurrence",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "manual",
+          "claim": "Capture the local-only screen and rejoin preview showing different songs and the explicit Rejoin button",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "editor",
+      "title": "Local editor fixture",
+      "results": [
+        {
+          "id": "duplicate",
+          "claim": "Move an independent copy and observe 15 and 50 percent guitar with vocal at 8",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "pinned",
+          "claim": "Sign, verify and reload offline, reject stale preview and cue exactly the saved revision",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "anchors",
+          "claim": "Preserve word identity on insertion and report orphaned chords on removal",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "shared",
+          "claim": "Use the same renderer, test builder and stepped route on the thermostat and show",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "proposal",
+          "claim": "Preview without mutation, reject stale or unsafe proposals, persist dismissal and opt-out",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "expiry",
+      "title": "Can an old Studio command change the show after a pause?",
+      "results": [
+        {
+          "id": "expiry_boundary",
+          "claim": "The host measures the ten-minute lifetime at admission for edits and stage cues. Commit one millisecond before the deadline and return an expired receipt exactly at the deadline, including at the final hop. Preserve prior revisions.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "expiry_restart",
+          "claim": "Resume a paused command at each of four journal positions after restart. Expire exactly once with an audit record and unchanged actor, events and intents. Repeating the same operation never renews its deadline or runs it again.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "expiry_wait",
+          "claim": "Expired waiting work leaves the queue without running, frees dependent work, and cannot cross scopes. Keep existing untimed work compatible. A clock earlier than admission cannot authorize a write.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "expiryDisplay",
+          "claim": "A restarted browser shows the expired edit and skipped hops. Retrieve the terminal receipt, reject an identical resubmission without another effect and verify a newly reviewed edit still commits.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "finalize",
+      "title": "Can the local receiver verify a finished archive without access to the working recorder?",
+      "results": [
+        {
+          "id": "finalRead",
+          "claim": "Given a separate 57,600,000-frame duration, reconstruct all 240 sealed stereo ranges at the local receiver without the recorder folder. The full PCM digest must equal the independent source.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "finalGuard",
+          "claim": "Refuse pending segments, changed duration, missing data, wrong keys, changed bytes, appended audio and competing final indexes. Preserve existing objects.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "finalGap",
+          "claim": "The sealed timeline retains an exact five-second capacity gap and the valid range after it. Strict playback refuses the incomplete archive before emitting any data.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "finalRetry",
+          "claim": "After a real process cut immediately following final index publication, a fresh receiver opens the archive, confirms matching bytes and repeats with zero replacement files.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "finalAudit",
+          "claim": "An independent Python checker consumes the Swift-generated synthetic index and sealed files. It accepts a complete 20-minute sequence and reports the exact gap in a second fixture.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.3 and 10 B5. Independent capture frame counts, generated PCM SHA-256, temporary local object identities, forced process interruption and assess/rig.py. No physical outage, live capture, production key recovery or remote storage.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "follow",
+      "title": "Local follow fixture",
+      "results": [
+        {
+          "id": "fanout",
+          "claim": "100 signed Bitparty transitions reach three independent Swift processes over loopback in order, no missed or duplicate activation and worst-observer p95 at most 150 ms in the local workload",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "hold",
+          "claim": "A lost control link holds the active row, recovery requires a reviewed snapshot, newer state invalidates confirmation and a gap never replays missed changes",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "pin",
+          "claim": "A new publication cannot silently change the active revision. Wrong key, altered response and replayed challenge are refused",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "browserFollow",
+          "claim": "A real Chromium Advance updates the waiting native consumers through the committed Studio cue path and a repeated request leaves the sequence unchanged",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "screenFollow",
+          "claim": "Mac renders the reviewed Studio revision, connected cue, manual hold and new revision with distinct role settings",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "host",
+      "title": "Local host fixture",
+      "results": [
+        {
+          "id": "atomic",
+          "claim": "Recover at every persisted boundary including interrupted publication and restore",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "authority",
+          "claim": "Reject mutated, stale and cross-scope requests without state changes",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "replay",
+          "claim": "Replay a stepped command and verify the persisted result without external effects",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "load",
+          "claim": "10,000 commands for at least 100 actors with p95 within 150 ms, ordered delivery and no missing results",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "lanes",
+          "claim": "Bound admission, reserve stage turns, prevent starvation and diagnose stalls and poison",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "import",
+      "title": "Local import fixture",
+      "results": [
+        {
+          "id": "browserImport",
+          "claim": "Mac verifies a real Chromium export with a separately obtained publisher key and preserves its revision, order and mix",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "badImport",
+          "claim": "Reject a wrong publisher, a changed chart, an oversized export and a stale selection without affecting the current show",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "practice",
+          "claim": "Silent local practice activates only after explicit review and cannot issue signed controller commands or replace an armed show",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "instruments",
+      "title": "Local instruments fixture",
+      "results": [
+        {
+          "id": "times",
+          "claim": "Known 100-transition fixture distinguishes exact 150 ms and 30 ms bounds, a one-microsecond miss, clock error, wrong slot, duplicate and missing endpoint",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "pulse",
+          "claim": "Stereo test pulse measurements recover the injected recorder offset and path delays to one sample including a 15 ms boundary",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "drops",
+          "claim": "Lost, doubled, clipped or ambiguous measurement pulses cannot earn a clean result",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "ranges",
+          "claim": "Manifest check rejects a missing, corrupt, conflicting or out-of-order segment and preserves declared gaps",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "isolation",
+      "title": "Can Studio recover from one damaged command without applying it or blocking later work?",
+      "results": [
+        {
+          "id": "poison",
+          "claim": "A truncated or altered pending command at each durable hop is quarantined with exactly one audit and final receipt. A later valid command commits once through restart.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "fault",
+          "claim": "A failing or panicking validation hook and a panicking handler cannot emit state, events or intents. Later valid work still commits. A sandbox failure is read only.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "history",
+          "claim": "Replay rejects edited operation bytes even when the resulting state could match. Over 100 newer traces cannot hide quarantine status. Other actors and roots see no record.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "faultDisplay",
+          "claim": "After a real Studio restart Chromium shows the quarantined operation and reason on the affected actor. The rejected change never applies and the next reviewed edit succeeds.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 3, 4 and 10 R1, R3, R4, R5. Disposable SQLite journal, local Bitparty turn and Chromium.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "latency",
+      "title": "Do the original batch readings represent each durable command outcome?",
+      "results": [
+        {
+          "id": "commitTiming",
+          "claim": "All 10,000 unique operations have four ordered, non-overlapping transaction observations. Submit to final commit returns in at most 150 ms at p95.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "batchTiming",
+          "claim": "Every individual commit precedes receipt inspection. Commit plus remaining batch and read time reproduces all 10,000 original durations exactly in microseconds.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "laneTiming",
+          "claim": "All four assigned lanes have 2,500 independently matched command IDs. Every actor has 100 consecutive revisions. Report p50, p95, p99, maximum and count over 150 ms for each lane.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R2, original 100-actor load fixture and monotonic timestamps immediately around SQLite commit return. Separate offline measurements only. Lane assignments follow the fixture rotation.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "native",
+      "title": "Local native fixture",
+      "results": [
+        {
+          "id": "ipad",
+          "claim": "Build the unsigned developer rehearsal fixture for physical arm64 iPads",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "cues",
+          "claim": "Two player models and the mixer accept 100 ordered Bitparty cues with no wrong slot or duplicate",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "media",
+          "claim": "Synthetic signed-show and packet validation rejects wrong identity, replay, corruption, stale epoch and bad frames",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "mix",
+          "claim": "Synthetic 12-line render preserves labels, ramps gains and holds master mute during scene recall",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "reverb",
+          "claim": "Apple offline render gives the 50 percent preset more tail energy than the 15 percent preset and unclipped finite samples for both and vocal 8 percent",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "SYSTEM-SPEC.md sections 7.1 and 10, signed Brunch occurrence settings, identical synthetic impulse",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "archive",
+          "claim": "Synthetic encrypted spool recovers all sealed segments through a 20-minute virtual outage and reports exhaustion",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "outage",
+      "title": "Can the mixer predict and verify its sealed recording budget before an outage?",
+      "results": [
+        {
+          "id": "sealedCapacity",
+          "claim": "Calculate in whole five-second stereo segments including seal overhead. Match the indexed bytes, on-disk lengths and measured 20-minute pending queue exactly. No rounding up partial free segments.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "storageFloor",
+          "claim": "Before writing, check the smaller of two free-space readings against the full recording plus headroom. Recheck on start, preserve the reserve while filling, and reject stale, unknown or insufficient readings. A failed run cannot report success.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "drainEstimate",
+          "claim": "Project concurrent capture and recovery using the sealed bitrate. Refuse a drain time at or below that rate. Round the projected seconds up. Keep assumed transfer rates separate from observations.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "longRecording",
+          "claim": "The generated 20-minute mixer run enqueues 240 sealed segments with no acknowledgements. Reopen the queue and confirm all 57,600,000 stereo frames with zero gaps and no remaining local audio objects.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "storageScreen",
+          "claim": "The rendered Mac recorder displays the outage budget, selected rate, storage refusal, successful 20-minute recovery, watermarks and the separate five-second gap in the limited test.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "peercheck",
+      "title": "Can the Mac verify two separate synthetic senders before allowing a silent rehearsal?",
+      "results": [
+        {
+          "id": "peerSignals",
+          "claim": "Two independent player processes send distinct 96-frame PCM24 blocks into a third muted Mac process. Verified peaks are 0.25 and 0.5 and the program peak is zero.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "peerIdentity",
+          "claim": "Replayed, swapped, duplicate, altered and foreign requests or packets cannot authorize the check, including changes to the signed show, publisher, revision and epoch.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "peerRetry",
+          "claim": "A missing sender, timeout or reassignment invalidates an earlier success. A late result cannot arm the mixer. A new check restores readiness.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "peerDisplay",
+          "claim": "The rendered Mac soundcheck and Studio review name the local simulation, show both verified strips after a successful check, and leave Arm or Join gated on failure.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10. Fixed signed Brunch test profile, observed child process identities, mixer values, deliberate fault cases and Apple Vision screen text. No hardware measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "performer",
+      "title": "Human judgments at rehearsal",
+      "results": [
+        {
+          "id": "readability",
+          "claim": "The performer can read the next song, chords and local mode at playing distance",
+          "judge": "human",
+          "weight": 1,
+          "source": "Performer's direct observation at rehearsal. A rating of 4 or 5 out of 5 is acceptable.",
+          "status": "needs-rating",
+          "why": "How easy was it to read the chord and tell which song was coming next at playing distance?"
+        },
+        {
+          "id": "sound",
+          "claim": "Musicians hear the intended effect change without a click or dropout on the qualified route",
+          "judge": "human",
+          "weight": 1,
+          "source": "Performer's direct observation at rehearsal. A rating of 4 or 5 out of 5 is acceptable.",
+          "status": "needs-rating",
+          "why": "How usable did the two guitar presets sound on the measured route? Document any clicks, dropouts and scene errors independently."
+        }
+      ],
+      "score": null,
+      "coverage": 0
+    },
+    {
+      "dimension": "program",
+      "title": "Local program fixture",
+      "results": [
+        {
+          "id": "program",
+          "claim": "Three signed activations drive Apple preset rendering, two labeled encrypted mono packet streams and a stereo mix without changing the vocal channel",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "programLevels",
+          "claim": "Isolated stereo exercise uses the exact 15, 50, 15 percent guitar order with eight percent vocal. Only the middle guitar tail has more energy",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "playback",
+          "claim": "The re-opened encrypted recorder reconstructs 720000 stereo frames in signed slot order with identical SHA-256 after an interrupted acknowledgement",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "readiness",
+      "title": "Can a performer verify both simulated inputs before arming or joining this exact show?",
+      "results": [
+        {
+          "id": "signedInputs",
+          "claim": "The signed Brunch fixture identifies both stable lines, source, channel, mixer, format and route. Absent or altered plans cannot authorize rehearsal.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "inputProbe",
+          "claim": "Both mono test patterns survive a sealed 96-frame round trip and produce distinct measured peaks on their assigned mixer strips with zero master output.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "inputGuard",
+          "claim": "Unverified, missing, swapped, duplicate and stale inputs and edited assignments fail closed at Arm. Repair requires another successful check.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "pinGuard",
+          "claim": "A receipt for another revision, manifest, epoch or publisher cannot authorize this show. Joining Studio also refuses missing and foreign checks without moving the local cursor.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "inputDisplay",
+          "claim": "Apple Vision reads the show revision, line status and corrective actions on the rendered SwiftUI soundcheck, plus the checked state before Studio join.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "recall",
+      "title": "Will a new Apple reverb instance restore the checked rehearsal settings after restart?",
+      "results": [
+        {
+          "id": "unitPreset",
+          "claim": "Recreate the built-in medium hall from bounded state. Require the same component ID, version, approved wet value and 48 kHz two-channel graph with a reported delay no greater than one 96-frame block.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "unitRestart",
+          "claim": "For each of 8, 15 and 50 percent wet, start a new Mac process and compare all 48,000 frames on both channels with the independently configured reference. Require identical signal digests and distinct responses.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "unitGuard",
+          "claim": "Reject incompatible component, version, setting, format, state size, state content and delay before accepting a new preset. Keep the prior selection on failure.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "receipts",
+      "title": "Can Studio recover an uncertain save without duplicating an effect?",
+      "results": [
+        {
+          "id": "receipt_binding",
+          "claim": "Host receipts expose the original scope, target and admitted command digest for accepted, committed and rejected work. A changed payload does not replace the receipt.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "lostReply",
+          "claim": "When a committed response is lost, Chromium reloads and finds the exact saved operation once. A later refresh 404 causes no retry.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "missingReply",
+          "claim": "When the first request never reaches the actor, retry requires a second confirmation, uses the identical command and applies once. A concurrent edit invalidates that preview.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "heldReply",
+          "claim": "Wrong receipt and route errors leave the browser pending and issue no resend. A later terminal rejection reconciles without mutating current settings.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex START-HERE.md section 2 and SYSTEM-SPEC.md R1, R4 and R5. Compare actual Chromium network requests to the Bitparty receipt, command digest and SQLite-backed actor revision in a disposable store.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "recorder",
+      "title": "Local recorder fixture",
+      "results": [
+        {
+          "id": "saveCrash",
+          "claim": "After SIGKILL between sealing the five-second synthetic segment and publishing its index, a fresh process recovers the authenticated segment once without regenerating it. Wrong key and altered bytes refuse recovery",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "uploadCrash",
+          "claim": "At staging, after conditional publication before acknowledgement and after confirmation before reclamation, fresh processes resume each killed local receiver with no partial, replaced or missing object",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "restartBytes",
+          "claim": "After every process cut the synthetic receiver reconstructs all three ordered stereo ranges with the independent source SHA-256 and zero pending bytes. A second launch produces the same digest with zero additional uploads",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "recorderview",
+      "title": "Can an operator tell whether the silent rehearsal archive is complete from the Mixer?",
+      "results": [
+        {
+          "id": "recorderStart",
+          "claim": "The silent mixer requires an explicit scenario selection and separate start. Dismissal and a replaced request discard stale results.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "recorderQueue",
+          "claim": "During a synthetic outage two accepted segments show ten seconds queued and five free. After one acknowledgement and a new segment, five seconds are confirmed. The complete archive has all fifteen seconds.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "recorderLoss",
+          "claim": "With one segment of capacity the second interval is missing from seconds five to ten. A later successful interval does not conceal that loss. Report only ten confirmed seconds.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "recorderMaster",
+          "claim": "A muted test remains silent and a generated unmuted test has signal. The test preserves the master, saved faders, clip hold and slot. A failed test cannot show a verified archive.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "recorderScreen",
+          "claim": "Read back the silent test, both final outcomes, the three storage measurements and exact missing interval on rendered Mac screens.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.2–7.3 and 10 B4–B5. Five-second synthetic stereo ranges, exact sealed byte budgets, local receiver readback and Mac Vision OCR. No live capture or network.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "rejoin",
+      "title": "Can a rehearsal operator restore one calibrated input while the other keeps playing?",
+      "results": [
+        {
+          "id": "rejoinIsolation",
+          "claim": "Expire one simulated clock at a time. Every sample on the other bus must match an uninterrupted reference, with the same label, gain and timing.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "rejoinIdentity",
+          "claim": "Reject wrong routes, prior sessions, altered timing, forged packets and stale approvals. No unverified source enters the mix.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "rejoinTiming",
+          "claim": "Require two fresh authenticated timing observations, bounded drift and an explicit review. Hold on starvation or late timing and invalidate the prior review.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "rejoinRamp",
+          "claim": "A lost line fades to zero over 96 frames, stays zero until reviewed, then ramps up over 96 frames. Preserve the master and line mute latches.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "rejoinDisplay",
+          "claim": "Read back the simulated interruption, clock and identity review and restored state on the Mac Mixer screen with the other channel labeled.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1–7.2, 10. Synthetic PCM24 at 48 kHz, a clean parallel render, known rate offsets, strict equality for the unaffected channel and readback of Mac views. Device behavior and audible quality remain unmeasured.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "scenefollow",
+      "title": "Can the operator tell which scene will take effect when rejoining Studio?",
+      "results": [
+        {
+          "id": "sceneFanout",
+          "claim": "Three independent players apply the intended slot, gains and mutes on 100 signed Studio cues. All 300 reports match the fixture by stable ID and the local dispatch p95 stays at or below 150 ms.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneOutput",
+          "claim": "The mixer renders both lines on all 100 cues. Muted lines are silent, unmuted post-fader levels match within 0.001 dB and the master stays silent.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneHold",
+          "claim": "Disconnect, skipped cues, stale confirmations, local override and replacement retain the reviewed scene and local settings until an approved change. Rejoin clears the previous occurrence’s edits.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneReview",
+          "claim": "Two Sea Glass occurrences share a title and tempo. The Mac shows distinct slot numbers and the proposed gain and mute before switching. Its confirmed display matches recorded signed frames.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. Independent loopback fixture. Cedar guitar −18 dB unmuted, Sea Glass 2 at 0 dB unmuted, Sea Glass 3 at −18 dB muted. Vocal −12 dB throughout except a local −24 dB edit held through disconnection. No wired performance claim.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "scenes",
+      "title": "Can the mixer recall the right settings for each copy of Sea Glass?",
+      "results": [
+        {
+          "id": "scenes",
+          "claim": "Bitparty stores sparse defaults and independent occurrences. Replay and reset preserve explicit zero and false. Invalid writes leave revision unchanged.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneEditor",
+          "claim": "The browser reviews each field and scope, displays inheritance after reset and reload, then exports the two different signed settings.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneGuard",
+          "claim": "Signed show v2 requires the duo inputs and only known slots, lines and fields. Legacy shows stay readable. Malformed scenes fail before use.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneLevels",
+          "claim": "Returning to the original restores the signed levels, drops temporary edits and keeps master mute and routes. The synthetic post-fader peaks match recall.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "sceneDisplay",
+          "claim": "The native Mixer imports the browser-signed show, displays source, mute and level for the two versions of Sea Glass and repeats the original on return.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7.2 and 10. The Brunch fixture has -12 dB unmuted at boot, -18 dB muted guitar for the show and 0 dB unmuted for the copy. The master starts muted.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "streams",
+      "title": "Can a simulated six-player mix isolate loss and restore one line without disturbing its neighbors?",
+      "results": [
+        {
+          "id": "streamOrder",
+          "claim": "Six simulated players each supply two distinct mono streams over 1,000 blocks of 96 frames. Reverse each packet pair across a 16-bit wrap and verify every available sample against its channel and time.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "streamGuard",
+          "claim": "Reject unknown stream, wrong epoch, wrong participant, duplicate, corrupt and late packets without losing the next valid block or allowing mismatched strip order.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "streamLoss",
+          "claim": "Remove three blocks from each line in turn. Count exactly 36 gaps, keep the other eleven strips unchanged and retain every label, route, gain target and cursor.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "streamReturn",
+          "claim": "On each of twelve losses, hold the first valid block after the gap, fade in on the second and compare every mixed sample including fade-out with the reference sum to within 0.000001.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 7.2 and 10 B3 and B4. Fixed 48 kHz generated PCM and a separate per-frame sum. No real-time or physical measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "studioeffects",
+      "title": "Can every Studio window verify its effect settings before adopting a signed rehearsal cue?",
+      "results": [
+        {
+          "id": "studioPreflight",
+          "claim": "Each separate Studio consumer renders the three distinct presets in the signed three-slot rehearsal exactly once before joining. A failed or invalid preset blocks the whole check and a successful retry admits it.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "studioBinding",
+          "claim": "Reject a canceled or superseded result, a different publisher or manifest, and an effect check from an earlier show before changing the selected song.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "studioResponses",
+          "claim": "For all 300 loopback deliveries, bind both prepared responses to the signed slot and sequence. Compare each full response digest against a separately rendered reference. Enforce the existing 150 ms control p95.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "studioHolds",
+          "claim": "On disconnect, skipped sequence, local selection, stale rejoin and republish, retain the expected verified samples. Applying an explicitly confirmed cue refreshes the selection without rendering again.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "studioEffectDisplay",
+          "claim": "Mac screens identify the failed role and preset, retry, verified readiness, and the prepared cue used by the Mixer.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2, 10. Pinned show, generated Apple offline responses, three local processes, browser cue, Mac Vision. The local control limit excludes physical sound.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "transitions",
+      "title": "Can Brunch test an effect change before the operator advances the signed cue?",
+      "results": [
+        {
+          "id": "previewBinding",
+          "claim": "Only the checked signed cue can apply once. A changed cue, source, expired or disconnected mode cannot apply the prepared scene.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "previewHold",
+          "claim": "Bad settings, nonfinite output, truncated data or failed offline render leave the current selection and tested response unchanged. A fresh retry works.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "previewFade",
+          "claim": "In a one-second offline impulse, crossfade guitar reverb 15 to 50 and back at a 96-frame boundary over 480 frames. Check every frame against the weighted reference within 0.0000001 with no sample at full scale.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "previewSteady",
+          "claim": "Vocal stays identical across 96,000 samples. Reuse prepared output for Mixer meters, keeping current gain, mute and clip hold.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "previewScreen",
+          "claim": "Read current and next song settings, ready and held status and the applied scene on the rendered Mac rehearsal screens.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md §§7.1, 7.2 and 10. Signed Brunch fixture, preset responses from Apple offline manual rendering, an independent linear blend on generated signals and Mac screen readback. Local engineering budget only. Live continuity and sound need separate measurements.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "undo",
+      "title": "Can one saved draft change be reversed without replacing a live song?",
+      "results": [
+        {
+          "id": "undo_draft",
+          "claim": "A separate commit reverses a draft edit after restart, preserves original receipts and the active published cue, deduplicates retries, and replays both changes without effects.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "undo_guard",
+          "claim": "Reject an invented source, a stale preview, damaged history, extra restore fields and attempts to reverse another undo, a publication or a cue. No rejected attempt changes state.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "undo_fields",
+          "claim": "Restore slot identity, sparse zero and false settings, chart anchors and order. Chart revisions advance. Old state digests remain replayable.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "undoReview",
+          "claim": "In Chromium review and cancel, then confirm a reversal of only the duplicate’s guitar setting. Verify the same pinned cue, the recorded comparison and its state after reload.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "undoRace",
+          "claim": "A second browser saves another change between preview and confirmation. The original undo is rejected without reversing either edit.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 5, 6 and 10 R1/R4/B1. Use actual journal events and actor projections in disposable Rust and Chromium workspaces.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    },
+    {
+      "dimension": "wired",
+      "title": "Local wired fixture",
+      "results": [
+        {
+          "id": "B2",
+          "claim": "100 physical two-player stage transitions meet cue timing and skew limits",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "unmeasured",
+          "why": "no value for proof.B2"
+        },
+        {
+          "id": "B3",
+          "claim": "Physical loopback meets 15 ms p95, two-hour soak, AUv3 and cover-band load limits",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "unmeasured",
+          "why": "no value for proof.B3"
+        },
+        {
+          "id": "B4",
+          "claim": "Physical fault isolation and manual hardware cutover rehearsed",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "unmeasured",
+          "why": "no value for proof.B4"
+        },
+        {
+          "id": "B5",
+          "claim": "Real recorder and 20-minute uploader outage recover without missing committed audio",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+          "status": "unmeasured",
+          "why": "no value for proof.B5"
+        }
+      ],
+      "score": null,
+      "coverage": 0
+    },
+    {
+      "dimension": "writer",
+      "title": "Can we distinguish writer CPU time and SQLite checkpoint time in a separate local run?",
+      "results": [
+        {
+          "id": "writer_profile",
+          "claim": "In a disposable WAL database keep synchronous FULL and the original automatic page threshold. Route 2,048 edits through Bitparty, commit all of them once, verify the ordered effects and reproduce the last state after reopening.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "writerClock",
+          "claim": "Measure 10,240 nonoverlapping host calls on one thread. Order admission and four deliveries per revision. Collect monotonic wall and thread CPU times around each, with no missing calls or reversed samples.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "writerWal",
+          "claim": "Record one WAL callback for every successful call. At the configured threshold invoke a passive checkpoint, record wall and thread CPU time within the enclosing call and check exact page coverage. Report calls with and without checkpoint work separately.",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    }
+  ],
+  "next": "Rate \"readability\": How easy was it to read the chord and tell which song was coming next at playing distance?",
+  "collectorErrors": {}
+}
