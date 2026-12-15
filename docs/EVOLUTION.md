@@ -272,3 +272,15 @@ The [Mac app](../target/Brunch.app) passed strict local signature verification a
 **Risks.** This is a local synthetic fixture. Only the local editor writes the draft. Stage changes stay temporary. Production role enforcement, physical I/O and performer ratings remain open. Both original Studio songs were untouched. I restarted the idle local Studio after checking its process, port and empty queues. Its key and two unpublished songs matched afterward.
 
 **Annotations.** Source 1cd5129 passed [five scene checks](../assess/assessments/2026-12-15-03-36-09-249-de7a6bb.md). I reviewed 20 Chromium and 36 native images. Compare [show](../assess/evidence/native-20261215T033408660737Z/screens/34-scene-show.png), [copy](../assess/evidence/native-20261215T033408660737Z/screens/35-scene-copy.png) and [return](../assess/evidence/native-20261215T033408660737Z/screens/36-scene-return.png). The [offline measurements](../assess/evidence/native-20261215T033408660737Z/measurements.ndjson) show guitar peaks of 0, 0.176777 and 0 after the fader and a zero master peak throughout. Studio's separate 10,000-command run had a 12.205 ms p95 and 306.837 ms maximum. The existing control fixture's p95 was 4.897 ms. Neither measures physical sound latency.
+
+### 2026-12-14 · Check the proposed slot and levels before rejoining Studio
+
+**Subject.** How does the operator distinguish two copies of Sea Glass when both say 96 BPM?
+
+**Claims.** Brunch shows the current slot at the top. If the controller moved, the rejoin row shows the proposed slot, cue and any signed level or mute changes. A local adjustment stays applied through disconnection and stale confirmation. Rejoining a different slot discards temporary levels. Compare [the proposal](../assess/evidence/native-20261215T033955259512Z/screens/37-scene-review.png) with [the confirmed cue](../assess/evidence/native-20261215T033955259512Z/screens/38-scene-rejoined.png).
+
+**Questions.** Can the editor recover a save when it loses the reply, without submitting a new change or confusing a later error with a missing receipt?
+
+**Risks.** Both [follow runs](../assess/evidence/native-20261215T033955259512Z/follow.log) used local processes and a single outstanding cue. The mixer rendered generated impulse samples offline. The test stopped and reopened a disposable local controller. No physical disconnection, audio delay, remote access or performer quality was assessed.
+
+**Annotations.** [Assessment](../assess/assessments/2026-12-15-03-41-55-402-9f83c0d.md) for 1dc3aaa. The second [trace](../assess/evidence/native-20261215T033955259512Z/follow/scenes/trace.ndjson) contains 300 matched role reports. All 100 mixer peak pairs matched the expected mute or level within 0.001 dB. The master peak was zero throughout. The p95 from dispatch to the last process report was 4.340 ms. The original fixture reached 3.582 ms p95. The separate 10,000-command host run reached 10.254 ms p95. I reviewed 20 Chromium captures and 38 native screens.

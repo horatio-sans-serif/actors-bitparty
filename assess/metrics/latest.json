@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T03:36:09.249Z",
-  "commit": "de7a6bb",
+  "at": "2026-12-15T03:41:55.402Z",
+  "commit": "9f83c0d",
   "values": {
     "proof": {
       "all": 41,
@@ -82,6 +82,9 @@
       "finalRetry": 1,
       "studioResponses": 1,
       "studioHolds": 1,
+      "sceneFanout": 1,
+      "sceneOutput": 1,
+      "sceneHold": 1,
       "fanout": 1,
       "hold": 1,
       "pin": 1,
@@ -101,6 +104,7 @@
       "recorderScreen": 1,
       "studioEffectDisplay": 1,
       "sceneDisplay": 1,
+      "sceneReview": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
