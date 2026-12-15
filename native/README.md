@@ -166,6 +166,10 @@ The [regression](RecoveryChecks.swift) expires the clocks in turn, compares the 
 
 ## Check the next effect before Advance
 
+Every generated response starts with a new instance of Apple's built-in Medium Hall reverb. The show chooses the wet percentage. Brunch saves the unit's state in memory, checks the component identity, version and settings, and applies the state to a new instance before it renders. A failed check leaves the previous cue in place.
+
+The [restart test](RecallChecks.swift) uses temporary files. One process renders a direct reference. Another reopens the saved presets and repeats the render. The verifier compares a second of samples on each channel and reads the property lists independently. The rehearsal limits each state to 64 KiB and allows up to 96 frames of reported effect delay at 48 kHz. These are local test limits. A component reporting zero delay cannot establish the physical round trip. Third-party AUv3 support remains open.
+
 1. In the bundled rehearsal, arm the first song. Choose **Preview next**. Brunch reads the signed cue and renders the required reverb responses in Apple’s offline mode.
 2. Once **Effects ready** appears, choose **Advance**. Select Mixer and preview again. Cedar Street stays at 104 BPM and 15% guitar reverb. The preview shows Sea Glass at 92 BPM and 50%.
 3. If the render fails, **Effects held** appears and Advance stays disabled. Choose **Preview next** to retry. You can still select a local song.

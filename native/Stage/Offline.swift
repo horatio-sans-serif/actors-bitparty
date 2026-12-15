@@ -1,6 +1,84 @@
 import AVFAudio
 import Foundation
 
+// The signed show selects the wet value. Only the rehearsal's built-in
+// medium hall may supply the rest of the state. Never load arbitrary units.
+struct HallPreset: Codable {
+  struct Component: Codable, Equatable {
+    var type, subtype, manufacturer, version: UInt32
+    init(_ unit: AVAudioUnitReverb) {
+      let id = unit.auAudioUnit.componentDescription
+      type = id.componentType
+      subtype = id.componentSubType
+      manufacturer = id.componentManufacturer
+      version = unit.auAudioUnit.componentVersion
+    }
+  }
+
+  static let limit = 65_536
+  var component: Component
+  var label: String
+  var wet: Int
+  var rate: Int
+  var channels: Int
+  var state: Data
+  var digest: String
+
+  static func reference(_ wet: Int) throws -> AVAudioUnitReverb {
+    guard (0...100).contains(wet) else { throw Fault.payload }
+    let effect = AVAudioUnitReverb()
+    effect.loadFactoryPreset(.mediumHall)
+    effect.wetDryMix = Float(wet)
+    return effect
+  }
+
+  init(wet: Int) throws {
+    let effect = try Self.reference(wet)
+    guard let values = effect.auAudioUnit.fullState else { throw Fault.payload }
+    let blob = try PropertyListSerialization.data(
+      fromPropertyList: values, format: .binary, options: 0)
+    guard !blob.isEmpty, blob.count <= Self.limit else { throw Fault.budget }
+    component = Component(effect)
+    label = "Medium Hall"
+    self.wet = wet
+    rate = MediaFixture.rate
+    channels = 2
+    state = blob
+    digest = checksum(blob)
+  }
+
+  func restore(expected: Int) throws -> AVAudioUnitReverb {
+    guard label == "Medium Hall", wet == expected, rate == MediaFixture.rate, channels == 2
+    else { throw Fault.identity }
+    guard !state.isEmpty, state.count <= Self.limit else { throw Fault.budget }
+    guard checksum(state) == digest else { throw Fault.checksum }
+    let approved = try Self.reference(expected)
+    // Property list key ordering can vary across instances. Check the actual
+    // values against the trusted preset before passing anything to the unit.
+    var format = PropertyListSerialization.PropertyListFormat.binary
+    guard Component(approved) == component, let reference = approved.auAudioUnit.fullState,
+      let saved = try PropertyListSerialization.propertyList(
+        from: state, options: [], format: &format) as? [String: Any],
+      format == .binary, NSDictionary(dictionary: reference).isEqual(to: saved)
+    else { throw Fault.identity }
+    let fresh = AVAudioUnitReverb()
+    guard Component(fresh) == component else { throw Fault.identity }
+    fresh.auAudioUnit.fullState = saved
+    guard fresh.wetDryMix == Float(expected), let readback = fresh.auAudioUnit.fullState,
+      NSDictionary(dictionary: reference).isEqual(to: readback)
+    else { throw Fault.payload }
+    return fresh
+  }
+
+  static func validateDelay(_ seconds: Double) throws -> Int {
+    let frames = seconds * Double(MediaFixture.rate)
+    guard frames.isFinite, frames >= 0, frames <= Double(MediaFixture.frames) else {
+      throw Fault.budget
+    }
+    return Int(ceil(frames))
+  }
+}
+
 // An isolated impulse test. Never request a microphone, start a live route, or write to a speaker.
 struct Impulse: Sendable {
   let peak: Float
@@ -8,9 +86,16 @@ struct Impulse: Sendable {
   let frames: Int
   let mono: [Float]
 
-  static func render(wet: Int) throws -> Impulse {
-    guard (0...100).contains(wet),
-      let format = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2),
+  let right: [Float]
+  let delayFrames: Int
+
+  static func render(wet: Int, saved: HallPreset? = nil) throws -> Impulse {
+    let preset = try saved ?? HallPreset(wet: wet)
+    return try measure(preset.restore(expected: wet))
+  }
+
+  static func measure(_ effect: AVAudioUnitReverb) throws -> Impulse {
+    guard let format = AVAudioFormat(standardFormatWithSampleRate: 48000, channels: 2),
       let pulse = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 48000),
       let block = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: 512),
       let samples = pulse.floatChannelData
@@ -22,7 +107,6 @@ struct Impulse: Sendable {
     }
     let engine = AVAudioEngine()
     let source = AVAudioPlayerNode()
-    let effect = AVAudioUnitReverb()
     engine.attach(source)
     engine.attach(effect)
     if #available(macOS 27.0, iOS 27.0, *) {
@@ -33,10 +117,12 @@ struct Impulse: Sendable {
       engine.connect(effect, to: engine.mainMixerNode, format: format)
     }
     try engine.enableManualRenderingMode(.offline, format: format, maximumFrameCount: 512)
-    effect.loadFactoryPreset(.mediumHall)
-    effect.wetDryMix = Float(wet)
     source.scheduleBuffer(pulse, completionHandler: nil)
     engine.prepare()
+    for bus in [effect.inputFormat(forBus: 0), effect.outputFormat(forBus: 0)] {
+      guard bus.channelCount == 2, bus.sampleRate == 48000 else { throw Fault.payload }
+    }
+    let delayFrames = try HallPreset.validateDelay(effect.auAudioUnit.latency)
     try engine.start()
     defer {
       source.stop()
@@ -47,6 +133,7 @@ struct Impulse: Sendable {
     var peak: Float = 0
     var energy: Double = 0
     var mono = [Float](repeating: 0, count: 48000)
+    var right = mono
     var count = 0
     while count < 48000 {
       let frames = AVAudioFrameCount(min(512, 48000 - count))
@@ -57,13 +144,14 @@ struct Impulse: Sendable {
         for i in 0..<Int(frames) {
           let x = samples[ch][i]
           guard x.isFinite else { throw Fault.payload }
-          if ch == 0 { mono[count + i] = x }
+          if ch == 0 { mono[count + i] = x } else { right[count + i] = x }
           peak = max(peak, abs(x))
           if count + i >= 2400 { energy += Double(x) * Double(x) }
         }
       }
       count += Int(frames)
     }
-    return Impulse(peak: peak, tail: energy, frames: count, mono: mono)
+    return Impulse(
+      peak: peak, tail: energy, frames: count, mono: mono, right: right, delayFrames: delayFrames)
   }
 }

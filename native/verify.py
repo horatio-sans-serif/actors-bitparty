@@ -1,5 +1,6 @@
 """Build the physical-target app unsigned. Run only synthetic tests on macOS."""
 
+import base64
 import datetime as dt
 import hashlib
 import json
@@ -254,6 +255,85 @@ def inspect_archives(root, dest):
     return observed
 
 
+def recall(checks, app, dest):
+    # A fresh process must reproduce both direct channels. Only generated
+    # states pass through this temporary folder. Keep the measurements.
+    show = json.loads((app / "show.json").read_text())
+    identity = [int.from_bytes(k, "big") for k in (b"aufx", b"mrev", b"appl")]
+    with tempfile.TemporaryDirectory() as folder:
+
+        def invoke(mode):
+            text = run(checks, app, folder, mode, log=dest / f"hall-{mode}.ndjson")
+            return [
+                json.loads(line) for line in text.splitlines() if line.startswith("{")
+            ]
+
+        (direct,) = invoke("save")
+        reopened, guard = invoke("reopen")
+        original = direct["values"]
+        restored = reopened["values"]
+        rows = original["presets"]
+        if (
+            [direct["case"], reopened["case"], guard["case"]]
+            != ["direct", "reopened", "guard"]
+            or original["process"] == restored["process"]
+            or original["manifest"] != show["manifest"]
+            or restored["manifest"] != show["manifest"]
+            or [p["wet"] for p in rows] != [8, 15, 50]
+            or rows != restored["presets"]
+            or len({p["version"] for p in rows}) != 1
+            or len({p["state"] for p in rows}) != 3
+        ):
+            raise ValueError("Different show, effect, or response after restart")
+        for channel in ("left", "right"):
+            if (
+                len({bytes.fromhex(p[channel]) for p in rows if len(p[channel]) == 64})
+                != 3
+            ):
+                raise ValueError("Expected three distinct 48,000-frame responses")
+        for row in rows:
+            saved = json.loads((Path(folder) / f"hall-{row['wet']}.json").read_text())
+            blob = base64.b64decode(saved["state"], validate=True)
+            content = plistlib.loads(blob, fmt=plistlib.FMT_BINARY)
+            if (
+                not 0 < len(blob) <= 65536
+                or len(blob) != row["bytes"]
+                or hashlib.sha256(blob).hexdigest() != saved["digest"]
+                or saved["digest"] != row["state"]
+                or saved["wet"] != row["wet"]
+                or saved["label"] != content["name"]
+                or row["component"] != identity
+                or [content[k] for k in ("type", "subtype", "manufacturer")] != identity
+                or row["version"] != saved["component"]["version"]
+                or row["version"] <= 0
+                or (row["label"], row["rate"], row["channels"], row["frames"])
+                != ("Medium Hall", 48000, 2, 48000)
+                or not 0 <= row["reportedDelayFrames"] <= 96
+            ):
+                raise ValueError("Effect state failed independent readback")
+        if guard["values"] != {
+            "cue": 1,
+            "heldWet": [15, 8],
+            "delayRejected": 4,
+            "refused": [
+                "type",
+                "subtype",
+                "manufacturer",
+                "version",
+                "label",
+                "wet",
+                "rate",
+                "channels",
+                "size",
+                "digest",
+                "malformed",
+                "other-preset",
+            ],
+        }:
+            raise ValueError("Invalid preset did not hold the prior cue")
+    return {"saved": original, "reopened": restored, "guard": guard["values"]}
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     uid = stamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -295,6 +375,7 @@ def main():
             HERE / "ClockChecks.swift",
             HERE / "RecoveryChecks.swift",
             HERE / "EffectChecks.swift",
+            HERE / "RecallChecks.swift",
             HERE / "ArchiveChecks.swift",
             HERE / "RecorderChecks.swift",
             HERE / "ControllerChecks.swift",
@@ -303,6 +384,8 @@ def main():
             work / "checks",
             log=dest / "swift.log",
         )
+        report["recall"] = recall(work / "checks", app, dest)
+        report["results"].update(unitPreset=1, unitRestart=1, unitGuard=1)
         with tempfile.TemporaryDirectory() as audit:
             raw = run(work / "checks", app, audit, log=dest / "measurements.ndjson")
             report["archiveAudit"] = inspect_archives(Path(audit), dest)

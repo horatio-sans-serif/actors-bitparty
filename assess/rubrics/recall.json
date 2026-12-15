@@ -1,0 +1,42 @@
+{
+  "dimension": "recall",
+  "title": "Will a new Apple reverb instance restore the checked rehearsal settings after restart?",
+  "criteria": [
+    {
+      "id": "unitPreset",
+      "claim": "Recreate the built-in medium hall from bounded state. Require the same component ID, version, approved wet value and 48 kHz two-channel graph with a reported delay no greater than one 96-frame block.",
+      "metric": "proof.unitPreset",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+      "weight": 1
+    },
+    {
+      "id": "unitRestart",
+      "claim": "For each of 8, 15 and 50 percent wet, start a new Mac process and compare all 48,000 frames on both channels with the independently configured reference. Require identical signal digests and distinct responses.",
+      "metric": "proof.unitRestart",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+      "weight": 1
+    },
+    {
+      "id": "unitGuard",
+      "claim": "Reject incompatible component, version, setting, format, state size, state content and delay before accepting a new preset. Keep the prior selection on failure.",
+      "metric": "proof.unitGuard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 7.1 and 10. Signed demo values, Apple offline reference and local rehearsal limits of 64 KiB per preset and 96 frames of reported component latency. Neither limit measures real input-to-output delay.",
+      "weight": 1
+    }
+  ]
+}

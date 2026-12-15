@@ -255,6 +255,15 @@ func checkReverb(_ show: Show) throws {
       }
       let bundle: SignedDocument = try load("show")
       let trust: [UInt8] = try load("trusted")
+      if CommandLine.arguments.count == 4 {
+        let mode = CommandLine.arguments[3]
+        guard mode == "save" || mode == "reopen" else { throw Fault.identity }
+        try recallRun(
+          save: mode == "save",
+          folder: URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true),
+          bundle: bundle, trust: Data(trust), cues: load("cues"))
+        return
+      }
       try checkCues(bundle, Data(trust), load("cues"))
       try checkMedia(bundle.manifest)
       try checkMix(bundle.manifest)
