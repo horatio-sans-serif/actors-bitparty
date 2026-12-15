@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T06:51:55.876Z",
-  "commit": "8d3712e",
+  "at": "2026-12-15T07:07:11.460Z",
+  "commit": "10be164",
   "values": {
     "proof": {
       "all": 41,
@@ -9,6 +9,9 @@
       "examples": 4,
       "webkit": 1,
       "quota_count": 1,
+      "notes_fields": 1,
+      "notes_pin": 1,
+      "notes_guard": 1,
       "quota_bytes": 1,
       "quota_reserve": 1,
       "quota_stage": 1,
@@ -91,6 +94,8 @@
       "feedDisplay": 1,
       "retryDisplay": 1,
       "quotaDisplay": 1,
+      "notesEditor": 1,
+      "notesOffline": 1,
       "ipad": 1,
       "unitPreset": 1,
       "unitRestart": 1,
@@ -162,6 +167,8 @@
       "hold": 1,
       "pin": 1,
       "browserFollow": 1,
+      "notesNative": 1,
+      "notesInvalid": 1,
       "peerSignals": 1,
       "peerIdentity": 1,
       "peerRetry": 1,
