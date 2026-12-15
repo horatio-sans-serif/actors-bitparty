@@ -1,0 +1,54 @@
+{
+  "dimension": "proposals",
+  "title": "Can a simulated thermostat suggestion stay reversible until review and respect a later opt-out?",
+  "criteria": [
+    {
+      "id": "proposalCause",
+      "claim": "A dismissal suppresses the same simulated room and target even after another identical sensor event. A different reading enables a new review. Neither a revision number alone nor switching tabs can override dismissal.",
+      "metric": "proof.proposalCause",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 4 and 10 U2. Chromium, two tabs on the same origin, an isolated release worker and read-only SQLite queries. Compare with the thermostat reducer rule that heat is on only below target."
+    },
+    {
+      "id": "proposalDiff",
+      "claim": "For a 19 °C room, compare 20 °C with heat on against 19 °C with heat off. Show the exact test path, current and proposed settings at 375 and 1280 px. Leave the live projection, receipts, events and intents unchanged before Apply.",
+      "metric": "proof.proposalDiff",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 4 and 10 U2. Chromium, two tabs on the same origin, an isolated release worker and read-only SQLite queries. Compare with the thermostat reducer rule that heat is on only below target."
+    },
+    {
+      "id": "proposalRevoke",
+      "claim": "Changing the local subscription in another tab closes an open suggestion and prevents a delayed test response from reviving it. Reject a stale click without submitting a command. Persist opt-out across a service restart.",
+      "metric": "proof.proposalRevoke",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 4 and 10 U2. Chromium, two tabs on the same origin, an isolated release worker and read-only SQLite queries. Compare with the thermostat reducer rule that heat is on only below target."
+    },
+    {
+      "id": "proposalApply",
+      "claim": "Distinguish a test from commitment and reject a tampered preview. Apply exactly one reviewed SetTarget through the existing command route. Check the resulting actor state, operation ID and trace and keep the other workspace unchanged.",
+      "metric": "proof.proposalApply",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 4 and 10 U2. Chromium, two tabs on the same origin, an isolated release worker and read-only SQLite queries. Compare with the thermostat reducer rule that heat is on only below target."
+    }
+  ]
+}

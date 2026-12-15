@@ -416,6 +416,20 @@ dialog::backdrop {
   margin: 20px 0;
 }
 #diff {overflow-wrap:anywhere;max-height:55dvh;overflow:auto;}
+#room-options {display:grid; gap:12px;}
+#room-preview {display:grid; grid-template-columns:1fr 1fr; gap:16px;}
+#room-preview > div {
+  display:grid;
+  gap:3px;
+  background:var(--world);
+  padding:12px 14px;
+  border:1px solid var(--rule);
+  border-radius:8px;
+}
+#room-preview > div:last-child {border:2px dashed var(--pine); background:var(--wash); color:var(--pine); padding:11px 13px;}
+#room-preview strong {font-size:26px; font-variant-numeric:tabular-nums;}
+#proposal-path summary {cursor:pointer; color:var(--pine); font-weight:550;}
+#proposal-path ol {font:14px/1.6 ui-monospace, monospace; margin:8px 0 0; padding-left:32px;}
 #actions {
   justify-content: end;
   flex-wrap: wrap;

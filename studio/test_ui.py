@@ -1203,6 +1203,258 @@ def run(browser, store, out, report):
         context.close()
 
 
+def check_proposals(browser, out, report):
+    """Two tabs share only the simulated room preference on one origin."""
+    with tempfile.TemporaryDirectory() as tmp:
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+        )
+        page = context.new_page()
+        peer = context.new_page()
+        errors = []
+        for tab in (page, peer):
+            tab.set_default_timeout(4000)
+            tab.on("pageerror", lambda error: errors.append(str(error)))
+        suggestion = "Test a lower target"
+
+        def click(tab, title):
+            tab.get_by_role("button", name=title, exact=True).click()
+
+        def opt(tab):
+            tab.locator("#monitor").click()
+            click(tab, "Apply")
+
+        def hidden(tab):
+            expect(tab.get_by_role("button", name=suggestion)).to_have_count(0)
+
+        def read():
+            uri = (Path(tmp) / "studio.sqlite").as_uri() + "?mode=ro"
+            db = sqlite3.connect(uri, uri=True)
+            try:
+                rev, raw = db.execute(
+                    "SELECT rev,state FROM actors WHERE scope='home' AND id='room'"
+                ).fetchone()
+                counts = [
+                    db.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+                    for table in ("work", "trace", "events", "intents")
+                ]
+                other = db.execute(
+                    "SELECT rev,state FROM actors WHERE scope='brunch' AND id='set'"
+                ).fetchone()
+                return rev, json.loads(raw), counts, other
+            finally:
+                db.close()
+
+        def save(tab, title):
+            rev = read()[0]
+            click(tab, title)
+            click(tab, "Apply")
+            expect(tab.locator("#revision")).to_contain_text(f"r{rev + 1} /")
+            assert read()[0] == rev + 1
+
+        def record(name, **fields):
+            report["observations"][name] = fields
+            report["results"][name] = 1
+            print(name, fields, flush=True)
+
+        with service(tmp) as url:
+            address = url + "/#home/Structure"
+            port = int(url.rsplit(":", 1)[1])
+            page.goto(address)
+            peer.goto(address)
+            expect(page.locator("#monitor")).not_to_be_checked()
+            expect(peer.locator("#monitor")).not_to_be_checked()
+            initial = read()
+            opt(page)
+            expect(peer.locator("#monitor")).to_be_checked()
+            click(page, suggestion)
+            expect(page.locator("#room-preview")).to_be_visible()
+            click(peer, suggestion)
+            click(page, "Dismiss")
+            expect(peer.locator("#review")).to_be_hidden()
+            hidden(peer)
+            assert read() == initial
+            # ReadSensor commits an identical reading but changes the actor revision.
+            save(page, "Set reading")
+            page.reload()
+            expect(page.locator("#monitor")).to_be_checked()
+            hidden(page)
+            assert read()[1] == initial[1]
+            assert read()[0] == 1
+            page.fill("#sensor", "18")
+            save(page, "Set reading")
+            expect(page.get_by_role("button", name=suggestion)).to_be_visible()
+            record(
+                "proposalCause",
+                initial=19,
+                unchanged=19,
+                changed=read()[1]["room"],
+                heldAt=1,
+                returnedAt=2,
+            )
+            page.fill("#sensor", "19")
+            save(page, "Set reading")
+            page.fill("#degrees", "20")
+            save(page, "Review target")
+            baseline = read()
+            assert baseline[1] == {"room": 19, "target": 20, "heat": True}
+            click(page, suggestion)
+            expected = ["Current", "20 °C", "Heat on", "Proposed", "19 °C", "Heat off"]
+            expect(page.locator("#room-preview")).to_be_visible()
+            assert (
+                page.locator("#room-preview > div > *").all_text_contents() == expected
+            )
+            for width, height in [(1280, 832), (375, 812)]:
+                page.set_viewport_size({"width": width, "height": height})
+                assert page.locator("#review").evaluate("""dialog=> {
+                    const r=dialog.getBoundingClientRect();
+                    return r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight &&
+                      dialog.scrollWidth<=dialog.clientWidth;
+                }""")
+                page.screenshot(path=out / f"room-proposal-{width}.png")
+            page.locator("#proposal-path summary").click()
+            hops = page.locator("#proposal-path li").all_text_contents()
+            assert hops == [
+                "outbox",
+                "edge.inbox",
+                "edge.outbox",
+                "target.inbox",
+                "would commit",
+            ]
+            assert read() == baseline
+            record(
+                "proposalDiff",
+                fields=expected,
+                hops=hops,
+                revision=baseline[0],
+                changes=0,
+            )
+            opt(peer)
+            expect(page.locator("#review")).to_be_hidden()
+            expect(page.locator("#monitor")).not_to_be_checked()
+            hidden(page)
+            assert read() == baseline
+            opt(peer)
+
+            # Hold the response after the real actor has computed it. Stop and
+            # restart the subscription before allowing the response through.
+            def late(route):
+                response = route.fetch()
+                opt(peer)
+                opt(peer)
+                route.fulfill(response=response)
+
+            page.route("**/commands", late, times=1)
+            with page.expect_response(lambda r: r.url.endswith("/commands")) as delayed:
+                click(page, suggestion)
+            assert delayed.value.json()["status"] == "tested"
+            expect(page.locator("#status")).to_have_text(
+                "Suggestion closed. Nothing sent."
+            )
+            expect(page.locator("#review")).to_be_hidden()
+            assert read() == baseline
+            # Even a button retained by the page cannot post on a revoked subscription.
+            click(page, suggestion)
+            expect(page.locator("#room-preview")).to_be_visible()
+            page.evaluate("""() => {
+                localStorage.setItem('studio/1/home/observe','false');
+                document.querySelector('#actions .solid').click();
+            }""")
+            expect(page.locator("#review")).to_be_hidden()
+            expect(page.locator("#status")).to_have_text(
+                "Suggestion closed. Nothing sent."
+            )
+            page.reload()
+            expect(page.locator("#monitor")).not_to_be_checked()
+            assert read() == baseline
+            peer.close()
+
+        with service(tmp, port) as again:
+            assert again == url
+            page.reload()
+            expect(page.locator("#monitor")).not_to_be_checked()
+            hidden(page)
+            assert read() == baseline
+            record(
+                "proposalRevoke",
+                openClosed=True,
+                lateHeld=True,
+                disabledAcrossRestart=True,
+                writes=0,
+            )
+            opt(page)
+
+            def corrupt(route):
+                response = route.fetch()
+                data = response.json()
+                data["state"]["target"] = 25
+                route.fulfill(response=response, json=data)
+
+            page.route("**/commands", corrupt, times=1)
+            click(page, suggestion)
+            expect(page.locator("#status")).to_contain_text(
+                "does not match the proposal"
+            )
+            expect(page.locator("#review")).to_be_hidden()
+            assert read() == baseline
+            with page.expect_response(
+                lambda r: (
+                    r.url.endswith("/commands")
+                    and r.request.post_data_json["op"] == "test"
+                )
+            ) as tested:
+                click(page, suggestion)
+            preview = tested.value.json()
+            expect(page.locator("#room-preview")).to_be_visible()
+            assert read() == baseline
+            with page.expect_response(
+                lambda r: (
+                    r.url.endswith("/commands")
+                    and r.request.post_data_json["op"] == "send"
+                )
+            ) as sent:
+                click(page, "Apply")
+            expect(page.locator("#status")).to_contain_text("committed at r5")
+            receipt = sent.value.json()
+            assert (
+                tested.value.request.post_data_json["command"]
+                == sent.value.request.post_data_json["command"]
+            )
+            assert (
+                receipt["input"] == preview["input"]
+                and preview["digest"] == receipt["digest"]
+            )
+            assert (
+                receipt["operation_id"]
+                == sent.value.request.post_data_json["command"]["operation_id"]
+            )
+            end = read()
+            assert (
+                end[1] == preview["state"] == {"room": 19, "target": 19, "heat": False}
+            )
+            assert [b - a for a, b in zip(baseline[2], end[2], strict=True)] == [
+                1,
+                5,
+                1,
+                1,
+            ]
+            assert end[3] == initial[3]
+            hidden(page)
+            assert not errors, errors
+            record(
+                "proposalApply",
+                id=receipt["operation_id"],
+                digest=receipt["digest"],
+                before=baseline[1],
+                after=end[1],
+                rejectedChangedResult=True,
+                commands=1,
+                events=1,
+                intents=1,
+            )
+        context.close()
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     out = ROOT / "assess/evidence" / ("ui-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
@@ -1232,6 +1484,7 @@ def main():
             browser = pw.chromium.launch(headless=True, args=flags)
             report["browser"] = browser.version
             run(browser, storage, out, report)
+            check_proposals(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -1249,6 +1502,10 @@ def main():
                 "anchors",
                 "shared",
                 "proposal",
+                "proposalCause",
+                "proposalDiff",
+                "proposalRevoke",
+                "proposalApply",
                 "breakDisplay",
                 "recoverTests",
                 "faultDisplay",

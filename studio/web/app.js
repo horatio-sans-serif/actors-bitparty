@@ -375,6 +375,20 @@ async function propose(action, payload = {}, suggestion = false) {
 async function reviewCommand(cmd, suggestion = false, retry = null) {
   const prediction = await send({ op: 'test', command: cmd });
   if (prediction.status !== 'tested') throw Error('Preview unavailable.');
+  if (suggestion) {
+    const input = await inputHash(cmd);
+    const state = await inputHash(prediction.state);
+    const expected = cmd.payload.degrees;
+    if (cmd.scope_id !== 'home' || cmd.target_actor_id !== 'room' || cmd.action !== 'SetTarget' ||
+        expected !== suggestion.target - 1 || prediction.basedOn !== cmd.expected_revision ||
+        prediction.input !== input || prediction.digest !== state || prediction.effects !== 0 ||
+        prediction.state.room !== suggestion.room || prediction.state.target !== expected ||
+        prediction.state.heat !== (suggestion.room < expected) ||
+        JSON.stringify(prediction.steps) !== JSON.stringify(['outbox','edge.inbox','edge.outbox','target.inbox','would commit']))
+      throw Error('The test result does not match the proposal. Nothing sent.');
+    requireSuggestion(suggestion);
+    say('Test passed. No live changes.');
+  }
   if (
     retry &&
     (prediction.input !== retry.input || (retry.expected && prediction.digest !== retry.expected))
@@ -392,10 +406,7 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
     if (snapshot.undo?.operation !== cmd.payload.operation) throw Error(titles.NoHistory);
     undoPreview(snapshot.state, prediction.state, snapshot.undo);
   }
-  if (suggestion)
-    $('diff').append(
-      el('p', 'The room is cooler than the target. Test a one-degree reduction.', 'alert'),
-    );
+  if (suggestion) roomComparison(suggestion, prediction);
   $('actions').replaceChildren(
     button('Cancel', () => review.close()),
     actionButton(retry ? 'Retry original' : 'Apply', () => commit(cmd, retry), 'solid'),
@@ -417,9 +428,9 @@ async function reviewCommand(cmd, suggestion = false, retry = null) {
   if (suggestion)
     $('actions').prepend(
       button('Dismiss', () => {
-        store(scope + '/dismiss', snapshot.revision);
+        if (sameSuggestion(suggestion)) store('home/dismiss', suggestion.cause);
         review.close();
-        render();
+        roomOptions();
       }),
     );
   review.showModal();
@@ -478,6 +489,7 @@ async function submit(cmd, retry) {
   if ((tested && tested.input !== input) || (retry && retry.input !== input))
     throw Error('The reviewed change no longer matches. Nothing sent.');
   const record = { cmd, input, expected: tested?.digest, steps: tested?.steps };
+  if (tested && trial.suggestion) requireSuggestion(trial.suggestion);
   const prior = load(pendingKey());
   if (retry ? JSON.stringify(prior) !== JSON.stringify(retry.saved) : prior)
     throw Error('Check the pending command before sending another change.');
@@ -1058,6 +1070,59 @@ function inspect() {
     el('code', 'Chart ' + r.pin.slice(0, 20)),
   );
 }
+// The target revision fences a write. The two simulated readings identify
+// the reason for a suggestion. A repeated reading changes only the former.
+function roomSuggestion() {
+  if (scope !== 'home' || target !== 'room' || tab !== 'Structure') return null;
+  const session = roomSubscription();
+  if (!session) return null;
+  const {room, target: setPoint, heat} = snapshot.state;
+  if (!heat || setPoint <= 5) return null;
+  const cause = JSON.stringify(['lower/1', room, setPoint]);
+  const dismissed = load('home/dismiss');
+  if (dismissed === cause || dismissed === snapshot.revision) return null;
+  return {room, target: setPoint, cause, session, revision: snapshot.revision};
+}
+function roomSubscription() {
+  const saved = load('home/observe');
+  // Older editors stored true. Each new opt-in gets a fresh identity so a
+  // delayed test cannot revive a proposal across a stop and restart.
+  return saved === true || (typeof saved === 'string' && /^room:[a-f0-9-]{36}$/.test(saved)) ? saved : null;
+}
+function sameSuggestion(original) {
+  const current = roomSuggestion();
+  return current && current.session === original.session &&
+    current.cause === original.cause && current.revision === original.revision;
+}
+function requireSuggestion(original) {
+  if (!sameSuggestion(original)) throw Error('Suggestion closed. Nothing sent.');
+}
+function roomComparison(source, result) {
+  $('change').textContent = 'Lower the target by 1 °C?';
+  const pair = el('div');
+  pair.id = 'room-preview';
+  for (const [name, degrees, heat] of [
+    ['Current', source.target, true],
+    ['Proposed', result.state.target, result.state.heat],
+  ]) {
+    const card = el('div');
+    card.append(el('span', name), el('strong', degrees + ' °C'), el('span', heat ? 'Heat on' : 'Heat off'));
+    pair.append(card);
+  }
+  const path = el('details');
+  path.id = 'proposal-path';
+  path.append(el('summary', 'Show test path'));
+  const list = el('ol');
+  for (const step of result.steps) list.append(el('li', step));
+  path.append(list);
+  $('diff').replaceChildren(
+    stat('Simulated room', source.room + ' °C'),
+    pair,
+    stat('Tested on', 'r' + result.basedOn),
+    stat('Live changes', 'None'),
+    path,
+  );
+}
 function thermostatPanel() {
   const s = snapshot.state;
   const targetInput = input('degrees', s.target, 'number');
@@ -1077,8 +1142,16 @@ function thermostatPanel() {
     field('Room (°C)', sensor),
     action('Set reading', () => propose('ReadSensor', { degrees: sensor.valueAsNumber })),
   );
+  const options = el('div');
+  options.id = 'room-options';
+  inspector.append(options);
+  roomOptions();
+}
+function roomOptions() {
+  const panel = $('room-options');
+  if (!panel) return;
   const opt = input('monitor', 'opt', 'checkbox');
-  opt.checked = load('home/observe') === true;
+  opt.checked = !!roomSubscription();
   opt.onchange = () => {
     const chosen = opt.checked;
     opt.checked = !chosen;
@@ -1089,21 +1162,35 @@ function thermostatPanel() {
       button(
         'Apply',
         () => {
-          store('home/observe', chosen);
+          store('home/observe', chosen ? 'room:' + crypto.randomUUID() : false);
+          if (!chosen) forget('home/dismiss');
           review.close();
-          inspect();
+          roomOptions();
         },
         'solid',
       ),
     );
     review.showModal();
   };
-  inspector.append(el('h3', 'Local suggestions'), field('Compare simulated readings', opt));
-  if (opt.checked && s.heat && s.target > 5 && load('home/dismiss') !== snapshot.revision)
-    inspector.append(
-      action('Test a lower target', () => propose('SetTarget', { degrees: s.target - 1 }, true)),
-    );
+  panel.replaceChildren(el('h3', 'Local suggestions'), field('Compare simulated readings', opt));
+  const suggestion = roomSuggestion();
+  if (suggestion) panel.append(
+    action('Test a lower target', () => {
+      requireSuggestion(suggestion);
+      say('Testing a lower target…');
+      return propose('SetTarget', { degrees: suggestion.target - 1 }, suggestion);
+    }),
+  );
 }
+window.addEventListener('storage', (event) => {
+  if (event.storageArea !== localStorage || ![null, 'studio/1/home/observe', 'studio/1/home/dismiss'].includes(event.key)) return;
+  if (!$('room-options')) return;
+  if (review.open && $('room-preview') && !sameSuggestion(trial.suggestion)) {
+    review.close();
+    say('Suggestion closed. Nothing sent.');
+  }
+  roomOptions();
+});
 function palette() {
   const search = $('search');
   const choices = ['Input', 'Double', 'Increment', 'Validate', 'Return'];
