@@ -85,14 +85,14 @@ class Web(Handler):
             status = 404
         # Fetching an existing terminal receipt succeeds even when the original
         # operation was rejected. The command endpoint still reports a conflict.
-        found_rejection = (
+        found_terminal = (
             request["op"] == "receipt"
             and isinstance(result, dict)
             and result.get("operation_id") == request.get("id")
-            and result.get("status") == "rejected"
-            and result.get("phase") == "rejected"
+            and result.get("status") in ("rejected", "expired")
+            and result.get("phase") == result["status"]
         )
-        if isinstance(result, dict) and result.get("error") and not found_rejection:
+        if isinstance(result, dict) and result.get("error") and not found_terminal:
             status = {
                 "BadSchema": 400,
                 "PermissionDenied": 403,

@@ -1,0 +1,54 @@
+{
+  "dimension": "expiry",
+  "title": "Can an old Studio command change the show after a pause?",
+  "criteria": [
+    {
+      "id": "expiry_boundary",
+      "claim": "The host measures the ten-minute lifetime at admission for edits and stage cues. Commit one millisecond before the deadline and return an expired receipt exactly at the deadline, including at the final hop. Preserve prior revisions.",
+      "metric": "proof.expiry_boundary",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+      "weight": 1
+    },
+    {
+      "id": "expiry_restart",
+      "claim": "Resume a paused command at each of four journal positions after restart. Expire exactly once with an audit record and unchanged actor, events and intents. Repeating the same operation never renews its deadline or runs it again.",
+      "metric": "proof.expiry_restart",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+      "weight": 1
+    },
+    {
+      "id": "expiry_wait",
+      "claim": "Expired waiting work leaves the queue without running, frees dependent work, and cannot cross scopes. Keep existing untimed work compatible. A clock earlier than admission cannot authorize a write.",
+      "metric": "proof.expiry_wait",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+      "weight": 1
+    },
+    {
+      "id": "expiryDisplay",
+      "claim": "A restarted browser shows the expired edit and skipped hops. Retrieve the terminal receipt, reject an identical resubmission without another effect and verify a newly reviewed edit still commits.",
+      "metric": "proof.expiryDisplay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 3, section 10 R1–R3 and Appendix A. Ten minutes equals 600,000 ms. Compare SQLite transitions against the injected host clock and Chromium against a stopped, disposable store. Apply the same upper limit to Studio cues.",
+      "weight": 1
+    }
+  ]
+}

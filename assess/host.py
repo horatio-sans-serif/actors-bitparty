@@ -193,6 +193,9 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "expiry_boundary",
+        "expiry_restart",
+        "expiry_wait",
         "poison",
         "fault",
         "history",

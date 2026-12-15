@@ -712,6 +712,106 @@ def run(browser, store, out, report):
                     "quarantine": after["quarantine"],
                 },
             )
+        # Age only an accepted operation in a stopped disposable store. There
+        # is no runtime clock switch, API override or change to the system clock.
+        with tempfile.TemporaryDirectory() as temp:
+            with service(temp) as url:
+                test_port = int(url.rsplit(":", 1)[1])
+                page.goto(url)
+                text("#inspect", "Sea Glass")
+                click("Trace")
+                click("Pause")
+                text("#mode", "Paused")
+                click("Structure")
+                page.locator('[data-node="slot-glass"]').click()
+                page.fill("#wet", "58")
+                apply("Review mix")
+                text("#status", "Queued.")
+                queued = state()
+                assert queued["pending"] == 1 and queued["revision"] == 0
+                expired_op = queued["trace"][-1]["operation_id"]
+            database = sqlite3.connect(
+                (Path(temp) / "studio.sqlite").as_uri() + "?mode=rw", uri=True
+            )
+            try:
+                with database:
+                    original, admitted = database.execute(
+                        "SELECT input,admitted_ms FROM work WHERE scope='brunch' AND op=? AND phase=0",
+                        (expired_op,),
+                    ).fetchone()
+                    command = json.loads(original)
+                    assert command["payload"]["wet"] == 58 and admitted > 600_000
+                    assert (
+                        database.execute(
+                            "UPDATE work SET admitted_ms=admitted_ms-600000 WHERE scope='brunch' AND op=? AND phase=0",
+                            (expired_op,),
+                        ).rowcount
+                        == 1
+                    )
+            finally:
+                database.close()
+            with service(temp, test_port) as url:
+                page.goto(url + "/#brunch/Trace")
+                page.reload()
+                text("#mode", "Paused")
+                click("Resume")
+                text("#quarantine", "The ten-minute limit passed.")
+                text("#quarantine", expired_op)
+                text("#status", "Review the change again.")
+                text("#revision", "0 pending / 1 quarantined")
+                text('[data-node="outbox"]', "Expired")
+                for phase in ("edge.inbox", "edge.outbox", "target.inbox"):
+                    text(f'[data-node="{phase}"]', "Skipped")
+                shot("30-expired")
+                r = page.request.get(
+                    url + "/v1/receipts/" + expired_op + "?scope=brunch",
+                    headers={"X-Studio": "1"},
+                )
+                receipt = r.json()
+                assert (
+                    r.ok
+                    and receipt["status"] == receipt["phase"] == "expired"
+                    and receipt["error"] == "Expired"
+                    and receipt["digest"] is None
+                )
+                before_retry = state()
+                assert (
+                    before_retry["state"] == queued["state"]
+                    and before_retry["revision"] == 0
+                )
+                retry = page.request.post(
+                    url + "/v1/workspaces/brunch/commands",
+                    headers={"X-Studio": "1", "Origin": url},
+                    data={"op": "send", "command": command},
+                )
+                assert (
+                    retry.status == 409
+                    and retry.json() == receipt
+                    and state() == before_retry
+                )
+                click("Structure")
+                page.locator('[data-node="slot-glass"]').click()
+                page.fill("#wet", "39")
+                apply("Review mix")
+                fresh = state()
+                assert (
+                    fresh["revision"] == 1
+                    and fresh["state"]["rows"][1]["guitar"] == 39
+                    and fresh["trace"][-1]["operation_id"] != expired_op
+                    and fresh["quarantine"] == before_retry["quarantine"]
+                )
+                passed(
+                    "expiryDisplay",
+                    {
+                        "receipt": receipt,
+                        "agedByMs": 600_000,
+                        "prior": queued["state"]["rows"][1]["guitar"],
+                        "held": before_retry["state"]["rows"][1]["guitar"],
+                        "fresh": 39,
+                        "retryStatus": retry.status,
+                        "retryChanged": False,
+                    },
+                )
         # A separate key, database and browser origin keep the original show unchanged.
         with tempfile.TemporaryDirectory() as temp, service(temp) as url:
             page.goto(url)
@@ -1152,6 +1252,7 @@ def main():
                 "breakDisplay",
                 "recoverTests",
                 "faultDisplay",
+                "expiryDisplay",
                 "sceneEditor",
                 "lostReply",
                 "missingReply",

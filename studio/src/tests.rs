@@ -1173,3 +1173,148 @@ fn receipt_binding() -> Result<()> {
     assert_eq!(h.view("brunch", "set", 0)?["revision"], 1);
     Ok(())
 }
+
+#[test]
+fn expiry_boundary() -> Result<()> {
+    // The 10-minute boundary is inclusive. Sample again at the last hop.
+    for age in [599_999, 600_000, 600_001] {
+        let scratch = Scratch::new();
+        let mut h = fixtures(&scratch.0)?;
+        h.clock.test_now_ms = Some(1_000_000);
+        let c = edit();
+        h.submit("brunch", &c, Lane::Interactive)?;
+        for _ in 0..3 {
+            assert!(h.step("brunch", false)?);
+        }
+        h.clock.test_now_ms = Some(1_000_000 + age);
+        h.drain("brunch")?;
+        let r = h.get_receipt("brunch", &c.operation_id.to_string())?;
+        let fresh = age < 600_000;
+        assert_eq!(r["status"], if fresh { "committed" } else { "expired" });
+        assert_eq!(r["revision"], i64::from(fresh));
+        assert_eq!(count(&h, "events")?, i64::from(fresh));
+        assert_eq!(count(&h, "intents")?, i64::from(fresh));
+    }
+    let scratch = Scratch::new();
+    let mut h = fixtures(&scratch.0)?;
+    h.clock.test_now_ms = Some(1_000_000);
+    send(&mut h, &cmd("Publish", json!({}), 0))?;
+    let before = h.projection("brunch", "set")?;
+    let cue = cmd(
+        "Cue",
+        json!({"slot":"slot-cedar","manifest":before["published"]["manifest"],"preview":1,"sequence":0}),
+        1,
+    );
+    assert_eq!(h.predict("brunch", "set", &cue)?["status"], "tested");
+    h.submit("brunch", &cue, Lane::Stage)?;
+    h.clock.test_now_ms = Some(1_600_000);
+    h.drain("brunch")?;
+    assert_eq!(
+        h.get_receipt("brunch", &cue.operation_id.to_string())?["error"],
+        "Expired"
+    );
+    assert_eq!(h.projection("brunch", "set")?, before);
+    Ok(())
+}
+
+#[test]
+fn expiry_restart() -> Result<()> {
+    for hops in 0..4 {
+        let scratch = Scratch::new();
+        let c = edit();
+        let op = c.operation_id.to_string();
+        let mut h = fixtures(&scratch.0)?;
+        h.clock.test_now_ms = Some(10_000_000);
+        h.submit("brunch", &c, Lane::Interactive)?;
+        for _ in 0..hops {
+            assert!(h.step("brunch", false)?);
+        }
+        h.control("brunch", true, None)?;
+        h.clock.test_now_ms = Some(10_599_999);
+        assert_eq!(
+            h.submit("brunch", &c, Lane::Interactive)?["status"],
+            "accepted"
+        );
+        drop(h);
+        let mut h = fixtures(&scratch.0)?;
+        h.clock.test_now_ms = Some(10_600_000);
+        assert_eq!(h.get_receipt("brunch", &op)?["status"], "accepted");
+        h.control("brunch", false, Some("SetReverb"))?;
+        h.drain("brunch")?;
+        let receipt = h.get_receipt("brunch", &op)?;
+        assert_eq!(receipt["status"], "expired");
+        assert_eq!(receipt["phase"], "expired");
+        assert_eq!(receipt["error"], "Expired");
+        assert_eq!(receipt["revision"], 0);
+        drop(h);
+        let mut h = fixtures(&scratch.0)?;
+        assert_eq!(send(&mut h, &c)?, receipt);
+        let view = h.view("brunch", "set", 0)?;
+        assert_eq!(view["quarantine"]["latest"][0]["operation_id"], op);
+        assert_eq!(view["pending"], 0);
+        assert_eq!(view["state"], crate::band::initial());
+        assert_eq!(view["trace"].as_array().unwrap().len(), hops + 2);
+        assert_eq!(view["trace"][hops + 1]["step"], "expired");
+        for table in ["events", "intents", "draft_base"] {
+            assert_eq!(count(&h, table)?, 0);
+        }
+        assert_eq!(count(&h, "audit")?, 1);
+        assert_eq!(h.replay("brunch", "set", i64::MAX)?["revision"], 0);
+        let mut changed = c.clone();
+        changed.payload["wet"] = json!(32);
+        assert_eq!(send(&mut h, &changed)?["error"], "OperationConflict");
+    }
+    Ok(())
+}
+
+#[test]
+fn expiry_wait() -> Result<()> {
+    let scratch = Scratch::new();
+    let mut h = fixtures(&scratch.0)?;
+    h.clock.test_now_ms = Some(10_000_000);
+    let older = edit();
+    let fresh = edit();
+    let old_id = older.operation_id.to_string();
+    let new_id = fresh.operation_id.to_string();
+    h.submit("brunch", &older, Lane::Interactive)?;
+    h.clock.test_now_ms = Some(10_500_000);
+    h.submit("brunch", &fresh, Lane::Interactive)?;
+    for (a, b) in [(&old_id, &new_id), (&new_id, &old_id)] {
+        h.db.execute("INSERT INTO waits VALUES('brunch',?,?,20)", [a, b])?;
+    }
+    assert!(!h.step("brunch", false)?);
+    h.clock.test_now_ms = Some(10_600_000);
+    h.drain("home")?;
+    assert_eq!(h.get_receipt("brunch", &old_id)?["status"], "accepted");
+    h.drain("brunch")?;
+    assert_eq!(h.get_receipt("brunch", &old_id)?["status"], "expired");
+    assert_eq!(h.get_receipt("brunch", &new_id)?["status"], "committed");
+    assert_eq!(count(&h, "waits")?, 0);
+    assert_eq!(count(&h, "intents")?, 1);
+    // A local clock rollback must not extend a command's life.
+    let c = cmd("SetReverb", json!({"slot":"slot-glass","wet":34}), 1);
+    h.submit("brunch", &c, Lane::Interactive)?;
+    h.clock.test_now_ms = Some(10_599_999);
+    h.drain("brunch")?;
+    assert_eq!(
+        h.get_receipt("brunch", &c.operation_id.to_string())?["error"],
+        "ClockInvalid"
+    );
+    assert_eq!(count(&h, "intents")?, 1);
+    // Reopen the previous table shape with a queued edit and an existing receipt.
+    h.control("brunch", true, None)?;
+    let pending = cmd("SetReverb", json!({"slot":"slot-glass","wet":49}), 1);
+    h.submit("brunch", &pending, Lane::Interactive)?;
+    h.db.execute_batch("ALTER TABLE work DROP COLUMN admitted_ms")?;
+    drop(h);
+    let mut h = fixtures(&scratch.0)?;
+    h.control("brunch", false, None)?;
+    h.drain("brunch")?;
+    assert_eq!(
+        h.get_receipt("brunch", &pending.operation_id.to_string())?["status"],
+        "committed"
+    );
+    assert_eq!(h.get_receipt("brunch", &old_id)?["status"], "expired");
+    assert_eq!(count(&h, "intents")?, 2);
+    Ok(())
+}

@@ -11,12 +11,12 @@ CREATE TABLE IF NOT EXISTS control(
 CREATE TABLE IF NOT EXISTS work(
  seq INTEGER PRIMARY KEY, scope TEXT NOT NULL, op TEXT NOT NULL, target TEXT NOT NULL, digest TEXT NOT NULL,
  input TEXT NOT NULL, bytes INTEGER NOT NULL, lane INTEGER NOT NULL, phase INTEGER NOT NULL, accepted_at INTEGER NOT NULL,
- outcome TEXT, result_rev INTEGER, state_hash TEXT,
+ outcome TEXT, result_rev INTEGER, state_hash TEXT, admitted_ms INTEGER NOT NULL DEFAULT 0,
  UNIQUE(scope,op), FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
 CREATE INDEX IF NOT EXISTS ready ON work(scope,lane,seq) WHERE phase<4;
 CREATE INDEX IF NOT EXISTS quota ON work(scope,target) WHERE phase<4;
-CREATE INDEX IF NOT EXISTS quarantined ON work(scope,target,seq)
- WHERE phase=4 AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault');
+CREATE INDEX IF NOT EXISTS terminal_faults ON work(scope,target,seq)
+ WHERE phase=4 AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault','Expired','ClockInvalid');
 CREATE TABLE IF NOT EXISTS trace(
  cursor INTEGER PRIMARY KEY, scope TEXT NOT NULL, op TEXT NOT NULL, target TEXT NOT NULL, action TEXT NOT NULL,
  step TEXT NOT NULL, rev INTEGER NOT NULL, clock INTEGER NOT NULL, result TEXT);

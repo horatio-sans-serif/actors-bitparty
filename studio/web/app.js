@@ -70,6 +70,8 @@ const testKey = () => scope + '/' + target + '/test';
 const titles = {
   NoHistory: 'The draft has changed. Refresh to check the last edit.',
   PoisonedInput: 'The saved command was damaged.',
+  Expired: 'The ten-minute limit passed. Review the change again.',
+  ClockInvalid: 'The clock moved back. Check the time before trying again.',
   OperationConflict: 'This ID already belongs to a different change.',
   HandlerFault: 'The handler stopped before commit.',
   PolicyFault: 'The permission check failed.',
@@ -455,6 +457,10 @@ function matchesReceipt(record, receipt) {
       (!record.expected || record.expected === receipt.digest)) ||
       (receipt.status === 'accepted' &&
         ['outbox', 'edge.inbox', 'edge.outbox', 'target.inbox'].includes(receipt.phase)) ||
+      (receipt.status === 'expired' &&
+        receipt.phase === 'expired' &&
+        receipt.error === 'Expired' &&
+        receipt.digest === null) ||
       (receipt.status === 'rejected' &&
         receipt.phase === 'rejected' &&
         typeof receipt.error === 'string'))
@@ -501,9 +507,10 @@ async function finishCommand(record, receipt) {
   const { cmd } = record;
   forget(pendingKey());
   activeCommand = cmd.operation_id;
-  if (receipt.status !== 'rejected' && ['Add', 'AddActor', 'Duplicate'].includes(cmd.action))
+  const failed = ['rejected', 'expired'].includes(receipt.status);
+  if (!failed && ['Add', 'AddActor', 'Duplicate'].includes(cmd.action))
     selected = cmd.operation_id;
-  if (cmd.action === 'Cue' && receipt.status !== 'rejected') {
+  if (cmd.action === 'Cue' && !failed) {
     preview = null;
     forget('preview');
   }
@@ -524,7 +531,7 @@ async function finishCommand(record, receipt) {
   } catch {
     throw Error(cmd.action + ' ' + receipt.status + '. Refresh to reload the workspace.');
   }
-  if (receipt.status === 'rejected') return say(titles[receipt.error] || receipt.error, true);
+  if (failed) return say(titles[receipt.error] || receipt.error, true);
   say(
     receipt.status === 'accepted'
       ? 'Queued. Open Trace to step or resume.'
@@ -577,7 +584,7 @@ async function control(mode, action, equals) {
   if (lastTest?.outcome === 'accepted') {
     const r = await api('/v1/receipts/' + lastTest.id + '?scope=' + scope);
     lastTest.outcome = r.status;
-    if (r.status === 'rejected') rejection = r.error;
+    if (['rejected', 'expired'].includes(r.status)) rejection = r.error;
     lastTest.actual = r.digest;
     store(testKey(), lastTest);
   }
@@ -661,11 +668,12 @@ function traceModel() {
   const rows = events.filter((e) => e.operation_id === id);
   const phases = ['outbox', 'edge.inbox', 'edge.outbox', 'target.inbox'];
   const lastReached = phases.findLast((p) => rows.some((e) => e.step === p));
-  const stopped = rows.some((e) => e.step === 'rejected');
+  const terminal = rows.find((e) => ['committed', 'rejected', 'expired'].includes(e.step));
+  const stopped = terminal && terminal.step !== 'committed';
   const names = ['Editor', 'Exchange', 'Route', 'Target'];
   const nodes = phases.map((p, i) => {
     const event = rows.find((e) => e.step === p);
-    const end = p === lastReached && rows.find((e) => ['committed', 'rejected'].includes(e.step));
+    const end = p === lastReached && terminal;
     return {
       id: p,
       name: names[i],

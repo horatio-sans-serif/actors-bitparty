@@ -40,7 +40,45 @@ fn admitted(
         .then_some(c)
 }
 
+const INTERACTIVE_MS: i64 = 600_000;
+
+// Time is sampled by the journal, never supplied by a command. Scheduler ticks
+// still determine delivery order. Only unit tests can replace the UTC clock.
+#[derive(Default)]
+pub struct AdmissionClock {
+    #[cfg(test)]
+    pub test_now_ms: Option<i64>,
+}
+impl AdmissionClock {
+    fn now(&self) -> Result<i64> {
+        #[cfg(test)]
+        if let Some(now) = self.test_now_ms {
+            return Ok(now);
+        }
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let now = SystemTime::now().duration_since(UNIX_EPOCH)?.as_millis();
+        if now == 0 {
+            return Err("invalid admission clock".into());
+        }
+        Ok(now.try_into()?)
+    }
+}
+
+fn time_fault(admitted: i64, now: i64) -> Option<&'static str> {
+    if admitted == 0 {
+        // Work admitted under the previous schema and untimed lanes keep their contract.
+        None
+    } else if admitted < 0 || now < admitted {
+        Some("ClockInvalid")
+    } else if now - admitted >= INTERACTIVE_MS {
+        Some("Expired")
+    } else {
+        None
+    }
+}
+
 pub struct Host {
+    pub clock: AdmissionClock,
     #[cfg(test)]
     pub timings: Option<Vec<crate::tests::StepTiming>>,
     pub db: Connection,
@@ -150,9 +188,12 @@ fn receipt(db: &Connection, scope: &str, op: &str) -> Result<Option<Value>> {
         params![scope,op],|r| {
             let phase=r.get::<_,i64>(0)? as usize;
             let error=r.get::<_,Option<String>>(1)?;
-            let status=if phase<4{"accepted"}else if error.is_some(){"rejected"}else{"committed"};
+            let status=match (phase,error.as_deref()){
+                (0..=3,_)=>"accepted",(_,Some("Expired"))=>"expired",
+                (_,Some(_))=>"rejected",(_,None)=>"committed"
+            };
             Ok(json!({"operation_id":op, "scope":scope, "target":r.get::<_,String>(4)?,
-                "input":r.get::<_,String>(5)?, "status":status,"phase":if error.is_some(){"rejected"}else{PHASES[phase]},
+                "input":r.get::<_,String>(5)?, "status":status,"phase":if error.is_some(){status}else{PHASES[phase]},
                 "error":error,"revision":r.get::<_,Option<i64>>(2)?,"digest":r.get::<_,Option<String>>(3)?}))
         }).optional()?)
 }
@@ -168,7 +209,11 @@ impl Host {
         lock.try_lock()?;
         let db = Connection::open(dir.join("studio.sqlite"))?;
         db.execute_batch(include_str!("schema.sql"))?;
+        if !db.column_exists(None, "work", "admitted_ms")? {
+            db.execute_batch("ALTER TABLE work ADD COLUMN admitted_ms INTEGER NOT NULL DEFAULT 0")?;
+        }
         Ok(Self {
+            clock: AdmissionClock::default(),
             db,
             #[cfg(test)]
             timings: None,
@@ -297,8 +342,12 @@ impl Host {
         let clock: i64 = tx.query_row("SELECT clock FROM control WHERE scope=?", [scope], |r| {
             r.get(0)
         })?;
-        tx.execute("INSERT INTO work(scope,op,target,digest,input,bytes,lane,phase,accepted_at) VALUES(?,?,?,?,?,?,?,0,?)",
-            params![scope,op,target,digest,raw,raw.len() as i64,lane as u8,clock])?;
+        let admitted_ms = match lane {
+            Lane::Interactive | Lane::Stage => self.clock.now()?,
+            _ => 0,
+        };
+        tx.execute("INSERT INTO work(scope,op,target,digest,input,bytes,lane,phase,accepted_at,admitted_ms) VALUES(?,?,?,?,?,?,?,0,?,?)",
+            params![scope,op,target,digest,raw,raw.len() as i64,lane as u8,clock,admitted_ms])?;
         trace(&tx, c, PHASES[0], rev, clock, None)?;
         tx.commit()?;
         self.get_receipt(scope, &op)
@@ -322,19 +371,22 @@ impl Host {
         if paused && !manual {
             return Ok(false);
         }
+        let now = self.clock.now()?;
         let mut next = None;
         {
             let mut heads = tx.prepare(
                 "SELECT seq,lane,accepted_at FROM work AS w WHERE scope=? AND phase<4 AND lane=?
-                AND NOT EXISTS (SELECT 1 FROM waits WHERE scope=w.scope AND op=w.op)
+                AND (NOT EXISTS (SELECT 1 FROM waits WHERE scope=w.scope AND op=w.op)
+                     OR (w.admitted_ms<>0 AND (w.admitted_ms<=? OR w.admitted_ms>?)))
                 ORDER BY seq LIMIT 1",
             )?;
             let mut candidates = [None; 4];
             for (lane, row) in candidates.iter_mut().enumerate() {
                 *row = heads
-                    .query_row(params![scope, lane as i64], |r| {
-                        Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(2)?))
-                    })
+                    .query_row(
+                        params![scope, lane as i64, now - INTERACTIVE_MS, now],
+                        |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(2)?)),
+                    )
                     .optional()?;
             }
             let start = clock as usize % SLOTS.len();
@@ -358,9 +410,9 @@ impl Host {
         let Some(seq) = next else {
             return Ok(false);
         };
-        let (command, op, phase, state, rev, epoch, graph) = tx.query_row(
+        let (command, op, phase, state, rev, epoch, graph, admitted_ms) = tx.query_row(
             "SELECT CAST(w.input AS BLOB), w.bytes, w.digest, w.target, w.op, w.phase,
-                    a.state, a.rev, a.epoch, a.graph
+                    a.state, a.rev, a.epoch, a.graph, w.admitted_ms
              FROM work w JOIN actors a ON a.id=w.target AND a.scope=w.scope
              WHERE w.seq=? AND w.scope=?",
             params![seq, scope],
@@ -382,10 +434,13 @@ impl Host {
                     r.get::<_, i64>(7)?,
                     r.get::<_, i64>(8)?,
                     r.get::<_, i64>(9)?,
+                    r.get::<_, i64>(10)?,
                 ))
             },
         )?;
-        if !manual
+        let expired = time_fault(admitted_ms, now);
+        if expired.is_none()
+            && !manual
             && phase == 3
             && let Some(c) = &command
             && condition
@@ -396,7 +451,11 @@ impl Host {
             tx.commit()?;
             return Ok(false);
         }
-        let decision = if let Some(c) = &command {
+        let decision = if command.is_some()
+            && let Some(code) = expired
+        {
+            Decision::Reject(code)
+        } else if let Some(c) = &command {
             self.routes.dispatch(Turn {
                 previous: if phase == 3 && c.action == "UndoDraft" {
                     draft_base(&tx, scope, &c.target_actor_id, rev, &state)?.map(|v| v.0)
@@ -413,6 +472,14 @@ impl Host {
         } else {
             Decision::Reject("PoisonedInput")
         };
+        // Reducers are pure. Recheck before authorizing a hop or committing any effects.
+        let decision = match decision {
+            Decision::Reject(_) => decision,
+            _ => match time_fault(admitted_ms, self.clock.now()?) {
+                Some(code) => Decision::Reject(code),
+                None => decision,
+            },
+        };
         let clock = clock + 1;
         tx.execute(
             "UPDATE control SET clock=? WHERE scope=?",
@@ -420,7 +487,7 @@ impl Host {
         )?;
         if !matches!(decision, Decision::Hop(_)) {
             tx.execute(
-                "DELETE FROM waits WHERE scope=? AND dependency=?",
+                "DELETE FROM waits WHERE scope=?1 AND (dependency=?2 OR op=?2)",
                 [scope, &op],
             )?;
         }
@@ -436,7 +503,12 @@ impl Host {
                     params![code, rev, seq],
                 )?;
                 if let Some(c) = command {
-                    trace(&tx, &c, "rejected", rev, clock, Some(code))?;
+                    let step = if code == "Expired" {
+                        "expired"
+                    } else {
+                        "rejected"
+                    };
+                    trace(&tx, &c, step, rev, clock, Some(code))?;
                 } else {
                     tx.execute("INSERT INTO trace(scope,op,target,action,step,rev,clock,result)
                         SELECT scope,op,target,'Damaged command','rejected',?,?,? FROM work WHERE seq=?",
@@ -547,7 +619,7 @@ impl Host {
         let mut failed = self.db.prepare(
             "SELECT op, outcome, result_rev, count(*) OVER() FROM work
              WHERE scope=? AND target=? AND phase=4
-               AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault')
+               AND outcome IN ('PoisonedInput','HandlerFault','PolicyFault','Expired','ClockInvalid')
              ORDER BY seq DESC LIMIT 5",
         )?;
         let mut total = 0_i64;
