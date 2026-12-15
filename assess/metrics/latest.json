@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T06:12:28.949Z",
-  "commit": "1dafbad",
+  "at": "2026-12-15T06:22:24.788Z",
+  "commit": "13d6e9f",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,8 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "paired_load": 1,
+      "paired_wait": 1,
       "feed_commit": 1,
       "retry_busy": 1,
       "retry_budget": 1,
@@ -43,6 +45,11 @@
       "receipt_binding": 1,
       "condition": 1,
       "assertions": 1,
+      "pairedCommit": 1,
+      "pairedOrder": 1,
+      "pairedDuplicates": 1,
+      "pairedTimes": 1,
+      "pairedWait": 1,
       "writerClock": 1,
       "writerWal": 1,
       "commitTiming": 1,
