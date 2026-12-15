@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T02:58:25.346Z",
-  "commit": "524c5b3",
+  "at": "2026-12-15T03:05:03.495Z",
+  "commit": "5407d0b",
   "values": {
     "proof": {
       "all": 41,
@@ -50,6 +50,10 @@
       "rejoinIsolation": 1,
       "rejoinTiming": 1,
       "rejoinRamp": 1,
+      "previewBinding": 1,
+      "previewHold": 1,
+      "previewFade": 1,
+      "previewSteady": 1,
       "reverb": 1,
       "archive": 1,
       "program": 1,
@@ -76,6 +80,7 @@
       "pinGuard": 1,
       "inputDisplay": 1,
       "rejoinDisplay": 1,
+      "previewScreen": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
