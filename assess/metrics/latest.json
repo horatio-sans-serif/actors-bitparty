@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T11:15:13.935Z",
-  "commit": "3957168",
+  "at": "2026-12-15T11:37:38.270Z",
+  "commit": "38a062b",
   "values": {
     "proof": {
       "all": 41,
@@ -78,6 +78,9 @@
       "history": 1,
       "pinned_change": 1,
       "reject_change": 1,
+      "logic_state": 1,
+      "logic_rollback": 1,
+      "logic_interrupt": 1,
       "logic_paths": 1,
       "logic_guards": 1,
       "logic_journal": 1,
@@ -130,6 +133,8 @@
       "heldReply": 1,
       "logic_editor": 1,
       "logic_recovery": 1,
+      "logic_values": 1,
+      "logic_resume": 1,
       "proposalCause": 1,
       "proposalDiff": 1,
       "proposalRevoke": 1,
