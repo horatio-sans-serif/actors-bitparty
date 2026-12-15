@@ -1,0 +1,1179 @@
+{
+  "cases": [
+    {
+      "actual": 41,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Library, integration and example tests",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "all",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 41
+      }
+    },
+    {
+      "actual": 29,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "No-default tests",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "minimal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 29
+      }
+    },
+    {
+      "actual": 4,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Documented examples",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "examples",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 4
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Preview, restart, duplicate and stale advance in WebKit",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "webkit",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "baseline"
+      ],
+      "claim": "Isolated branch and main reference match",
+      "dimension": "baseline",
+      "environment": "baseline",
+      "id": "branch",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "All 100 cues match signed committed controller snapshots. Invalid signatures and conflicting slots leave the prior scene intact",
+      "dimension": "control",
+      "environment": "native",
+      "id": "signedCues",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Manual mode retains the selected local scene and rejoins at one explicitly reviewed latest snapshot with no intermediate scene",
+      "dimension": "control",
+      "environment": "native",
+      "id": "reconnect",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Only the pinned show authority may grant a tested handoff at the current sequence. Reject old epochs, forged keys and replay",
+      "dimension": "control",
+      "environment": "native",
+      "id": "handoff",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "A validated value condition lets a different mix commit, pauses the matching edit at the target inbox, survives restart, rejects rearming a paused workspace and isolates the thermostat",
+      "dimension": "debug",
+      "environment": "host",
+      "id": "condition",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "The host records passing and failing predictions with the observed value and revision. Exact retry returns the same result, a conflicting retry is rejected and no live receipt, event or effect is produced",
+      "dimension": "debug",
+      "environment": "host",
+      "id": "assertions",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Independent Chromium page reads the host's previous failure and pass, ignores a fabricated cached pass, identifies stale evidence after an edit and retests without changing the set",
+      "dimension": "debug",
+      "environment": "ui",
+      "id": "recoverTests",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Chromium selects a specific reverb breakpoint, observes a different value commit, then steps the matching one through the target inbox with no early effect",
+      "dimension": "debug",
+      "environment": "ui",
+      "id": "breakDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "With generated stereo test signals, missing guitar or vocal shows absent input and zero settled output for only that line. Both restore to their previous measured levels",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskLoss",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Draft adjustments and Undo leave output unchanged. A committed per-line mute keeps input metering, fades to zero in 96 samples and leaves its neighbor unchanged. The master latch survives recall",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskMute",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A generated overload latches only the affected input until explicitly cleared. The next normal block and a cue change cannot clear it",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskClip",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Native Mac renders distinguish pending settings, missing guitar under control loss, muted vocal, recovered input, and latched overload with explicit signal and fader units",
+      "dimension": "desk",
+      "environment": "native",
+      "id": "deskDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The Mac rehearsal opens the verified iPad fixture bytes with no missing asset or external service",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "package",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Render native Mac guitar, singer and mixer screens with the signed 92 BPM occurrence",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "roles",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Capture the local-only screen and rejoin preview showing different songs and the explicit Rejoin button",
+      "dimension": "desktop",
+      "environment": "native",
+      "id": "manual",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Move an independent copy and observe 15 and 50 percent guitar with vocal at 8",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "duplicate",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Sign, verify and reload offline, reject stale preview and cue exactly the saved revision",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "pinned",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Preserve word identity on insertion and report orphaned chords on removal",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "anchors",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Use the same renderer, test builder and stepped route on the thermostat and show",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "shared",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "ui"
+      ],
+      "claim": "Preview without mutation, reject stale or unsafe proposals, persist dismissal and opt-out",
+      "dimension": "editor",
+      "environment": "ui",
+      "id": "proposal",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "100 signed Bitparty transitions reach three independent Swift processes over loopback in order, no missed or duplicate activation and worst-observer p95 at most 150 ms in the local workload",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "fanout",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A lost control link holds the active row, recovery requires a reviewed snapshot, newer state invalidates confirmation and a gap never replays missed changes",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "hold",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A new publication cannot silently change the active revision. Wrong key, altered response and replayed challenge are refused",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "pin",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A real Chromium Advance updates the waiting native consumers through the committed Studio cue path and a repeated request leaves the sequence unchanged",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "browserFollow",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac renders the reviewed Studio revision, connected cue, manual hold and new revision with distinct role settings",
+      "dimension": "follow",
+      "environment": "native",
+      "id": "screenFollow",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Recover at every persisted boundary including interrupted publication and restore",
+      "dimension": "host",
+      "environment": "host",
+      "id": "atomic",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Reject mutated, stale and cross-scope requests without state changes",
+      "dimension": "host",
+      "environment": "host",
+      "id": "authority",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Replay a stepped command and verify the persisted result without external effects",
+      "dimension": "host",
+      "environment": "host",
+      "id": "replay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "10,000 commands for at least 100 actors with p95 within 150 ms, ordered delivery and no missing results",
+      "dimension": "host",
+      "environment": "host",
+      "id": "load",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "host"
+      ],
+      "claim": "Bound admission, reserve stage turns, prevent starvation and diagnose stalls and poison",
+      "dimension": "host",
+      "environment": "host",
+      "id": "lanes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Mac verifies a real Chromium export with a separately obtained publisher key and preserves its revision, order and mix",
+      "dimension": "import",
+      "environment": "native",
+      "id": "browserImport",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Reject a wrong publisher, a changed chart, an oversized export and a stale selection without affecting the current show",
+      "dimension": "import",
+      "environment": "native",
+      "id": "badImport",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Silent local practice activates only after explicit review and cannot issue signed controller commands or replace an armed show",
+      "dimension": "import",
+      "environment": "native",
+      "id": "practice",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Known 100-transition fixture distinguishes exact 150 ms and 30 ms bounds, a one-microsecond miss, clock error, wrong slot, duplicate and missing endpoint",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "times",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Stereo test pulse measurements recover the injected recorder offset and path delays to one sample including a 15 ms boundary",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "pulse",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Lost, doubled, clipped or ambiguous measurement pulses cannot earn a clean result",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "drops",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "instruments"
+      ],
+      "claim": "Manifest check rejects a missing, corrupt, conflicting or out-of-order segment and preserves declared gaps",
+      "dimension": "instruments",
+      "environment": "instruments",
+      "id": "ranges",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Build the unsigned developer rehearsal fixture for physical arm64 iPads",
+      "dimension": "native",
+      "environment": "native",
+      "id": "ipad",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Two player models and the mixer accept 100 ordered Bitparty cues with no wrong slot or duplicate",
+      "dimension": "native",
+      "environment": "native",
+      "id": "cues",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic signed-show and packet validation rejects wrong identity, replay, corruption, stale epoch and bad frames",
+      "dimension": "native",
+      "environment": "native",
+      "id": "media",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic 12-line render preserves labels, ramps gains and holds master mute during scene recall",
+      "dimension": "native",
+      "environment": "native",
+      "id": "mix",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Apple offline render gives the 50 percent preset more tail energy than the 15 percent preset and unclipped finite samples for both and vocal 8 percent",
+      "dimension": "native",
+      "environment": "native",
+      "id": "reverb",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Synthetic encrypted spool recovers all sealed segments through a 20-minute virtual outage and reports exhaustion",
+      "dimension": "native",
+      "environment": "native",
+      "id": "archive",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "The performer can read the next song, chords and local mode at playing distance",
+      "dimension": "performer",
+      "environment": "performer",
+      "id": "readability",
+      "judge": "human",
+      "result": "not_run",
+      "threshold": {
+        "max": 5,
+        "min": 4
+      },
+      "why": "How easy was it to read the chord and tell which song was coming next at playing distance?"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Musicians hear the intended effect change without a click or dropout on the qualified route",
+      "dimension": "performer",
+      "environment": "performer",
+      "id": "sound",
+      "judge": "human",
+      "result": "not_run",
+      "threshold": {
+        "max": 5,
+        "min": 4
+      },
+      "why": "How usable did the two guitar presets sound on the measured route? Document any clicks, dropouts and scene errors independently."
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Three signed activations drive Apple preset rendering, two labeled encrypted mono packet streams and a stereo mix without changing the vocal channel",
+      "dimension": "program",
+      "environment": "native",
+      "id": "program",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Isolated stereo exercise uses the exact 15, 50, 15 percent guitar order with eight percent vocal. Only the middle guitar tail has more energy",
+      "dimension": "program",
+      "environment": "native",
+      "id": "programLevels",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The re-opened encrypted recorder reconstructs 720000 stereo frames in signed slot order with identical SHA-256 after an interrupted acknowledgement",
+      "dimension": "program",
+      "environment": "native",
+      "id": "playback",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "The signed Brunch fixture identifies both stable lines, source, channel, mixer, format and route. Absent or altered plans cannot authorize rehearsal.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "signedInputs",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Both mono test patterns survive a sealed 96-frame round trip and produce distinct measured peaks on their assigned mixer strips with zero master output.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputProbe",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Unverified, missing, swapped, duplicate and stale inputs and edited assignments fail closed at Arm. Repair requires another successful check.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "A receipt for another revision, manifest, epoch or publisher cannot authorize this show. Joining Studio also refuses missing and foreign checks without moving the local cursor.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "pinGuard",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "Apple Vision reads the show revision, line status and corrective actions on the rendered SwiftUI soundcheck, plus the checked state before Studio join.",
+      "dimension": "readiness",
+      "environment": "native",
+      "id": "inputDisplay",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "After SIGKILL between sealing the five-second synthetic segment and publishing its index, a fresh process recovers the authenticated segment once without regenerating it. Wrong key and altered bytes refuse recovery",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "saveCrash",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "At staging, after conditional publication before acknowledgement and after confirmation before reclamation, fresh processes resume each killed local receiver with no partial, replaced or missing object",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "uploadCrash",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": 1,
+      "artifacts": [
+        "native"
+      ],
+      "claim": "After every process cut the synthetic receiver reconstructs all three ordered stereo ranges with the independent source SHA-256 and zero pending bytes. A second launch produces the same digest with zero additional uploads",
+      "dimension": "recorder",
+      "environment": "native",
+      "id": "restartBytes",
+      "judge": "numeric",
+      "result": "pass",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      }
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "100 physical two-player stage transitions meet cue timing and skew limits",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B2",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B2"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Physical loopback meets 15 ms p95, two-hour soak, AUv3 and cover-band load limits",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B3",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B3"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Physical fault isolation and manual hardware cutover rehearsed",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B4",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B4"
+    },
+    {
+      "actual": null,
+      "artifacts": [],
+      "claim": "Real recorder and 20-minute uploader outage recover without missing committed audio",
+      "dimension": "wired",
+      "environment": "wired",
+      "id": "B5",
+      "judge": "numeric",
+      "result": "blocked",
+      "threshold": {
+        "tolerance": 0,
+        "value": 1
+      },
+      "why": "no value for proof.B5"
+    }
+  ],
+  "configuration": {
+    "browser": "7f9075c02c60c544596960737ee1ee3199aa363dd0fd14314393c5821e6b8b63",
+    "host": "f131b33eefd84ba3ace9a0aa25374b14475271c67d5cb670b8c34b841094fe06",
+    "machine": "Mac15,5",
+    "native": "b81154edd1ca2efe6b1727f6c565a731520f7732d3cba39c5cb7efcfcc1a609c",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "testedCommit": "71769bbe25bfc0b2af42ce3c57c15f5e603b90a2"
+  },
+  "evidence": {
+    "baseline": {
+      "environment": "historical reproduction at f35cb7f",
+      "files": {
+        "assess/evidence/f35cb7f/all.txt": "044a508491a956d31dbba944bd4f5d17442cc33e7b06ca275eb572830e71aea7",
+        "assess/evidence/f35cb7f/bandplan.txt": "ad5fdec7ae77f88bf90cb6982301fbb17bf2585374f25b379d5091cc65d98283",
+        "assess/evidence/f35cb7f/broadcast.txt": "7bab0c1bad5baadc8216d8a5e80e93e2f1589400d9d37b6114a48dc5f1050110",
+        "assess/evidence/f35cb7f/driver.txt": "535eb45dd3ab2b684ff61f7a859ace94ea267f90b8da2eebdc7c583bb128225e",
+        "assess/evidence/f35cb7f/example-tests.txt": "bdfc3baa3d6392e76894b6235f08a53f4a13721f4dce8abb375b97287caddf5b",
+        "assess/evidence/f35cb7f/machine.txt": "ce76497655c07b4bca6ff32d9e56c414efb55453eeadb3971d84720fe604ce27",
+        "assess/evidence/f35cb7f/minimal.txt": "86728fcf1d175973e5c73b991b8203b7111b1b7b8d9c849ab110fdd5d9f51b46",
+        "assess/evidence/f35cb7f/ping_pong.txt": "c43bebc5c89d81a9975dbf7f4d3fc12ee46322aae18f5aa331325fd2137cd51d",
+        "assess/evidence/f35cb7f/supervisor.txt": "3ecbdce273dc0cdee01237756abca4f1ac9f0f65e45b92670a5cdd6fd5db83fa",
+        "assess/evidence/f35cb7f/webkit.txt": "646788eeb7ddfebf29c6d443ac5e3a22513af0e0e451c0dc1c2748fcf00cd1be"
+      }
+    },
+    "host": {
+      "environment": "macOS synthetic control",
+      "files": {
+        "assess/evidence/host-20261215T022620234355Z/cargo.txt": "e0519a34dbdf61ac4bc54776acfcde24eeadf99964b9fe10c1106be211f7ec68",
+        "assess/evidence/host-20261215T022620234355Z/load.json": "f5f0c5377d0b23ca98a94a929d7fa35a964252ec900e409b425e8693f5b0ac50"
+      },
+      "report": "assess/evidence/host-20261215T022620234355Z/report.json",
+      "reportSHA256": "d62d879df97081b5ef3f0b988a2f1a0609ad25afb5ae3035310e6542921d44c3",
+      "verified": "2026-12-15T02:26:28.900818+00:00"
+    },
+    "instruments": {
+      "environment": "synthetic calibration on Mac",
+      "files": {
+        "assess/rig.py": "9939606b5a358e40fbea3edd4e0617f88eea9b23e83ef8e95f3ac97f80aabb3b",
+        "assess/test_rig.py": "82d6fc67f7858fa0d1d778953a6834b556492f7820319057c7a8403ff0f33bf2"
+      }
+    },
+    "native": {
+      "environment": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
+      "files": {
+        "assess/evidence/native-20261215T022638235055Z/browser/publisher.json": "4a46062f15aa6c10e93721a158563e626aa127180c2dc37772e7bdd4abcfc624",
+        "assess/evidence/native-20261215T022638235055Z/browser/show.json": "1c43e056f8f87d29b33dc3dfddf53b0554400c8e5b6acdb0e5316321a390a005",
+        "assess/evidence/native-20261215T022638235055Z/build.json": "f08be14c48c7204aec9fb0372d513db86055cc98033be6eb4f631106bf97fe45",
+        "assess/evidence/native-20261215T022638235055Z/cues.json": "629d08d9924d98b70e7be2ecbf61f17ba7de757f32ec5e1fa7e2ca4a7e48fcb3",
+        "assess/evidence/native-20261215T022638235055Z/desktop.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T022638235055Z/follow.log": "24578aee7501811342538310132bbe72526f20424e2fbf367f3ffc09f0cd8d95",
+        "assess/evidence/native-20261215T022638235055Z/follow/advance.png": "f51d2d09fc1cead57fa1a19b56b3f5ffeef02aaddc72faeccb575af20c081bd6",
+        "assess/evidence/native-20261215T022638235055Z/follow/challenge.json": "6887f96b37792188af1f167295ad597271271e5c6e89b03f8111873866980e28",
+        "assess/evidence/native-20261215T022638235055Z/follow/current-challenge.json": "bbc718d6c34cef4271313635003042d8213b9fb8dd6bb2eda8273c09f2f527af",
+        "assess/evidence/native-20261215T022638235055Z/follow/current.json": "6d13ce2ce2b4398b73380a2f70eb4a578db8f6ff402b27ef9886ec361a5a3014",
+        "assess/evidence/native-20261215T022638235055Z/follow/data.json": "aa172d08b4e221133b74b10fae5e7a1ddef8e5154cda5984c6d0de25d6cfde6e",
+        "assess/evidence/native-20261215T022638235055Z/follow/first.json": "220ab5564641ea53b2c494b2ae03a02cbe0b8012310ac15f5b8fcd34624410e6",
+        "assess/evidence/native-20261215T022638235055Z/follow/latest-challenge.json": "0ce5212492dc5489f78bf3e440c76d96c65fc9ce782a1ca7c924a509b81ed1f4",
+        "assess/evidence/native-20261215T022638235055Z/follow/latest.json": "e3229de05dff696990dfb798a026315a2d64291645583173d4b38007fa828700",
+        "assess/evidence/native-20261215T022638235055Z/follow/publisher.json": "e63a189e2e328e153d8ae9e71f1358610d9b86f8c05b269fb906c4ddaa2b955c",
+        "assess/evidence/native-20261215T022638235055Z/follow/replacement-challenge.json": "c6577b978a17379e9eabd9103e3c6ca92bd71499a8fddc166400d75b4a9ecf1f",
+        "assess/evidence/native-20261215T022638235055Z/follow/replacement-show.json": "0fe45530423447ead437da08c93bae818b7df66e00c2b58842ef12ee3f4ce527",
+        "assess/evidence/native-20261215T022638235055Z/follow/replacement.json": "0c30b810251366daa90b1b2a7897e8c947dca0abe59a8b7ada99fc0face69031",
+        "assess/evidence/native-20261215T022638235055Z/follow/show.json": "15a0d3d7fb3bdcfd26776abe592701ee54f24aff60bff54e0c4ad408daefa661",
+        "assess/evidence/native-20261215T022638235055Z/follow/snapshot.json": "58f1791feec8476c3628ffcff3d25fd71e9828e5942258a6a40deccdafca7cdc",
+        "assess/evidence/native-20261215T022638235055Z/follow/trace.ndjson": "cc208127b2e610d8d01cf04e95db7c0c2e301d03de462186abb5d71d7084bbbb",
+        "assess/evidence/native-20261215T022638235055Z/mac-signature.log": "dcb4f582a7c9c5260531e30ac1c43f8064192a3ec607e7e71485aafeacf23782",
+        "assess/evidence/native-20261215T022638235055Z/measurements.ndjson": "f2532a3140913d91f2bd40f34c98f72306af799890b50b61629d129c29284338",
+        "assess/evidence/native-20261215T022638235055Z/probe.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T022638235055Z/process-recovery.ndjson": "bc3cdae2cfc3e458f1d59f16d5dc4d954bfa644ab14260012d6732c5df620446",
+        "assess/evidence/native-20261215T022638235055Z/receipts.json": "1f82bd458ea2252abe0539cfc49c45018201d8017c9bd67af85287b39021560f",
+        "assess/evidence/native-20261215T022638235055Z/recorder-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T022638235055Z/recorder-test.log": "ba44540b1159dbc1336fa5cae6f31c0f2ab2b0754170895abc752e78aeb9483e",
+        "assess/evidence/native-20261215T022638235055Z/review.log": "f9da591437cdfcb577245d7b0844e86567438dadd04c729e08762d16aa123aea",
+        "assess/evidence/native-20261215T022638235055Z/rust.log": "00af9b95e1cc787f9715fb5d6eef9ddced9ca1a25cc618056593d574129b88d7",
+        "assess/evidence/native-20261215T022638235055Z/screens/01-start.png": "63b478a2303e24e035aa784d3acc569555db3dc72169d49750ad3a949d96db32",
+        "assess/evidence/native-20261215T022638235055Z/screens/01-start.txt": "83e2740e67bf8936b6350dab372b0430e5a70b21ceab1dff0ad5932db9327eb7",
+        "assess/evidence/native-20261215T022638235055Z/screens/02-guitar.png": "45e559379459870775440536a1813d3e4ca17f08aced730f06c726098215fe18",
+        "assess/evidence/native-20261215T022638235055Z/screens/02-guitar.txt": "eb6daca94da828cbec7f23bab563089eb6a4f4980ee9549e0b4b82d14fc7bfda",
+        "assess/evidence/native-20261215T022638235055Z/screens/03-vocal.png": "f6dc24ddefde76ec27546ff8b89058c02c035f8709c974c3cbda720dad710263",
+        "assess/evidence/native-20261215T022638235055Z/screens/03-vocal.txt": "3f9db7d86d0e7d0f607537d670002c57960d93e0e2a996f1d0f3ee44b5c00af2",
+        "assess/evidence/native-20261215T022638235055Z/screens/04-mixer.png": "c920342967adf66a644969a49ba04b8ada5a6061aa0a01f2b8eda157354889fd",
+        "assess/evidence/native-20261215T022638235055Z/screens/04-mixer.txt": "6316e0d48acaab0761daf929b6ba5984a1236492e9d9e1498f2d20a103ae516e",
+        "assess/evidence/native-20261215T022638235055Z/screens/05-rejoin.png": "a7ce6a419a192d27875a707c8a7722bd2c0e9e23bef91cc40ff4f61975ffe5ee",
+        "assess/evidence/native-20261215T022638235055Z/screens/05-rejoin.txt": "779efc6d1b76cdb927d502032a5fdf112625504bb37b4633ccd567207dd28dcd",
+        "assess/evidence/native-20261215T022638235055Z/screens/06-export.png": "d9b38c463f0c2582ab1aade9c14b2b383eebd0211fb54facdb77c87a4bd00bb5",
+        "assess/evidence/native-20261215T022638235055Z/screens/06-export.txt": "06898656cfc9cdad9f6ee20cc2d2750199a672220343726134faa2bcdfa5d04d",
+        "assess/evidence/native-20261215T022638235055Z/screens/07-practice.png": "53a4db2a03cdb1633f4823df972b9b2a21744d06998d458d0c9fc5838757f6d0",
+        "assess/evidence/native-20261215T022638235055Z/screens/07-practice.txt": "e07283d1ad8972ab58198369349dd6b0938d0484b70a1dc5fb481f1586f50aa0",
+        "assess/evidence/native-20261215T022638235055Z/screens/08-connect.png": "08af0e0c2e880e1de3ecb84dc0657b07131e8fde83290b608372b7bee3bf9aef",
+        "assess/evidence/native-20261215T022638235055Z/screens/08-connect.txt": "d372d2abd71e89162b709476bb71be4d0c5119fe8a530bb78855b53b7b09280d",
+        "assess/evidence/native-20261215T022638235055Z/screens/09-follow.png": "57c1e970aad55d9794f1ccaaf0a0f845f750ff40f77e35b64393ec7aae395ddd",
+        "assess/evidence/native-20261215T022638235055Z/screens/09-follow.txt": "3b7c9b886c8e539339b6acf4bac9f1b6c6858a1b455d3c52955c27a801aadee0",
+        "assess/evidence/native-20261215T022638235055Z/screens/10-held.png": "6394bc48902dbb1f80e3300ef41f048063920036d71f08421d1ac274f1073dd1",
+        "assess/evidence/native-20261215T022638235055Z/screens/10-held.txt": "0a493b2b9372c6b7ccbd54838cd5636961aa4b43cae42137ed20956dfa4a94a1",
+        "assess/evidence/native-20261215T022638235055Z/screens/11-changed.png": "0af7a0dc9c1a9b697ada734c8dbe97543781e73360fcc1efb7cee5a59aec9b68",
+        "assess/evidence/native-20261215T022638235055Z/screens/11-changed.txt": "41bd5d50d0260fff1b0b02aba1eef42b78144fce14c7c4a9c2728c6df953507f",
+        "assess/evidence/native-20261215T022638235055Z/screens/12-waiting.png": "d9c81c5b4b57599dc865f662fb861ca28cde4c50c6b0a5242acef6ad5be4f71a",
+        "assess/evidence/native-20261215T022638235055Z/screens/12-waiting.txt": "ceb1e40a164c14d492f06b75bf60ca1868e9aa16d7a538ea4bfc6d3d1fdbc619",
+        "assess/evidence/native-20261215T022638235055Z/screens/13-offline.png": "9eca242c254fb806a7abebb29034d0c8d1aa590fab34f4682eb491b3e68bce89",
+        "assess/evidence/native-20261215T022638235055Z/screens/13-offline.txt": "c55de606e0348e06f16320b75794993faa9c8ccbed61b965621f8f8d448f3154",
+        "assess/evidence/native-20261215T022638235055Z/screens/14-pending.png": "43715c275e12c3e4accbd5c546a51052614a70fed2b42f20b8af1758d4210825",
+        "assess/evidence/native-20261215T022638235055Z/screens/14-pending.txt": "423ec6166f814a9a040f24e5ec11b28fdc6b854f1a3aebb77126a82e8ee55bd1",
+        "assess/evidence/native-20261215T022638235055Z/screens/15-missing.png": "1a444cab4b010f66d66f802f9b47fb60e41b4e6be18c5c42cf1af9d44bbdf5db",
+        "assess/evidence/native-20261215T022638235055Z/screens/15-missing.txt": "5498ffbc9f0b13919d25569cb54c14d06d7e44a2901051cfef8ee6852cda3acb",
+        "assess/evidence/native-20261215T022638235055Z/screens/16-clip.png": "9a2c4b34cf082a499fc4d8a53664177430ce61c8a5a005827333dfc8f5322050",
+        "assess/evidence/native-20261215T022638235055Z/screens/16-clip.txt": "dd15208db8e67370b818f13688427790fbd8332d511d710b572f4fba6249a3c7",
+        "assess/evidence/native-20261215T022638235055Z/screens/17-restored.png": "86ca0077272e9ae8e389d62485556e040258da66d927e4818d313c74e9d6c263",
+        "assess/evidence/native-20261215T022638235055Z/screens/17-restored.txt": "b8e40502a6542e4729b469e10e01f996db63e8fab98c92664bb4ea60da2e67b1",
+        "assess/evidence/native-20261215T022638235055Z/screens/18-input.png": "467a8b0c60923a1137e19a445686ca2cfb6bf2f0c7c38b2c1cc6d32a2c0e31c3",
+        "assess/evidence/native-20261215T022638235055Z/screens/18-input.txt": "4ef4391d2f717944db67dbc2f2918a17ae412b737e4e69e2b8c4f820369fd4f5",
+        "assess/evidence/native-20261215T022638235055Z/screens/19-swapped.png": "d9ae89635dcaa9a6ee47933357ad95126e77b74ea337e4ed716a45ff1292fa0b",
+        "assess/evidence/native-20261215T022638235055Z/screens/19-swapped.txt": "e464bf00dbecbbf6747e9bb5f512ce512e3243304ed3bcffbe31337fdb6f1113",
+        "assess/evidence/native-20261215T022638235055Z/screens/20-checked.png": "7b653d98fc259857f3c9ccf67bdcfcb22a8e6f375788340d05adea9edd5aa4d4",
+        "assess/evidence/native-20261215T022638235055Z/screens/20-checked.txt": "af9bc27d2665ecb916a05073b24b99eb5e6769da7a55a05c0dcf6aeeb406b25e",
+        "assess/evidence/native-20261215T022638235055Z/screens/21-stale.png": "77262a1cb2a908c7ea9e03987ac136d7729426821382d9bd4e61f375d2951d9c",
+        "assess/evidence/native-20261215T022638235055Z/screens/21-stale.txt": "b5d3ee6b351007079b3148a837331b88f24ec5f0225decbbbc5db4cacbc958e8",
+        "assess/evidence/native-20261215T022638235055Z/show.json": "b680c14ea173361c2c76f8f4f307f3dc4fd0895c2a19c5f70f9c7ad9b70c3916",
+        "assess/evidence/native-20261215T022638235055Z/swift.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "assess/evidence/native-20261215T022638235055Z/trusted.json": "f2dcd928654b0824d7208c969b7862d5c0fc3a91508c4099fd519e2c72734fda"
+      },
+      "report": "assess/evidence/native-20261215T022638235055Z/report.json",
+      "reportSHA256": "4928f9f29cd77971484d20701e597e8127b79a5d66e1105767ae5a3f4f0850bd",
+      "verified": "2026-12-15T02:27:44.921442+00:00"
+    },
+    "ui": {
+      "environment": "Mac Chromium, local Bitparty, synthetic fixtures",
+      "files": {
+        "assess/evidence/ui-20261215T022629090482Z/01-start.png": "15ffd321ab8825b6b15d21c5d0907443cf06ba0b8ca90dd2dcc0b294e77b8162",
+        "assess/evidence/ui-20261215T022629090482Z/02-breakpoint.png": "5f078780e96a13c53e49292781b64e5e81740a1b201441445be84cb417126bb2",
+        "assess/evidence/ui-20261215T022629090482Z/03-replay.png": "abdc8aa8734685ae1dba687ef03c225ced8cb5560d1d807715ad31f1b699d0b6",
+        "assess/evidence/ui-20261215T022629090482Z/04-assertion.png": "ac68e4ac2fd3c8feab9a9fb2d19e093f86d5942202242d9920555cff2289574b",
+        "assess/evidence/ui-20261215T022629090482Z/05-mix.png": "a7241529c7a142f91516c50513283496f5196883e8049693bd53541fe9424f35",
+        "assess/evidence/ui-20261215T022629090482Z/06-stale.png": "62eea9567ed8bbb96c148b06404db90db1e515168b8a0784c1285b72ad323685",
+        "assess/evidence/ui-20261215T022629090482Z/07-offline.png": "878954eb1c9b65db8e32a811939018ac3af9c3243175b7a71106c6581c49a1c9",
+        "assess/evidence/ui-20261215T022629090482Z/08-mixer.png": "9eeefc86357d2bf12bb5db74cb4e6fe15af7f2daa5d453c3fc886cda91645b14",
+        "assess/evidence/ui-20261215T022629090482Z/09-orphan.png": "861400a97fd8fe6fb0ff3bca7a1e4604f4697b295f2f2a6f99165b09f22e448f",
+        "assess/evidence/ui-20261215T022629090482Z/10-logic.png": "b8f639e8a1bc2ae09314ecbf6d137365c4658da5f114d750ec47db03195036f6",
+        "assess/evidence/ui-20261215T022629090482Z/11-home.png": "312ab064cf09a4c4a7d0ca1f25a2bdd3c0624359c3b645e42655d0ceff85ad83",
+        "assess/evidence/ui-20261215T022629090482Z/12-mobile.png": "b50540e98ed3d16b1970c188e12ab9deec52cbb470ad76eff76fb587a9278318",
+        "assess/evidence/ui-20261215T022629090482Z/13-condition.png": "66111aacf5ed90b2acabc1afd47d547c092c7c2897b1c6fa31f0c83684fce138",
+        "assess/evidence/ui-20261215T022629090482Z/14-failure.png": "3c6458c5a217f8b43d39925ad015239afe3715da23878156046453d144158edd",
+        "assess/evidence/ui-20261215T022629090482Z/15-persisted.png": "f183a2aede36a825cf0216075a97cd63a7f2d12ca7c9581d4bb66a5bcd5b4752",
+        "assess/evidence/ui-20261215T022629090482Z/publisher.json": "4a46062f15aa6c10e93721a158563e626aa127180c2dc37772e7bdd4abcfc624",
+        "assess/evidence/ui-20261215T022629090482Z/show.json": "1c43e056f8f87d29b33dc3dfddf53b0554400c8e5b6acdb0e5316321a390a005"
+      },
+      "report": "assess/evidence/ui-20261215T022629090482Z/report.json",
+      "reportSHA256": "8799fa8bbe056e1c8694204c1f9ca37f74674a257ed59d3f27d0906091dc7740",
+      "verified": "2026-12-15T02:26:38.159372+00:00"
+    }
+  },
+  "releaseEligible": false,
+  "schema": "local-codex.acceptance/1",
+  "scope": "local software only",
+  "scoreSHA256": "9a2e7b3f07793d00d3bd7a443f93fd47dd3a313ffdec644419c37710003a93f3",
+  "scorecard": "assess/assessments/2026-12-15-02-27-54-172-cc50994.json",
+  "scoredTree": "cc509943a3ed076ae9f3445df52e5b6eaadbe966",
+  "verified": "2026-12-15T02:27:54.172Z"
+}
