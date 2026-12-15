@@ -1,0 +1,22 @@
+{
+  "dimension": "performer",
+  "title": "Human judgments at rehearsal",
+  "criteria": [
+    {
+      "id": "readability",
+      "claim": "The performer can read the next song, chords and local mode at playing distance",
+      "question": "How easy was it to read the chord and tell which song was coming next at playing distance?",
+      "judge": "human",
+      "source": "Performer's direct observation at rehearsal. A rating of 4 or 5 out of 5 is acceptable.",
+      "weight": 1
+    },
+    {
+      "id": "sound",
+      "claim": "Musicians hear the intended effect change without a click or dropout on the qualified route",
+      "question": "How usable did the two guitar presets sound on the measured route? Document any clicks, dropouts and scene errors independently.",
+      "judge": "human",
+      "source": "Performer's direct observation at rehearsal. A rating of 4 or 5 out of 5 is acceptable.",
+      "weight": 1
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:34:57.812Z",
-  "commit": "c371f7a+dirty",
+  "at": "2026-12-15T01:38:27.908Z",
+  "commit": "970c4a3+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -33,7 +33,11 @@
       "manual": 1,
       "browserImport": 1,
       "badImport": 1,
-      "practice": 1
+      "practice": 1,
+      "times": 1,
+      "pulse": 1,
+      "drops": 1,
+      "ranges": 1
     }
   },
   "errors": {}

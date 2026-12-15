@@ -5,6 +5,7 @@ import re
 from pathlib import Path
 
 from host import ROOT, fingerprint, native_source, source, ui_source
+from test_rig import measure
 
 base = Path(__file__).resolve().parent
 logs = base / "evidence/f35cb7f"
@@ -81,4 +82,5 @@ for report in sorted((base / "evidence").glob("native-*/report.json"), reverse=T
         ):
             metrics.update(result["results"])
         break
+metrics.update(measure())
 print(json.dumps(metrics))

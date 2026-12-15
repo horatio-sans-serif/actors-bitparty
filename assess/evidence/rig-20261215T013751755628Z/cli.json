@@ -1,0 +1,173 @@
+{
+  "class": "Synthetic CLI measurements only",
+  "when": "2026-12-15T01:37:51.755628+00:00",
+  "source": "3a140b1681d0f157ce9eb1910874d5508da8f915e58e56b9f9af66e1d8b6d5e0",
+  "cases": [
+    {
+      "step": "cues",
+      "expected_exit": 0,
+      "exit": 0,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "latency_us": {
+            "n": 100,
+            "p50": 150000,
+            "p95": 150000,
+            "max": 150000
+          },
+          "activation_skew_us": {
+            "n": 100,
+            "p50": 30000,
+            "p95": 30000,
+            "max": 30000
+          },
+          "paired_clock_error_us": 0,
+          "within_numeric_limits": true
+        }
+      }
+    },
+    {
+      "step": "cues",
+      "expected_exit": 1,
+      "exit": 1,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "latency_us": {
+            "n": 100,
+            "p50": 150000,
+            "p95": 150000,
+            "max": 150000
+          },
+          "activation_skew_us": {
+            "n": 100,
+            "p50": 30000,
+            "p95": 30000,
+            "max": 30000
+          },
+          "paired_clock_error_us": 2,
+          "within_numeric_limits": false
+        }
+      }
+    },
+    {
+      "step": "cues",
+      "expected_exit": 2,
+      "exit": 2,
+      "observed": "Invalid or incomplete input. Check the trace or pulse fixture."
+    },
+    {
+      "step": "timing",
+      "expected_exit": 0,
+      "exit": 0,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "rate": 48000,
+          "recorder_offset_samples": -6,
+          "count": 20,
+          "lost_indices": [],
+          "clipped_samples": [
+            0,
+            0
+          ],
+          "latency_samples": {
+            "n": 20,
+            "p50": 480,
+            "p95": 720,
+            "max": 960
+          },
+          "latency_ms": {
+            "p50": 10.0,
+            "p95": 15.0,
+            "max": 20.0
+          },
+          "within_numeric_limits": true
+        }
+      }
+    },
+    {
+      "step": "timing",
+      "expected_exit": 1,
+      "exit": 1,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "rate": 48000,
+          "recorder_offset_samples": -6,
+          "count": 20,
+          "lost_indices": [],
+          "clipped_samples": [
+            0,
+            0
+          ],
+          "latency_samples": {
+            "n": 20,
+            "p50": 721,
+            "p95": 721,
+            "max": 721
+          },
+          "latency_ms": {
+            "p50": 15.020833333333334,
+            "p95": 15.020833333333334,
+            "max": 15.020833333333334
+          },
+          "within_numeric_limits": false
+        }
+      }
+    },
+    {
+      "step": "timing",
+      "expected_exit": 1,
+      "exit": 1,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "rate": 48000,
+          "recorder_offset_samples": -6,
+          "count": 20,
+          "lost_indices": [
+            19
+          ],
+          "clipped_samples": [
+            0,
+            0
+          ],
+          "latency_samples": {
+            "n": 19,
+            "p50": 400,
+            "p95": 400,
+            "max": 400
+          },
+          "latency_ms": {
+            "p50": 8.333333333333334,
+            "p95": 8.333333333333334,
+            "max": 8.333333333333334
+          },
+          "within_numeric_limits": false
+        }
+      }
+    },
+    {
+      "step": "archive",
+      "expected_exit": 0,
+      "exit": 0,
+      "observed": {
+        "scope": "numerical screening only",
+        "measurements": {
+          "frames": 57600000,
+          "seconds": 1200.0,
+          "gaps": [],
+          "within_numeric_limits": true
+        }
+      }
+    },
+    {
+      "step": "archive",
+      "expected_exit": 2,
+      "exit": 2,
+      "observed": "Invalid or incomplete input. Check the trace or pulse fixture."
+    }
+  ]
+}
