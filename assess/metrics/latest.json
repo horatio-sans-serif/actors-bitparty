@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T02:48:55.046Z",
-  "commit": "cc499f3",
+  "at": "2026-12-15T02:58:25.346Z",
+  "commit": "524c5b3",
   "values": {
     "proof": {
       "all": 41,
@@ -46,6 +46,10 @@
       "clockAlign": 1,
       "clockBuffer": 1,
       "clockHold": 1,
+      "rejoinIdentity": 1,
+      "rejoinIsolation": 1,
+      "rejoinTiming": 1,
+      "rejoinRamp": 1,
       "reverb": 1,
       "archive": 1,
       "program": 1,
@@ -71,6 +75,7 @@
       "deskDisplay": 1,
       "pinGuard": 1,
       "inputDisplay": 1,
+      "rejoinDisplay": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,
