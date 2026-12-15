@@ -2,6 +2,8 @@
 use crate::actor::{Command, Decision, DispatchCheck, Previous, Reduce, Routes, Turn, valid_shape};
 use rusqlite::{Connection, OptionalExtension, Transaction, params};
 use serde_json::{Value, json};
+#[path = "feed.rs"]
+pub(crate) mod feed;
 #[path = "snapshots.rs"]
 mod snapshots;
 use sha2::{Digest, Sha256};
@@ -80,6 +82,9 @@ fn time_fault(admitted: i64, now: i64) -> Option<&'static str> {
 }
 
 pub struct Host {
+    binding: Option<feed::Binding>,
+    pub(crate) feed_unavailable: bool,
+    feed_faults: std::collections::HashSet<(String, String)>,
     pub clock: AdmissionClock,
     #[cfg(test)]
     pub timings: Option<Vec<crate::tests::StepTiming>>,
@@ -215,6 +220,9 @@ impl Host {
             db.execute_batch("ALTER TABLE work ADD COLUMN admitted_ms INTEGER NOT NULL DEFAULT 0")?;
         }
         Ok(Self {
+            binding: feed::binding(&db)?,
+            feed_unavailable: false,
+            feed_faults: Default::default(),
             clock: AdmissionClock::default(),
             db,
             #[cfg(test)]
@@ -558,6 +566,11 @@ impl Host {
                         json!({"type":"ActorChanged","event":cursor,"action":c.action}).to_string()
                     ],
                 )?;
+                if let Some(binding) = &self.binding
+                    && seq > binding.after_seq
+                {
+                    feed::enqueue(&tx, binding, &c, cursor, &state, &new)?;
+                }
                 snapshots::mark(&tx, scope, &c.target_actor_id, next, now)?;
             }
         }
@@ -617,6 +630,18 @@ impl Host {
             v["resnapshot"] = json!(true);
         }
         rows.reverse();
+        if self.binding.is_some() {
+            if self.feed_unavailable {
+                v["deliveryFault"] = json!(true)
+            }
+            feed::decorate(&self.db, scope, target, &mut rows, &mut v)?;
+            if self
+                .feed_faults
+                .contains(&(scope.to_owned(), target.to_owned()))
+            {
+                v["deliveryFault"] = json!(true);
+            }
+        }
         v["trace"] = Value::Array(rows);
         // The trace window rolls over. Keep terminal, non-retryable faults
         // discoverable from their receipt without exposing command payloads.

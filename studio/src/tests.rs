@@ -1,4 +1,27 @@
 use super::*;
+#[path = "feed_checks.rs"]
+mod feed;
+
+#[test]
+fn feed_commit() -> Result<()> {
+    feed::commit()
+}
+#[test]
+fn feed_order() -> Result<()> {
+    feed::order()
+}
+#[test]
+fn feed_replay() -> Result<()> {
+    feed::replay()
+}
+#[test]
+fn feed_guard() -> Result<()> {
+    feed::guard()
+}
+#[test]
+fn feed_crash() -> Result<()> {
+    feed::crash()
+}
 #[path = "writer_profile.rs"]
 mod writer;
 

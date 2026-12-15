@@ -1,13 +1,15 @@
 """Use Chromium and a real Bitparty worker with a fresh synthetic workspace."""
 
 import datetime as dt
+import hashlib
 import json
 import os
 import sqlite3
 import subprocess
 import sys
 import tempfile
-from contextlib import contextmanager
+import uuid
+from contextlib import closing, contextmanager
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
@@ -1455,6 +1457,208 @@ def check_proposals(browser, out, report):
         context.close()
 
 
+def check_delivery(browser, out, report):
+    """Observe the editor, both journals and the stopped-store recovery command."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        context = browser.new_context(
+            viewport={"width": 1280, "height": 832}, reduced_motion="reduce"
+        )
+        page = context.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.set_default_timeout(4000)
+
+        def click(title):
+            page.get_by_role("button", name=title, exact=True).click()
+
+        def post(op, expected=200, **fields):
+            r = page.request.post(
+                url + "/v1/workspaces/home/commands",
+                headers={"X-Studio": "1", "Origin": url},
+                data=dict(target="room", op=op, **fields),
+            )
+            assert r.status == expected, (op, r.status, r.text())
+            return r.json()
+
+        def state():
+            r = page.request.get(
+                url + "/v1/workspaces/home/actors/room", headers={"X-Studio": "1"}
+            )
+            assert r.ok
+            return r.json()
+
+        def command(rev):
+            v = state()
+            assert v["revision"] == rev
+            return {
+                "operation_id": str(uuid.uuid4()),
+                "scope_id": "home",
+                "target_actor_id": "room",
+                "exchange_id": "home.exchange",
+                "graph_revision": v["graph"],
+                "authority_epoch": v["epoch"],
+                "expected_revision": rev,
+                "schema_version": 1,
+                "action": "SetTarget",
+                "payload": {"degrees": 19 + rev},
+            }
+
+        def ledger(name, sql):
+            uri = (root / (name + ".sqlite")).as_uri() + "?mode=ro"
+            with closing(sqlite3.connect(uri, uri=True)) as db:
+                return db.execute(sql).fetchall()
+
+        def counters(sent, received, attempts):
+            rows = ledger(
+                "studio",
+                "SELECT scope,target,op,ordinal,body,digest,receipt,stamp,state,attempts FROM feed_outbox ORDER BY ordinal",
+            )
+            saved = ledger(
+                "local-changes",
+                "SELECT scope,actor,op,ordinal,body,digest,receipt,stamp FROM received ORDER BY ordinal",
+            )
+            assert len(rows) == sent and len(saved) == received
+            assert [r[9] for r in rows] == attempts
+            for table in ("intents", "events"):
+                assert ledger("studio", f"SELECT count(*) FROM {table}") == [(sent,)]
+            assert ledger("local-changes", "SELECT * FROM counters") == [
+                ("home", "room", received)
+            ]
+            for pos, notice in enumerate(saved, 1):
+                assert rows[pos - 1][:8] == notice and rows[pos - 1][8] == "confirmed"
+                scope, actor, op, ordinal, raw, digest, ack, stamp = notice
+                assert (scope, actor, ordinal) == ("home", "room", pos)
+                assert hashlib.sha256(raw.encode()).hexdigest() == digest
+                doc = json.loads(raw)
+                assert doc["operation"] == op and doc["ordinal"] == pos
+                assert "payload" not in doc and "state" not in doc
+                signed = json.dumps(
+                    [doc["recipient"], digest, ack], separators=(",", ":")
+                )
+                assert hashlib.sha256(signed.encode()).hexdigest() == stamp
+                assert uuid.UUID(ack).int
+            return rows
+
+        def inspect(row, name=None):
+            details = page.locator("#local-delivery")
+            expect(details.locator("summary")).to_contain_text("Received")
+            if details.get_attribute("open") is None:
+                details.locator("summary").click()
+            expect(details.locator("code")).to_have_text(row[6])
+            expect(details).to_contain_text("Position" + str(row[3]))
+            expect(details).to_contain_text(", ".join(json.loads(row[4])["changed"]))
+            details.scroll_into_view_if_needed()
+            if name:
+                page.screenshot(path=out / name, full_page=True)
+
+        with service(tmp) as url:
+            port = int(url.rsplit(":", 1)[1])
+            page.goto(url + "/#home/Structure")
+            page.fill("#degrees", "19")
+            click("Review target")
+            click("Apply")
+            expect(page.locator("#status")).to_contain_text("committed at r1")
+            click("Trace")
+            expect(page.locator("#local-delivery")).to_contain_text("Received")
+            (first,) = counters(1, 1, [1])
+            assert json.loads(first[4])["changed"] == ["heat", "target"]
+            inspect(first, "local-receipt.png")
+            click("Replay")
+            expect(page.locator("#replay")).to_contain_text("External effects0")
+            page.reload()
+            inspect(first)
+            for op in ("deliver", "redrive"):
+                assert post(op, 400)["error"] == "BadSchema"
+            assert counters(1, 1, [1]) == [first]
+            post("control", mode="pause")
+            second = command(1)
+            post("send", command=second)
+            for _ in range(4):
+                post("control", mode="step")
+            assert state()["trace"][-1]["delivery"]["state"] == "queued"
+            assert counters(2, 1, [1, 0])[1][8] == "queued"
+            page.reload()
+            expect(page.locator("#local-delivery")).to_contain_text("Waiting")
+            post("control", mode="resume")
+            assert state()["trace"][-1]["delivery"]["state"] == "confirmed"
+            pair = counters(2, 2, [1, 1])
+            assert pair[0] == first and pair[1][2] == second["operation_id"]
+
+            # Stall the separate recipient. Reads still work. Acceptance cannot commit.
+            third = command(2)
+            op = third["operation_id"]
+            with closing(sqlite3.connect(root / "local-changes.sqlite")) as db:
+                db.execute("BEGIN IMMEDIATE")
+                source_receipt = post("send", command=third)
+                assert source_receipt["status"] == "committed"
+                assert state()["uncertainDelivery"] == op
+                db.rollback()
+            assert post("send", command=third) == source_receipt
+            assert state()["uncertainDelivery"] == op
+            page.reload()
+            expect(page.locator("#delivery-hold code")).to_have_text(op)
+            expect(page.locator("#local-delivery")).to_contain_text("Needs review")
+            page.screenshot(path=out / "local-hold.png", full_page=True)
+            held = counters(3, 2, [1, 1, 1])
+            assert held[:2] == pair and held[2][8] == "unknown"
+
+        with service(tmp, port) as url:
+            page.reload()
+            expect(page.locator("#delivery-hold code")).to_have_text(op)
+            assert counters(3, 2, [1, 1, 1]) == held
+
+        def redrive(ident, success):
+            proc = subprocess.run(
+                [
+                    HERE / "target/release/goatwand-studio",
+                    tmp,
+                    "--redrive-local",
+                    "home",
+                    "room",
+                    ident,
+                ],
+                check=False,
+                capture_output=True,
+                text=True,
+                timeout=5,
+            )
+            assert (proc.returncode == 0) == success, proc.stderr
+
+        redrive(str(uuid.uuid4()), False)
+        assert counters(3, 2, [1, 1, 1]) == held
+        redrive(op, True)
+        redrive(op, False)
+        with service(tmp, port) as url:
+            page.reload()
+            end = counters(3, 3, [1, 1, 2])
+            assert end[:2] == pair and end[2][2] == op
+            inspect(end[2])
+            expect(page.locator("#delivery-hold")).to_have_count(0)
+            assert post("send", command=third) == source_receipt
+            assert "uncertainDelivery" not in state()
+            assert counters(3, 3, [1, 1, 2]) == end
+            assert ledger(
+                "studio", "SELECT op FROM audit WHERE code='LocalChangeRedrive'"
+            ) == [(op,)]
+            assert not errors, errors
+        context.close()
+        facts = {
+            "receipts": [r[6] for r in end],
+            "operations": [r[2] for r in end],
+            "positions": [r[3] for r in end],
+            "attempts": [r[9] for r in end],
+            "changes": [json.loads(r[4])["changed"] for r in end],
+            "pausedTotal": 1,
+            "heldAcrossRestart": 2,
+            "finalTotal": 3,
+            "redrives": 1,
+        }
+        report["observations"]["feedDisplay"] = facts
+        report["results"]["feedDisplay"] = 1
+        print("feedDisplay", facts, flush=True)
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     out = ROOT / "assess/evidence" / ("ui-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
@@ -1485,6 +1689,7 @@ def main():
             report["browser"] = browser.version
             run(browser, storage, out, report)
             check_proposals(browser, out, report)
+            check_delivery(browser, out, report)
             browser.close()
             report["completed"] = True
     finally:
@@ -1507,6 +1712,7 @@ def main():
                 "proposalRevoke",
                 "proposalApply",
                 "breakDisplay",
+                "feedDisplay",
                 "recoverTests",
                 "faultDisplay",
                 "expiryDisplay",

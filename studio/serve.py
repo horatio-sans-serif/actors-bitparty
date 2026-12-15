@@ -29,7 +29,10 @@ ASSETS = {
 class Studio(Worker):
     def __init__(self, binary, path):
         self.child = subprocess.Popen(
-            [binary, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+            [binary, path, "--local-feed"],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
         )
         self.lock = threading.Lock()
         self.changed = threading.Condition(self.lock)

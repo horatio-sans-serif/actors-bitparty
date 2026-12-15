@@ -1,0 +1,78 @@
+{
+  "dimension": "delivery",
+  "title": "Can a committed actor change reach its scoped local recipient once, even if a reply is lost?",
+  "criteria": [
+    {
+      "id": "feed_commit",
+      "claim": "A successful actor commit stores a scoped notice, changed field names and ordinal in its transaction. Rejects, duplicate requests and a failed outbox insert cannot cause an extra event or recipient effect.",
+      "metric": "proof.feed_commit",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    },
+    {
+      "id": "feed_crash",
+      "claim": "Kill the child at the source commit, before delivery, inside the receiver transaction, after the receiver commits and after acknowledgement. Reconcile each outcome. Require exactly one increment and one stable receipt.",
+      "metric": "proof.feed_crash",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    },
+    {
+      "id": "feed_order",
+      "claim": "Hold later changes on the same actor while a prior delivery is uncertain. Continue unrelated routes. Pause stops delivery. A sender restored from an older backup adopts the original acknowledgement without repeating the effect.",
+      "metric": "proof.feed_order",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    },
+    {
+      "id": "feed_guard",
+      "claim": "Refuse a different recipient, changed source, incorrect acknowledgement, wrong authority epoch or modified event. Reject an unknown redrive without an authoritative local receipt check.",
+      "metric": "proof.feed_guard",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    },
+    {
+      "id": "feed_replay",
+      "claim": "Enable the local subscription with preexisting committed and pending work. Do not retroactively target either. Replay, prediction and pinned history must change neither database. Reopening the pair preserves both receipts.",
+      "metric": "proof.feed_replay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    },
+    {
+      "id": "feedDisplay",
+      "claim": "In Chromium compare the local Trace receipt, position and change names to both SQLite files. Pause, resume, reload and restart without duplicating the counter. A browser cannot initiate a delivery or an operator redrive.",
+      "metric": "proof.feedDisplay",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md sections 2–4, 10 R1, R4, R5 and Appendix A. Compare the independent local recipient's durable counter, ordered receipts and message fingerprints with the source actor journal. No external system participates."
+    }
+  ]
+}

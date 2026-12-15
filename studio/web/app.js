@@ -1273,6 +1273,21 @@ function handlerPanel() {
   inspector.append(result);
 }
 function tracePanel() {
+  if (snapshot.uncertainDelivery || snapshot.deliveryFault) {
+    const hold = el('details');
+    hold.id = 'delivery-hold';
+    hold.open = true;
+    hold.append(el('summary', 'Local delivery needs review'));
+    if (snapshot.uncertainDelivery) {
+      hold.append(
+        el('p', 'No receipt yet. Studio will check again without resending.'),
+        el('code', snapshot.uncertainDelivery),
+      );
+    } else {
+      hold.append(el('p', 'Studio could not verify the local delivery records.'));
+    }
+    inspector.append(hold);
+  }
   if (snapshot.quarantine) {
     const faults = el('details');
     faults.id = 'quarantine';
@@ -1366,6 +1381,19 @@ function tracePanel() {
   }
   for (const e of rows) {
     inspector.append(stat(e.step, e.error || 'r' + e.revision + ' / tick ' + e.clock));
+  }
+  if (committed?.delivery) {
+    const { state, ordinal, changed, receipt } = committed.delivery;
+    const label = { confirmed: 'Received', queued: 'Waiting', unknown: 'Needs review' };
+    const details = el('details');
+    details.id = 'local-delivery';
+    details.append(
+      el('summary', 'Local change · ' + label[state]),
+      stat('Position', String(ordinal)),
+      stat('Changed fields', changed.join(', ') || 'None'),
+    );
+    if (receipt) details.append(el('code', receipt));
+    inspector.append(details);
   }
   const cursor = input('cursor', rows.at(-1).cursor, 'number');
   cursor.min = 0;

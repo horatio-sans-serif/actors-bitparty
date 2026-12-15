@@ -30,13 +30,14 @@ struct Snapshot {
 // Keep rows that lack a match so a missing receipt, trace or intent fails
 // validation even at the end of a replay. Never skip a damaged commit.
 const HISTORY: &str = "
-    SELECT e.cursor,e.rev,e.op,e.digest,CAST(w.input AS BLOB),w.bytes,w.digest,t.action,i.message
+    SELECT e.cursor,e.rev,e.op,e.digest,CAST(w.input AS BLOB),w.bytes,w.digest,t.action,i.message,f.digest
     FROM events e
     LEFT JOIN work w ON (w.scope,w.target,w.op,w.result_rev,w.state_hash)
         =(e.scope,e.target,e.op,e.rev,e.digest) AND w.phase=4 AND w.outcome IS NULL
     LEFT JOIN trace t ON (t.scope,t.target,t.op,t.rev,t.cursor)
         =(e.scope,e.target,e.op,e.rev,e.cursor) AND t.step='committed' AND t.result IS NULL
     LEFT JOIN intents i ON (i.scope,i.target,i.op,i.rev)=(e.scope,e.target,e.op,e.rev)
+    LEFT JOIN feed_outbox f ON (f.scope,f.target,f.op,f.cursor)=(e.scope,e.target,e.op,e.cursor)
     WHERE e.scope=?1 AND e.target=?2 AND e.cursor>?3 AND e.cursor<=?4 ORDER BY e.cursor";
 
 struct Event {
@@ -59,10 +60,14 @@ fn checked(row: &rusqlite::Row<'_>, scope: &str, target: &str) -> Result<Event> 
     )
     .ok_or("replay input mismatch")?;
     let intent: Value = serde_json::from_str(&row.get::<_, String>(8)?)?;
+    let mut expected = json!({"type":"ActorChanged","event":cursor,"action":command.action});
+    if let Some(pin) = row.get::<_, Option<String>>(9)? {
+        expected["delivery"] = json!(pin);
+    }
     if rev < 1
         || command.expected_revision != rev - 1
         || command.action != row.get::<_, String>(7)?
-        || intent != json!({"type":"ActorChanged","event":cursor,"action":command.action})
+        || intent != expected
     {
         return Err("journal commit mismatch".into());
     }
@@ -72,6 +77,20 @@ fn checked(row: &rusqlite::Row<'_>, scope: &str, target: &str) -> Result<Event> 
         digest: row.get(3)?,
         command,
     })
+}
+
+pub(super) fn committed(
+    db: &Connection,
+    scope: &str,
+    target: &str,
+    cursor: i64,
+) -> Result<Command> {
+    if cursor <= 0 {
+        return Err("invalid event cursor".into());
+    }
+    let mut stmt = db.prepare(HISTORY)?;
+    let mut rows = stmt.query(params![scope, target, cursor - 1, cursor])?;
+    Ok(checked(rows.next()?.ok_or("missing delivery event")?, scope, target)?.command)
 }
 
 impl Projection {

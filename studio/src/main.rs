@@ -215,11 +215,54 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
 }
 
 fn main() -> Result<()> {
-    let dir = std::env::args_os()
-        .nth(1)
-        .ok_or("expected a dedicated studio directory")?;
+    let mut args = std::env::args_os().skip(1);
+    let dir = args.next().ok_or("expected a dedicated studio directory")?;
     let dir = Path::new(&dir);
+    let mode = args.next();
+    if mode.as_deref() == Some(std::ffi::OsStr::new("--redrive-local")) {
+        let mut parts = Vec::new();
+        for arg in args {
+            parts.push(
+                arg.into_string()
+                    .map_err(|_| "bad local delivery identity")?,
+            );
+        }
+        let [scope, target, operation] = parts.as_slice() else {
+            return Err("expected scope, actor and operation".into());
+        };
+        let id = Uuid::parse_str(operation)?;
+        if !dir.join("studio.sqlite").is_file() {
+            return Err("no source journal".into());
+        }
+        let mut h = Host::open(dir)?;
+        if !host::feed::paired(&h) {
+            return Err("no paired local feed".into());
+        }
+        let mut feed = host::feed::LocalFeed::open(&mut h, dir)?;
+        if !feed.advance(&mut h, scope, target, Some(id))? {
+            return Err("no eligible held delivery".into());
+        }
+        println!("Local delivery confirmed");
+        return Ok(());
+    }
+    let enabled = mode.as_deref() == Some(std::ffi::OsStr::new("--local-feed"));
+    if (mode.is_some() && !enabled) || args.next().is_some() {
+        return Err("unexpected worker option".into());
+    }
     let mut host = fixtures(dir)?;
+    let mut feed = if enabled {
+        match host::feed::LocalFeed::open(&mut host, dir) {
+            Ok(worker) => Some(worker),
+            Err(_) if host::feed::paired(&host) => {
+                eprintln!("Local recipient unavailable. Delivery is on hold.");
+                host.feed_unavailable = true;
+                None
+            }
+            Err(e) => return Err(e),
+        }
+    } else {
+        None
+    };
     let key = signing_key(dir)?;
     let mut out = io::stdout().lock();
     // Only read bytes off-thread. The sole journal owner also handles dirty
@@ -233,8 +276,21 @@ fn main() -> Result<()> {
             }
         }
     });
+    let mut dispatch = true;
     loop {
-        let line = match lines.recv_timeout(host.snapshot_wait()?) {
+        if dispatch {
+            dispatch = if let Some(f) = &mut feed {
+                f.pass(&mut host)?
+            } else {
+                false
+            };
+        }
+        let wait = host.snapshot_wait()?;
+        let line = match lines.recv_timeout(if dispatch {
+            std::time::Duration::ZERO
+        } else {
+            wait
+        }) {
             Ok(value) => value?,
             Err(RecvTimeoutError::Timeout) => continue,
             Err(RecvTimeoutError::Disconnected) => break,
@@ -242,6 +298,7 @@ fn main() -> Result<()> {
         let response = if line.len() > 262144 {
             json!({"error":"BadSchema"})
         } else if let Ok(request) = serde_json::from_str::<Value>(&line) {
+            dispatch |= matches!(request["op"].as_str(), Some("send" | "control"));
             match respond(&mut host, &key, request) {
                 Ok(v) => v,
                 Err(e) => {

@@ -280,6 +280,11 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "feed_commit",
+        "feed_crash",
+        "feed_order",
+        "feed_guard",
+        "feed_replay",
         "snapshot_count",
         "snapshot_age",
         "snapshot_tail",

@@ -53,3 +53,17 @@ CREATE TABLE IF NOT EXISTS snapshot_dirty(
  scope TEXT NOT NULL, target TEXT NOT NULL, since_ms INTEGER NOT NULL,
  PRIMARY KEY(scope,target), FOREIGN KEY(scope,target) REFERENCES actors(scope,id));
 CREATE INDEX IF NOT EXISTS snapshot_oldest ON snapshot_dirty(since_ms);
+-- One fixed, local recipient. Existing admissions keep the previous routing contract.
+CREATE TABLE IF NOT EXISTS feed_binding(
+ id INTEGER PRIMARY KEY CHECK(id=1), recipient TEXT NOT NULL, after_seq INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS feed_outbox(
+ scope TEXT NOT NULL, target TEXT NOT NULL, op TEXT NOT NULL,
+ ordinal INTEGER NOT NULL CHECK(ordinal>0), cursor INTEGER NOT NULL UNIQUE REFERENCES events(cursor),
+ body TEXT NOT NULL, digest TEXT NOT NULL,
+ state TEXT NOT NULL DEFAULT 'queued' CHECK(state IN ('queued','unknown','confirmed')),
+ receipt TEXT, stamp TEXT, attempts INTEGER NOT NULL DEFAULT 0,
+ CHECK((state='confirmed')=(receipt IS NOT NULL)),
+ CHECK((state='confirmed')=(stamp IS NOT NULL)),
+ PRIMARY KEY(scope,op), UNIQUE(scope,target,ordinal),
+ FOREIGN KEY(scope,op) REFERENCES intents(scope,op));
+CREATE INDEX IF NOT EXISTS feed_pending ON feed_outbox(scope,target,ordinal) WHERE state!='confirmed';
