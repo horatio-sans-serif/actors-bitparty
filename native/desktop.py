@@ -89,6 +89,10 @@ def review(run, work, app, dest, browser):
         ["15-missing", "Mixer", "Studio", "92"],
         ["16-clip", "Mixer", "Studio", "92"],
         ["17-restored", "Mixer", "Studio", "96"],
+        ["18-input", "Mixer", "Soundcheck", "0"],
+        ["19-swapped", "Mixer", "Soundcheck", "0"],
+        ["20-checked", "Guitar", "Soundcheck", "0"],
+        ["21-stale", "Vocal", "Prepared", "0"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -151,6 +155,8 @@ def review(run, work, app, dest, browser):
         {
             "08-connect": [
                 "Review Studio connection",
+                "Simulated inputs",
+                "Signal verified",
                 "Join as Guitar",
                 "92 BPM",
                 "Cue 2",
@@ -221,6 +227,28 @@ def review(run, work, app, dest, browser):
                 "After fader",
                 "Master muted",
             ],
+            "18-input": [
+                "Simulated inputs",
+                "Soundcheck",
+                "r5",
+                "Strip 1",
+                "Strip 2",
+                "Check lines",
+                "Missing",
+                "select B",
+                "Arm rehearsal",
+            ],
+            "19-swapped": ["Wrong input", "select A", "select B", "Check lines"],
+            "20-checked": ["Signal verified", "master muted", "Arm rehearsal", "r5"],
+            "21-stale": [
+                "Review Studio connection",
+                "r114",
+                "Old check",
+                "r5",
+                "Check lines",
+                "Join as Vocal",
+                "108 BPM",
+            ],
         }
     )
     for name, required in expected.items():
@@ -229,6 +257,10 @@ def review(run, work, app, dest, browser):
             (shots / (name + ".txt")).read_text().translate(str.maketrans("ВРМ", "BPM"))
         )
         text = " ".join(words.split())
+        if name in ("08-connect", "20-checked") and text.count("Signal verified") != 2:
+            raise ValueError(f"Both lines must be verified in {name}")
+        if name in ("18-input", "19-swapped", "21-stale") and "Signal verified" in text:
+            raise ValueError(f"Incorrect readiness in {name}")
         if name in ("14-pending", "17-restored") and any(
             term in text for term in ["Guitar missing", "Line muted", "Clip held"]
         ):

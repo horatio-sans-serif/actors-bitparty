@@ -252,7 +252,7 @@ function detail(c) {
       return (
         'Pin all ' +
         snapshot.state.rows.length +
-        ' occurrences and their charts for offline rehearsal.'
+        ' occurrences and charts. Assign simulated input A to Guitar and B to Vocal.'
       );
     case 'Cue':
       return 'Cue the selected occurrence from signed show r' + p.preview + '.';
@@ -529,7 +529,9 @@ function render() {
   );
   if (tab === 'Handler') $('view').append(action('Add actor', palette, 'solid'));
   else if (tab === 'Structure' && scope === 'brunch' && !child)
-    $('view').append(action('Publish show', () => propose('Publish'), 'solid'));
+    $('view').append(
+      action('Publish show', () => propose('Publish', { profile: 'brunch.synthetic/1' }), 'solid'),
+    );
   liveScene = scene(surface, model, selected, pick, enter, [scope, tab, child].join('/'), list);
   if (!model.nodes.length) surface.append(el('p', 'Press Space to add the first actor.', 'empty'));
   const event = snapshot.trace.at(-1);
@@ -1031,7 +1033,7 @@ function rehearsal() {
     surface.replaceChildren(
       el(
         'p',
-        activeSlot ? 'Current / show r' + active.revision : 'Ready / show r' + bundle.revision,
+        activeSlot ? 'Current / show r' + active.revision : 'Rehearsal / show r' + bundle.revision,
       ),
       el('h1', shown.chart.title),
       el('p', shown.bpm + ' BPM / ' + shown.chart.key),

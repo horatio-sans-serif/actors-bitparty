@@ -420,6 +420,7 @@ fn domain() -> Result<()> {
     }
     let state = h.view("brunch", "set", 0)?;
     let pinned = &state["state"]["published"];
+    assert!(pinned["body"].get("inputs").is_none());
     assert_eq!(pinned["body"]["rows"][1]["guitar"], 50);
     assert_eq!(pinned["body"]["rows"][2]["guitar"], 15);
     assert_eq!(pinned["body"]["rows"][2]["vocal"], 8);
@@ -451,6 +452,21 @@ fn domain() -> Result<()> {
         "MissingAnchor"
     );
     assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], view["state"]);
+    let other = Scratch::new();
+    let mut fresh = fixtures(&other.0)?;
+    let unknown = cmd("Publish", json!({"profile":"external"}), 0);
+    assert_eq!(send(&mut fresh, &unknown)?["error"], "UnknownProfile");
+
+    let publish = cmd("Publish", json!({"profile":"brunch.synthetic/1"}), 0);
+    assert_eq!(send(&mut fresh, &publish)?["status"], "committed");
+    let state = fresh.view("brunch", "set", 0)?;
+    let body = &state["state"]["published"]["body"];
+    assert_eq!(body["inputs"]["lines"][0]["id"], "brunch.guitar");
+    assert_eq!(body["inputs"]["lines"][1]["id"], "brunch.vocal");
+    assert_eq!(
+        fresh.replay("brunch", "set", i64::MAX)?["state"],
+        state["state"]
+    );
     Ok(())
 }
 

@@ -100,7 +100,7 @@ class Director:
         self.send("Move", slot=copy, before="slot-glass")
         self.send("SetReverb", slot=copy, wet=50)
         self.send("SetTempo", slot=copy, bpm=92)
-        self.send("Publish")
+        self.send("Publish", profile="brunch.synthetic/1")
         bundle = self.request(READ + "/bundle")
         write(self.directory / "show.json", bundle)
         self.manifest = bundle["manifest"]
@@ -309,8 +309,9 @@ def run(binary, out, store, trace):
             check("refresh", "Review to rejoin", 105, 107)
             check("rejoin", FOLLOW, 107, 107)
             director.send("SetTempo", slot="slot-glass", bpm=108)
-            director.send("Publish")
+            director.send("Publish", profile="brunch.synthetic/1")
             replacement = director.snapshot("replacement")
+            write(out / "replacement-show.json", director.request(READ + "/bundle"))
             assert (
                 replacement["manifest"] != director.manifest
                 and replacement["slot"] is None

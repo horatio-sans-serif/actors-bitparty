@@ -173,6 +173,12 @@ def run(browser, store, out, report):
                 },
             )
             apply("Publish show")
+            first_plan = state()["state"]["published"]["body"]["inputs"]
+            assert first_plan["profile"] == "brunch.synthetic/1"
+            assert [
+                (line["id"], line["source"], line["strip"])
+                for line in first_plan["lines"]
+            ] == [("brunch.guitar", "A", 1), ("brunch.vocal", "B", 2)]
             click("Rehearsal")
             click("Preview 1 / Cedar Street")
             click("Advance")
@@ -200,6 +206,7 @@ def run(browser, store, out, report):
             signed = json.loads((out / "show.json").read_text())
             assert signed["publicKey"] == publisher.json()
             pinned = json.loads(signed["body"])
+            assert pinned["inputs"] == first_plan
             assert [r["guitar"] for r in pinned["rows"]] == [15, 50, 15]
             assert [r["bpm"] for r in pinned["rows"]] == [104, 92, 96]
             context.set_offline(True)

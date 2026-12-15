@@ -19,7 +19,9 @@ import Foundation
       let proposal = try await client.preview(from: player)
       let fresh = try await client.current()
       var ticket = fresh.ticket
-      try player.join(proposal, confirmed: fresh.frame)
+      var inputs = LineCheck()
+      inputs.run(for: proposal.review.source)
+      try player.join(proposal, confirmed: fresh.frame, check: inputs)
       func emit(_ action: String) throws {
         guard let session = player.session else { throw Fault.sequence }
         let report: [String: Any] = [
@@ -86,7 +88,7 @@ import Foundation
           try shouldReject { try StageFrame(document: invalid, key: trust, challenge: challenge) }
           var other = try Player(bundle: load("show"), trust: trust)
           let current = try await client.current()
-          try shouldReject { try other.join(proposal, confirmed: current.frame) }
+          try shouldReject { try other.join(proposal, confirmed: current.frame, check: inputs) }
         default: throw Fault.payload
         }
         try emit(action)

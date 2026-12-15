@@ -32,15 +32,14 @@ struct TestMeters: Sendable {
 
 struct Soundcheck: Equatable, Sendable {
   let manifest: String
+  let epoch: Int
   let wet: [Int]
   let controls: TestControls
   let masterMuted: Bool
 
   // Run one second through the shared renderer. Warm the faders and master on silence.
   func render() throws -> TestMeters {
-    let channels = ["Guitar", "Vocal"].enumerated().map { i, label in
-      Line(gig: manifest, player: i + 1, epoch: 1, ssrc: UInt32(i + 1), channels: 1, label: label)
-    }
+    let channels = InputPlan.duo.lines.map { $0.line(manifest: manifest, epoch: epoch) }
     var renderer = try RenderMix(lines: channels)
     try renderer.recall(db: controls.level.map(Float.init))
     for i in 0..<2 { try renderer.setMute(controls.mute[i], at: i) }
@@ -98,8 +97,9 @@ struct RehearsalDesk {
   mutating func observe(_ meters: TestMeters) {
     for i in 0..<2 where meters.clip[i] { clip[i] = true }
   }
-  func request(_ slot: Occurrence, manifest: String) -> Soundcheck {
+  func request(_ slot: Occurrence, manifest: String, epoch: Int = 1) -> Soundcheck {
     Soundcheck(
-      manifest: manifest, wet: [slot.guitar, slot.vocal], controls: saved, masterMuted: masterMuted)
+      manifest: manifest, epoch: epoch, wet: [slot.guitar, slot.vocal], controls: saved,
+      masterMuted: masterMuted)
   }
 }

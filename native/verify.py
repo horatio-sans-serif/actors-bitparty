@@ -133,6 +133,8 @@ def follow(work, dest):
         "-warnings-as-errors",
         "-O",
         work / "Stage/Show.swift",
+        work / "Stage/Readiness.swift",
+        work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
         HERE / "FollowProbe.swift",
         "-o",
@@ -169,6 +171,8 @@ def recorder(work, dest):
         "-D",
         "SPOOL_CRASH_TESTS",
         work / "Stage/Show.swift",
+        work / "Stage/Readiness.swift",
+        work / "Stage/Media.swift",
         work / "Stage/StudioLink.swift",
         work / "Stage/Spool.swift",
         HERE / "SpoolCrash.swift",
@@ -248,6 +252,10 @@ def main():
         raw = run(work / "checks", app, log=dest / "measurements.ndjson")
         cases = [json.loads(line) for line in raw.splitlines() if line.startswith("{")]
         if [c["case"] for c in cases] != [
+            "signedInputs",
+            "inputProbe",
+            "inputGuard",
+            "checkBinding",
             "cues",
             "signedCues",
             "reconnect",
@@ -305,6 +313,8 @@ def main():
             practice=1,
             screenFollow=1,
             deskDisplay=1,
+            pinGuard=1,
+            inputDisplay=1,
         )
         report["completed"] = True
         print(report["follow"])

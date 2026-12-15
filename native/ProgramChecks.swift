@@ -14,7 +14,9 @@ func checkProgram(_ bundle: SignedDocument, trust: Data, receipts: [SignedDocume
   var spool = try reopen()
   var player = try Player(bundle: bundle, trust: trust)
   try player.soundcheck()
-  try player.arm(first: receipts[0])
+  var inputs = LineCheck()
+  inputs.run(for: player)
+  try player.arm(first: receipts[0], check: inputs)
   var endpoints = Array(repeating: player, count: 3)
   let lines = ["Guitar", "Vocal"].enumerated().map { i, label in
     Line(

@@ -23,6 +23,7 @@ struct Show: Codable {
   let scope, schema, set: String
   let epoch, revision: Int
   let rows: [Occurrence]
+  let inputs: InputPlan?
 }
 struct SignedDocument: Codable {
   let body, manifest: String
@@ -80,7 +81,7 @@ enum Playback: String {
 struct Player {
   let show: Show
   let manifest: String
-  private let owner: Data
+  let owner: Data
   private var controller: Data
   private(set) var epoch: Int
   private(set) var mode: Playback = .prepared
@@ -103,8 +104,9 @@ struct Player {
     guard mode == .prepared else { throw Fault.sequence }
     mode = .soundcheck
   }
-  mutating func arm(first: SignedDocument) throws {
+  mutating func arm(first: SignedDocument, check: LineCheck) throws {
     guard mode == .soundcheck, try read(first).sequence == 1 else { throw Fault.sequence }
+    guard check.ready(for: self) else { throw Fault.identity }
     mode = .armed
   }
   // The signed set is content only. Practicing it never advances the committed stage sequence.
@@ -252,10 +254,11 @@ extension Player {
     return true
   }
 
-  mutating func join(_ proposal: StudioJoin, confirmed: StageFrame) throws {
+  mutating func join(_ proposal: StudioJoin, confirmed: StageFrame, check: LineCheck) throws {
     guard mode == .prepared, manifest == proposal.review.basedOn, proposal.frame == confirmed else {
       throw Fault.stale
     }
+    guard check.ready(for: proposal.review.source) else { throw Fault.identity }
     self = proposal.review.source
     mode = .studio
     session = StudioSession(latest: confirmed, applied: confirmed)

@@ -1,0 +1,66 @@
+{
+  "dimension": "readiness",
+  "title": "Can a performer verify both simulated inputs before arming or joining this exact show?",
+  "criteria": [
+    {
+      "id": "signedInputs",
+      "claim": "The signed Brunch fixture identifies both stable lines, source, channel, mixer, format and route. Absent or altered plans cannot authorize rehearsal.",
+      "metric": "proof.signedInputs",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+      "weight": 1
+    },
+    {
+      "id": "inputProbe",
+      "claim": "Both mono test patterns survive a sealed 96-frame round trip and produce distinct measured peaks on their assigned mixer strips with zero master output.",
+      "metric": "proof.inputProbe",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+      "weight": 1
+    },
+    {
+      "id": "inputGuard",
+      "claim": "Unverified, missing, swapped, duplicate and stale inputs and edited assignments fail closed at Arm. Repair requires another successful check.",
+      "metric": "proof.inputGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+      "weight": 1
+    },
+    {
+      "id": "pinGuard",
+      "claim": "A receipt for another revision, manifest, epoch or publisher cannot authorize this show. Joining Studio also refuses missing and foreign checks without moving the local cursor.",
+      "metric": "proof.pinGuard",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+      "weight": 1
+    },
+    {
+      "id": "inputDisplay",
+      "claim": "Apple Vision reads the show revision, line status and corrective actions on the rendered SwiftUI soundcheck, plus the checked state before Studio join.",
+      "metric": "proof.inputDisplay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 6, 7 and 10. Signed Brunch duo fixture and fixed 48 kHz test patterns. No physical route measured.",
+      "weight": 1
+    }
+  ]
+}

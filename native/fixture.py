@@ -65,7 +65,7 @@ def capture(dest):
         send("Move", slot=copy, before="slot-glass")
         send("SetReverb", slot=copy, wet=50)
         send("SetTempo", slot=copy, bpm=92)
-        send("Publish")
+        send("Publish", profile="brunch.synthetic/1")
         trusted = call("key")
         bundle = call("bundle")
         body = json.loads(bundle["body"])

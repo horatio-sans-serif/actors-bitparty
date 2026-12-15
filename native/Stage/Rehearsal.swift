@@ -46,6 +46,7 @@ struct LocalRehearsal: View {
   @State private var preview: Cue?
   @State private var failure: String?
   @State private var desk = RehearsalDesk()
+  @State private var inputs = LineCheck()
   private let accent = Color(red: 0.52, green: 0.92, blue: 0.73)
   var body: some View {
     VStack(alignment: .leading, spacing: 22) {
@@ -66,6 +67,7 @@ struct LocalRehearsal: View {
       } else if let plan = joining {
         Text("Review Studio connection    /    r\(plan.frame.revision)").foregroundStyle(accent)
         ScrollView { setList(plan.review.source.show) }
+        inputPanel(plan.review.source).disabled(contacting)
         if let current = plan.review.source.show.rows.first(where: { $0.id == plan.frame.slot }) {
           Text(
             "Current    /    \(current.chart.title)    /    \(current.bpm) BPM    /    Cue \(plan.frame.sequence)"
@@ -77,6 +79,7 @@ struct LocalRehearsal: View {
         Divider()
         HStack {
           Button("Join as \(role.rawValue)") { connect(plan) }.buttonStyle(PrimaryAction())
+            .disabled(!inputs.ready(for: plan.review.source))
           Button("Cancel") {
             joining = nil
             link = nil
@@ -108,7 +111,7 @@ struct LocalRehearsal: View {
             Text("\(slot.bpm) BPM    /    \(slot.chart.key)").font(.title2.monospacedDigit())
           }
           if role == .mixer {
-            MixerPanel(desk: $desk, slot: slot, manifest: p.manifest)
+            MixerPanel(desk: $desk, slot: slot, manifest: p.manifest, epoch: p.epoch)
           } else if role == .guitar {
             ScrollView(.horizontal) {
               HStack(alignment: .bottom, spacing: 10) {
@@ -131,6 +134,7 @@ struct LocalRehearsal: View {
           ScrollView { setList(p.show) }
         }
         Spacer()
+        if p.mode == .soundcheck { inputPanel(p) }
         if let cue = preview, let row = p.show.rows.first(where: { $0.id == cue.slot }) {
           Text("Next   /   \(row.chart.title)   /   \(row.bpm) BPM   /   Guitar \(row.guitar)%")
             .foregroundStyle(accent).fontWeight(.medium)
@@ -179,6 +183,46 @@ struct LocalRehearsal: View {
       }
     }
   }
+  @ViewBuilder private func inputPanel(_ target: Player) -> some View {
+    if target.show.inputs != .duo {
+      Label(
+        "This show needs a new input plan. Publish it again in Studio.",
+        systemImage: "exclamationmark.triangle"
+      )
+      .foregroundStyle(.orange)
+    } else {
+      let ready = inputs.ready(for: target)
+      VStack(alignment: .leading, spacing: 12) {
+        HStack {
+          Text("Simulated inputs").font(.headline)
+          Text("48 kHz · mono · master muted").foregroundStyle(.secondary)
+          Spacer()
+          Button("Check lines") { inputs.run(for: target) }
+            .keyboardShortcut("k", modifiers: .command)
+        }
+        ForEach(Array(InputPlan.duo.lines.enumerated()), id: \.element.id) { i, line in
+          HStack(spacing: 14) {
+            Text(line.role).frame(width: 72, alignment: .leading)
+            Picker(
+              line.role + " input",
+              selection: Binding(
+                get: { inputs.sources[i] }, set: { inputs.assign($0, at: i) }
+              )
+            ) {
+              ForEach(VirtualInput.allCases, id: \.self) { source in
+                Text(source.rawValue).tag(source)
+              }
+            }.labelsHidden().pickerStyle(.segmented).frame(maxWidth: 210)
+            Image(systemName: "arrow.right").foregroundStyle(.secondary)
+            Text("Strip \(line.strip)")
+            Spacer()
+            Text(inputs.status(for: target, at: i))
+              .foregroundStyle(ready ? accent : Color.orange)
+          }
+        }
+      }
+    }
+  }
   private func setList(_ show: Show) -> some View {
     VStack(alignment: .leading, spacing: 18) {
       Text("Tonight’s set").font(.system(size: 46, weight: .bold))
@@ -223,9 +267,11 @@ struct LocalRehearsal: View {
   #if os(macOS)
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil,
-      proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk()
+      proposal: StudioReview? = nil, join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
+      inputs: LineCheck = LineCheck()
     ) throws {
       _joining = State(initialValue: join)
+      _inputs = State(initialValue: inputs)
       _proposal = State(initialValue: proposal)
       _player = State(initialValue: snapshot)
       _cues = State(initialValue: signed)
@@ -259,8 +305,11 @@ struct LocalRehearsal: View {
     switch p.mode {
     case .prepared:
       HStack(spacing: 18) {
-        Button("Start soundcheck") { handle { try player?.soundcheck() } }
-          .buttonStyle(PrimaryAction())
+        Button("Start soundcheck") {
+          inputs.invalidate()
+          handle { try player?.soundcheck() }
+        }
+        .buttonStyle(PrimaryAction())
         if Bundle.main.url(forResource: "publisher", withExtension: "json") != nil {
           Button(contacting ? "Checking Studio…" : "Follow Studio") { reviewConnection(p) }
           Button("Open Studio export") { picking = true }
@@ -295,9 +344,14 @@ struct LocalRehearsal: View {
         }
       }
     case .soundcheck:
-      Text("Verified \(p.show.rows.count) slots and \(cues.count) cues")
-      Button("Arm rehearsal") { handle { try player?.arm(first: cues[0]) } }
-        .buttonStyle(PrimaryAction())
+      HStack {
+        Button("Arm rehearsal") { handle { try player?.arm(first: cues[0], check: inputs) } }
+          .buttonStyle(PrimaryAction()).disabled(!inputs.ready(for: p))
+        Button("Cancel") { load() }.keyboardShortcut(.cancelAction)
+        Spacer()
+        Text("Verified \(p.show.rows.count) slots and \(cues.count) cues").foregroundStyle(
+          .secondary)
+      }
     case .armed, .live, .manual:
       if p.mode != .armed {
         HStack {
@@ -379,6 +433,7 @@ extension LocalRehearsal {
         let proposed = try await client.preview(from: base)
         guard player?.mode == .prepared, player?.manifest == base.manifest else { return }
         link = client
+        if inputs.ready(for: proposed.review.source) { inputs.invalidate() }
         joining = proposed
         notice = nil
       } catch Fault.manifest {
@@ -396,7 +451,7 @@ extension LocalRehearsal {
       defer { contacting = false }
       do {
         let confirmed = try await link.current()
-        try player?.join(plan, confirmed: confirmed.frame)
+        try player?.join(plan, confirmed: confirmed.frame, check: inputs)
         localChoice = plan.frame.slot ?? plan.review.source.show.rows[0].id
         joining = nil
         notice = nil
@@ -487,12 +542,13 @@ private struct MixerPanel: View {
   @Binding var desk: RehearsalDesk
   let slot: Occurrence
   let manifest: String
+  let epoch: Int
   @State private var confirmation = false
   @State private var measured: Soundcheck?
   @State private var result: TestMeters?
   @State private var failed: Soundcheck?
 
-  var request: Soundcheck { desk.request(slot, manifest: manifest) }
+  var request: Soundcheck { desk.request(slot, manifest: manifest, epoch: epoch) }
   var meters: TestMeters? { measured == request ? result : nil }
   private func level(_ sample: Float) -> String {
     sample > 0 ? String(format: "%.1f dBFS", 20 * log10(Double(sample))) : "silent"
@@ -501,7 +557,7 @@ private struct MixerPanel: View {
     sample > 0 ? min(1, max(0, (60 + 20 * log10(Double(sample))) / 60)) : 0
   }
   @ViewBuilder private func strip(_ i: Int) -> some View {
-    let name = i == 0 ? "Guitar" : "Vocal"
+    let name = InputPlan.duo.lines[i].role
     let absent = meters?.absent[i] == true
     VStack(alignment: .leading, spacing: 6) {
       HStack(spacing: 16) {

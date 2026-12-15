@@ -34,11 +34,12 @@ import Vision
     defer { window.close() }
     func capture(
       _ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil,
-      join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk()
+      join: StudioJoin? = nil, desk: RehearsalDesk = RehearsalDesk(),
+      inputs: LineCheck = LineCheck()
     ) throws {
       let screen = try LocalRehearsal(
         snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
-        join: join, desk: desk)
+        join: join, desk: desk, inputs: inputs)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -69,7 +70,9 @@ import Vision
     }
     try capture("01-start", .guitar)
     try player.soundcheck()
-    try player.arm(first: records[0])
+    var local = LineCheck()
+    local.run(for: player)
+    try player.arm(first: records[0], check: local)
     try player.accept(records[0])
     try player.accept(records[1])
     try capture("02-guitar", .guitar, preview: player.read(records[2]))
@@ -114,7 +117,7 @@ import Vision
     player = base
     try capture("06-export", .guitar, proposal: review)
     try base.soundcheck()
-    try base.arm(first: records[0])
+    try base.arm(first: records[0], check: local)
     try denied { try base.loadPractice(review) }
     try player.loadPractice(review)
     let rows = player.show.rows
@@ -150,10 +153,21 @@ import Vision
       follow.appendingPathComponent("show.json"), publisher: trusted, current: player)
     let waiting = try StudioJoin(review: set, frame: frame("snapshot"))
     var silent = player
-    try silent.join(waiting, confirmed: waiting.frame)
+    var inputs = LineCheck()
+    try denied { try silent.join(waiting, confirmed: waiting.frame, check: inputs) }
+    try denied { try silent.join(waiting, confirmed: waiting.frame, check: local) }
+    inputs.assign(.absent, at: 0)
+    inputs.run(for: set.source)
+    try denied { try silent.join(waiting, confirmed: waiting.frame, check: inputs) }
+    guard silent.mode == .prepared, silent.session == nil, silent.active == nil else {
+      throw Fault.stale
+    }
+    inputs.assign(.a, at: 0)
+    inputs.run(for: set.source)
+    try silent.join(waiting, confirmed: waiting.frame, check: inputs)
     let plan = try StudioJoin(review: set, frame: frame("current"))
-    try capture("08-connect", .guitar, join: plan)
-    try player.join(plan, confirmed: plan.frame)
+    try capture("08-connect", .guitar, join: plan, inputs: inputs)
+    try player.join(plan, confirmed: plan.frame, check: inputs)
     try capture("09-follow", .mixer)
     try player.chooseLocal(player.show.rows[0].id)
     let latest = try frame("latest")
@@ -195,5 +209,33 @@ import Vision
     player.end()
     guard player.session == nil else { throw Fault.sequence }
     try denied { try player.observe(latest) }
+    player = try LocalRehearsal.loadResources().0
+    try player.soundcheck()
+    var pending = LineCheck()
+    pending.assign(.absent, at: 1)
+    pending.run(for: player)
+    try capture("18-input", .mixer, inputs: pending)
+    pending.assign(.a, at: 1)
+    pending.assign(.b, at: 0)
+    pending.run(for: player)
+    try capture("19-swapped", .mixer, inputs: pending)
+    try capture("20-checked", .guitar, inputs: local)
+    player = try LocalRehearsal.loadResources().0
+    let changed = try StudioReview.readFile(
+      follow.appendingPathComponent("replacement-show.json"), publisher: trusted, current: player)
+    let replacement = try StudioJoin(review: changed, frame: next)
+    guard changed.source.show.revision > set.source.show.revision,
+      changed.source.show.inputs == set.source.show.inputs
+    else { throw Fault.identity }
+    try denied { try player.join(replacement, confirmed: next, check: inputs) }
+    guard player.mode == .prepared, player.active == nil, player.session == nil else {
+      throw Fault.stale
+    }
+    try capture("21-stale", .vocal, join: replacement, inputs: inputs)
+    inputs.run(for: changed.source)
+    try player.join(replacement, confirmed: next, check: inputs)
+    guard player.mode == .studio, player.active == nil, player.session?.applied == next else {
+      throw Fault.identity
+    }
   }
 }

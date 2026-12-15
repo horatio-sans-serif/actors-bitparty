@@ -2,11 +2,20 @@
 
 [Open Brunch](../target/Brunch.app) for a silent local rehearsal. If the build folder is missing, use the verification command below. The Mac app starts with the same signed show, signed cue list and test public key packaged for iPad.
 
-1. Select a view, then choose **Start soundcheck** and **Arm rehearsal**.
+1. Select a view, then choose **Start soundcheck**. Choose **Check lines**, then **Arm rehearsal**.
 2. Press **J** to preview and **Return** to advance. Repeat once for the 92 BPM Sea Glass copy. The original follows at 96 BPM.
 3. Select **Mixer**. Change a slider and choose **Apply levels** or **Undo changes**. The readings are based on a generated test signal. Nothing is played.
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
+
+## Verify the inputs for one show
+
+1. In **Start soundcheck** or **Follow Studio**, check the show revision. The signed test plan sends Guitar from A to strip 1 and Vocal from B to strip 2.
+2. Select **Missing** for Vocal. The line asks for B and the app blocks Arm or Join. Swapping A and B shows which input belongs on each line.
+3. Restore A and B, then choose **Check lines**. Both rows should say **Signal verified** before you can arm or join. Editing either input clears the check.
+4. If the revision changes, review the new set and check it again. A chart-only file still opens for independent practice. Publish the set again from the current Studio to include its input plan.
+
+This test runs inside one window. It sends two distinct 96-frame sample blocks through an in-memory codec and a muted mixer. A successful check belongs to one revision, signed document, signing key and authority epoch. It says nothing about physical cables, other windows or a live sound path.
 
 ## Check a missing line in the silent mixer
 
@@ -21,7 +30,7 @@ The mixer runs a generated two-line test through the shared render code. No spea
 ## Follow Studio in separate Mac windows
 
 1. In [Studio](http://127.0.0.1:31908/) choose **Structure**, **Publish show** and **Apply**. The operator decides when to publish. Tests use a disposable show.
-2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Join as Guitar**.
+2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Check lines**, then **Join as Guitar**.
 3. Use **Command-N** twice. Repeat the review for **Vocal** and **Mixer**. Each window keeps its own choice.
 4. In Studio open **Rehearsal**, select a preview and choose **Advance**. The connected windows follow the committed cue. They stay silent.
 5. In any window select another song and choose **Use locally**. Read Studio's current cue before choosing **Rejoin**. If it changes again, review the new cue first.
@@ -53,7 +62,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 17 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 21 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
@@ -65,7 +74,7 @@ The app contains three synthetic JSON resources. One is the signed show, one is 
 
 ## Layer 2. What the buttons do
 
-Choose Start soundcheck and then Arm rehearsal. This checks the signed fixture only. Use locally changes this screen without creating a controller command. Check controller simulates a new snapshot four cues ahead, capped at the last signed cue. Rejoin changes the song once. End closes the rehearsal. A controller handoff uses an in-memory test authority in the verification suite only.
+Choose Start soundcheck, Check lines and then Arm rehearsal. This checks the signed fixture and generated signals only. Use locally changes this screen without creating a controller command. Check controller simulates a new snapshot four cues ahead, capped at the last signed cue. Rejoin changes the song once. End closes the rehearsal. A controller handoff uses an in-memory test authority in the verification suite only.
 
 Given that show, Preview next selects a cue. Advance applies the selection. Guitar draws the chord over the anchored word. Vocal uses the same words without the guitar annotation. Mixer exposes pending and applied levels separately. The test uses an offline impulse for each line. Input and post-fader readings precede the simulated master. The program meter follows the master. There is no live audio route.
 

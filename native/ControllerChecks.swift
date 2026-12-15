@@ -26,10 +26,13 @@ func checkCues(_ bundle: SignedDocument, _ trust: Data, _ cues: [SignedDocument]
   try reject { try Player(bundle: bad, trust: trust) }
   try reject { try Player(bundle: bundle, trust: Data(repeating: 1, count: 32)) }
   try reject { try player.accept(cues[0]) }
-  try reject { try player.arm(first: cues[0]) }
+  var inputs = LineCheck()
+  inputs.run(for: player)
+  try reject { try player.arm(first: cues[0], check: inputs) }
   try player.soundcheck()
-  try reject { try player.arm(first: cues[1]) }
-  try player.arm(first: cues[0])
+  try checkReadiness(bundle, player, cues[0])
+  try reject { try player.arm(first: cues[1], check: inputs) }
+  try player.arm(first: cues[0], check: inputs)
   try reject { try player.accept(cues[1]) }
   try reject { try player.accept(bundle) }
   let forged = SignedDocument(
@@ -119,7 +122,9 @@ private func checkHandoff(_ original: SignedDocument) throws {
   }
   let first = try cue(root, current, 1, rows[0].id)
   try player.soundcheck()
-  try player.arm(first: first)
+  var inputs = LineCheck()
+  inputs.run(for: player)
+  try player.arm(first: first, check: inputs)
   try player.accept(first)
   try reject { try player.accept(cue(root, current, 1, rows[1].id)) }
   try reject { try player.accept(cue(root, current, 2, "unknown")) }
@@ -144,4 +149,105 @@ private func checkHandoff(_ original: SignedDocument) throws {
       "epoch": player.epoch, "prior": current, "sequence": 2,
       "rejectedGrantCases": 5, "rejectedPostTransferCues": 3,
     ])
+}
+
+private func checkReadiness(_ bundle: SignedDocument, _ base: Player, _ first: SignedDocument)
+  throws
+{
+  let root = TestKey()
+  let fields = try JSONSerialization.jsonObject(with: Data(bundle.body.utf8)) as! [String: Any]
+  func publication(_ delta: [String: Any], key: TestKey? = nil) throws -> Player {
+    let signer = key ?? root
+    let body = fields.merging(delta) { _, value in value }
+    return try Player(bundle: sign(body, signer), trust: signer.publicKey.rawRepresentation)
+  }
+  var player = base
+  var inputs = LineCheck()
+  guard let plan = player.show.inputs, plan == .duo else { throw Fault.identity }
+  let original = fields["inputs"] as! [String: Any]
+  var lines = original["lines"] as! [[String: Any]]
+  lines[1]["strip"] = 1
+  let badPlans: [Any] = [
+    NSNull(), original.merging(["lines": lines]) { _, value in value },
+    original.merging(["rate": 44100]) { _, value in value },
+    original.merging(["mixer": "elsewhere"]) { _, value in value },
+  ]
+  for bad in badPlans {
+    let changed = try publication(["inputs": bad])
+    inputs.run(for: changed)
+    try check(!inputs.ready(for: changed) && inputs.peaks.isEmpty)
+  }
+  var chartOnly = fields
+  chartOnly.removeValue(forKey: "inputs")
+  let legacy = try sign(chartOnly, root)
+  var practice = try Player(bundle: legacy, trust: root.publicKey.rawRepresentation)
+  let review = try StudioReview(
+    JSONEncoder().encode(legacy), publisher: root.publicKey.rawRepresentation, current: practice)
+  inputs.run(for: practice)
+  try check(!inputs.ready(for: practice))
+  try practice.loadPractice(review)
+  try check(practice.mode == .practice && practice.last == nil)
+  try result(
+    "signedInputs",
+    [
+      "ids": plan.lines.map(\.id), "rate": plan.rate, "legacyPractice": true,
+      "refused": badPlans.count + 1,
+    ])
+
+  try reject { try player.arm(first: first, check: inputs) }
+  inputs.run(for: player)
+  try check(inputs.ready(for: player) && inputs.peaks == [0.25, 0.5] && inputs.masterPeak == 0)
+  try result(
+    "inputProbe", ["frames": plan.frames, "peaks": inputs.peaks, "master": inputs.masterPeak!])
+
+  let invalid: [[VirtualInput]] = [[.absent, .b], [.a, .absent], [.b, .a], [.a, .a], [.b, .b]]
+  for pair in invalid {
+    inputs.assign(pair[0], at: 0)
+    inputs.assign(pair[1], at: 1)
+    try check(!inputs.ready(for: player))
+    inputs.run(for: player)
+    try reject { try player.arm(first: first, check: inputs) }
+    try check(player.mode == .soundcheck && player.active == nil && player.last == nil)
+  }
+  inputs.assign(.a, at: 0)
+  inputs.assign(.b, at: 1)
+  try reject { try player.arm(first: first, check: inputs) }
+  inputs.run(for: player)
+  inputs.assign(.absent, at: 1)
+  inputs.assign(.b, at: 1)
+  try reject { try player.arm(first: first, check: inputs) }
+  inputs.run(for: player)
+  try player.arm(first: first, check: inputs)
+  try check(player.mode == .armed && player.active == nil)
+  try result(
+    "inputGuard", ["blocked": invalid.map { $0.map(\.rawValue) }, "recheckRequired": true])
+
+  let checked = try publication([:])
+  inputs.run(for: checked)
+  try check(inputs.ready(for: checked))
+  let replacements = try [
+    publication(["revision": checked.show.revision + 1]),
+    publication(["epoch": checked.epoch + 1]),
+    publication(["set": "Other"]),
+    publication([:], key: TestKey()),
+  ]
+  for other in replacements {
+    try check(!inputs.ready(for: other))
+    var fresh = other
+    try fresh.soundcheck()
+    let activation = try sign(
+      [
+        "schema": "bandplan.activation/1", "manifest": fresh.manifest,
+        "revision": fresh.show.revision, "epoch": fresh.epoch, "sequence": 1,
+        "slot": fresh.show.rows[0].id,
+      ], root)
+    if fresh.owner == root.publicKey.rawRepresentation {
+      try check(try fresh.read(activation).sequence == 1)
+      try reject { try fresh.arm(first: activation, check: inputs) }
+      try check(fresh.mode == .soundcheck)
+    }
+  }
+  try check(replacements.last?.manifest == checked.manifest)
+  try result(
+    "checkBinding", ["foreignPinsRejected": replacements.count, "sameBytesNewSigner": true])
 }

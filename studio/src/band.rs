@@ -148,7 +148,9 @@ enum Edit {
         chord: String,
         orphan: Option<String>,
     },
-    Publish {},
+    Publish {
+        profile: Option<String>,
+    },
     Cue {
         slot: String,
         manifest: String,
@@ -256,15 +258,28 @@ pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
             chart.chords.insert(word, chord);
             chart.revision += 1;
         }
-        Edit::Publish {} => {
+        Edit::Publish { profile } => {
             if d.slots.is_empty() {
                 return Err("EmptySet");
             }
             if state["orphans"].as_array().is_none_or(|v| !v.is_empty()) {
                 return Err("MissingAnchor");
             }
-            let body = json!({"schema":"bandplan.show/1","scope":c.scope_id,"set":"Brunch","revision":c.expected_revision+1,
+            let mut body = json!({"schema":"bandplan.show/1","scope":c.scope_id,"set":"Brunch","revision":c.expected_revision+1,
                 "epoch":c.authority_epoch,"rows":projection(&d)});
+            // Commands without a profile replay the original chart-only publication byte for byte.
+            if let Some(profile) = profile {
+                if profile != "brunch.synthetic/1" {
+                    return Err("UnknownProfile");
+                }
+                body["inputs"] = json!({
+                    "profile":profile, "mixer":"desk", "rate":48000, "format":"pcm24", "frames":96,
+                    "lines":[
+                        {"id":"brunch.guitar","role":"Guitar","source":"A","channel":1,"strip":1},
+                        {"id":"brunch.vocal","role":"Vocal","source":"B","channel":1,"strip":2}
+                    ]
+                });
+            }
             d.published = Some(json!({"manifest":hash(&body),"body":body}));
         }
         Edit::Cue {
