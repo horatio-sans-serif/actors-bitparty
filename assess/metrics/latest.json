@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T04:18:14.441Z",
-  "commit": "81f4739",
+  "at": "2026-12-15T04:36:10.508Z",
+  "commit": "cad153e",
   "values": {
     "proof": {
       "all": 41,
@@ -105,6 +105,10 @@
       "hold": 1,
       "pin": 1,
       "browserFollow": 1,
+      "peerSignals": 1,
+      "peerIdentity": 1,
+      "peerRetry": 1,
+      "peerDisplay": 1,
       "package": 1,
       "roles": 1,
       "manual": 1,
