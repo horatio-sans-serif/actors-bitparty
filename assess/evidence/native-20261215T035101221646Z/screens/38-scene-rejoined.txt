@@ -1,0 +1,38 @@
+•||I|' BRUNCH
+Guitar | Vocal
+Mixer
+Slot 3 Following Studio
+Sea Glass
+Guitar
+Reverb 15%
+Mute • Show
+Gain • Show
+Input -12.7 dBFS
+Vocal
+Reverb 8%
+Gain • Safe
+Mute • Safe
+Input -12.4 dBFS
+Line muted After fader silent
+After fader -24.4 dBFS
+Master muted
+Program test peak / silent
+Checked cue 105
+Test signal
+Both inputs
+Recovery drill
+Recall scene
+Local song
+3 • Sea Glass • 96 BPM
+Use locally
+• Silent rehearsal
+Cue 105 / r9
+96 BPM / G
+-18.0 dB
+Muted
+-12.0 dB
+Mute
+Recorder test
+Undo changes
+Apply levels
+Leave Studio
