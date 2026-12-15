@@ -1,0 +1,455 @@
+use super::*;
+use host::{PHASES, hash};
+use std::{
+    env, fs,
+    io::Read,
+    os::unix::process::ExitStatusExt,
+    path::PathBuf,
+    process::{Command as Process, Stdio},
+    time::{Duration, Instant},
+};
+
+struct Scratch(PathBuf);
+impl Scratch {
+    fn new() -> Self {
+        let path = env::temp_dir().join(format!("studio-test-{}", Uuid::new_v4()));
+        fs::create_dir(&path).unwrap();
+        Self(path)
+    }
+}
+impl Drop for Scratch {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+fn cmd(action: &str, payload: Value, rev: i64) -> Command {
+    Command {
+        operation_id: Uuid::new_v4(),
+        scope_id: "brunch".into(),
+        target_actor_id: "set".into(),
+        exchange_id: "brunch.exchange".into(),
+        graph_revision: 1,
+        authority_epoch: 1,
+        expected_revision: rev,
+        schema_version: 1,
+        action: action.into(),
+        payload,
+    }
+}
+fn edit() -> Command {
+    cmd("SetReverb", json!({"slot":"slot-glass","wet":50}), 0)
+}
+fn send(h: &mut Host, c: &Command) -> Result<Value> {
+    let r = h.submit("brunch", c, Lane::Interactive)?;
+    if r["status"] == "rejected" {
+        return Ok(r);
+    }
+    h.drain("brunch")?;
+    h.get_receipt("brunch", &c.operation_id.to_string())
+}
+fn count(h: &Host, table: &str) -> Result<i64> {
+    Ok(h.db.query_row(&format!("SELECT count(*) FROM {table}"), [], |r| r.get(0))?)
+}
+pub fn barrier(name: &str) -> Result<()> {
+    if env::var("STUDIO_TEST_BOUNDARY").as_deref() == Ok(name) {
+        let path = PathBuf::from(env::var_os("STUDIO_TEST_DIR").unwrap());
+        fs::write(path.join("ready"), name)?;
+        io::stdin().read_exact(&mut [0u8; 1])?;
+        return Err("test barrier released".into());
+    }
+    Ok(())
+}
+#[test]
+fn atomic() -> Result<()> {
+    if let Some(root) = env::var_os("STUDIO_TEST_DIR") {
+        let mut h = fixtures(Path::new(&root))?;
+        let mut c = edit();
+        c.operation_id = Uuid::from_u128(777);
+        h.submit("brunch", &c, Lane::Interactive)?;
+        barrier("outbox")?;
+        for step in &PHASES[1..] {
+            assert!(h.step("brunch", false)?);
+            barrier(step)?;
+        }
+        panic!("barrier skipped");
+    }
+    let mut reference = None;
+    for boundary in [
+        "outbox",
+        "edge.inbox",
+        "edge.outbox",
+        "target.inbox",
+        "before-commit",
+        "committed",
+    ] {
+        let temp = Scratch::new();
+        let mut child = Process::new(env::current_exe()?)
+            .args(["--exact", "tests::atomic"])
+            .env("STUDIO_TEST_BOUNDARY", boundary)
+            .env("STUDIO_TEST_DIR", &temp.0)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .spawn()?;
+        let start = Instant::now();
+        while !temp.0.join("ready").exists() {
+            if let Some(code) = child.try_wait()? {
+                panic!("worker exited early: {code}");
+            }
+            if start.elapsed() > Duration::from_secs(15) {
+                child.kill()?;
+                child.wait()?;
+                panic!("test setup failed");
+            }
+            std::thread::sleep(Duration::from_millis(3));
+        }
+        child.kill()?;
+        assert_eq!(child.wait()?.signal(), Some(9));
+        let mut c = edit();
+        c.operation_id = Uuid::from_u128(777);
+        {
+            let raw = Host::open(&temp.0)?;
+            let view = raw.view("brunch", "set", 0)?;
+            let published = i64::from(boundary == "committed");
+            assert_eq!(view["revision"], published);
+            assert_eq!(count(&raw, "intents")?, published);
+            assert_eq!(count(&raw, "events")?, published);
+            assert_eq!(view["pending"], 1 - published);
+        }
+        let copy = Scratch::new();
+        fs::copy(temp.0.join("studio.sqlite"), copy.0.join("studio.sqlite"))?;
+        for dir in [&temp.0, &copy.0] {
+            let mut h = fixtures(dir)?;
+            let r = h.get_receipt("brunch", &c.operation_id.to_string())?;
+            assert_eq!(r["status"], "committed");
+            assert_eq!(send(&mut h, &c)?, r);
+            let v = h.view("brunch", "set", 0)?;
+            assert_eq!(v["revision"], 1);
+            assert_eq!(v["state"]["rows"][1]["guitar"], 50);
+            assert_eq!(v["pending"], 0);
+            assert_eq!(count(&h, "events")?, 1);
+            assert_eq!(count(&h, "intents")?, 1);
+            assert_eq!(count(&h, "trace")?, 5);
+            let digest = hash(&v);
+            assert_eq!(reference.get_or_insert(digest.clone()), &digest);
+        }
+        println!(
+            "crash {boundary} signal=9 revision=1 intents=1 restored_digest={}",
+            reference.as_ref().unwrap()
+        );
+    }
+    Ok(())
+}
+#[test]
+fn authority() -> Result<()> {
+    let temp = Scratch::new();
+    let mut h = fixtures(&temp.0)?;
+    assert!(Host::open(&temp.0).is_err());
+    let mut c = edit();
+    assert_eq!(
+        h.submit("home", &c, Lane::Interactive)?["error"],
+        "PermissionDenied"
+    );
+    c.exchange_id = "home.exchange".into();
+    assert_eq!(send(&mut h, &c)?["error"], "NoRoute");
+    c = edit();
+    c.authority_epoch = 0;
+    assert_eq!(send(&mut h, &c)?["error"], "StaleEpoch");
+    c = edit();
+    c.graph_revision = 0;
+    assert_eq!(send(&mut h, &c)?["error"], "RouteChanged");
+    c = edit();
+    c.payload["wet"] = json!(101);
+    assert_eq!(send(&mut h, &c)?["error"], "BadSchema");
+    c = edit();
+    c.payload["capability"] = json!("publish");
+    assert_eq!(send(&mut h, &c)?["error"], "BadSchema");
+    assert_eq!(count(&h, "events")?, 0);
+    c = edit();
+    h.submit("brunch", &c, Lane::Interactive)?;
+    h.db.execute("UPDATE actors SET epoch=2 WHERE scope='brunch'", [])?;
+    h.drain("brunch")?;
+    assert_eq!(
+        h.get_receipt("brunch", &c.operation_id.to_string())?["error"],
+        "StaleEpoch"
+    );
+    assert!(
+        h.get_receipt("home", &c.operation_id.to_string())?
+            .is_null()
+    );
+    c = edit();
+    c.authority_epoch = 2;
+    let accepted = send(&mut h, &c)?;
+    assert_eq!(accepted["status"], "committed");
+    let mut changed = c.clone();
+    changed.payload["wet"] = json!(99);
+    assert_eq!(send(&mut h, &changed)?["error"], "OperationConflict");
+    assert_eq!(send(&mut h, &c)?, accepted);
+    assert_eq!(count(&h, "audit")?, 8);
+    assert_eq!(count(&h, "events")?, 1);
+    Ok(())
+}
+#[test]
+fn replay() -> Result<()> {
+    let temp = Scratch::new();
+    let mut h = fixtures(&temp.0)?;
+    let c = edit();
+    h.control("brunch", true, None)?;
+    assert_eq!(send(&mut h, &c)?["status"], "accepted");
+    for phase in PHASES {
+        let v = h.view("brunch", "set", 0)?;
+        assert_eq!(
+            v["trace"].as_array().unwrap().last().unwrap()["step"],
+            phase
+        );
+        if phase != "committed" {
+            assert!(h.step("brunch", true)?);
+        }
+    }
+    h.control("brunch", false, Some("SetReverb"))?;
+    let mut second = edit();
+    second.expected_revision = 1;
+    second.payload["wet"] = json!(0);
+    assert_eq!(send(&mut h, &second)?["status"], "accepted");
+    let v = h.view("brunch", "set", 0)?;
+    assert_eq!(v["paused"], true);
+    assert_eq!(v["revision"], 1);
+    let cursor = v["cursor"].as_i64().unwrap();
+    assert!(h.step("brunch", true)?);
+    let after = h.view("brunch", "set", cursor)?;
+    assert_eq!(after["trace"].as_array().unwrap().len(), 1);
+    assert_eq!(after["state"]["rows"][1]["guitar"], 0);
+    let total = h.db.total_changes();
+    let r = h.replay("brunch", "set", cursor)?;
+    assert_eq!(r["state"], v["state"]);
+    assert_eq!(
+        h.replay("brunch", "set", i64::MAX)?["state"],
+        after["state"]
+    );
+    assert_eq!(h.replay("brunch", "set", cursor)?, r);
+    assert_eq!(total, h.db.total_changes());
+    Ok(())
+}
+#[test]
+fn load() -> Result<()> {
+    let temp = Scratch::new();
+    let mut h = Host::open(&temp.0)?;
+    let mut durations = Vec::new();
+    let mut ids = Vec::new();
+    for i in 0..100 {
+        let target = format!("room-{i}");
+        h.install(
+            "load",
+            &target,
+            "thermostat/1",
+            thermostat::initial(),
+            thermostat::reduce,
+        )?;
+        ids.push(target);
+    }
+    let mut last = vec![0; 100];
+    let mut outcomes = Vec::new();
+    for rev in 0..100 {
+        for batch in ids.chunks(8) {
+            let mut pending = vec![];
+            for id in batch {
+                let i = id[5..].parse::<usize>()?;
+                let mut c = cmd(
+                    if rev % 2 == 0 {
+                        "SetTarget"
+                    } else {
+                        "ReadSensor"
+                    },
+                    json!({"degrees":15+(i as i64+rev)%14}),
+                    rev,
+                );
+                c.scope_id = "load".into();
+                c.exchange_id = "load.exchange".into();
+                c.target_actor_id = id.clone();
+                let lane = [
+                    Lane::Interactive,
+                    Lane::Stage,
+                    Lane::Background,
+                    Lane::Emergency,
+                ][i % 4];
+                let start = Instant::now();
+                let r = h.submit("load", &c, lane)?;
+                assert_eq!(r["status"], "accepted");
+                if rev % 10 == 0 {
+                    assert_eq!(r, h.submit("load", &c, lane)?);
+                }
+                pending.push((i, c.operation_id.to_string(), start));
+            }
+            h.drain("load")?;
+            for (i, op, start) in pending {
+                let r = h.get_receipt("load", &op)?;
+                durations.push(start.elapsed().as_micros());
+                assert_eq!(r["status"], "committed");
+                assert_eq!(r["revision"], last[i] + 1);
+                last[i] += 1;
+                assert!(h.get_receipt("other", &op)?.is_null());
+                outcomes.push((i, rev, op, durations.last().copied().unwrap()));
+            }
+        }
+    }
+    assert_eq!(count(&h, "work")?, 10000);
+    assert_eq!(count(&h, "events")?, 10000);
+    assert_eq!(count(&h, "intents")?, 10000);
+    assert_eq!(count(&h, "trace")?, 50000);
+    assert!(last.iter().all(|n| *n == 100));
+    durations.sort_unstable();
+    println!(
+        "mixed commands=10000 actors=100 duplicates=1000 batch<=8 p50_us={} p95_us={} max_us={} losses=0",
+        durations[4999], durations[9499], durations[9999]
+    );
+    if let Some(file) = env::var_os("STUDIO_LOAD_TRACE") {
+        fs::write(file, serde_json::to_vec(&outcomes)?)?;
+    }
+    assert!(durations[9499] <= 150000);
+    Ok(())
+}
+
+#[test]
+fn lanes() -> Result<()> {
+    let temp = Scratch::new();
+    let mut h = fixtures(&temp.0)?;
+    // A saturated low-priority lane cannot take the reserved stage and emergency slots.
+    let mut first = vec![];
+    for i in 0..1000 {
+        let c = edit();
+        if i < 3 {
+            first.push(c.operation_id.to_string());
+        }
+        let lane = if i % 2 == 0 {
+            Lane::Interactive
+        } else {
+            Lane::Background
+        };
+        assert_eq!(h.submit("brunch", &c, lane)?["status"], "accepted");
+    }
+    assert_eq!(
+        h.submit("brunch", &edit(), Lane::Background)?["error"],
+        "QueueFull"
+    );
+    let mut stage = edit();
+    // The emergency turn commits first. Exercise payload validation on its new revision.
+    stage.expected_revision = 1;
+    stage.payload["wet"] = json!(120);
+    assert_eq!(
+        h.submit("brunch", &stage, Lane::Stage)?["status"],
+        "accepted"
+    );
+    let urgent = edit();
+    assert_eq!(
+        h.submit("brunch", &urgent, Lane::Emergency)?["status"],
+        "accepted"
+    );
+    for _ in 0..45 {
+        assert!(h.step("brunch", false)?);
+    }
+    let receipt = |c: &Command| h.get_receipt("brunch", &c.operation_id.to_string());
+    assert_eq!(receipt(&urgent)?["status"], "committed");
+    assert_eq!(receipt(&stage)?["error"], "BadSchema");
+    assert_eq!(h.get_receipt("brunch", &first[1])?["status"], "rejected");
+    // A new operation causally follows the failed input with a current revision.
+    let repaired = cmd("SetReverb", json!({"slot":"slot-glass","wet":23}), 1);
+    h.submit("brunch", &repaired, Lane::Stage)?;
+    for _ in 0..15 {
+        h.step("brunch", false)?;
+    }
+    assert_eq!(
+        h.get_receipt("brunch", &repaired.operation_id.to_string())?["status"],
+        "committed"
+    );
+    let pending =
+        h.db.prepare("SELECT op FROM work WHERE phase<4 ORDER BY seq DESC LIMIT 3")?
+            .query_map([], |r| r.get::<_, String>(0))?
+            .collect::<rusqlite::Result<Vec<_>>>()?;
+    for (i, dep, deadline) in [(0, 1, 100), (1, 0, 100), (2, 0, 20)] {
+        h.db.execute(
+            "INSERT INTO waits VALUES('brunch',?,?,?)",
+            rusqlite::params![pending[i], pending[dep], deadline],
+        )?;
+    }
+    let issues = h.diagnostics("brunch")?;
+    assert_eq!(issues["WaitCycle"].as_array().unwrap().len(), 2);
+    assert_eq!(issues["WorkflowStalled"], json!([pending[2]]));
+    assert_eq!(h.diagnostics("home")?["WaitCycle"], json!([]));
+    h.db.execute("DELETE FROM waits WHERE scope='brunch'", [])?;
+    assert_eq!(
+        h.diagnostics("brunch")?,
+        json!({"WaitCycle":[],"WorkflowStalled":[]})
+    );
+    let mut bad = edit();
+    bad.exchange_id = "other".into();
+    assert_eq!(
+        h.submit("brunch", &bad, Lane::Interactive)?["error"],
+        "NoRoute"
+    );
+    println!(
+        "Accepted=1000 reserved stage and emergency verified. Rejected invalid value. WaitCycle=2 WorkflowStalled=1 cleared=3."
+    );
+    Ok(())
+}
+
+#[test]
+fn domain() -> Result<()> {
+    let tmp = Scratch::new();
+    let mut h = fixtures(&tmp.0)?;
+    let copy = cmd("Duplicate", json!({"slot":"slot-glass"}), 0);
+    let ghost = h.predict("brunch", "set", &copy)?;
+    assert_eq!(count(&h, "work")?, 0);
+    let r = send(&mut h, &copy)?;
+    assert_eq!(r["digest"], ghost["digest"]);
+    let id = copy.operation_id;
+    for (i, (action, payload)) in [
+        ("Move", json!({"slot":id,"before":"slot-glass"})),
+        ("SetReverb", json!({"slot":id,"wet":50})),
+        ("Publish", json!({})),
+        (
+            "InsertWord",
+            json!({"song":"glass","before":"glass.w1","text":"blue"}),
+        ),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        assert_eq!(
+            send(&mut h, &cmd(action, payload, 1 + i as i64))?["status"],
+            "committed"
+        );
+    }
+    let state = h.view("brunch", "set", 0)?;
+    let pinned = &state["state"]["published"];
+    assert_eq!(pinned["body"]["rows"][1]["guitar"], 50);
+    assert_eq!(pinned["body"]["rows"][2]["guitar"], 15);
+    assert_eq!(pinned["body"]["rows"][2]["vocal"], 8);
+    assert_eq!(pinned["body"]["rows"][1]["vocal"], 8);
+    assert_eq!(
+        state["state"]["charts"]["glass"]["words"][2]["id"],
+        "glass.w1"
+    );
+    assert_eq!(state["state"]["charts"]["glass"]["chords"]["glass.w1"], "G");
+    let cue = json!({"slot":id,"manifest":pinned["manifest"],"preview":4,"sequence":0});
+    assert_eq!(
+        send(&mut h, &cmd("Cue", cue.clone(), 4))?["error"],
+        "VersionConflict"
+    );
+    assert_eq!(send(&mut h, &cmd("Cue", cue, 5))?["status"], "committed");
+    send(
+        &mut h,
+        &cmd("RemoveWord", json!({"song":"glass","word":"glass.w1"}), 6),
+    )?;
+    let view = h.view("brunch", "set", 0)?;
+    assert_eq!(view["state"]["orphans"][0]["chord"], "G");
+    assert_eq!(&view["state"]["published"], pinned);
+    assert_eq!(
+        view["state"]["active"]["slot"]["chart"]["words"][1]["id"],
+        "glass.w1"
+    );
+    assert_eq!(
+        send(&mut h, &cmd("Publish", json!({}), 7))?["error"],
+        "MissingAnchor"
+    );
+    assert_eq!(h.replay("brunch", "set", i64::MAX)?["state"], view["state"]);
+    Ok(())
+}

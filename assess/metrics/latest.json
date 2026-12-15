@@ -1,13 +1,19 @@
 {
-  "at": "2026-12-15T00:51:27.898Z",
-  "commit": "f35cb7f+dirty",
+  "at": "2026-12-15T00:59:52.650Z",
+  "commit": "f870ae1+dirty",
   "values": {
     "proof": {
       "all": 41,
       "minimal": 29,
       "branch": 1,
       "examples": 4,
-      "webkit": 1
+      "webkit": 1,
+      "atomic": 1,
+      "authority": 1,
+      "load": 1,
+      "replay": 1,
+      "lanes": 1,
+      "domain": 1
     }
   },
   "errors": {}

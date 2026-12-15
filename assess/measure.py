@@ -4,6 +4,8 @@ import json
 import re
 from pathlib import Path
 
+from host import ROOT, fingerprint, source
+
 base = Path(__file__).resolve().parent
 logs = base / "evidence/f35cb7f"
 
@@ -51,4 +53,10 @@ metrics = {
         and "2 attempts, 1 effect." in read("webkit")
     ),
 }
+for report in sorted((base / "evidence").glob("host-*/report.json"), reverse=True):
+    result = json.loads(report.read_text())
+    if result["fingerprint"] == source():
+        if fingerprint([ROOT / f for f in result["artifacts"]]) == result["digest"]:
+            metrics.update(result["results"])
+        break
 print(json.dumps(metrics))

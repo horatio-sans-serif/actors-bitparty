@@ -54,3 +54,7 @@ The old pair of songs has no distinct occurrence IDs. A global broadcast could r
 ### Annotations
 
 I ran the [baseline script](../assess/baseline.sh) before editing the proof. The raw output includes the pre-existing Rust warnings. The disk test used the same Mac, a disposable directory and nonpersistent WebKit. Only the isolated branch receives commits.
+
+#### Local journal assessment
+
+The [adapter decision](R0.md#adr-1--local-single-writer-development-adapter) follows six successful release tests. Direct Bitparty ticks carry the outbox, exchange, edge and target work. I killed a child process at six boundaries and restored the recovered database into an independent directory each time. All copies converged to one revision and one intent. The load and lane fixtures cover synthetic control only. The lane regression corrected the test's stale revision. The development toolchain could not find LLVM during optional stripping. The recorded runner uses unstripped release builds. The host score is 5/5. No browser or device result is implied.

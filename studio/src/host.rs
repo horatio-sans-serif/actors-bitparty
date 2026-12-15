@@ -1,0 +1,481 @@
+//! Single-writer journal. No in-memory enqueue, actor result or HTTP reply is a receipt.
+use crate::actor::{Command, Decision, Reduce, Routes, Turn};
+use rusqlite::{Connection, OptionalExtension, Transaction, params};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    fs::{File, OpenOptions},
+    path::Path,
+};
+pub type Result<T> = std::result::Result<T, Box<dyn std::error::Error>>;
+pub const PHASES: [&str; 5] = [
+    "outbox",
+    "edge.inbox",
+    "edge.outbox",
+    "target.inbox",
+    "committed",
+];
+pub fn hash(v: &Value) -> String {
+    format!("{:x}", Sha256::digest(v.to_string()))
+}
+
+pub struct Host {
+    pub db: Connection,
+    routes: Routes,
+    _lock: File,
+}
+#[derive(Clone, Copy, PartialEq)]
+pub enum Lane {
+    Emergency = 0,
+    Stage = 1,
+    Interactive = 2,
+    Background = 3,
+}
+const SLOTS: [usize; 15] = [0, 1, 0, 2, 0, 1, 0, 3, 0, 1, 0, 2, 0, 1, 0];
+
+fn trace(
+    tx: &Transaction,
+    c: &Command,
+    step: &str,
+    rev: i64,
+    clock: i64,
+    result: Option<&str>,
+) -> Result<i64> {
+    tx.execute(
+        "INSERT INTO trace(scope,op,target,action,step,rev,clock,result) VALUES(?,?,?,?,?,?,?,?)",
+        params![
+            c.scope_id,
+            c.operation_id.to_string(),
+            c.target_actor_id,
+            c.action,
+            step,
+            rev,
+            clock,
+            result
+        ],
+    )?;
+    Ok(tx.last_insert_rowid())
+}
+fn rejected(db: &Connection, scope: &str, op: &str, code: &str) -> Result<Value> {
+    db.execute(
+        "INSERT INTO audit(scope,code,op,policy) VALUES(?,?,?,1)",
+        params![scope, code, op],
+    )?;
+    Ok(json!({"status":"rejected","error":code,"operation_id":op}))
+}
+fn receipt(db: &Connection, scope: &str, op: &str) -> Result<Option<Value>> {
+    Ok(db.query_row("SELECT phase,outcome,result_rev,state_hash FROM work WHERE scope=? AND op=?",
+        params![scope,op],|r| {
+            let phase=r.get::<_,i64>(0)? as usize;
+            let error=r.get::<_,Option<String>>(1)?;
+            let status=if phase<4{"accepted"}else if error.is_some(){"rejected"}else{"committed"};
+            Ok(json!({"operation_id":op,"status":status,"phase":if error.is_some(){"rejected"}else{PHASES[phase]},
+                "error":error,"revision":r.get::<_,Option<i64>>(2)?,"digest":r.get::<_,Option<String>>(3)?}))
+        }).optional()?)
+}
+impl Host {
+    pub fn open(dir: &Path) -> Result<Self> {
+        std::fs::create_dir_all(dir)?;
+        let lock = OpenOptions::new()
+            .create(true)
+            .truncate(false)
+            .read(true)
+            .write(true)
+            .open(dir.join("studio.lock"))?;
+        lock.try_lock()?;
+        let db = Connection::open(dir.join("studio.sqlite"))?;
+        db.execute_batch(include_str!("schema.sql"))?;
+        Ok(Self {
+            db,
+            routes: Routes::new(),
+            _lock: lock,
+        })
+    }
+    pub fn install(
+        &mut self,
+        scope: &str,
+        id: &str,
+        kind: &str,
+        initial: Value,
+        reduce: Reduce,
+    ) -> Result<()> {
+        let tx = self.db.transaction()?;
+        tx.execute("INSERT OR IGNORE INTO control(scope) VALUES(?)", [scope])?;
+        tx.execute(
+            "INSERT OR IGNORE INTO actors(scope,id,kind,initial,state) VALUES(?,?,?,?,?)",
+            params![scope, id, kind, initial.to_string(), initial.to_string()],
+        )?;
+        let actual: String = tx.query_row(
+            "SELECT kind FROM actors WHERE scope=? AND id=?",
+            [scope, id],
+            |r| r.get(0),
+        )?;
+        if actual != kind {
+            return Err("actor schema mismatch".into());
+        }
+        tx.commit()?;
+        self.routes.install(scope, id, reduce);
+        Ok(())
+    }
+    pub fn get_receipt(&self, scope: &str, op: &str) -> Result<Value> {
+        Ok(receipt(&self.db, scope, op)?.unwrap_or(Value::Null))
+    }
+    pub fn deny(&self, scope: &str, code: &str) -> Result<Value> {
+        rejected(&self.db, scope, "", code)
+    }
+    pub fn submit(&mut self, scope: &str, c: &Command, lane: Lane) -> Result<Value> {
+        let op = c.operation_id.to_string();
+        let raw = serde_json::to_string(c)?;
+        if c.scope_id != scope {
+            return rejected(&self.db, scope, &op, "PermissionDenied");
+        }
+        if c.schema_version != 1
+            || raw.len() > 262144
+            || !c.payload.is_object()
+            || c.action.is_empty()
+            || c.action.len() > 80
+        {
+            return rejected(&self.db, scope, &op, "BadSchema");
+        }
+        if c.exchange_id != format!("{scope}.exchange") {
+            return rejected(&self.db, scope, &op, "NoRoute");
+        }
+        let digest = hash(&serde_json::to_value(c)?);
+        let target = &c.target_actor_id;
+        let tx = self.db.transaction()?;
+        let prev = tx
+            .query_row(
+                "SELECT digest FROM work WHERE scope=? AND op=?",
+                [scope, &op],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?;
+        if let Some(prior) = prev {
+            tx.rollback()?;
+            if prior != digest {
+                return rejected(&self.db, scope, &op, "OperationConflict");
+            }
+            return self.get_receipt(scope, &op);
+        }
+        let actor = tx
+            .query_row(
+                "SELECT epoch,graph,rev FROM actors WHERE scope=? AND id=?",
+                [scope, target],
+                |r| {
+                    Ok((
+                        r.get::<_, i64>(0)?,
+                        r.get::<_, i64>(1)?,
+                        r.get::<_, i64>(2)?,
+                    ))
+                },
+            )
+            .optional()?;
+        let (count,bytes):(i64,i64)=tx.query_row("SELECT count(*),coalesce(sum(bytes),0) FROM work WHERE scope=? AND target=? AND phase<4",[scope,target],|r|Ok((r.get(0)?,r.get(1)?)))?;
+        let capacity = match lane {
+            Lane::Emergency => 1024,
+            Lane::Stage => 1016,
+            _ => 1000,
+        };
+        let limit = match lane {
+            Lane::Emergency => 16 * 1024 * 1024,
+            Lane::Stage => 16 * 1024 * 1024 - 65536,
+            _ => 15 * 1024 * 1024,
+        };
+        let rev = match actor {
+            None => Err("NoRoute"),
+            Some((e, _, _)) if e != c.authority_epoch => Err("StaleEpoch"),
+            Some((_, g, _)) if g != c.graph_revision => Err("RouteChanged"),
+            _ if count >= capacity || bytes + raw.len() as i64 > limit => Err("QueueFull"),
+            Some((_, _, r)) => Ok(r),
+        };
+        let rev = match rev {
+            Ok(value) => value,
+            Err(code) => {
+                tx.rollback()?;
+                return rejected(&self.db, scope, &op, code);
+            }
+        };
+        let clock: i64 = tx.query_row("SELECT clock FROM control WHERE scope=?", [scope], |r| {
+            r.get(0)
+        })?;
+        tx.execute("INSERT INTO work(scope,op,target,digest,input,bytes,lane,phase,accepted_at) VALUES(?,?,?,?,?,?,?,0,?)",
+            params![scope,op,target,digest,raw,raw.len() as i64,lane as u8,clock])?;
+        trace(&tx, c, PHASES[0], rev, clock, None)?;
+        tx.commit()?;
+        self.get_receipt(scope, &op)
+    }
+    pub fn control(&mut self, scope: &str, paused: bool, breakpoint: Option<&str>) -> Result<()> {
+        self.db.execute(
+            "UPDATE control SET paused=?,breakpoint=? WHERE scope=?",
+            params![paused, breakpoint, scope],
+        )?;
+        Ok(())
+    }
+    pub fn step(&mut self, scope: &str, manual: bool) -> Result<bool> {
+        let tx = self.db.transaction()?;
+        let (paused, condition, clock): (bool, Option<String>, i64) = tx.query_row(
+            "SELECT paused,breakpoint,clock FROM control WHERE scope=?",
+            [scope],
+            |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)),
+        )?;
+        if paused && !manual {
+            return Ok(false);
+        }
+        let mut next = None;
+        {
+            let mut heads = tx.prepare(
+                "SELECT seq,lane,accepted_at FROM work AS w WHERE scope=? AND phase<4 AND lane=?
+                AND NOT EXISTS (SELECT 1 FROM waits WHERE scope=w.scope AND op=w.op)
+                ORDER BY seq LIMIT 1",
+            )?;
+            let mut candidates = [None; 4];
+            for (lane, row) in candidates.iter_mut().enumerate() {
+                *row = heads
+                    .query_row(params![scope, lane as i64], |r| {
+                        Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(2)?))
+                    })
+                    .optional()?;
+            }
+            let start = clock as usize % SLOTS.len();
+            for index in 0..SLOTS.len() {
+                let lane = SLOTS[(start + index) % SLOTS.len()];
+                if index == 0
+                    && lane == Lane::Interactive as usize
+                    && let Some((seq, accepted)) = candidates[Lane::Background as usize]
+                    && clock - accepted >= 15
+                    && start == 3
+                {
+                    next = Some(seq);
+                    break;
+                }
+                if let Some((seq, _)) = candidates[lane] {
+                    next = Some(seq);
+                    break;
+                }
+            }
+        }
+        let Some(seq) = next else {
+            return Ok(false);
+        };
+        let (raw,phase,state,rev,epoch,graph):(String,u8,String,i64,i64,i64)=tx.query_row(
+            "SELECT w.input,w.phase,a.state,a.rev,a.epoch,a.graph FROM work w JOIN actors a ON a.id=w.target AND a.scope=w.scope WHERE w.seq=? AND w.scope=?",
+            params![seq,scope], |r|Ok((r.get(0)?,r.get(1)?,r.get(2)?,r.get(3)?,r.get(4)?,r.get(5)?)))?;
+        let c: Command = serde_json::from_str(&raw)?;
+        if !manual && phase == 3 && condition.as_deref() == Some(&c.action) {
+            tx.execute("UPDATE control SET paused=1 WHERE scope=?", [scope])?;
+            tx.commit()?;
+            return Ok(false);
+        }
+        let op = c.operation_id.to_string();
+        let decision = self.routes.dispatch(Turn {
+            command: c.clone(),
+            phase,
+            state: serde_json::from_str(&state)?,
+            revision: rev,
+            epoch,
+            graph,
+        })?;
+        let clock = clock + 1;
+        tx.execute(
+            "UPDATE control SET clock=? WHERE scope=?",
+            params![clock, scope],
+        )?;
+        if !matches!(decision, Decision::Hop(_)) {
+            tx.execute(
+                "DELETE FROM waits WHERE scope=? AND dependency=?",
+                [scope, &op],
+            )?;
+        }
+        match decision {
+            Decision::Hop(to) => {
+                tx.execute("UPDATE work SET phase=? WHERE seq=?", params![to, seq])?;
+                trace(&tx, &c, PHASES[to as usize], rev, clock, None)?;
+            }
+            Decision::Reject(code) => {
+                tx.execute(
+                    "UPDATE work SET phase=4,outcome=?,result_rev=? WHERE seq=?",
+                    params![code, rev, seq],
+                )?;
+                trace(&tx, &c, "rejected", rev, clock, Some(code))?;
+                rejected(&tx, scope, &op, code)?;
+            }
+            Decision::Commit(new) => {
+                let next = rev.checked_add(1).ok_or("revision exhausted")?;
+                let digest = hash(&new);
+                if tx.execute(
+                    "UPDATE actors SET state=?,rev=? WHERE scope=? AND id=? AND rev=? AND epoch=?",
+                    params![new.to_string(), next, scope, c.target_actor_id, rev, epoch],
+                )? != 1
+                {
+                    return Err("fenced writer".into());
+                }
+                tx.execute(
+                    "UPDATE work SET phase=4,result_rev=?,state_hash=? WHERE seq=?",
+                    params![next, digest, seq],
+                )?;
+                let cursor = trace(&tx, &c, "committed", next, clock, None)?;
+                tx.execute(
+                    "INSERT INTO events VALUES(?,?,?,?,?,?)",
+                    params![cursor, scope, op, c.target_actor_id, next, digest],
+                )?;
+                tx.execute(
+                    "INSERT INTO intents VALUES(?,?,?,?,?)",
+                    params![
+                        scope,
+                        op,
+                        c.target_actor_id,
+                        next,
+                        json!({"type":"ActorChanged","event":cursor,"action":c.action}).to_string()
+                    ],
+                )?;
+            }
+        }
+        #[cfg(test)]
+        if phase == 3 {
+            crate::tests::barrier("before-commit")?;
+        }
+        tx.commit()?;
+        Ok(true)
+    }
+    pub fn drain(&mut self, scope: &str) -> Result<()> {
+        while self.step(scope, false)? {}
+        Ok(())
+    }
+    pub fn view(&self, scope: &str, target: &str, after: i64) -> Result<Value> {
+        let mut v=self.db.query_row("SELECT state,rev,epoch,graph,kind,paused,breakpoint,clock,seed FROM actors JOIN control USING(scope) WHERE scope=? AND id=?",
+            [scope,target], |r|Ok(json!({"scope":scope,"id":target,"state":r.get::<_,String>(0)?,"revision":r.get::<_,i64>(1)?,
+            "epoch":r.get::<_,i64>(2)?,"graph":r.get::<_,i64>(3)?,"kind":r.get::<_,String>(4)?,"paused":r.get::<_,bool>(5)?,
+            "breakpoint":r.get::<_,Option<String>>(6)?,"clock":r.get::<_,i64>(7)?,"seed":r.get::<_,i64>(8)?})))?;
+        v["state"] = serde_json::from_str(v["state"].as_str().unwrap())?;
+        let mut q=self.db.prepare("SELECT cursor,op,action,step,rev,clock,result FROM trace WHERE scope=? AND target=? AND cursor>? ORDER BY cursor DESC LIMIT 100")?;
+        let mut rows=q.query_map(params![scope,target,after],|r|Ok(json!({
+            "cursor":r.get::<_,i64>(0)?,"operation_id":r.get::<_,String>(1)?,"action":r.get::<_,String>(2)?,
+            "step":r.get::<_,String>(3)?,"revision":r.get::<_,i64>(4)?,"clock":r.get::<_,i64>(5)?,"error":r.get::<_,Option<String>>(6)?
+        })))?.collect::<rusqlite::Result<Vec<_>>>()?;
+        v["cursor"] = rows
+            .first()
+            .map(|r| r["cursor"].clone())
+            .unwrap_or(json!(after));
+        if rows.len() == 100 && after > 0 {
+            v["resnapshot"] = json!(true);
+        }
+        rows.reverse();
+        v["trace"] = Value::Array(rows);
+        v["pending"] = json!(self.db.query_row(
+            "SELECT count(*) FROM work WHERE scope=? AND target=? AND phase<4",
+            [scope, target],
+            |r| r.get::<_, i64>(0)
+        )?);
+        Ok(v)
+    }
+    pub fn replay(&mut self, scope: &str, target: &str, until: i64) -> Result<Value> {
+        let raw: String = self.db.query_row(
+            "SELECT initial FROM actors WHERE scope=? AND id=?",
+            [scope, target],
+            |r| r.get(0),
+        )?;
+        let mut state: Value = serde_json::from_str(&raw)?;
+        let mut rev = 0;
+        let mut stmt=self.db.prepare("SELECT w.input,e.digest,e.rev FROM events e JOIN work w ON e.op=w.op AND e.scope=w.scope WHERE e.scope=? AND e.target=? AND e.cursor<=? ORDER BY e.cursor")?;
+        let mut rows = stmt.query(params![scope, target, until])?;
+        while let Some(r) = rows.next()? {
+            let c: Command = serde_json::from_str(&r.get::<_, String>(0)?)?;
+            let turn = Turn {
+                phase: 3,
+                state,
+                revision: rev,
+                epoch: c.authority_epoch,
+                graph: c.graph_revision,
+                command: c,
+            };
+            let Decision::Commit(new) = self.routes.dispatch(turn)? else {
+                return Err("replay rejected".into());
+            };
+            rev += 1;
+            if hash(&new) != r.get::<_, String>(1)? || rev != r.get::<_, i64>(2)? {
+                return Err("replay diverged".into());
+            }
+            state = new;
+        }
+        Ok(json!({"state":state,"revision":rev,"digest":hash(&state),"effects":0}))
+    }
+}
+
+impl Host {
+    // Exercise the same route and reducer in memory. Never write a receipt, intent or event.
+    pub fn predict(&mut self, scope: &str, target: &str, c: &Command) -> Result<Value> {
+        if c.schema_version != 1
+            || c.scope_id != scope
+            || c.target_actor_id != target
+            || c.exchange_id != format!("{scope}.exchange")
+        {
+            return Ok(json!({"error":"PermissionDenied"}));
+        }
+        let before = self.view(scope, target, 0)?;
+        let mut steps = vec![PHASES[0]];
+        for phase in 0..4 {
+            let turn = Turn {
+                phase,
+                command: c.clone(),
+                state: before["state"].clone(),
+                revision: before["revision"].as_i64().unwrap(),
+                epoch: before["epoch"].as_i64().unwrap(),
+                graph: before["graph"].as_i64().unwrap(),
+            };
+            match self.routes.dispatch(turn)? {
+                Decision::Hop(n) => steps.push(PHASES[n as usize]),
+                Decision::Commit(state) => {
+                    steps.push("would commit");
+                    return Ok(
+                        json!({"status":"tested","basedOn":before["revision"],"input":hash(&json!(c)),
+                      "digest":hash(&state),"state":state,"steps":steps,"effects":0}),
+                    );
+                }
+                Decision::Reject(error) => {
+                    return Ok(json!({"status":"rejected","error":error,"steps":steps}));
+                }
+            }
+        }
+        Err("invalid test route".into())
+    }
+}
+
+impl Host {
+    /// Explicit waits are on other accepted operations in this scope. One successor per wait.
+    pub fn diagnostics(&self, scope: &str) -> Result<Value> {
+        use std::collections::{BTreeMap, BTreeSet};
+        let mut q=self.db.prepare("SELECT w.op,w.dependency,w.deadline<=c.clock FROM waits w JOIN control c USING(scope) JOIN work job ON job.scope=w.scope AND job.op=w.op WHERE w.scope=? AND job.phase<4")?;
+        let edges = q
+            .query_map([scope], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    (r.get::<_, String>(1)?, r.get::<_, bool>(2)?),
+                ))
+            })?
+            .collect::<rusqlite::Result<BTreeMap<_, _>>>()?;
+        let mut cycles = BTreeSet::new();
+        let mut stalled = BTreeSet::new();
+        let mut done = BTreeSet::new();
+        for start in edges.keys() {
+            let mut path = vec![];
+            let mut positions = BTreeMap::new();
+            let mut id = start;
+            while let Some((dep, expired)) = edges.get(id) {
+                if done.contains(id) {
+                    break;
+                }
+                if *expired {
+                    stalled.insert(id);
+                }
+                if let Some(pos) = positions.insert(id, path.len()) {
+                    cycles.extend(path[pos..].iter().copied());
+                    break;
+                }
+                path.push(id);
+                id = dep;
+            }
+            done.extend(path);
+        }
+        Ok(json!({"WaitCycle":cycles,"WorkflowStalled":stalled}))
+    }
+}

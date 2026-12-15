@@ -1,0 +1,66 @@
+{
+  "dimension": "editor",
+  "title": "Local editor fixture",
+  "criteria": [
+    {
+      "id": "duplicate",
+      "claim": "Move an independent copy and observe 15 and 50 percent guitar with vocal at 8",
+      "metric": "proof.duplicate",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "pinned",
+      "claim": "Sign, verify and reload offline, reject stale preview and cue exactly the saved revision",
+      "metric": "proof.pinned",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "anchors",
+      "claim": "Preserve word identity on insertion and report orphaned chords on removal",
+      "metric": "proof.anchors",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "shared",
+      "claim": "Use the same renderer, test builder and stepped route on the thermostat and show",
+      "metric": "proof.shared",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "proposal",
+      "claim": "Preview without mutation, reject stale or unsafe proposals, persist dismissal and opt-out",
+      "metric": "proof.proposal",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

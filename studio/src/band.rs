@@ -1,0 +1,299 @@
+//! Brunch owns the drafts and the local rehearsal controller as one aggregate.
+//! Draft words and slot overrides never alias the immutable published material.
+use crate::actor::Command;
+use crate::host::hash;
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+
+#[derive(Clone, Serialize, Deserialize)]
+struct Word {
+    id: String,
+    text: String,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Chart {
+    title: String,
+    bpm: u16,
+    key: String,
+    revision: i64,
+    words: Vec<Word>,
+    chords: BTreeMap<String, String>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Slot {
+    id: String,
+    song: String,
+    guitar: Option<u8>,
+    tempo: Option<u16>,
+}
+#[derive(Clone, Serialize, Deserialize)]
+struct Draft {
+    slots: Vec<Slot>,
+    charts: BTreeMap<String, Chart>,
+    published: Option<Value>,
+    active: Option<Value>,
+    show_seq: i64,
+}
+fn chart(id: &str, name: &str, bpm: u16, words: &str) -> Chart {
+    let words: Vec<Word> = words
+        .split(' ')
+        .enumerate()
+        .map(|(i, s)| Word {
+            id: format!("{id}.w{i}"),
+            text: s.to_owned(),
+        })
+        .collect();
+    Chart {
+        title: name.into(),
+        bpm,
+        key: "G".into(),
+        revision: 1,
+        chords: BTreeMap::from([(words[1].id.clone(), "G".into())]),
+        words,
+    }
+}
+fn slot(id: &str, song: &str) -> Slot {
+    Slot {
+        id: id.into(),
+        song: song.into(),
+        guitar: None,
+        tempo: None,
+    }
+}
+pub fn initial() -> Value {
+    let draft = Draft {
+        slots: vec![slot("slot-cedar", "cedar"), slot("slot-glass", "glass")],
+        charts: BTreeMap::from([
+            (
+                "cedar".into(),
+                chart("cedar", "Cedar Street", 104, "Open windows catch the rain"),
+            ),
+            (
+                "glass".into(),
+                chart("glass", "Sea Glass", 96, "Pale morning at the pier"),
+            ),
+        ]),
+        published: None,
+        active: None,
+        show_seq: 0,
+    };
+    project(&draft)
+}
+fn projection(d: &Draft) -> Vec<Value> {
+    d.slots
+        .iter()
+        .map(|s| {
+            let chart = &d.charts[&s.song];
+            json!({"id":s.id,"song":s.song,"chart":chart,"pin":hash(&json!(chart)),
+            "guitar":s.guitar.unwrap_or(15),"vocal":8,"bpm":s.tempo.unwrap_or(chart.bpm),
+            "guitarSource":if s.guitar.is_none(){"Gig default"}else{"Occurrence"}})
+        })
+        .collect()
+}
+fn project(d: &Draft) -> Value {
+    let mut v = json!(d);
+    v["rows"] = json!(projection(d));
+    let mut orphans = Vec::new();
+    for (song, chart) in &d.charts {
+        for (id, label) in &chart.chords {
+            if !chart.words.iter().any(|w| &w.id == id) {
+                orphans.push(json!({"id":id,"chord":label,"song":song}));
+            }
+        }
+    }
+    v["orphans"] = json!(orphans);
+    v
+}
+
+#[derive(Deserialize)]
+#[serde(tag = "action", content = "payload", deny_unknown_fields)]
+enum Edit {
+    Add {
+        song: String,
+    },
+    Duplicate {
+        slot: String,
+    },
+    Move {
+        slot: String,
+        before: Option<String>,
+    },
+    Remove {
+        slot: String,
+    },
+    SetReverb {
+        slot: String,
+        wet: u8,
+    },
+    ResetReverb {
+        slot: String,
+    },
+    SetTempo {
+        slot: String,
+        bpm: u16,
+    },
+    InsertWord {
+        song: String,
+        before: String,
+        text: String,
+    },
+    RemoveWord {
+        song: String,
+        word: String,
+    },
+    AttachChord {
+        song: String,
+        word: String,
+        chord: String,
+        orphan: Option<String>,
+    },
+    Publish {},
+    Cue {
+        slot: String,
+        manifest: String,
+        preview: i64,
+        sequence: i64,
+    },
+}
+fn index(d: &Draft, id: &str) -> Result<usize, &'static str> {
+    d.slots.iter().position(|s| s.id == id).ok_or("MissingSlot")
+}
+pub fn reduce(state: &Value, c: &Command) -> Result<Value, &'static str> {
+    let mut d: Draft = serde_json::from_value(state.clone()).map_err(|_| "InvalidSnapshot")?;
+    let action: Edit = serde_json::from_value(json!({"action":c.action,"payload":c.payload}))
+        .map_err(|_| "BadSchema")?;
+    let new_id = c.operation_id.to_string();
+    match action {
+        Edit::Add { song } => {
+            if !d.charts.contains_key(&song) {
+                return Err("MissingChart");
+            }
+            d.slots.push(slot(&new_id, &song));
+        }
+        Edit::Duplicate { slot } => {
+            let i = index(&d, &slot)?;
+            let mut copy = d.slots[i].clone();
+            copy.id = new_id;
+            d.slots.insert(i + 1, copy);
+        }
+        Edit::Move { slot, before } => {
+            let i = index(&d, &slot)?;
+            let item = d.slots.remove(i);
+            let position = match before {
+                Some(id) => index(&d, &id)?,
+                None => d.slots.len(),
+            };
+            d.slots.insert(position, item);
+        }
+        Edit::Remove { slot } => {
+            let i = index(&d, &slot)?;
+            d.slots.remove(i);
+        }
+        Edit::SetReverb { slot, wet } => {
+            if wet > 100 {
+                return Err("BadSchema");
+            }
+            let i = index(&d, &slot)?;
+            d.slots[i].guitar = Some(wet);
+        }
+        Edit::ResetReverb { slot } => {
+            let i = index(&d, &slot)?;
+            d.slots[i].guitar = None;
+        }
+        Edit::SetTempo { slot, bpm } => {
+            if !(20..=400).contains(&bpm) {
+                return Err("BadSchema");
+            }
+            let i = index(&d, &slot)?;
+            d.slots[i].tempo = Some(bpm);
+        }
+        Edit::InsertWord { song, before, text } => {
+            let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
+            if text.trim().is_empty() || text.len() > 80 || chart.words.len() >= 256 {
+                return Err("BadSchema");
+            }
+            let pos = chart
+                .words
+                .iter()
+                .position(|w| w.id == before)
+                .ok_or("MissingAnchor")?;
+            chart.words.insert(pos, Word { id: new_id, text });
+            chart.revision += 1;
+        }
+        Edit::RemoveWord { song, word } => {
+            let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
+            let pos = chart
+                .words
+                .iter()
+                .position(|w| w.id == word)
+                .ok_or("MissingAnchor")?;
+            chart.words.remove(pos);
+            chart.revision += 1;
+        }
+        Edit::AttachChord {
+            song,
+            word,
+            chord,
+            orphan,
+        } => {
+            let chart = d.charts.get_mut(&song).ok_or("MissingChart")?;
+            if !chart.words.iter().any(|w| w.id == word) {
+                return Err("MissingAnchor");
+            }
+            if chord.is_empty() || chord.len() > 16 {
+                return Err("BadSchema");
+            }
+            if let Some(old) = orphan {
+                if chart.words.iter().any(|w| w.id == old)
+                    || chart.chords.get(&old) != Some(&chord)
+                    || chart.chords.contains_key(&word)
+                {
+                    return Err("AnchorConflict");
+                }
+                chart.chords.remove(&old);
+            }
+            chart.chords.insert(word, chord);
+            chart.revision += 1;
+        }
+        Edit::Publish {} => {
+            if d.slots.is_empty() {
+                return Err("EmptySet");
+            }
+            if state["orphans"].as_array().is_none_or(|v| !v.is_empty()) {
+                return Err("MissingAnchor");
+            }
+            let body = json!({"schema":"bandplan.show/1","scope":c.scope_id,"set":"Brunch","revision":c.expected_revision+1,
+                "epoch":c.authority_epoch,"rows":projection(&d)});
+            d.published = Some(json!({"manifest":hash(&body),"body":body}));
+        }
+        Edit::Cue {
+            slot,
+            manifest,
+            preview,
+            sequence,
+        } => {
+            let published = d.published.as_ref().ok_or("BundleMismatch")?;
+            if published["manifest"] != manifest
+                || published["body"]["revision"] != preview
+                || sequence != d.show_seq
+            {
+                return Err("VersionConflict");
+            }
+            let row = published["body"]["rows"]
+                .as_array()
+                .ok_or("InvalidSnapshot")?
+                .iter()
+                .find(|r| r["id"] == slot)
+                .ok_or("MissingSlot")?;
+            d.show_seq += 1;
+            d.active = Some(
+                json!({"slot":row,"revision":preview,"manifest":manifest,"sequence":d.show_seq}),
+            );
+        }
+    }
+    if d.slots.len() > 128 {
+        return Err("QueueFull");
+    }
+    Ok(project(&d))
+}

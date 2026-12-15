@@ -1,0 +1,66 @@
+{
+  "dimension": "host",
+  "title": "Local host fixture",
+  "criteria": [
+    {
+      "id": "atomic",
+      "claim": "Recover at every persisted boundary including interrupted publication and restore",
+      "metric": "proof.atomic",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "authority",
+      "claim": "Reject mutated, stale and cross-scope requests without state changes",
+      "metric": "proof.authority",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "replay",
+      "claim": "Replay a stepped command and verify the persisted result without external effects",
+      "metric": "proof.replay",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "load",
+      "claim": "10,000 commands for at least 100 actors with p95 within 150 ms, ordered delivery and no missing results",
+      "metric": "proof.load",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "lanes",
+      "claim": "Bound admission, reserve stage turns, prevent starvation and diagnose stalls and poison",
+      "metric": "proof.lanes",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}
