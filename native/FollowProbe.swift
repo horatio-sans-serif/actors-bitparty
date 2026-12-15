@@ -1,0 +1,99 @@
+import Foundation
+
+// Console transport for the process-boundary test. No UI-only method changes the report.
+@main enum Probe {
+  static func main() async {
+    do {
+      let args = CommandLine.arguments
+      guard args.count == 4, let port = UInt16(args[1]) else { throw Fault.payload }
+      let role = args[2]
+      let dir = URL(fileURLWithPath: args[3])
+      func load<T: Decodable>(_ name: String) throws -> T {
+        try JSONDecoder().decode(
+          T.self, from: Data(contentsOf: dir.appendingPathComponent(name + ".json")))
+      }
+      let bytes: [UInt8] = try load("publisher")
+      let trust = Data(bytes)
+      let client = try StudioLink(port: port, publisher: trust)
+      var player = try Player(bundle: load("show"), trust: trust)
+      let proposal = try await client.preview(from: player)
+      let fresh = try await client.current()
+      var ticket = fresh.ticket
+      try player.join(proposal, confirmed: fresh.frame)
+      func emit(_ action: String) throws {
+        guard let session = player.session else { throw Fault.sequence }
+        let report: [String: Any] = [
+          "role": role, "action": action, "manifest": player.manifest,
+          "state": session.state.rawValue,
+          "applied": session.applied.sequence, "latest": session.latest.sequence,
+          "slot": player.active?.id ?? "", "bpm": player.active?.bpm ?? 0,
+          "wet": role == "vocal" ? player.active?.vocal ?? 0 : player.active?.guitar ?? 0,
+        ]
+        let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
+        try FileHandle.standardOutput.write(contentsOf: data + Data([10]))
+      }
+      func shouldReject<T>(_ test: () throws -> T) throws {
+        do { _ = try test() } catch { return }
+        throw Fault.identity
+      }
+      try emit("ready")
+      while let action = readLine() {
+        switch action {
+        case "stream":
+          while player.session!.applied.sequence < 100 {
+            let update = try await client.current(after: ticket)
+            ticket = update.ticket
+            let changed = try player.observe(update.frame)
+            guard player.session?.state == .following else { throw Fault.gap }
+            if changed { try emit("cue") }
+          }
+          continue
+        case "refresh":
+          let update = try await client.current()
+          try player.observe(update.frame)
+        case "local":
+          try player.chooseLocal(player.show.rows[0].id)
+        case "disconnect":
+          do {
+            _ = try await client.current()
+            throw Fault.identity
+          } catch is URLError { player.holdStudio(.offline) }
+        case "stale":
+          let reviewed = player.session!.latest
+          let changed = try await client.current()
+          try shouldReject { try player.rejoinStudio(reviewed: reviewed, confirmed: changed.frame) }
+        case "rejoin":
+          let latest = player.session!.latest
+          let update = try await client.current()
+          try player.rejoinStudio(reviewed: latest, confirmed: update.frame)
+        case "newShow":
+          let update = try await client.current()
+          try shouldReject { try player.observe(update.frame) }
+          guard player.session?.state == .changed else { throw Fault.manifest }
+        case "guard":
+          let doc: SignedDocument = try load("snapshot")
+          let challenge: String = try load("challenge")
+          _ = try StageFrame(document: doc, key: trust, challenge: challenge)
+          try shouldReject {
+            try StageFrame(document: doc, key: trust, challenge: UUID().uuidString.lowercased())
+          }
+          try shouldReject {
+            try StageFrame(document: doc, key: Data(repeating: 1, count: 32), challenge: challenge)
+          }
+          let invalid = SignedDocument(
+            body: doc.body + " ", manifest: doc.manifest, signature: doc.signature,
+            publicKey: doc.publicKey)
+          try shouldReject { try StageFrame(document: invalid, key: trust, challenge: challenge) }
+          var other = try Player(bundle: load("show"), trust: trust)
+          let current = try await client.current()
+          try shouldReject { try other.join(proposal, confirmed: current.frame) }
+        default: throw Fault.payload
+        }
+        try emit(action)
+      }
+    } catch {
+      FileHandle.standardError.write(Data("Follower failed \(error)\n".utf8))
+      exit(1)
+    }
+  }
+}

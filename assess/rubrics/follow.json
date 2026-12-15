@@ -1,0 +1,66 @@
+{
+  "dimension": "follow",
+  "title": "Local follow fixture",
+  "criteria": [
+    {
+      "id": "fanout",
+      "claim": "100 signed Bitparty transitions reach three independent Swift processes over loopback in order, no missed or duplicate activation and worst-observer p95 at most 150 ms in the local workload",
+      "metric": "proof.fanout",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "hold",
+      "claim": "A lost control link holds the active row, recovery requires a reviewed snapshot, newer state invalidates confirmation and a gap never replays missed changes",
+      "metric": "proof.hold",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "pin",
+      "claim": "A new publication cannot silently change the active revision. Wrong key, altered response and replayed challenge are refused",
+      "metric": "proof.pin",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "browserFollow",
+      "claim": "A real Chromium Advance updates the waiting native consumers through the committed Studio cue path and a repeated request leaves the sequence unchanged",
+      "metric": "proof.browserFollow",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    },
+    {
+      "id": "screenFollow",
+      "claim": "Mac renders the reviewed Studio revision, connected cue, manual hold and new revision with distinct role settings",
+      "metric": "proof.screenFollow",
+      "judge": "numeric",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "Local-Codex SYSTEM-SPEC.md sections 9 and 10, docs/R0.md",
+      "weight": 1
+    }
+  ]
+}

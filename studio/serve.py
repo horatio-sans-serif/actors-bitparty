@@ -7,6 +7,7 @@ import re
 import subprocess
 import sys
 import threading
+import uuid
 from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
@@ -29,9 +30,18 @@ class Studio(Worker):
             [binary, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
         )
         self.lock = threading.Lock()
+        self.changed = threading.Condition(self.lock)
+        self.ticket = uuid.uuid4().hex
+        self.readers = threading.BoundedSemaphore(12)
 
     def request(self, data):
-        with self.lock:
+        with self.changed:
+            if data["op"] == "stage":
+                previous = data.pop("after", None)
+                # Waiting clients release the single-writer lock. The ticket is a wake
+                # hint only. Every reply reads the durable row and signs a fresh nonce.
+                if previous:
+                    self.changed.wait_for(lambda: self.ticket != previous, timeout=0.4)
             self.child.stdin.write(
                 json.dumps(
                     data, separators=(",", ":"), ensure_ascii=False, allow_nan=False
@@ -42,7 +52,13 @@ class Studio(Worker):
             raw = self.child.stdout.readline()
             if not raw:
                 raise OSError("studio stopped")
-            return json.loads(raw)
+            result = json.loads(raw)
+            if data["op"] == "stage" and result and "error" not in result:
+                return {"ticket": self.ticket, "snapshot": result}
+            if data["scope"] == "brunch" and data["op"] in ("send", "control"):
+                self.ticket = uuid.uuid4().hex
+                self.changed.notify_all()
+            return result
 
 
 class Web(Handler):
@@ -85,6 +101,25 @@ class Web(Handler):
         if self.headers.get("X-Studio") != "1":
             return self.reply(403, '{"error":"PermissionDenied"}')
         q = parse_qs(url.query)
+        if url.path == "/v1/gigs/brunch/stage":
+            match = re.fullmatch(
+                r"challenge=([0-9a-f-]{36})(?:&after=([0-9a-f]{32}))?", url.query
+            )
+            if not match:
+                return self.reply(400, '{"error":"BadSchema"}')
+            if not self.server.worker.readers.acquire(blocking=False):
+                return self.reply(429, '{"error":"QueueFull"}')
+            try:
+                return self.rpc(
+                    {
+                        "op": "stage",
+                        "scope": "brunch",
+                        "challenge": match[1],
+                        "after": match[2],
+                    }
+                )
+            finally:
+                self.server.worker.readers.release()
         if url.path == "/v1/gigs/brunch/bundle":
             return self.rpc({"op": "bundle", "scope": "brunch"})
         if url.path == "/v1/key":

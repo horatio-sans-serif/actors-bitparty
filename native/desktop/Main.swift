@@ -32,11 +32,13 @@ import Vision
     window.backgroundColor = .white
     window.isReleasedWhenClosed = false
     defer { window.close() }
-    func capture(_ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil)
-      throws
-    {
+    func capture(
+      _ name: String, _ role: Role, preview: Cue? = nil, proposal: StudioReview? = nil,
+      join: StudioJoin? = nil
+    ) throws {
       let screen = try LocalRehearsal(
-        snapshot: player, signed: records, role: role, preview: preview, proposal: proposal)
+        snapshot: player, signed: records, role: role, preview: preview, proposal: proposal,
+        join: join)
       let view = NSHostingView(rootView: screen)
       view.frame = size
       window.contentView = view
@@ -127,5 +129,49 @@ import Vision
       throw Fault.slot
     }
     try capture("07-practice", .mixer)
+
+    // Reuse the signed responses recorded by the separate three-process test.
+    let follow = dir.deletingLastPathComponent().appendingPathComponent("follow")
+    func load<T: Decodable>(_ name: String) throws -> T {
+      try JSONDecoder().decode(
+        T.self, from: Data(contentsOf: follow.appendingPathComponent(name + ".json")))
+    }
+    let authority: [UInt8] = try load("publisher")
+    let trusted = Data(authority)
+    func frame(_ name: String) throws -> StageFrame {
+      let nonce = name == "snapshot" ? "challenge" : name + "-challenge"
+      return try StageFrame(document: load(name), key: trusted, challenge: load(nonce))
+    }
+    if Bundle.main.url(forResource: "publisher", withExtension: "json") != nil {
+      _ = try StudioLink.paired()
+    }
+    player = try LocalRehearsal.loadResources().0
+    let set = try StudioReview.readFile(
+      follow.appendingPathComponent("show.json"), publisher: trusted, current: player)
+    let waiting = try StudioJoin(review: set, frame: frame("snapshot"))
+    var silent = player
+    try silent.join(waiting, confirmed: waiting.frame)
+    let plan = try StudioJoin(review: set, frame: frame("current"))
+    try capture("08-connect", .guitar, join: plan)
+    try player.join(plan, confirmed: plan.frame)
+    try capture("09-follow", .mixer)
+    try player.chooseLocal(player.show.rows[0].id)
+    let latest = try frame("latest")
+    try player.observe(latest)
+    try capture("10-held", .guitar)
+    try player.rejoinStudio(reviewed: latest, confirmed: latest)
+    let next = try frame("replacement")
+    try denied { try player.observe(next) }
+    try capture("11-changed", .vocal)
+    player = silent
+    try capture("12-waiting", .vocal)
+    try player.observe(plan.frame)
+    guard player.active == nil, player.session?.state == .review else { throw Fault.gap }
+    try player.rejoinStudio(reviewed: plan.frame, confirmed: plan.frame)
+    player.holdStudio(.offline)
+    try capture("13-offline", .guitar)
+    player.end()
+    guard player.session == nil else { throw Fault.sequence }
+    try denied { try player.observe(latest) }
   }
 }

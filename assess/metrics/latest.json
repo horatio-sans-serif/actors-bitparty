@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T01:42:36.507Z",
-  "commit": "acd43d4+dirty",
+  "at": "2026-12-15T01:53:58.067Z",
+  "commit": "b543624+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -31,12 +31,17 @@
       "program": 1,
       "programLevels": 1,
       "playback": 1,
+      "fanout": 1,
+      "hold": 1,
+      "pin": 1,
+      "browserFollow": 1,
       "package": 1,
       "roles": 1,
       "manual": 1,
       "browserImport": 1,
       "badImport": 1,
       "practice": 1,
+      "screenFollow": 1,
       "times": 1,
       "pulse": 1,
       "drops": 1,

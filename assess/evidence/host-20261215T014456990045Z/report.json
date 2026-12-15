@@ -1,0 +1,69 @@
+{
+  "commit": "b543624f582b8c0ba710e4b6766857732f266188",
+  "fingerprint": "42029bf38c25c38737ea9051d316331050016f2184140a62401480f9034fc7eb",
+  "started": "2026-12-15T01:44:56.990045+00:00",
+  "verified": "2026-12-15T01:45:07.101985+00:00",
+  "host": "macOS-27.2.1-arm64-arm-64bit",
+  "class": "macOS synthetic control",
+  "command": "python3.12 -B assess/host.py",
+  "results": {
+    "atomic": 1,
+    "authority": 1,
+    "load": 1,
+    "replay": 1,
+    "lanes": 1,
+    "domain": 1
+  },
+  "exit": 0,
+  "artifacts": [
+    "assess/evidence/host-20261215T014456990045Z/load.json",
+    "assess/evidence/host-20261215T014456990045Z/cargo.txt"
+  ],
+  "digest": "113e4cee299e18ee065bea6ed8d16fc9a67502745869001c3be103bc2d14e200",
+  "cases": [
+    {
+      "id": "atomic",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "authority",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "load",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "replay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "lanes",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "domain",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "load": {
+    "count": 10000,
+    "actors": 100,
+    "p50_us": 3935,
+    "p95_us": 9359,
+    "max_us": 11410,
+    "p95_limit_us": 150000
+  }
+}

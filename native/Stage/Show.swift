@@ -67,6 +67,7 @@ private struct Grant: Decodable {
 }
 
 enum Playback: String {
+  case studio = "Studio"
   case practice = "Studio • local practice"
   case prepared = "Prepared"
   case soundcheck = "Soundcheck"
@@ -83,6 +84,7 @@ struct Player {
   private var controller: Data
   private(set) var epoch: Int
   private(set) var mode: Playback = .prepared
+  private(set) var session: StudioSession?
   private(set) var last: Cue?
   private(set) var active: Occurrence?
   private(set) var pending: Cue?
@@ -121,6 +123,7 @@ struct Player {
 
   mutating func end() {
     mode = .ended
+    session = nil
     pending = nil
   }
 
@@ -236,5 +239,83 @@ struct StudioReview {
     defer { try? file.close() }
     guard let bytes = try file.read(upToCount: limit + 1) else { throw Fault.payload }
     return try StudioReview(bytes, publisher: publisher, current: current)
+  }
+}
+
+// A connected player has no write capability. Only signed reads can move its shared cursor.
+extension Player {
+  func recognizes(_ frame: StageFrame) -> Bool {
+    guard frame.signer == controller, frame.manifest == manifest,
+      frame.revision == show.revision, frame.epoch == epoch
+    else { return false }
+    if let slot = frame.slot { return show.rows.contains(where: { $0.id == slot }) }
+    return true
+  }
+
+  mutating func join(_ proposal: StudioJoin, confirmed: StageFrame) throws {
+    guard mode == .prepared, manifest == proposal.review.basedOn, proposal.frame == confirmed else {
+      throw Fault.stale
+    }
+    self = proposal.review.source
+    mode = .studio
+    session = StudioSession(latest: confirmed, applied: confirmed)
+    applyStudio(confirmed)
+  }
+
+  private mutating func applyStudio(_ frame: StageFrame) {
+    session?.state = .following
+    session?.applied = frame
+    if let slot = frame.slot {
+      active = show.rows.first(where: { $0.id == slot })
+      last = Cue(
+        manifest: manifest, revision: show.revision, epoch: epoch, sequence: frame.sequence,
+        slot: slot)
+    }
+  }
+
+  mutating func holdStudio(_ problem: LinkState) {
+    guard let previous = session, previous.state != .changed,
+      problem == .offline || problem == .invalid
+    else { return }
+    session?.state = problem
+  }
+  mutating func chooseLocal(_ slot: String) throws {
+    guard mode == .studio, let current = session,
+      let row = show.rows.first(where: { $0.id == slot })
+    else { throw Fault.slot }
+    active = row
+    if current.state == .following || current.state == .review { session?.state = .manual }
+  }
+
+  @discardableResult mutating func observe(_ frame: StageFrame) throws -> Bool {
+    guard mode == .studio, let current = session else { throw Fault.sequence }
+    guard frame.signer == controller else { throw Fault.identity }
+    guard current.state != .changed, frame.manifest == manifest, frame.revision == show.revision
+    else {
+      session?.state = .changed
+      throw Fault.manifest
+    }
+    let previous = current.latest
+    guard recognizes(frame), frame.sequence >= previous.sequence,
+      frame.sequence == previous.sequence ? frame == previous : frame.slot != nil
+    else { throw Fault.stale }
+    session?.latest = frame
+    if current.state == .following {
+      guard frame != previous else { return false }
+      if frame.sequence == previous.sequence + 1 {
+        applyStudio(frame)
+        return true
+      }
+    }
+    if current.state != .manual { session?.state = .review }
+    return false
+  }
+
+  mutating func rejoinStudio(reviewed: StageFrame, confirmed: StageFrame) throws {
+    guard let current = session, current.state == .manual || current.state == .review,
+      current.latest == reviewed, reviewed == confirmed, confirmed.slot != nil,
+      recognizes(confirmed)
+    else { throw Fault.stale }
+    applyStudio(confirmed)
   }
 }

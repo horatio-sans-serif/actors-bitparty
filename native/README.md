@@ -8,6 +8,18 @@
 4. Choose a song and **Use locally**. Choose **Check controller** to see what the controller selected. Choose **Rejoin** to follow it again.
 5. Choose **End** and confirm. Choose **Prepare again** to reset the simulation.
 
+## Follow Studio in separate Mac windows
+
+1. In [Studio](http://127.0.0.1:31908/) choose **Structure**, **Publish show** and **Apply**. The operator decides when to publish. Tests use a disposable show.
+2. Open [Brunch](../target/Brunch.app). Choose **Guitar**, then **Follow Studio**. Check the revision, song and settings. Choose **Join as Guitar**.
+3. Use **Command-N** twice. Repeat the review for **Vocal** and **Mixer**. Each window keeps its own choice.
+4. In Studio open **Rehearsal**, select a preview and choose **Advance**. The connected windows follow the committed cue. They stay silent.
+5. In any window select another song and choose **Use locally**. Read Studio's current cue before choosing **Rejoin**. If it changes again, review the new cue first.
+
+A connection loss or skipped cue leaves the current song in place. Reconnect and check the latest song before rejoining. If a replacement is published, choose **Leave Studio**, confirm, then **Prepare again** to review it. The old show stays loaded until you leave. Opening the same show by file gives you independent practice.
+
+The Mac app checks a fresh signature from the paired Studio on this Mac. It reads only the latest committed cue. No other device can join this way. The iPad build omits the local Mac pairing.
+
 ## Practice a published Studio edit
 
 1. In [Studio](http://127.0.0.1:31908/) open **Structure**, choose **Publish show** and confirm with **Apply**. Open **Rehearsal** and choose **Export show**.
@@ -27,11 +39,13 @@ python3.12 -B native/verify.py
 assess run --no-judge
 ```
 
-The Mac build uses the latest matching export from the recorded Chromium test. If the editor changed, run `~/projects/Local-Codex/.venv/bin/python -B studio/test_ui.py` first with the Rust toolchain on PATH. To include **Open Studio export** in a new local build, start the known local editor with `./studio/start.sh` and run `python3.12 -B native/pin_studio.py` before verification. This reads only the public key through the Portboard loopback address. The first connection assumes the local operator started that editor. The pin command refuses to replace an existing key. The current build already includes the local pin.
+The Mac build uses the latest matching export from the recorded Chromium test. If the editor changed, run `~/projects/Local-Codex/.venv/bin/python -B studio/test_ui.py` first with the Rust toolchain on PATH. To include both Studio buttons in a new local build, start the known local editor with `./studio/start.sh` and run `python3.12 -B native/pin_studio.py` before verification. This reads only the public key through the Portboard loopback address. The first connection assumes the local operator started that editor. The pin command refuses to replace an existing key. The current build already includes the local pin.
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in seven images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 13 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+
+[The follow test](test_follow.py) starts an isolated editor and three separate Swift processes using the app's Studio connection and player code. It clicks Advance once in Chromium and uses the same command endpoint for the next 99 cues. Each timing runs from command dispatch until the last process reports its applied song. Only one cue is in flight. The test then stops and restarts that editor, skips some songs and changes the published revision. It checks local selection, held songs and explicit recovery. The test measures controller delivery on this Mac. It excludes screen refresh and sound. Set `PLAYWRIGHT_PYTHON` to use a different Python environment for Chromium.
 
 ## Layer 1. What the player loads
 

@@ -39,6 +39,9 @@ struct LocalRehearsal: View {
   @State private var notice: String?
   @State private var picking = false
   @State private var proposal: StudioReview?
+  @State private var link: StudioLink?
+  @State private var joining: StudioJoin?
+  @State private var contacting = false
   @State private var endConfirmation = false
   @State private var preview: Cue?
   @State private var failure: String?
@@ -65,6 +68,26 @@ struct LocalRehearsal: View {
       if let failure {
         ContentUnavailableView(
           "Show unavailable", systemImage: "exclamationmark.triangle", description: Text(failure))
+      } else if let plan = joining {
+        Text("Review Studio connection    /    r\(plan.frame.revision)").foregroundStyle(accent)
+        ScrollView { setList(plan.review.source.show) }
+        if let current = plan.review.source.show.rows.first(where: { $0.id == plan.frame.slot }) {
+          Text(
+            "Current    /    \(current.chart.title)    /    \(current.bpm) BPM    /    Cue \(plan.frame.sequence)"
+          )
+        } else {
+          Text("Waiting for the first cue")
+        }
+        if let notice { Text(notice).foregroundStyle(.orange) }
+        Divider()
+        HStack {
+          Button("Join as \(role.rawValue)") { connect(plan) }.buttonStyle(PrimaryAction())
+          Button("Cancel") {
+            joining = nil
+            link = nil
+            notice = nil
+          }.keyboardShortcut(.cancelAction)
+        }.disabled(contacting)
       } else if let review = proposal {
         Text("Review Studio export    /    r\(review.source.show.revision)").foregroundStyle(accent)
         ScrollView { setList(review.source.show) }
@@ -82,17 +105,7 @@ struct LocalRehearsal: View {
           Button("Cancel") { proposal = nil }.keyboardShortcut(.cancelAction)
         }
       } else if let p = player {
-        HStack {
-          Text(p.mode.rawValue).fontWeight(.medium).foregroundStyle(
-            p.mode == .manual ? Color.orange : accent)
-          Spacer()
-          Text(
-            p.mode == .practice || p.mode == .ended
-              ? "\(p.show.rows.count) slots    /    r\(p.show.revision)"
-              : "Cue \(p.last?.sequence ?? 0) of \(cues.count)    /    r\(p.show.revision)"
-          )
-          .foregroundStyle(.secondary)
-        }
+        status(p)
         if let slot = p.active, p.mode != .ended {
           HStack(alignment: .firstTextBaseline) {
             Text(slot.chart.title).font(.system(size: 54, weight: .bold))
@@ -158,7 +171,7 @@ struct LocalRehearsal: View {
         }
         if let notice { Text(notice).foregroundStyle(.orange) }
         Divider()
-        controls(p).controlSize(.large).buttonStyle(.bordered)
+        controls(p).controlSize(.large).buttonStyle(.bordered).disabled(contacting)
       }
     }.font(.system(size: 16)).padding(34)
       .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -166,6 +179,9 @@ struct LocalRehearsal: View {
       .tint(accent)
       .environment(\.colorScheme, .dark)
       .task { if player == nil { load() } }
+      .task(id: player?.session?.id) {
+        if let id = player?.session?.id, let link { await listen(link, id: id) }
+      }
       .fileImporter(isPresented: $picking, allowedContentTypes: [.json]) { result in
         guard case .success(let url) = result, let current = player else { return }
         do {
@@ -188,6 +204,27 @@ struct LocalRehearsal: View {
           measurements = result
         } catch { if !Task.isCancelled { analysisError = true } }
       }
+  }
+  private func status(_ p: Player) -> some View {
+    HStack {
+      if let connected = p.session {
+        Text(connected.state.rawValue).fontWeight(.medium)
+          .foregroundStyle(connected.state == .following ? accent : Color.orange)
+        Spacer()
+        Text("Cue \(connected.applied.sequence)    /    r\(p.show.revision)").foregroundStyle(
+          .secondary)
+      } else {
+        Text(p.mode.rawValue).fontWeight(.medium).foregroundStyle(
+          p.mode == .manual ? Color.orange : accent)
+        Spacer()
+        Text(
+          p.mode == .practice || p.mode == .ended
+            ? "\(p.show.rows.count) slots    /    r\(p.show.revision)"
+            : "Cue \(p.last?.sequence ?? 0) of \(cues.count)    /    r\(p.show.revision)"
+        )
+        .foregroundStyle(.secondary)
+      }
+    }
   }
   private func setList(_ show: Show) -> some View {
     VStack(alignment: .leading, spacing: 18) {
@@ -233,8 +270,9 @@ struct LocalRehearsal: View {
   #if os(macOS)
     init(
       snapshot: Player, signed: [SignedDocument], role: Role, preview: Cue? = nil,
-      proposal: StudioReview? = nil
+      proposal: StudioReview? = nil, join: StudioJoin? = nil
     ) throws {
+      _joining = State(initialValue: join)
       _proposal = State(initialValue: proposal)
       _player = State(initialValue: snapshot)
       _cues = State(initialValue: signed)
@@ -253,6 +291,8 @@ struct LocalRehearsal: View {
   #endif
   private func load() {
     do {
+      link = nil
+      notice = nil
       let (loaded, list) = try Self.loadResources()
       cues = list
       localChoice = loaded.show.rows[0].id
@@ -272,9 +312,12 @@ struct LocalRehearsal: View {
         Button("Start soundcheck") { handle { try player?.soundcheck() } }
           .buttonStyle(PrimaryAction())
         if Bundle.main.url(forResource: "publisher", withExtension: "json") != nil {
+          Button(contacting ? "Checking Studio…" : "Follow Studio") { reviewConnection(p) }
           Button("Open Studio export") { picking = true }
         }
       }
+    case .studio:
+      if let session = p.session { connectedControls(p, session) }
     case .practice:
       HStack {
         Picker("Next slot", selection: $localChoice) {
@@ -372,6 +415,121 @@ struct LocalRehearsal: View {
         gain = [-12, -12]
         applied = gain
         load()
+      }
+    }
+  }
+}
+
+extension LocalRehearsal {
+  private func reviewConnection(_ base: Player) {
+    guard !contacting else { return }
+    contacting = true
+    Task { @MainActor in
+      defer { contacting = false }
+      do {
+        let client = try StudioLink.paired()
+        let proposed = try await client.preview(from: base)
+        guard player?.mode == .prepared, player?.manifest == base.manifest else { return }
+        link = client
+        joining = proposed
+        notice = nil
+      } catch Fault.manifest {
+        notice = "Publish a show in Studio first."
+      } catch is URLError {
+        notice = "Studio is unavailable. Open Studio on this Mac."
+      } catch { notice = "Studio could not be verified. The current set is unchanged." }
+    }
+  }
+
+  private func connect(_ plan: StudioJoin) {
+    guard let link, !contacting else { return }
+    contacting = true
+    Task { @MainActor in
+      defer { contacting = false }
+      do {
+        let confirmed = try await link.current()
+        try player?.join(plan, confirmed: confirmed.frame)
+        localChoice = plan.frame.slot ?? plan.review.source.show.rows[0].id
+        joining = nil
+        notice = nil
+      } catch {
+        joining = nil
+        self.link = nil
+        notice = "Studio changed or went offline. Review the show again."
+      }
+    }
+  }
+
+  private func listen(_ client: StudioLink, id: UUID) async {
+    var ticket: String?
+    while !Task.isCancelled && player?.session?.id == id {
+      do {
+        let update = try await client.current(after: ticket)
+        guard !Task.isCancelled, player?.session?.id == id else { return }
+        ticket = update.ticket
+        try player?.observe(update.frame)
+      } catch {
+        guard !Task.isCancelled, player?.session?.id == id else { return }
+        if player?.session?.state == .changed { return }
+        player?.holdStudio(error is URLError ? .offline : .invalid)
+        ticket = nil
+        try? await Task.sleep(for: .milliseconds(550))
+      }
+    }
+  }
+
+  private func confirmRejoin(_ current: StudioSession) {
+    guard !contacting, let link else { return }
+    contacting = true
+    Task { @MainActor in
+      defer { contacting = false }
+      do {
+        let confirmed = try await link.current()
+        guard player?.session?.id == current.id else { return }
+        try player?.rejoinStudio(reviewed: current.latest, confirmed: confirmed.frame)
+        notice = nil
+      } catch {
+        notice = "The cue changed or Studio is unavailable. Review the current song again."
+      }
+    }
+  }
+
+  @ViewBuilder private func connectedControls(_ p: Player, _ session: StudioSession) -> some View {
+    if session.state == .changed {
+      Text("The loaded show is pinned. Leave Studio to review its replacement.")
+    } else if session.state == .offline || session.state == .invalid {
+      Text("Holding the current song until Studio reconnects.")
+    } else if session.state == .review || session.state == .manual {
+      if let row = p.show.rows.first(where: { $0.id == session.latest.slot }) {
+        HStack {
+          Text(
+            "Studio    /    \(row.chart.title)    /    \(row.bpm) BPM    /    Cue \(session.latest.sequence)"
+          )
+          Button("Rejoin") { confirmRejoin(session) }.buttonStyle(PrimaryAction())
+        }
+      } else {
+        Text("Waiting for Studio to cue a song")
+      }
+    } else if p.active == nil {
+      Text("Choose a song and advance in Studio.")
+    }
+    HStack {
+      Picker("Local song", selection: $localChoice) {
+        ForEach(Array(p.show.rows.enumerated()), id: \.element.id) { n, row in
+          Text("\(n+1) · \(row.chart.title) · \(row.bpm) BPM").tag(row.id)
+        }
+      }
+      Button("Use locally") { handle { try player?.chooseLocal(localChoice) } }
+      Spacer()
+      Button("Leave Studio") { endConfirmation = true }.confirmationDialog(
+        "Leave Studio on this window?", isPresented: $endConfirmation
+      ) {
+        Button("Leave Studio") {
+          player?.end()
+          muted = true
+          link = nil
+          notice = nil
+        }
       }
     }
   }

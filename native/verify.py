@@ -122,6 +122,40 @@ def build(work, dest):
     return app
 
 
+def follow(work, dest):
+    probe = work / "probe"
+    run(
+        "xcrun",
+        "--sdk",
+        "macosx",
+        "swiftc",
+        "-parse-as-library",
+        "-warnings-as-errors",
+        "-O",
+        work / "Stage/Show.swift",
+        work / "Stage/StudioLink.swift",
+        HERE / "FollowProbe.swift",
+        "-o",
+        probe,
+        log=dest / "probe.log",
+    )
+    runner = os.environ.get(
+        "PLAYWRIGHT_PYTHON", Path.home() / "projects/Local-Codex/.venv/bin/python"
+    )
+    run(
+        runner,
+        "-B",
+        HERE / "test_follow.py",
+        probe,
+        dest / "follow",
+        log=dest / "follow.log",
+    )
+    measurements = json.loads((dest / "follow/data.json").read_text())
+    if measurements["deliveries"] != 300 or measurements["all_p95_us"] > 150_000:
+        raise ValueError(measurements)
+    return measurements
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     uid = stamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -138,7 +172,7 @@ def main():
         "host": platform.platform(),
         "hardware": run("sysctl", "-n", "hw.model"),
         "command": "python3.12 -B native/verify.py",
-        "class": "Mac software only. No iPad execution, live route, network, S3 or hardware measurements.",
+        "class": "Synthetic Mac software including loopback control. No iPad execution, live route, physical network, S3 or hardware measurements.",
         "completed": False,
         "results": {},
     }
@@ -202,13 +236,26 @@ def main():
             raise RuntimeError(
                 "Refresh the verified browser export with studio/test_ui.py"
             )
+        report["follow"] = follow(work, dest)
+        report["results"].update(fanout=1, hold=1, pin=1, browserFollow=1)
         report["desktop"] = review(run, work, app, dest, browser)
-        if source() != report["fingerprint"] or native_source() != report["native"]:
+        if (
+            source() != report["fingerprint"]
+            or native_source() != report["native"]
+            or ui_source() != report["ui"]
+        ):
             raise RuntimeError("Sources changed during desktop review")
         report["results"].update(
-            package=1, roles=1, manual=1, browserImport=1, badImport=1, practice=1
+            package=1,
+            roles=1,
+            manual=1,
+            browserImport=1,
+            badImport=1,
+            practice=1,
+            screenFollow=1,
         )
         report["completed"] = True
+        print(report["follow"])
         print(raw)
     finally:
         files = sorted(

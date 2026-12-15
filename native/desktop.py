@@ -25,7 +25,6 @@ def review(run, work, app, dest, browser):
         "NSHighResolutionCapable": True,
         "LSMinimumSystemVersion": "14.0",
     }
-    (product / "Contents/Info.plist").write_bytes(plistlib.dumps(props))
     for name in ["show.json", "cues.json", "trusted.json"]:
         shutil.copy(app / name, assets)
         if (assets / name).read_bytes() != (dest / name).read_bytes():
@@ -33,6 +32,10 @@ def review(run, work, app, dest, browser):
     paired = ROOT / "target/studio-local/publisher.json"
     if paired.exists():
         shutil.copy(paired, assets)
+        props["StudioPort"] = int(
+            run(Path.home() / "projects/bin/portboard", "get", "goatwand-studio")
+        )
+    (product / "Contents/Info.plist").write_bytes(plistlib.dumps(props))
     export = dest / "browser"
     export.mkdir()
     for name in ["publisher.json", "show.json"]:
@@ -76,6 +79,12 @@ def review(run, work, app, dest, browser):
         ["05-rejoin", "Guitar", "Local only", "104"],
         ["06-export", "Guitar", "Prepared", "0"],
         ["07-practice", "Mixer", "Studio • local practice", "92"],
+        ["08-connect", "Guitar", "Prepared", "0"],
+        ["09-follow", "Mixer", "Studio", "92"],
+        ["10-held", "Guitar", "Studio", "104"],
+        ["11-changed", "Vocal", "Studio", "96"],
+        ["12-waiting", "Vocal", "Studio", "0"],
+        ["13-offline", "Guitar", "Studio", "92"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
     expected = {
@@ -117,7 +126,7 @@ def review(run, work, app, dest, browser):
         ],
     }
     if paired.exists():
-        expected["01-start"].append("Open Studio export")
+        expected["01-start"].extend(["Open Studio export", "Follow Studio"])
     expected["06-export"] = [
         "Review Studio export",
         "Load for practice",
@@ -134,6 +143,45 @@ def review(run, work, app, dest, browser):
         "Reverb 8%",
         "Advance",
     ]
+    expected.update(
+        {
+            "08-connect": [
+                "Review Studio connection",
+                "Join as Guitar",
+                "92 BPM",
+                "Cue 2",
+                "50%",
+            ],
+            "09-follow": [
+                "Following Studio",
+                "Sea Glass",
+                "92 BPM",
+                "Reverb 50%",
+                "Reverb 8%",
+                "Leave Studio",
+            ],
+            "10-held": [
+                "Local only",
+                "Cedar Street",
+                "104 BPM",
+                "Sea Glass",
+                "96 BPM",
+                "Rejoin",
+            ],
+            "11-changed": ["New show available", "Sea Glass", "96 BPM", "Leave Studio"],
+            "12-waiting": [
+                "Following Studio",
+                "Choose a song and advance in Studio",
+                "Leave Studio",
+            ],
+            "13-offline": [
+                "Studio offline",
+                "92 BPM",
+                "Holding the current song",
+                "Use locally",
+            ],
+        }
+    )
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters for BPM.
         words = (
@@ -155,6 +203,7 @@ def review(run, work, app, dest, browser):
         "sha256": hashlib.sha256(binary.read_bytes()).hexdigest(),
         "resourcesMatch": True,
         "publisherPinned": paired.exists(),
+        "studioPort": props.get("StudioPort"),
         "exportEvidence": str(browser.relative_to(ROOT)),
         "screens": states,
         "checkedText": expected,

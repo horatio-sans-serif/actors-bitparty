@@ -341,6 +341,15 @@ impl Host {
         while self.step(scope, false)? {}
         Ok(())
     }
+    // Read one committed projection without loading trace history on a stage heartbeat.
+    pub fn projection(&self, scope: &str, target: &str) -> Result<Value> {
+        let state: String = self.db.query_row(
+            "SELECT state FROM actors WHERE scope=? AND id=?",
+            [scope, target],
+            |r| r.get(0),
+        )?;
+        Ok(serde_json::from_str(&state)?)
+    }
     pub fn view(&self, scope: &str, target: &str, after: i64) -> Result<Value> {
         let mut v=self.db.query_row("SELECT state,rev,epoch,graph,kind,paused,breakpoint,clock,seed FROM actors JOIN control USING(scope) WHERE scope=? AND id=?",
             [scope,target], |r|Ok(json!({"scope":scope,"id":target,"state":r.get::<_,String>(0)?,"revision":r.get::<_,i64>(1)?,

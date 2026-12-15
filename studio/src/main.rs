@@ -91,15 +91,37 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
         ),
         Some("key") => Ok(json!(key.verifying_key().to_bytes())),
         // Only sign the committed active row. No caller-supplied fields enter this receipt.
-        Some("activation") if scope == "brunch" && target == "set" => {
-            let state = &h.view(scope, target, 0)?["state"];
+        Some("activation" | "stage") if scope == "brunch" && target == "set" => {
+            let state = h.projection(scope, target)?;
             let active = &state["active"];
             let published = &state["published"];
-            if active.is_null()
-                || published.is_null()
-                || active["manifest"] != published["manifest"]
-                || active["revision"] != published["body"]["revision"]
-            {
+            if published.is_null() {
+                return Ok(Value::Null);
+            }
+            let matches = !active.is_null()
+                && active["manifest"] == published["manifest"]
+                && active["revision"] == published["body"]["revision"];
+            if request["op"] == "stage" {
+                let challenge = request["challenge"].as_str().unwrap_or("");
+                if !Uuid::parse_str(challenge)
+                    .is_ok_and(|v| !v.is_nil() && v.to_string() == challenge)
+                {
+                    return h.deny(scope, "BadSchema");
+                }
+                // A nonce binds this snapshot to a single read. A newly published revision
+                // has no active row until the operator explicitly advances to one.
+                let body = json!({
+                    "schema":"bandplan.stage/1", "challenge":challenge,
+                    "manifest":published["manifest"],"revision":published["body"]["revision"],
+                    "epoch":published["body"]["epoch"],"sequence":state["show_seq"],
+                    "slot":if matches { &active["slot"]["id"] } else { &Value::Null }
+                });
+                return Ok(signed(
+                    key,
+                    &json!({"manifest":host::hash(&body),"body":body}),
+                ));
+            }
+            if !matches {
                 return Ok(Value::Null);
             }
             let body = json!({
@@ -114,8 +136,8 @@ fn respond(h: &mut Host, key: &SigningKey, request: Value) -> Result<Value> {
             ))
         }
         Some("bundle") if scope == "brunch" => {
-            let current = h.view(scope, "set", 0)?;
-            let published = &current["state"]["published"];
+            let current = h.projection(scope, "set")?;
+            let published = &current["published"];
             Ok(if published.is_null() {
                 Value::Null
             } else {
