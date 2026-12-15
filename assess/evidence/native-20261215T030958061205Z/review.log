@@ -1,0 +1,39 @@
+01-start|Guitar|Prepared|0|1920|1480
+Meter observations 26-effect-held 2 true
+26-effect-held|Mixer|Following controller|104|1920|1480
+Meter observations 27-effect-ready 2 true
+27-effect-ready|Mixer|Following controller|104|1920|1480
+Meter observations 28-effect-applied 1 true
+28-effect-applied|Mixer|Following controller|92|1920|1480
+Meter observations 02-guitar 1 true
+02-guitar|Guitar|Following controller|92|1920|1480
+03-vocal|Vocal|Following controller|92|1920|1480
+Meter observations 04-mixer 1 true
+04-mixer|Mixer|Following controller|92|1920|1480
+05-rejoin|Guitar|Local only|104|1920|1480
+06-export|Guitar|Prepared|0|1920|1480
+Meter observations 07-practice 1 true
+07-practice|Mixer|Studio • local practice|92|1920|1480
+08-connect|Guitar|Prepared|0|1920|1480
+Meter observations 09-follow 1 true
+09-follow|Mixer|Studio|92|1920|1480
+10-held|Guitar|Studio|104|1920|1480
+11-changed|Vocal|Studio|96|1920|1480
+12-waiting|Vocal|Studio|0|1920|1480
+13-offline|Guitar|Studio|92|1920|1480
+Meter observations 14-pending 1 true
+14-pending|Mixer|Studio|92|1920|1480
+Meter observations 15-missing 1 true
+15-missing|Mixer|Studio|92|1920|1480
+Meter observations 16-clip 1 true
+16-clip|Mixer|Studio|92|1920|1480
+Meter observations 17-restored 1 true
+17-restored|Mixer|Studio|96|1920|1480
+22-clock|Mixer|Studio|96|1920|1480
+23-held|Mixer|Studio|96|1920|1480
+24-check|Mixer|Studio|96|1920|1480
+25-resume|Mixer|Studio|96|1920|1480
+18-input|Mixer|Soundcheck|0|1920|1480
+19-swapped|Mixer|Soundcheck|0|1920|1480
+20-checked|Guitar|Soundcheck|0|1920|1480
+21-stale|Vocal|Prepared|0|1920|1480
