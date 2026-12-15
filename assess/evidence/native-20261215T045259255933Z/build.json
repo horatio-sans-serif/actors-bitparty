@@ -1,0 +1,37 @@
+{
+  "compiler": "Xcode 27.2\nBuild version 27B52",
+  "sdk": "iphoneos27.2",
+  "arch": "arm64",
+  "platform": "iphoneos",
+  "deviceFamily": [
+    2
+  ],
+  "command": [
+    "xcodebuild",
+    "-project",
+    "BrunchRehearsal.xcodeproj",
+    "-scheme",
+    "BrunchRehearsal",
+    "-configuration",
+    "Release",
+    "-destination",
+    "generic/platform=iOS",
+    "-derivedDataPath",
+    "/Users/brianhammond/projects/actors/bitparty-bandplan-proof/target/native-verify/DerivedData",
+    "CODE_SIGNING_ALLOWED=NO",
+    "CODE_SIGNING_REQUIRED=NO",
+    "build"
+  ],
+  "app": "target/native-verify/DerivedData/Build/Products/Release-iphoneos/BrunchRehearsal.app",
+  "unsigned": true,
+  "embedded": [
+    "show.json",
+    "cues.json",
+    "trusted.json"
+  ],
+  "executableSha256": "cc577bed9e5c5bd9a4c10955d09cc9c1525fff9025a5d264e4bd7eadd7f15e6e",
+  "buildNotes": [
+    "2026-12-14 23:53:19.377 appintentsmetadataprocessor[19316:4416646] warning: Metadata extraction skipped, no AppIntents.framework dependency found",
+    "** BUILD SUCCEEDED **"
+  ]
+}
