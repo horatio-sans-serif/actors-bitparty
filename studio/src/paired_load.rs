@@ -86,9 +86,9 @@ impl Run {
         let steps = h.timings.take().unwrap();
         assert_eq!(steps.len(), 40000);
         let mut commits: HashMap<_, _> = steps
-            .into_iter()
+            .iter()
             .filter(|t| t.phase == 3)
-            .map(|t| (t.op, t.finished))
+            .map(|t| (t.op.clone(), t.finished))
             .collect();
         assert_eq!(deliveries.len(), 10000);
         assert_eq!(commits.len(), 10000);
@@ -204,6 +204,39 @@ impl Run {
             ]));
         }
         assert!(deliveries.is_empty() && commits.is_empty());
+
+        // The driver has a single writer. Compare the observed order with the
+        // durable trace after reopening both stores, before exporting any marks.
+        // Admissions already have separate timestamps in paired.json.
+        let mut query = h.db.prepare(
+            "SELECT cursor,op,step FROM trace WHERE scope='load' AND step!='outbox' ORDER BY cursor"
+        )?;
+        let mut journal = query.query([])?;
+        let mut measured = Vec::with_capacity(steps.len());
+        let mut prior = origin;
+        for step in steps {
+            let event = journal.next()?.ok_or("missing paired trace row")?;
+            let label = PHASES[usize::from(step.phase) + 1];
+            assert_eq!(event.get::<_, String>(1)?, step.op);
+            assert_eq!(event.get::<_, String>(2)?, label);
+            assert!([prior, step.started, step.committing, step.finished].is_sorted());
+            prior = step.finished;
+            measured.push(json!([
+                event.get::<_, i64>(0)?,
+                step.op,
+                label,
+                ns(step.started),
+                ns(step.committing),
+                ns(step.finished)
+            ]));
+        }
+        assert!(journal.next()?.is_none());
+        save(
+            "paired-steps.json",
+            &json!({
+                "schema":"paired-steps/1","recipient":recipient,"unit":"ns","steps":measured
+            }),
+        )?;
         println!(
             "Reopened 100 routes and checked 10000 paired notices, 1000 duplicate receipts, 0 waits and 0 extra calls."
         );

@@ -13,6 +13,7 @@ from pathlib import Path
 import checkpoint
 import mixed_writer
 import paired
+import paired_steps
 
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT / "studio"
@@ -36,6 +37,7 @@ def source():
         [
             *STUDIO.glob("Cargo.*"),
             ROOT / "assess/paired.py",
+            ROOT / "assess/paired_steps.py",
             ROOT / "assess/checkpoint.py",
             ROOT / "assess/mixed_writer.py",
             *(STUDIO / "src").glob("*"),
@@ -403,19 +405,36 @@ def main():
         "pairedDuplicates",
         "pairedTimes",
         "pairedWait",
+        "pairedSteps",
+        "pairedTimeline",
+        "pairedWindows",
     )
     expected.extend(metrics)
     results.update(dict.fromkeys(metrics, 0))
     try:
         if results.get("paired_load") == 1:
-            delivery = paired.mixed(
-                json.loads((dest / "paired.json").read_bytes()), distribution
-            )
+            raw_paired = json.loads((dest / "paired.json").read_bytes())
+            delivery = paired.mixed(raw_paired, distribution)
             results.update(
                 pairedCommit=int(delivery["outcome"]["p95_us"] <= 150_000),
                 pairedOrder=int(delivery["receipts"] == 10_000),
                 pairedDuplicates=int(delivery["duplicates"] == 1000),
                 pairedTimes=int(delivery["endToEnd"]["count"] == 10_000),
+            )
+            delivery["turns"] = turns = paired_steps.analyze(
+                raw_paired,
+                json.loads((dest / "paired-steps.json").read_bytes()),
+                delivery,
+            )
+            results.update(
+                pairedSteps=int(turns["steps"] == 40_000),
+                pairedTimeline=int(
+                    turns["batches"] == 1300 and turns["intervals"] == 198700
+                ),
+                pairedWindows=int(
+                    sum(w["late"][1] for w in turns["windows"])
+                    == delivery["endToEnd"]["above150ms"]
+                ),
             )
         if results.get("paired_wait") == 1:
             delivery["heldRoute"] = paired.held_route(

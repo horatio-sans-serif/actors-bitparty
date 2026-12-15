@@ -1,0 +1,42 @@
+{
+  "dimension": "paired-steps",
+  "title": "Where does time pass between admission, actor outcome and local confirmation?",
+  "criteria": [
+    {
+      "id": "pairedSteps",
+      "claim": "For each of 10,000 paired commands keep the four actor steps in actual journal order. Require 40,000 unique cursor matches to the reopened journal, four named phases per operation, the original receiver and exact equality of every final timestamp and event cursor.",
+      "metric": "proof.pairedSteps",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md \u00a7\u00a73, 4 and 10 R2. Compare the synthetic test's monotonic nanoseconds with each reopened SQLite trace record and the nine raw boundaries per operation in paired.json. A span measures elapsed time between marks and does not identify a cause."
+    },
+    {
+      "id": "pairedTimeline",
+      "claim": "Require one ordered timeline per batch, 1,300 in total. Between the first submit and final confirmation account for each nanosecond exactly once using the observed admission, actor start, precommit, finish, receipt read and receiver times. Exclude time between batches.",
+      "metric": "proof.pairedTimeline",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md \u00a7\u00a73, 4 and 10 R2. Compare the synthetic test's monotonic nanoseconds with each reopened SQLite trace record and the nine raw boundaries per operation in paired.json. A span measures elapsed time between marks and does not identify a cause."
+    },
+    {
+      "id": "pairedWindows",
+      "claim": "Find the longest adjacent interval in each batch with a slow confirmation, with the earliest interval winning ties. Reconcile counts of actor outcomes and confirmations strictly above 150 ms. Count only late waits covering both endpoints. Record the overall maximum even in a run without any slow confirmations.",
+      "metric": "proof.pairedWindows",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "weight": 1,
+      "judge": "numeric",
+      "source": "SYSTEM-SPEC.md \u00a7\u00a73, 4 and 10 R2. Compare the synthetic test's monotonic nanoseconds with each reopened SQLite trace record and the nine raw boundaries per operation in paired.json. A span measures elapsed time between marks and does not identify a cause."
+    }
+  ]
+}
