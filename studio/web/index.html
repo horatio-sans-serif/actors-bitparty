@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Brunch | GOATWAND Studio</title>
+  <link rel="icon" href="/icon.svg" />
+  <link rel="stylesheet" href="/studio.css" />
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <path
+          d="M3 5v7Q3 23 13 23T23 12V5M7 3v8Q7 17 13 17T19 11V3M13 8v16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.6"
+        />
+      </svg>
+      GOATWAND
+    </div>
+    <select id="scope" aria-label="System">
+      <option value="brunch">BANDPLAN / Brunch</option>
+      <option value="home">Thermostat / Studio</option>
+    </select>
+    <div id="mode">Connecting</div>
+  </header>
+  <nav aria-label="Workspace" id="tabs"></nav>
+  <main>
+    <section id="workspace">
+      <div class="tools">
+        <div id="crumb"></div>
+        <div id="view"></div>
+      </div>
+      <div id="surface" tabindex="0" aria-label="Actor scene"></div>
+      <div id="track"></div>
+    </section>
+    <aside><div id="inspect"></div></aside>
+  </main>
+  <footer>
+    <span id="status" role="status">Reading local state…</span
+    ><button id="retry" hidden>Reconcile</button><span id="revision"></span>
+  </footer>
+  <dialog id="review" aria-labelledby="change">
+    <h2 id="change">Review change</h2>
+    <div id="diff"></div>
+    <div id="actions"></div>
+  </dialog>
+  <dialog id="palette" aria-labelledby="chooser">
+    <h2 id="chooser">Add actor</h2>
+    <input type="search" id="search" placeholder="Find a type" aria-label="Find a type" />
+    <div id="options"></div>
+  </dialog>
+  <script type="module" src="/app.js"></script>
+</html>

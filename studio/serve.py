@@ -1,0 +1,181 @@
+"""Loopback-only extension of the BANDPLAN editor adapter for the Rust studio."""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import threading
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "examples/bandplan"))
+from editor import Handler, Worker
+
+ASSETS = {
+    "/icon.svg": ("icon.svg", "image/svg+xml"),
+    "/": ("index.html", "text/html"),
+    "/studio.css": ("studio.css", "text/css"),
+    **{"/" + s: (s, "text/javascript") for s in ("app.js", "scene.js", "sw.js")},
+}
+
+
+class Studio(Worker):
+    def __init__(self, binary, path):
+        self.child = subprocess.Popen(
+            [binary, path], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+        )
+        self.lock = threading.Lock()
+
+    def request(self, data):
+        with self.lock:
+            self.child.stdin.write(
+                json.dumps(
+                    data, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+                )
+                + "\n"
+            )
+            self.child.stdin.flush()
+            raw = self.child.stdout.readline()
+            if not raw:
+                raise OSError("studio stopped")
+            return json.loads(raw)
+
+
+class Web(Handler):
+    def log_message(self, *args):
+        # URLs can contain operation IDs. Keep the local request log empty.
+        pass
+
+    def end_headers(self):
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
+    def rpc(self, request):
+        try:
+            result = self.server.worker.request(request)
+        except (ValueError, RecursionError, UnicodeError):
+            return self.reply(400, '{"error":"BadSchema"}')
+        except OSError:
+            return self.reply(503, '{"error":"StoreUnavailable"}')
+        status = 200
+        if result is None:
+            status = 404
+        if isinstance(result, dict) and result.get("error"):
+            status = {
+                "BadSchema": 400,
+                "PermissionDenied": 403,
+                "NoRoute": 404,
+                "StoreUnavailable": 503,
+                "QueueFull": 429,
+            }.get(result["error"], 409)
+        self.reply(status, json.dumps(result, allow_nan=False, separators=(",", ":")))
+
+    def do_GET(self):
+        if not self.valid_host():
+            return self.reply(403, '{"error":"PermissionDenied"}')
+        url = urlsplit(self.path)
+        if url.path in ASSETS:
+            file, mime = ASSETS[url.path]
+            return self.reply(200, (HERE / "web" / file).read_text(), mime)
+        if self.headers.get("X-Studio") != "1":
+            return self.reply(403, '{"error":"PermissionDenied"}')
+        q = parse_qs(url.query)
+        if url.path == "/v1/gigs/brunch/bundle":
+            return self.rpc({"op": "bundle", "scope": "brunch"})
+        if url.path == "/v1/key":
+            return self.rpc({"op": "key", "scope": "brunch"})
+        if match := re.fullmatch(r"/v1/receipts/([a-f0-9-]{36})", url.path):
+            return self.rpc(
+                {"op": "receipt", "scope": q.get("scope", [""])[0], "id": match[1]}
+            )
+        if match := re.fullmatch(
+            r"/v1/workspaces/(home|brunch)/actors/(room|set|logic)(/replay)?", url.path
+        ):
+            scope, target, replay = match.groups()
+            cursor = q.get("cursor", ["0"])[0]
+            if not re.fullmatch("[0-9]{1,18}", cursor):
+                return self.reply(400, '{"error":"BadCursor"}')
+            return self.rpc(
+                {
+                    "scope": scope,
+                    "target": target,
+                    "op": "replay" if replay else "state",
+                    "cursor": int(cursor),
+                }
+            )
+        self.reply(404, '{"error":"NoRoute"}')
+
+    def do_POST(self):
+        if (
+            not self.valid_host()
+            or self.headers.get_all("Origin") != ["http://" + self.server.authority]
+            or self.headers.get("X-Studio") != "1"
+        ):
+            return self.reply(403, '{"error":"PermissionDenied"}')
+        match = re.fullmatch(r"/v1/workspaces/(home|brunch)/commands", self.path)
+        if not match:
+            return self.reply(404, '{"error":"NoRoute"}')
+        if self.headers.get_content_type() != "application/json":
+            return self.reply(415, '{"error":"BadSchema"}')
+        length = self.headers.get_all("Content-Length", [])
+        if (
+            self.headers.get("Transfer-Encoding")
+            or len(length) != 1
+            or not re.fullmatch("[0-9]{1,6}", length[0])
+            or not 1 <= int(length[0]) <= 262144
+        ):
+            return self.reply(413, '{"error":"BadSize"}')
+        try:
+            raw = self.rfile.read(int(length[0]))
+            body = json.loads(raw)
+            if len(raw) != int(length[0]) or not isinstance(body, dict):
+                raise ValueError
+            if body.get("op") not in ("send", "test", "control"):
+                raise ValueError
+            allowed = (
+                {"op", "target", "mode", "action"}
+                if body["op"] == "control"
+                else {"op", "target", "command"}
+            )
+            if body.keys() - allowed:
+                raise ValueError
+        except (ValueError, RecursionError, UnicodeError):
+            return self.reply(400, '{"error":"BadSchema"}')
+        self.rpc(dict(body, scope=match[1]))
+
+
+def serve(binary, store, port):
+    os.umask(0o077)
+    if store.is_symlink():
+        raise ValueError("Use a dedicated fixture directory")
+    store.mkdir(parents=True, exist_ok=True)
+    with ThreadingHTTPServer(("127.0.0.1", port), Web) as server:
+        server.authority = f"127.0.0.1:{server.server_port}"
+        server.worker = Studio(str(binary), str(store))
+        try:
+            if not server.worker.request({"op": "state", "scope": "brunch"}).get(
+                "state"
+            ):
+                raise RuntimeError("Studio not ready")
+            print("http://" + server.authority, flush=True)
+            server.serve_forever()
+        finally:
+            server.worker.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--binary", type=Path, default=HERE / "target/release/goatwand-studio"
+    )
+    parser.add_argument("--store", type=Path, required=True)
+    parser.add_argument("--port", type=int, default=0)
+    try:
+        serve(**vars(parser.parse_args()))
+    except KeyboardInterrupt:
+        pass

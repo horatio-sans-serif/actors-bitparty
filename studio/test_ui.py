@@ -1,0 +1,451 @@
+"""Use Chromium and a real Bitparty worker with a fresh synthetic workspace."""
+
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "assess"))
+from host import fingerprint, source, ui_source
+
+HERE = ROOT / "studio"
+flags = [
+    "--use-mock-keychain",
+    "--password-store=basic",
+    "--disable-background-timer-throttling",
+    "--disable-backgrounding-occluded-windows",
+    "--disable-renderer-backgrounding",
+]
+
+
+@contextmanager
+def service(storage, port=0):
+    proc = subprocess.Popen(
+        [
+            sys.executable,
+            "-B",
+            str(HERE / "serve.py"),
+            "--store",
+            storage,
+            "--port",
+            str(port),
+        ],
+        stdout=subprocess.PIPE,
+        text=True,
+        cwd=ROOT,
+    )
+    try:
+        url = proc.stdout.readline().strip()
+        assert url.startswith("http://127.0.0.1:"), url
+        yield url
+    finally:
+        proc.terminate()
+        proc.wait(timeout=5)
+        proc.stdout.close()
+
+
+def run(browser, store, out, report):
+    stack = []
+    context = browser.new_context(
+        viewport={"width": 1320, "height": 856}, reduced_motion="reduce"
+    )
+    page = context.new_page()
+    page.set_default_timeout(4500)
+    page.on("pageerror", lambda e: stack.append(str(e)))
+    page.on(
+        "console",
+        lambda m: stack.append(m.text) if "Content Security Policy" in m.text else None,
+    )
+
+    def click(title):
+        page.get_by_role("button", name=title, exact=True).click()
+
+    def shot(name):
+        page.screenshot(path=out / (name + ".png"), full_page=True)
+
+    def state(scope="brunch", target="set"):
+        response = page.request.get(
+            f"{url}/v1/workspaces/{scope}/actors/{target}", headers={"X-Studio": "1"}
+        )
+        assert response.ok
+        return response.json()
+
+    def text(selector, value):
+        expect(page.locator(selector)).to_contain_text(value)
+
+    def apply(title):
+        before = page.locator("#revision").text_content()
+        click(title)
+        expect(page.locator("#review")).to_be_visible()
+        click("Apply")
+        expect(page.locator("#review")).to_be_hidden()
+        page.wait_for_function(
+            "rev=>document.querySelector('#revision').textContent!==rev", arg=before
+        )
+        assert "error" not in (page.locator("#status").get_attribute("class") or "")
+
+    def passed(name, facts):
+        report["results"][name] = 1
+        report["observations"][name] = facts
+        print(name, facts, flush=True)
+
+    try:
+        with service(store) as url:
+            port = int(url.rsplit(":", 1)[1])
+            page.goto(url)
+            text("#inspect", "Sea Glass")
+            page.evaluate("navigator.serviceWorker.ready.then(()=>true)")
+            page.wait_for_function("navigator.serviceWorker.controller !== null")
+            assert state()["revision"] == 0
+            shot("01-start")
+            click("Duplicate")
+            text("#diff", "Live changes")
+            assert state()["revision"] == 0
+            click("Cancel")
+            apply("Duplicate")
+            copies = state()["state"]["rows"]
+            copy = copies[2]["id"]
+            assert copies[1]["id"] != copy
+            assert copies[1]["pin"] == copies[2]["pin"]
+            apply("Move up")
+            assert state()["state"]["rows"][1]["id"] == copy
+            click("Trace")
+            click("Set breakpoint")
+            text("#mode", "Breakpoint armed")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            page.fill("#wet", "50")
+            apply("Review mix")
+            text("#mode", "Paused")
+            click("Trace")
+            text("#inspect", "target.inbox")
+            v = state()
+            assert v["pending"] == 1 and v["state"]["rows"][1]["guitar"] == 15
+            assert [e["step"] for e in v["trace"][-4:]] == [
+                "outbox",
+                "edge.inbox",
+                "edge.outbox",
+                "target.inbox",
+            ]
+            assert state("home", "room")["paused"] is False
+            shot("02-breakpoint")
+            click("Step")
+            text("#inspect", "committed")
+            v = state()
+            guitar = [r["guitar"] for r in v["state"]["rows"]]
+            assert guitar == [15, 50, 15] and all(
+                r["vocal"] == 8 for r in v["state"]["rows"]
+            )
+            assert v["pending"] == 0 and v["paused"] and v["revision"] == 3
+            click("Replay")
+            text("#replay", "External effects")
+            text("#replay", "50%")
+            shot("03-replay")
+            click("Resume")
+            text("#mode", "Local sandbox")
+            click("Tests")
+            text("#inspect", "Matched")
+            page.locator(f'[data-node="{copy}"]').click()
+            click("Run assertion")
+            text("#assertion", "Passed")
+            shot("04-assertion")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            shot("05-mix")
+            passed(
+                "duplicate",
+                {
+                    "order": [r["id"] for r in v["state"]["rows"]],
+                    "guitar": guitar,
+                    "vocal": 8,
+                    "applied_revision": v["revision"],
+                    "trace": v["trace"][-5:],
+                },
+            )
+            apply("Publish show")
+            click("Rehearsal")
+            click("Preview 1 / Cedar Street")
+            click("Advance")
+            text("#surface", "Current / show r4")
+            click("Preview 2 / Sea Glass")
+            text("#surface", "96 BPM")
+            click("Structure")
+            page.locator(f'[data-node="{copy}"]').click()
+            click("Open chart")
+            page.fill("#tempo", "92")
+            apply("Set tempo")
+            click("Brunch")
+            apply("Publish show")
+            click("Rehearsal")
+            text("#inspect", "Stale preview")
+            click("Advance")
+            text("#status", "Revision changed")
+            assert state()["state"]["active"]["slot"]["bpm"] == 104
+            shot("06-stale")
+            click("Preview 2 / Sea Glass")
+            text("#surface", "92 BPM")
+            with page.expect_download() as download:
+                click("Export show")
+            download.value.save_as(out / "show.json")
+            signed = json.loads((out / "show.json").read_text())
+            pinned = json.loads(signed["body"])
+            assert [r["guitar"] for r in pinned["rows"]] == [15, 50, 15]
+            assert [r["bpm"] for r in pinned["rows"]] == [104, 92, 96]
+            context.set_offline(True)
+            page.reload()
+            text("#mode", "Offline")
+            text("#surface", "92 BPM")
+            text("#inspect", "Verified show")
+            expect(page.get_by_role("button", name="Advance")).to_be_disabled()
+            shot("07-offline")
+            page.evaluate("""() => {
+                const record = JSON.parse(localStorage.getItem('studio/1/bundle'));
+                record.body=record.body.replace('Sea Glass','Bad Chart');
+                localStorage.setItem('studio/1/bundle',JSON.stringify(record));
+            }""")
+            page.reload()
+            text("#mode", "Unverified")
+            text("#status", "Invalid show signature")
+            expect(page.locator("#surface")).to_be_empty()
+            page.evaluate(
+                "r=>localStorage.setItem('studio/1/bundle',JSON.stringify(r))", signed
+            )
+            page.reload()
+            text("#mode", "Offline")
+        # Reopen the real worker using the same store, then reconcile the offline preview.
+        with service(store, port) as url:
+            context.set_offline(False)
+            click("Reconnect")
+            text("#mode", "Local sandbox")
+            click("Advance")
+            text("#surface", "Current / show r7")
+            v = state()["state"]
+            assert v["active"]["slot"]["id"] == copy
+            assert (
+                v["active"]["slot"]["bpm"] == 92 and v["active"]["slot"]["guitar"] == 50
+            )
+            assert v["active"]["manifest"] == signed["manifest"]
+            assert v["active"]["revision"] == pinned["revision"]
+            shot("08-mixer")
+            click("Guitar")
+            text("#surface", "morning")
+            click("Vocal")
+            text("#surface", "Pale morning")
+            click("Mixer")
+            click("Preview 3 / Sea Glass")
+            click("Advance")
+            text("#surface", "Guitar 15%")
+            assert state()["state"]["show_seq"] == 3
+            passed(
+                "pinned",
+                {
+                    "show": pinned["revision"],
+                    "manifest": signed["manifest"],
+                    "sequence": 3,
+                    "active_bpms": [104, 92, 96],
+                    "stale_applied": False,
+                },
+            )
+            click("Structure")
+            page.locator('[data-node="slot-glass"]').click()
+            click("Open chart")
+            page.fill("#word", "blue")
+            apply("Insert word")
+            v = state()["state"]
+            chart = v["charts"]["glass"]
+            assert chart["words"][2] == {"id": "glass.w1", "text": "morning"}
+            assert chart["chords"] == {"glass.w1": "G"}
+            apply("Delete word")
+            text("#inspect", "needs a new anchor")
+            shot("09-orphan")
+            v = state()["state"]
+            assert v["orphans"] == [{"chord": "G", "id": "glass.w1", "song": "glass"}]
+            assert (
+                v["published"]["body"] == pinned
+                and v["active"]["slot"] == pinned["rows"][2]
+            )
+            apply("Reattach G")
+            assert state()["state"]["orphans"] == []
+            passed(
+                "anchors",
+                {
+                    "word": "glass.w1",
+                    "chord": "G",
+                    "orphan_detected": True,
+                    "reattached": True,
+                },
+            )
+            click("Brunch")
+            page.locator('[data-node="root"]').click()
+            apply("Add song")
+            apply("Remove from set")
+            assert len(state()["state"]["rows"]) == 3
+            page.select_option("#scope", "home")
+            text("#inspect", "Studio thermostat")
+            page.fill("#degrees", "23")
+            apply("Review target")
+            assert state("home", "room")["state"]["target"] == 23
+            click("Tests")
+            click("Run assertion")
+            text("#assertion", "Passed")
+            click("Handler")
+            for kind in ["Input", "Double", "Return"]:
+                click("Add actor")
+                apply(kind)
+            expect(page.locator("[data-node]")).to_have_count(3)
+            for src, dest in [("Input", "Double"), ("Double", "Return")]:
+                for selector, name in [("#from", src), ("#to", dest)]:
+                    opt = page.locator(selector + " option").filter(has_text=name).first
+                    page.select_option(selector, opt.get_attribute("value"))
+                apply("Connect")
+            click("Test draft")
+            text("#result", "Draft result 10")
+            apply("Publish handler")
+            apply("Run published")
+            text("#result", "Saved result 10")
+            shot("10-logic")
+            click("Structure")
+            click("List")
+            page.keyboard.press("j")
+            expect(page.locator("[data-node][aria-pressed=true]")).to_have_count(1)
+            click("Scene")
+            shot("11-home")
+            passed(
+                "shared",
+                {
+                    "roots": 2,
+                    "nodes": 3,
+                    "edges": 2,
+                    "input": 5,
+                    "published_result": 10,
+                    "reduced_motion": True,
+                },
+            )
+            expect(page.locator("#monitor")).not_to_be_checked()
+            page.locator("#monitor").click()
+            click("Apply")
+            click("Test a lower target")
+            text("#diff", "Live changes")
+            assert state("home", "room")["state"]["target"] == 23
+            click("Dismiss")
+            page.reload()
+            expect(page.locator("#monitor")).to_be_checked()
+            expect(
+                page.get_by_role("button", name="Test a lower target")
+            ).to_have_count(0)
+            page.fill("#degrees", "24")
+            apply("Review target")
+            click("Test a lower target")
+            second = context.new_page()
+            second.goto(url + "/#home/Structure")
+            second.fill("#degrees", "25")
+            second.get_by_role("button", name="Review target").click()
+            second.get_by_role("button", name="Apply").click()
+            expect(second.locator("#status")).to_contain_text("committed")
+            second.close()
+            click("Apply")
+            text("#status", "Revision changed")
+            assert state("home", "room")["state"]["target"] == 25
+            page.locator("#monitor").click()
+            click("Apply")
+            page.reload()
+            expect(page.locator("#monitor")).not_to_be_checked()
+            body = {
+                "op": "test",
+                "target": "room",
+                "command": {"action": "SetTarget", "capability": "administration"},
+            }
+            resp = page.request.post(
+                url + "/v1/workspaces/home/commands",
+                headers={"X-Studio": "1", "Origin": url},
+                data=body,
+            )
+            assert resp.status == 400
+            resp = page.request.post(
+                url + "/v1/workspaces/home/commands",
+                headers={"X-Studio": "1", "Origin": "https://invalid.example"},
+                data=body,
+            )
+            assert resp.status == 403
+            passed(
+                "proposal",
+                {
+                    "dismissed": True,
+                    "drift_rejected": True,
+                    "persisted_opt_out": True,
+                    "unknown_grant_rejected": True,
+                },
+            )
+            page.select_option("#scope", "brunch")
+            text("#inspect", "Sea Glass")
+            page.set_viewport_size({"width": 390, "height": 850})
+            shot("12-mobile")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            assert not stack, stack
+    except Exception:
+        shot("failed")
+        print(page.locator("body").inner_text()[:900], stack, flush=True)
+        raise
+    finally:
+        context.close()
+
+
+def main():
+    stamp = dt.datetime.now(dt.UTC)
+    out = ROOT / "assess/evidence" / ("ui-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
+    out.mkdir()
+    run_env = {**os.environ, "CARGO_PROFILE_RELEASE_STRIP": "none"}
+    subprocess.run(
+        ["cargo", "build", "--release", "--locked", "--offline"],
+        cwd=HERE,
+        env=run_env,
+        check=True,
+    )
+    report = {
+        "started": stamp.isoformat(),
+        "class": "Mac Chromium, local Bitparty, synthetic fixtures",
+        "fingerprint": source(),
+        "ui": ui_source(),
+        "revision": subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, text=True
+        ).strip(),
+        "results": {},
+        "observations": {},
+        "completed": False,
+    }
+    print(out, flush=True)
+    try:
+        with tempfile.TemporaryDirectory() as storage, sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, args=flags)
+            report["browser"] = browser.version
+            run(browser, storage, out, report)
+            browser.close()
+            report["completed"] = True
+    finally:
+        files = list(out.glob("*"))
+        report["cases"] = [
+            {
+                "id": name,
+                "actual": report["results"].get(name),
+                "threshold": 1,
+                "result": "pass" if report["results"].get(name) == 1 else "not_run",
+            }
+            for name in ("duplicate", "pinned", "anchors", "shared", "proposal")
+        ]
+        report.update(
+            artifacts=[str(p.relative_to(ROOT)) for p in files],
+            digest=fingerprint(files),
+            ended=dt.datetime.now(dt.UTC).isoformat(),
+        )
+        (out / "report.json").write_text(json.dumps(report, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    main()

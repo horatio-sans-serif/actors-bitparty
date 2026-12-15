@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from host import ROOT, fingerprint, source
+from host import ROOT, fingerprint, source, ui_source
 
 base = Path(__file__).resolve().parent
 logs = base / "evidence/f35cb7f"
@@ -57,6 +57,15 @@ for report in sorted((base / "evidence").glob("host-*/report.json"), reverse=Tru
     result = json.loads(report.read_text())
     if result["fingerprint"] == source():
         if fingerprint([ROOT / f for f in result["artifacts"]]) == result["digest"]:
+            metrics.update(result["results"])
+        break
+for report in sorted((base / "evidence").glob("ui-*/report.json"), reverse=True):
+    result = json.loads(report.read_text())
+    if result["fingerprint"] == source() and result["ui"] == ui_source():
+        if (
+            result["completed"]
+            and fingerprint([ROOT / f for f in result["artifacts"]]) == result["digest"]
+        ):
             metrics.update(result["results"])
         break
 print(json.dumps(metrics))

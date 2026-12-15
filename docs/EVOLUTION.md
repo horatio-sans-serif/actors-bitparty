@@ -58,3 +58,9 @@ I ran the [baseline script](../assess/baseline.sh) before editing the proof. The
 #### Local journal assessment
 
 The [adapter decision](R0.md#adr-1--local-single-writer-development-adapter) follows six successful release tests. Direct Bitparty ticks carry the outbox, exchange, edge and target work. I killed a child process at six boundaries and restored the recovered database into an independent directory each time. All copies converged to one revision and one intent. The load and lane fixtures cover synthetic control only. The lane regression corrected the test's stale revision. The development toolchain could not find LLVM during optional stripping. The recorded runner uses unstripped release builds. The host score is 5/5. No browser or device result is implied.
+
+#### Editor checks
+
+The same scene and inspector ran both roots. The [second Chromium run](../assess/evidence/ui-20261215T010859124073Z/report.json) completed all five editor criteria. I inspected all twelve screenshots including the 390-pixel layout. A paused mix edit traversed three hops before the commit. Stepping produced guitar values of 15, 50 and 15. All vocals stayed at 8. The signed show reloaded with networking disabled. A one-word change to the locally cached body stopped rendering. After service restart the controller activated revision 7 and both distinct occurrences. The stale 96 BPM preview left 104 active until a valid 92 BPM cue. The word anchor survived insertion and became an orphan after deletion. A second thermostat client invalidated a tested proposal.
+
+Only synthetic development grants are available. The numeric handler is intentionally restricted to pure local operations. Browser controls and the signed bundle are under test. No real audio or stage hardware is involved. Portboard reserved 31908 for this loopback editor. The original two-song proof remains independently runnable.

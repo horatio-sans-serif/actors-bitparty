@@ -1,0 +1,159 @@
+{
+  "started": "2026-12-15T01:08:59.124073+00:00",
+  "class": "Mac Chromium, local Bitparty, synthetic fixtures",
+  "fingerprint": "d8f372b684bbb54dabfb7771297f8033153d5e6c6fe09ff47a762727b6009c54",
+  "ui": "0781f5270719683af6f8d879131b7d042a76c3a9e5c5d9247679d41d0698896b",
+  "revision": "ac59094eb48f3c65c40c51af94b8ab525cc9abd1",
+  "results": {
+    "duplicate": 1,
+    "pinned": 1,
+    "anchors": 1,
+    "shared": 1,
+    "proposal": 1
+  },
+  "observations": {
+    "duplicate": {
+      "order": [
+        "slot-cedar",
+        "c7dbc519-2376-42a5-8f8e-f9220672a165",
+        "slot-glass"
+      ],
+      "guitar": [
+        15,
+        50,
+        15
+      ],
+      "vocal": 8,
+      "applied_revision": 3,
+      "trace": [
+        {
+          "action": "SetReverb",
+          "clock": 8,
+          "cursor": 11,
+          "error": null,
+          "operation_id": "8fab8dec-3817-4468-b1c8-33e8f57f9ee9",
+          "revision": 2,
+          "step": "outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 9,
+          "cursor": 12,
+          "error": null,
+          "operation_id": "8fab8dec-3817-4468-b1c8-33e8f57f9ee9",
+          "revision": 2,
+          "step": "edge.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 10,
+          "cursor": 13,
+          "error": null,
+          "operation_id": "8fab8dec-3817-4468-b1c8-33e8f57f9ee9",
+          "revision": 2,
+          "step": "edge.outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 11,
+          "cursor": 14,
+          "error": null,
+          "operation_id": "8fab8dec-3817-4468-b1c8-33e8f57f9ee9",
+          "revision": 2,
+          "step": "target.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 12,
+          "cursor": 15,
+          "error": null,
+          "operation_id": "8fab8dec-3817-4468-b1c8-33e8f57f9ee9",
+          "revision": 3,
+          "step": "committed"
+        }
+      ]
+    },
+    "pinned": {
+      "show": 7,
+      "manifest": "d3d1e56fc5b4a39fcde922705b9a88a2968eff3cf791469b5195a2056ba376cf",
+      "sequence": 3,
+      "active_bpms": [
+        104,
+        92,
+        96
+      ],
+      "stale_applied": false
+    },
+    "anchors": {
+      "word": "glass.w1",
+      "chord": "G",
+      "orphan_detected": true,
+      "reattached": true
+    },
+    "shared": {
+      "roots": 2,
+      "nodes": 3,
+      "edges": 2,
+      "input": 5,
+      "published_result": 10,
+      "reduced_motion": true
+    },
+    "proposal": {
+      "dismissed": true,
+      "drift_rejected": true,
+      "persisted_opt_out": true,
+      "unknown_grant_rejected": true
+    }
+  },
+  "completed": true,
+  "browser": "160.0.8195.19",
+  "cases": [
+    {
+      "id": "duplicate",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pinned",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "anchors",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "shared",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "proposal",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    "assess/evidence/ui-20261215T010859124073Z/02-breakpoint.png",
+    "assess/evidence/ui-20261215T010859124073Z/09-orphan.png",
+    "assess/evidence/ui-20261215T010859124073Z/12-mobile.png",
+    "assess/evidence/ui-20261215T010859124073Z/10-logic.png",
+    "assess/evidence/ui-20261215T010859124073Z/11-home.png",
+    "assess/evidence/ui-20261215T010859124073Z/08-mixer.png",
+    "assess/evidence/ui-20261215T010859124073Z/06-stale.png",
+    "assess/evidence/ui-20261215T010859124073Z/03-replay.png",
+    "assess/evidence/ui-20261215T010859124073Z/04-assertion.png",
+    "assess/evidence/ui-20261215T010859124073Z/01-start.png",
+    "assess/evidence/ui-20261215T010859124073Z/07-offline.png",
+    "assess/evidence/ui-20261215T010859124073Z/show.json",
+    "assess/evidence/ui-20261215T010859124073Z/05-mix.png"
+  ],
+  "digest": "f50fdd5f2cd32b4910d73694d8213c0f3a5b4fd00ca5fefcb3b98d2d675d747b",
+  "ended": "2026-12-15T01:09:06.528386+00:00"
+}

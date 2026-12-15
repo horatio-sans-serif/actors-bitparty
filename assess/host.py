@@ -37,6 +37,17 @@ def source():
     )
 
 
+def ui_source():
+    return fingerprint(
+        [
+            *(STUDIO / "web").glob("*"),
+            STUDIO / "serve.py",
+            STUDIO / "test_ui.py",
+            ROOT / "examples/bandplan/editor.py",
+        ]
+    )
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     dest = ROOT / "assess/evidence" / ("host-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
@@ -76,7 +87,9 @@ def main():
     results = {}
     for case in ["atomic", "authority", "load", "replay", "lanes", "domain"]:
         status = re.search(
-            r"^test tests::" + case + r" \.\.\. .*?^(ok|FAILED)$", p.stdout, re.MULTILINE | re.DOTALL
+            r"^test tests::" + case + r" \.\.\. .*?^(ok|FAILED)$",
+            p.stdout,
+            re.MULTILINE | re.DOTALL,
         )
         single = re.search(
             r"^test tests::" + case + r" \.\.\. (ok|FAILED)$", p.stdout, re.MULTILINE

@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T00:59:52.650Z",
-  "commit": "f870ae1+dirty",
+  "at": "2026-12-15T01:09:06.656Z",
+  "commit": "ac59094+dirty",
   "values": {
     "proof": {
       "all": 41,
@@ -13,7 +13,12 @@
       "load": 1,
       "replay": 1,
       "lanes": 1,
-      "domain": 1
+      "domain": 1,
+      "duplicate": 1,
+      "pinned": 1,
+      "anchors": 1,
+      "shared": 1,
+      "proposal": 1
     }
   },
   "errors": {}

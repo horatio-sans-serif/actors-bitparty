@@ -61,3 +61,26 @@ The macOS browser test uses a temporary store and a nonpersistent WebKit view. I
 swiftc -parse-as-library examples/bandplan/test_editor.swift -o target/webkit-check
 python3 -B examples/bandplan/test_editor.py target/debug/examples/bandplan target/webkit-check
 ```
+
+## GOATWAND Studio
+
+Run `./studio/start.sh` in this checkout. It looks up `goatwand-studio` with Portboard, builds the locked local Rust consumer and serves a synthetic sandbox on loopback. On this Mac the address is [127.0.0.1:31908](http://127.0.0.1:31908/). Stop with Ctrl-C. The first build on a different machine needs a Cargo fetch and a separate port allocation. Keep the dedicated `target/studio-local` directory together through restarts. Never use the two-song store as a studio directory.
+
+1. Open **Structure** and choose Sea Glass. Duplicate the occurrence, apply the change, then move the copy up. Review and apply each edit separately.
+2. In **Trace** choose SetReverb and set a breakpoint. Return to the copied occurrence. Enter 50 for guitar reverb and review the mix. Apply queues the change. Step once at the breakpoint and inspect the receipt before resuming. **Tests** compares the observed result to the prediction.
+3. Publish the show in Structure. **Rehearsal** verifies the signed show. Choose a song preview, then Advance. Disconnecting the browser leaves the verified show available for inspection. Reconnect to submit a cue. A stale preview requires a new selection.
+4. Switch to the thermostat in the header. In **Handler**, add Input, Double and Return. Connect the numeric ports, test 5 and expect 10. Publish the handler before running it.
+5. Drag the scene to orbit, Shift-drag to pan, wheel to zoom. Drag a node to move its local display. List provides a keyboard alternative. Use j/k or h/l to select, Enter to enter a song and Escape to return. Space in the handler opens its palette.
+
+The browser is a local controller. Both systems use the same Bitparty host and SQLite journal. The show uses a local development signature. A public loopback session is not a provisioned stage identity. Use synthetic fixtures only. No audio plays. No service or external network binding is installed. See [the audit and current limits](docs/R0.md).
+
+### Recheck the studio
+
+```sh
+export PATH="$HOME/.rustup/toolchains/stable-aarch64-apple-darwin/bin:$PATH"
+python3.12 -B assess/host.py
+"$HOME/projects/Local-Codex/.venv/bin/python" -B studio/test_ui.py
+assess run --no-judge
+```
+
+The browser test starts its own temporary worker. Inspect the new screenshots under `assess/evidence/ui-*/`. The assessor checks source fingerprints and artifact hashes. Older reports remain available.
