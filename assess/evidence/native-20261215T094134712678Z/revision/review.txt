@@ -1,0 +1,23 @@
+•||» BRUNCH
+Guitar
+Vocal | Mixer
+4 Silent rehearsal
+Review set revision
+1 removed / 1 added / 2 changed
+Removed • 1 • Cedar Street
+slot-cedar
+Orphaned • chart, performer notes, mixer override
+Slot 2 • Sea Glass
+slot-glass
+Position 2 → 1 / Chart r1 → r2 / Tempo 96 → 108 BPM / Guitar settings changed / Guitar mixer • -12.0 dB
+(safe), on (safe) → -18.0 dB (slot), on (safe)
+Capo 3 → No capo
+Slot 3 • Sea Glass
+dc740950-ff90-42a0-b5dd-465e8789139b
+Chart r1 → r2 / Guitar reverb 15% → 50% / Singer cues changed
+Added • 2 • Cedar Street
+aa7864e2-607d-4e2c-9d39-ff0752ceeb7a
+104 ВPМ
+r5 → r17
+Apply revision
+Cancel
