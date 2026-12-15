@@ -304,8 +304,25 @@ pub struct StepTiming {
     pub finished: Instant,
 }
 
+#[path = "paired_load.rs"]
+pub(crate) mod paired;
+
+#[test]
+fn paired_load() -> Result<()> {
+    mixed(true)
+}
+
+#[test]
+fn paired_wait() -> Result<()> {
+    paired::delayed()
+}
+
 #[test]
 fn load() -> Result<()> {
+    mixed(false)
+}
+
+fn mixed(subscribed: bool) -> Result<()> {
     let temp = Scratch::new();
     let mut h = Host::open(&temp.0)?;
     let mut durations = Vec::new();
@@ -321,6 +338,11 @@ fn load() -> Result<()> {
         )?;
         ids.push(target);
     }
+    let mut delivery = if subscribed {
+        Some(paired::Run::new(&mut h, &temp.0)?)
+    } else {
+        None
+    };
     let mut last = vec![0; 100];
     let mut outcomes = Vec::new();
     let mut spans = Vec::with_capacity(10000);
@@ -355,6 +377,9 @@ fn load() -> Result<()> {
                 assert_eq!(r["status"], "accepted");
                 if rev % 10 == 0 {
                     assert_eq!(r, h.submit("load", &c, lane)?);
+                    if let Some(run) = &mut delivery {
+                        run.duplicate(&c, lane);
+                    }
                 }
                 pending.push((i, c.operation_id.to_string(), lane, start, admitted));
             }
@@ -370,6 +395,9 @@ fn load() -> Result<()> {
                 assert!(h.get_receipt("other", &op)?.is_null());
                 outcomes.push((i, rev, op, durations.last().copied().unwrap()));
             }
+            if let Some(run) = &mut delivery {
+                run.flush(&mut h)?;
+            }
         }
     }
     assert_eq!(count(&h, "work")?, 10000);
@@ -378,6 +406,11 @@ fn load() -> Result<()> {
     assert_eq!(count(&h, "trace")?, 50000);
     assert!(last.iter().all(|n| *n == 100));
     durations.sort_unstable();
+    if let Some(run) = delivery {
+        run.verify(h, &temp.0, origin, outcomes, spans)?;
+        assert!(durations[9499] <= 150000);
+        return Ok(());
+    }
     println!(
         "mixed commands=10000 actors=100 duplicates=1000 batch<=8 p50_us={} p95_us={} max_us={} losses=0",
         durations[4999], durations[9499], durations[9999]

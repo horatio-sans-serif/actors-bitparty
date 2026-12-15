@@ -1,0 +1,66 @@
+{
+  "dimension": "paired",
+  "title": "Does the local recipient keep up with mixed work and preserve route order after a stall?",
+  "criteria": [
+    {
+      "id": "pairedCommit",
+      "claim": "On each of 100 isolated actors submit 100 alternating edits in the original mixed workload with the recipient enabled. Commit p95 stays at or below 150 ms. Keep the four lane distributions, admissions, readbacks and confirmation times separate.",
+      "metric": "proof.pairedCommit",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R4. Use the same 10,000-command, 100-actor workload in Studio twice, with and without the local subscriber. Compare the raw monotonic readings, thermostat fixture, reopened databases and independent post-commit receipts. The specified 150 ms p95 applies only through actor commit."
+    },
+    {
+      "id": "pairedOrder",
+      "claim": "Independently reconstruct 10,000 notices, all changed field names, committed state hashes and receipt stamps. Require one receiver increment per position in order and one matching acknowledgement per command across a fresh reopen.",
+      "metric": "proof.pairedOrder",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R4. Use the same 10,000-command, 100-actor workload in Studio twice, with and without the local subscriber. Compare the raw monotonic readings, thermostat fixture, reopened databases and independent post-commit receipts. The specified 150 ms p95 applies only through actor commit."
+    },
+    {
+      "id": "pairedDuplicates",
+      "claim": "Repeat every tenth admission before commit and after delivery. The 1,000 retried operations keep their original receipts and cause zero additional attempts or effects. Foreign-scope reads reveal no receipts.",
+      "metric": "proof.pairedDuplicates",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R4. Use the same 10,000-command, 100-actor workload in Studio twice, with and without the local subscriber. Compare the raw monotonic readings, thermostat fixture, reopened databases and independent post-commit receipts. The specified 150 ms p95 applies only through actor commit."
+    },
+    {
+      "id": "pairedTimes",
+      "claim": "Require monotonic durable boundaries for every actor commit, readback, sender claim, recipient acceptance and acknowledgement. Each single-writer pass completes its batch before the next batch. Report paired throughput and slow calls without attributing causes from elapsed time alone.",
+      "metric": "proof.pairedTimes",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R4. Use the same 10,000-command, 100-actor workload in Studio twice, with and without the local subscriber. Compare the raw monotonic readings, thermostat fixture, reopened databases and independent post-commit receipts. The specified 150 ms p95 applies only through actor commit."
+    },
+    {
+      "id": "pairedWait",
+      "claim": "Hold two ordered changes on one route with a real receiver lock and injected actor clock. Require the other 99 actors and an overlapping identity in a second scope to finish before that route becomes eligible. Confirm all 202 operations once, in route order.",
+      "metric": "proof.pairedWait",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "weight": 1,
+      "source": "SYSTEM-SPEC.md sections 3, 4 and 10 R1–R4. Use the same 10,000-command, 100-actor workload in Studio twice, with and without the local subscriber. Compare the raw monotonic readings, thermostat fixture, reopened databases and independent post-commit receipts. The specified 150 ms p95 applies only through actor commit."
+    }
+  ]
+}

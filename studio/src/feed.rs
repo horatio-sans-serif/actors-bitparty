@@ -186,6 +186,8 @@ pub(crate) struct LocalFeed {
     db: Connection,
     recipient: String,
     wake: Option<i64>,
+    #[cfg(test)]
+    pub(crate) timings: Option<Vec<crate::tests::paired::Span>>,
 }
 
 impl LocalFeed {
@@ -235,6 +237,8 @@ impl LocalFeed {
             db,
             recipient,
             wake: None,
+            #[cfg(test)]
+            timings: None,
         })
     }
 
@@ -322,6 +326,10 @@ impl LocalFeed {
         target: &str,
         redrive: Option<Uuid>,
     ) -> Result<bool> {
+        #[cfg(test)]
+        let entered = std::time::Instant::now();
+        #[cfg(test)]
+        let mut work = None;
         if h.binding.as_ref().map(|b| &b.recipient) != Some(&self.recipient)
             || binding(&h.db)? != h.binding
         {
@@ -366,6 +374,8 @@ impl LocalFeed {
                     return Ok(false);
                 }
                 // Durable uncertainty starts BEFORE the side-effecting call.
+                #[cfg(test)]
+                let writing = std::time::Instant::now();
                 let tx = h.db.transaction()?;
                 if tx.execute("UPDATE feed_outbox SET state='unknown',attempts=attempts+1 WHERE scope=? AND op=? AND digest=? AND state=?",
                     params![scope,op,item.pin,if item.uncertain {"unknown"} else {"queued"}])?!=1 {
@@ -377,13 +387,33 @@ impl LocalFeed {
                 tx.commit()?;
                 #[cfg(test)]
                 crate::tests::barrier("feed-claimed")?;
-                Self::accept(reservation, &item)?
+                #[cfg(test)]
+                let claimed = std::time::Instant::now();
+                let receipt = Self::accept(reservation, &item)?;
+                #[cfg(test)]
+                {
+                    work = Some((writing, claimed, std::time::Instant::now()));
+                }
+                receipt
             }
         };
         let stamp = hash(&json!([self.recipient, item.pin, receipt]));
         if h.db.execute("UPDATE feed_outbox SET state='confirmed',receipt=?,stamp=? WHERE scope=? AND target=? AND op=? AND digest=? AND state!='confirmed'",
                         params![receipt,stamp,scope,target,op,item.pin])?!=1 {
             return Err("delivery acknowledgement failed".into())
+        }
+        #[cfg(test)]
+        if let Some((writing, claimed, received)) = work
+            && let Some(spans) = &mut self.timings
+        {
+            spans.push(crate::tests::paired::Span {
+                op: n.operation,
+                entered,
+                writing,
+                claimed,
+                received,
+                confirmed: std::time::Instant::now(),
+            });
         }
         #[cfg(test)]
         crate::tests::barrier("feed-confirmed")?;

@@ -10,6 +10,8 @@ import subprocess
 from itertools import pairwise
 from pathlib import Path
 
+import paired
+
 ROOT = Path(__file__).resolve().parents[1]
 STUDIO = ROOT / "studio"
 
@@ -31,6 +33,7 @@ def source():
     return fingerprint(
         [
             *STUDIO.glob("Cargo.*"),
+            ROOT / "assess/paired.py",
             *(STUDIO / "src").glob("*"),
             *ROOT.glob("Cargo.*"),
             *(ROOT / "src").rglob("*.rs"),
@@ -280,6 +283,8 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "paired_load",
+        "paired_wait",
         "feed_commit",
         "retry_busy",
         "retry_budget",
@@ -328,6 +333,34 @@ def main():
         if single or status:
             results[case] = int((single or status)[1] == "ok")
     diagnostics = {}
+    delivery = {}
+    metrics = (
+        "pairedCommit",
+        "pairedOrder",
+        "pairedDuplicates",
+        "pairedTimes",
+        "pairedWait",
+    )
+    expected.extend(metrics)
+    results.update(dict.fromkeys(metrics, 0))
+    try:
+        if results.get("paired_load") == 1:
+            delivery = paired.mixed(
+                json.loads((dest / "paired.json").read_bytes()), distribution
+            )
+            results.update(
+                pairedCommit=int(delivery["outcome"]["p95_us"] <= 150_000),
+                pairedOrder=int(delivery["receipts"] == 10_000),
+                pairedDuplicates=int(delivery["duplicates"] == 1000),
+                pairedTimes=int(delivery["endToEnd"]["count"] == 10_000),
+            )
+        if results.get("paired_wait") == 1:
+            delivery["heldRoute"] = paired.held_route(
+                json.loads((dest / "paused-route.json").read_bytes())
+            )
+            results["pairedWait"] = 1
+    except (ValueError, TypeError, KeyError, OSError) as error:
+        print("Paired delivery evidence unavailable", error)
     expected.extend(("writerClock", "writerWal"))
     results.update(writerClock=0, writerWal=0)
     writer = {}
@@ -372,6 +405,7 @@ def main():
         "host": platform.platform(),
         "class": "macOS synthetic control",
         "writer": writer,
+        "paired": delivery,
         "command": "python3.12 -B assess/host.py",
         "results": results,
         "exit": p.returncode,
