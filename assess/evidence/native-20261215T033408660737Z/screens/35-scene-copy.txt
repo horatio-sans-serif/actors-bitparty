@@ -1,0 +1,37 @@
+•l||' BRUNCH
+Guitar | Vocal
+Mixer
+Studio • local practice
+Sea Glass
+Guitar
+Reverb 15%
+Gain • Occurrence
+Input -12.7 dBFS
+Vocal
+Reverb 8%
+Gain • Safe
+Mute • Safe
+Input -12.4 dBFS
+Mute • Occurrence
+After fader -12.7 dBFS
+After fader -24.4 dBFS
+Master muted
+Program test peak / silent
+Test signal
+Both inputs
+Recovery drill
+Recall scene
+Next slot
+1 • Cedar Street • 104 BPM • Guitar 15%
+Advance
+Undo changes
+A Silent rehearsal
+3 slots / r10
+96 BPM / G
+0.0 dB
+Mute
+-12.0 dB
+Mute
+Recorder test
+Apply levels
+End

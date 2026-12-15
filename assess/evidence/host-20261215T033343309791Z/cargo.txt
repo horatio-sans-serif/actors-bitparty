@@ -1,0 +1,95 @@
+warning: struct `RegisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> /Users/brianhammond/projects/actors/bitparty-bandplan-proof/src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: `bitparty` (lib) generated 8 warnings
+   Compiling goatwand-studio v0.1.0 (/Users/brianhammond/projects/actors/bitparty-bandplan-proof/studio)
+    Finished `release` profile [optimized] target(s) in 3.90s
+     Running unittests src/main.rs (target/release/deps/goatwand_studio-d6bbd92b63712b3d)
+
+running 12 tests
+test tests::assertions ... ok
+test tests::atomic ... crash outbox signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+crash edge.inbox signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+crash edge.outbox signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+crash target.inbox signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+crash before-commit signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+crash committed signal=9 revision=1 intents=1 restored_digest=4fcda6015332934c8028e190c7bec0219a2a6bf923b2cd676501992c3eee41e1
+ok
+test tests::authority ... ok
+test tests::condition ... ok
+test tests::domain ... ok
+test tests::fault ... 
+thread 'tests::fault' (4173137) panicked at src/tests.rs:653:27:
+injected dispatch hook fault
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tests::fault' (4173137) panicked at src/tests.rs:653:27:
+injected dispatch hook fault
+
+thread 'tests::fault' (4173137) panicked at src/tests.rs:659:13:
+injected reducer fault
+
+thread 'tests::fault' (4173137) panicked at src/tests.rs:659:13:
+injected reducer fault
+Explicit deny, unavailable policy, unwinding policy and handler isolated in sandbox and journal.
+ok
+test tests::history ... One damaged command remains visible after 120 new trace rows. Replay refused substituted command identity.
+ok
+test tests::lanes ... Accepted=1000 reserved stage and emergency verified. Rejected invalid value. WaitCycle=2 WorkflowStalled=1 cleared=3.
+ok
+test tests::load ... mixed commands=10000 actors=100 duplicates=1000 batch<=8 p50_us=4403 p95_us=12205 max_us=306837 losses=0
+ok
+test tests::poison ... Truncated and changed inputs isolated at all four pending phases. Good queue successor committed once.
+ok
+test tests::replay ... ok
+test tests::scenes ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.90s
+

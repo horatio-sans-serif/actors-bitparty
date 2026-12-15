@@ -1,0 +1,37 @@
+•l||' BRUNCH
+Guitar | Vocal
+Mixer
+\ Silent rehearsal
+Review Studio connection / r5
+Tonight's set
+Song
+Guitar reverb 50% failed.
+Retry effects
+Tempo
+Guitar reverb
+Vocal reverb
+01 Cedar Street
+104 ВPМ
+15%
+8%
+02 Sea Glass
+03 Sea Glass
+92 BPM
+96 ВPM
+50%
+8%
+15%
+8%
+Simulated inputs 48 kHz • mono • master muted
+Guitar
+Vocal
+Missing
+Missing
+Current / Sea Glass / 92 BPM / Cue 2
+→ Strip 1
+Strip 2
+Check lines
+Signal verified
+Signal verified
+Join as Mixer
+Cancel
