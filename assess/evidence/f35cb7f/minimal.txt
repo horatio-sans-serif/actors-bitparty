@@ -1,0 +1,139 @@
+$ cargo test --offline --locked --no-default-features 
+   Compiling bitparty v0.1.0 (/Users/brianhammond/projects/actors/bitparty-bandplan-proof)
+warning: unused import: `MessagePayload`
+  --> src/lib.rs:37:77
+   |
+37 |         Actor, ActorContext, ActorId, ActorRegistry, HandleResult, Message, MessagePayload,
+   |                                                                             ^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `RegisterHandler` is never constructed
+   --> src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: field `0` is never read
+   --> src/actor/mailbox.rs:195:25
+    |
+195 |     struct DummyPayload(i32);
+    |            ------------ ^^^
+    |            |
+    |            field in this struct
+    |
+    = help: consider removing this field
+
+warning: field `value` is never read
+   --> src/actor/registry.rs:675:9
+    |
+673 |     struct TestActor {
+    |            --------- field in this struct
+674 |         id: ActorId,
+675 |         value: i32,
+    |         ^^^^^
+
+warning: field `0` is never read
+   --> src/actor/registry.rs:770:28
+    |
+770 |         struct TestMessage(i32);
+    |                ----------- ^^^
+    |                |
+    |                field in this struct
+    |
+    = help: consider removing this field
+
+warning: `bitparty` (lib) generated 8 warnings
+warning: `bitparty` (lib test) generated 12 warnings (8 duplicates) (run `cargo fix --lib -p bitparty --tests` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.62s
+     Running unittests src/lib.rs (target/debug/deps/bitparty-e21c6e020e05690a)
+
+running 29 tests
+test actor::actor::tests::handle_result_equality ... ok
+test actor::actor::tests::handle_result_helpers ... ok
+test actor::context::tests::context_send_message ... ok
+test actor::context::tests::context_broadcast ... ok
+test actor::actor::tests::actor_error_display ... ok
+test actor::context::tests::context_despawn_self ... ok
+test actor::exchange::tests::register_and_lookup_handler ... ok
+test actor::exchange::tests::unregister_actor_removes_all_handlers ... ok
+test actor::mailbox::tests::drain_returns_all_messages ... ok
+test actor::mailbox::tests::inbox_handle_sharing ... ok
+test actor::mailbox::tests::mailbox_basic_operations ... ok
+test actor::mailbox::tests::mailbox_capacity ... ok
+test actor::mailbox::tests::mailbox_push_pop ... ok
+test actor::message::tests::broadcast_message ... ok
+test actor::message::tests::message_downcast ... ok
+test actor::message::tests::message_clone_shares_payload ... ok
+test actor::message::tests::message_creation ... ok
+test actor::registry::tests::metrics_tracking ... ok
+test actor::registry::tests::broadcast_delivers_to_handlers ... ok
+test actor::mailbox::tests::concurrent_push_single_mailbox ... ok
+test actor::registry::tests::no_duplicate_handlers ... ok
+test actor::registry::tests::send_result_types ... ok
+test actor::registry::tests::root_actor ... ok
+test actor::registry::tests::parent_child_relationship ... ok
+test actor::registry::tests::spawn_and_despawn ... ok
+test actor::mailbox::tests::concurrent_push_pop ... ok
+test actor::registry::tests::supervision_restart_resets_actor ... ok
+test tests::basic_actor_system ... ok
+test actor::registry::tests::deep_actor_hierarchy_despawn ... ok
+
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/persistence.rs (target/debug/deps/persistence-77ad1593dd58b2d7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bitparty
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

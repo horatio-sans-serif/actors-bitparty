@@ -32,3 +32,25 @@
 
 **Annotations**
 - Lesson saved to memory: in dormant projects, decide safe defaults or re-orient before asking.
+
+## 2026-12-14 · R0 local proof audit
+
+### Subject
+
+Can the isolated proof support the first shared GOATWAND editor?
+
+### Claims
+
+The Local-Codex supervisor qualified with three fresh 24/24 runs and a witnessed scheduled check. The [baseline](../assess/BASELINE.md) reproduced 35 library and integration tests plus six separate example tests, 29 without default features, all four examples and the original WebKit workflow. [The audit](R0.md) maps the runtime contract and prior projects. No historical store was changed.
+
+### Questions
+
+Can we preserve actor routing while making all three message hops inspectable across abrupt exit? Can one renderer handle both a thermostat and a pinned show?
+
+### Risks
+
+The old pair of songs has no distinct occurrence IDs. A global broadcast could reach unintended actors. A snapshot of the growing trace on every hop would repeatedly write all past commands. Device authorization, physical failover, live audio and user preference remain unmeasured.
+
+### Annotations
+
+I ran the [baseline script](../assess/baseline.sh) before editing the proof. The raw output includes the pre-existing Rust warnings. The disk test used the same Mac, a disposable directory and nonpersistent WebKit. Only the isolated branch receives commits.

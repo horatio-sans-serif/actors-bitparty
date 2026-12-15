@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-15T00:51:27.898Z",
+  "commit": "f35cb7f+dirty",
+  "values": {
+    "proof": {
+      "all": 41,
+      "minimal": 29,
+      "branch": 1,
+      "examples": 4,
+      "webkit": 1
+    }
+  },
+  "errors": {}
+}

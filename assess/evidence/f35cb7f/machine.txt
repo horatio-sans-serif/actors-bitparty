@@ -1,0 +1,13 @@
+Tue Dec 15 00:50:20 UTC 2026
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+arm64
+rustc 1.98.1 (48a229cea 2026-09-01)
+cargo 1.98.1 (797e8a9bc 2026-08-05)
+Apple Swift version 6.4.2 (swiftlang-6.4.2.1.9 clang-2100.4.1.1)
+Target: arm64-apple-macosx27.2.0
+Python 3.12.14
+bandplan/two-song-proof
+f35cb7f60e19900121e6e6da6a347be7028981d5
+2bf32bfe2bf2bce3f048792c62e7fb0798ebc960

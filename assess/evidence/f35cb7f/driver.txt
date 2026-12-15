@@ -1,0 +1,1 @@
+$ swiftc -parse-as-library examples/bandplan/test_editor.swift -o target/webkit-check 

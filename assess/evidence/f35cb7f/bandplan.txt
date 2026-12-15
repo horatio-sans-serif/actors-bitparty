@@ -1,0 +1,56 @@
+$ cargo run --locked --offline --features serde --example bandplan 
+warning: struct `RegisterHandler` is never constructed
+   --> src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: `bitparty` (lib) generated 8 warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running `target/debug/examples/bandplan`
+Next song 96 -> 92 BPM; command e4055fea-564a-436e-ae04-bd9c0aaa5e78, delivery 50915723-b553-4522-9652-a60c94a9ce0f
+2 delivery attempts, 1 committed receiver effect

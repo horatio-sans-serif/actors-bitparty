@@ -1,0 +1,66 @@
+{
+  "dimension": "baseline",
+  "title": "Did the original two-song proof reproduce?",
+  "criteria": [
+    {
+      "id": "all",
+      "claim": "Library, integration and example tests",
+      "metric": "proof.all",
+      "truth": {
+        "value": 41,
+        "tolerance": 0
+      },
+      "source": "assess/BASELINE.md and the historical f35cb7f proof",
+      "weight": 1,
+      "judge": "numeric"
+    },
+    {
+      "id": "minimal",
+      "claim": "No-default tests",
+      "metric": "proof.minimal",
+      "truth": {
+        "value": 29,
+        "tolerance": 0
+      },
+      "source": "assess/BASELINE.md and the historical f35cb7f proof",
+      "weight": 1,
+      "judge": "numeric"
+    },
+    {
+      "id": "examples",
+      "claim": "Documented examples",
+      "metric": "proof.examples",
+      "truth": {
+        "value": 4,
+        "tolerance": 0
+      },
+      "source": "assess/BASELINE.md and the historical f35cb7f proof",
+      "weight": 1,
+      "judge": "numeric"
+    },
+    {
+      "id": "webkit",
+      "claim": "Preview, restart, duplicate and stale advance in WebKit",
+      "metric": "proof.webkit",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "assess/BASELINE.md and the historical f35cb7f proof",
+      "weight": 1,
+      "judge": "numeric"
+    },
+    {
+      "id": "branch",
+      "claim": "Isolated branch and main reference match",
+      "metric": "proof.branch",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "source": "assess/BASELINE.md and the historical f35cb7f proof",
+      "weight": 1,
+      "judge": "numeric"
+    }
+  ]
+}

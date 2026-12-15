@@ -1,0 +1,87 @@
+{
+  "at": "2026-12-15T00:51:27.898Z",
+  "commit": "f35cb7f+dirty",
+  "decision": "Can the isolated Bitparty host support the Brunch and thermostat development workflows?",
+  "dimensions": [
+    {
+      "dimension": "baseline",
+      "title": "Did the original two-song proof reproduce?",
+      "results": [
+        {
+          "id": "all",
+          "claim": "Library, integration and example tests",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 41,
+          "band": [
+            41,
+            41
+          ]
+        },
+        {
+          "id": "minimal",
+          "claim": "No-default tests",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 29,
+          "band": [
+            29,
+            29
+          ]
+        },
+        {
+          "id": "examples",
+          "claim": "Documented examples",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 4,
+          "band": [
+            4,
+            4
+          ]
+        },
+        {
+          "id": "webkit",
+          "claim": "Preview, restart, duplicate and stale advance in WebKit",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        },
+        {
+          "id": "branch",
+          "claim": "Isolated branch and main reference match",
+          "judge": "numeric",
+          "weight": 1,
+          "source": "assess/BASELINE.md and the historical f35cb7f proof",
+          "status": "pass",
+          "score": 1,
+          "value": 1,
+          "band": [
+            1,
+            1
+          ]
+        }
+      ],
+      "score": 1,
+      "coverage": 1
+    }
+  ],
+  "next": "Everything measured passes. Add a harder criterion.",
+  "collectorErrors": {}
+}

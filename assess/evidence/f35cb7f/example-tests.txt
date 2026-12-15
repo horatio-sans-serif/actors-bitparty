@@ -1,0 +1,66 @@
+$ cargo test --offline --locked --all-features --example bandplan 
+warning: struct `RegisterHandler` is never constructed
+   --> src/actor/exchange.rs:215:12
+    |
+215 | pub struct RegisterHandler {
+    |            ^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: struct `UnregisterHandler` is never constructed
+   --> src/actor/exchange.rs:222:12
+    |
+222 | pub struct UnregisterHandler {
+    |            ^^^^^^^^^^^^^^^^^
+
+warning: struct `CloseRequest` is never constructed
+   --> src/actor/message.rs:179:12
+    |
+179 | pub struct CloseRequest;
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorSpawned` is never constructed
+   --> src/actor/message.rs:183:12
+    |
+183 | pub struct ActorSpawned {
+    |            ^^^^^^^^^^^^
+
+warning: struct `ActorDespawned` is never constructed
+   --> src/actor/message.rs:189:12
+    |
+189 | pub struct ActorDespawned {
+    |            ^^^^^^^^^^^^^^
+
+warning: struct `RedrawRequest` is never constructed
+   --> src/actor/message.rs:195:12
+    |
+195 | pub struct RedrawRequest;
+    |            ^^^^^^^^^^^^^
+
+warning: struct `FocusRequest` is never constructed
+   --> src/actor/message.rs:199:12
+    |
+199 | pub struct FocusRequest {
+    |            ^^^^^^^^^^^^
+
+warning: struct `FocusChanged` is never constructed
+   --> src/actor/message.rs:205:12
+    |
+205 | pub struct FocusChanged {
+    |            ^^^^^^^^^^^^
+
+warning: `bitparty` (lib) generated 8 warnings
+   Compiling bitparty v0.1.0 (/Users/brianhammond/projects/actors/bitparty-bandplan-proof)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running unittests examples/bandplan/main.rs (target/debug/examples/bandplan-6294abec2533ae21)
+
+running 6 tests
+test tests::failed_transaction_discards_state_queue_and_receipt ... ok
+test tests::reopen_replays_one_effect_for_two_attempts ... ok
+test tests::editor_command_limits_and_recovery ... ok
+test tests::crash::abrupt_recovery ... ok
+test tests::outbox_recovers_fifo_and_requires_committed_receiver_effect ... ok
+test tests::queued_commands_recover_in_order_and_validate_preview ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+

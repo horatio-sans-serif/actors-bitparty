@@ -1,0 +1,9 @@
+{
+  "decision": "Can the isolated Bitparty host support the Brunch and thermostat development workflows?",
+  "collect": [
+    {
+      "name": "proof",
+      "cmd": "python3.12 -B assess/measure.py"
+    }
+  ]
+}

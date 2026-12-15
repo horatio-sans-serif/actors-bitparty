@@ -1,0 +1,20 @@
+$ python3.12 -B examples/bandplan/test_editor.py target/debug/examples/bandplan target/webkit-check 
+127.0.0.1 - - [14/Dec/2026 19:50:27] "POST /command HTTP/1.1" 403 -
+127.0.0.1 - - [14/Dec/2026 19:50:27] "POST /command HTTP/1.1" 403 -
+127.0.0.1 - - [14/Dec/2026 19:50:27] "POST /command HTTP/1.1" 413 -
+127.0.0.1 - - [14/Dec/2026 19:50:27] "POST /command HTTP/1.1" 400 -
+127.0.0.1 - - [14/Dec/2026 19:50:28] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:28] "GET /editor.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:28] "GET /state HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "POST /command HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /state HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /editor.js HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /state HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "POST /command HTTP/1.1" 409 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /state HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "POST /command HTTP/1.1" 200 -
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /state HTTP/1.1" 200 -
+WebKit passed: edit, pinned chart, restart, stale and valid Advance.
+127.0.0.1 - - [14/Dec/2026 19:50:30] "GET /state HTTP/1.1" 503 -
+Command 9ee9a1f1-61ef-40b3-a018-3bd383670d6f delivery edfc7154-4e85-42ed-909a-ead4c6115155 2 attempts, 1 effect.
