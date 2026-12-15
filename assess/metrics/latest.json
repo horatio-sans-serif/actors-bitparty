@@ -1,6 +1,6 @@
 {
-  "at": "2026-12-15T05:02:41.810Z",
-  "commit": "4f4ce39",
+  "at": "2026-12-15T05:10:08.946Z",
+  "commit": "2b6de78",
   "values": {
     "proof": {
       "all": 41,
@@ -8,6 +8,9 @@
       "branch": 1,
       "examples": 4,
       "webkit": 1,
+      "expiry_boundary": 1,
+      "expiry_restart": 1,
+      "expiry_wait": 1,
       "poison": 1,
       "fault": 1,
       "history": 1,
@@ -39,6 +42,7 @@
       "breakDisplay": 1,
       "recoverTests": 1,
       "faultDisplay": 1,
+      "expiryDisplay": 1,
       "sceneEditor": 1,
       "undoReview": 1,
       "undoRace": 1,
