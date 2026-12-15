@@ -1,0 +1,42 @@
+{
+  "dimension": "writer",
+  "title": "Can we distinguish writer CPU time and SQLite checkpoint time in a separate local run?",
+  "criteria": [
+    {
+      "id": "writer_profile",
+      "claim": "In a disposable WAL database keep synchronous FULL and the original automatic page threshold. Route 2,048 edits through Bitparty, commit all of them once, verify the ordered effects and reproduce the last state after reopening.",
+      "metric": "proof.writer_profile",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+      "weight": 1
+    },
+    {
+      "id": "writerClock",
+      "claim": "Measure 10,240 nonoverlapping host calls on one thread. Order admission and four deliveries per revision. Collect monotonic wall and thread CPU times around each, with no missing calls or reversed samples.",
+      "metric": "proof.writerClock",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+      "weight": 1
+    },
+    {
+      "id": "writerWal",
+      "claim": "Record one WAL callback for every successful call. At the configured threshold invoke a passive checkpoint, record wall and thread CPU time within the enclosing call and check exact page coverage. Report calls with and without checkpoint work separately.",
+      "metric": "proof.writerWal",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md section 10 R1–R3. Diagnostic fixture of 2,048 commands with five durable writes each. Compare the timestamp order, per-callback WAL frame count, PRAGMAs, event rows and canonical replay digest. This diagnostic uses a test-only WAL hook, separate from the default load fixture.",
+      "weight": 1
+    }
+  ]
+}

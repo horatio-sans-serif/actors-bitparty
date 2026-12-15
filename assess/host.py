@@ -155,6 +155,93 @@ def latency(records, raw):
     return summary
 
 
+def writer_summary(data):
+    """Check the isolated WAL fixture from its ordered raw readings."""
+    rows = data["samples"]
+    threshold = data["threshold"]
+    final = {"heat": False, "room": 19, "target": 15 + 2047 % 14}
+    digest = hashlib.sha256(
+        json.dumps(final, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    if (
+        data["mode"] != "wal"
+        or data["sync"] != [2, 2]
+        or type(threshold) is not int
+        or threshold <= 0
+        or len(rows) != 10240
+        or data["paired"] != 2048
+        or data["commands"] != 2048
+        or data["digest"] != digest
+        or data["replay"]
+        != {"revision": 2048, "state": final, "digest": digest, "effects": 0}
+    ):
+        raise ValueError("Writer fixture count, durability or replay mismatch")
+    ordinary, with_checkpoint, checkpoints = [], [], []
+    previous = [0, 0]
+    pages = 0
+    longest = None
+    for index, (revision, phase, begin, wal, end) in enumerate(rows):
+        if (
+            type(revision) is not int
+            or type(phase) is not int
+            or divmod(index, 5) != (revision, phase)
+        ):
+            raise ValueError("Missing transaction or incorrect phase")
+        count = wal["pages"]
+        if type(count) is not int or count <= pages:
+            raise ValueError("Missing or reordered WAL frames")
+        cp = wal["checkpoint"]
+        if (count >= threshold) != (cp is not None):
+            raise ValueError("Checkpoint at wrong page count")
+        pages = 0 if cp is not None else count
+        stamps = [begin, wal["hook"]]
+        if cp is not None:
+            if cp["log"] != count or cp["copied"] != count:
+                raise ValueError("Incomplete checkpoint")
+            stamps.extend([cp["begin"], cp["end"]])
+        for mark in [*stamps, end]:
+            if len(mark) != 2 or any(
+                type(x) is not int or x < y for x, y in zip(mark, previous, strict=True)
+            ):
+                raise ValueError("Writer clocks out of order")
+            previous = mark
+
+        def duration(a, b):
+            return [b[0] - a[0], b[1] - a[1]]
+
+        wall, cpu = duration(begin, end)
+        if cp is not None:
+            checkpoints.append(duration(cp["begin"], cp["end"]))
+            with_checkpoint.append([wall, cpu])
+        else:
+            ordinary.append([wall, cpu])
+        if longest is None or wall > longest["wall_ns"]:
+            longest = {
+                "row": index,
+                "wall_ns": wall,
+                "thread_ns": cpu,
+                "checkpoint_ns": checkpoints[-1][0] if cp is not None else 0,
+            }
+
+    def describe(pairs):
+        if not pairs:
+            raise ValueError("Missing checkpoint comparison")
+        return {
+            label: distribution(pair[k] for pair in pairs)
+            for k, label in enumerate(("wall", "threadCPU"))
+        }
+
+    return {
+        "fixture": "Separate single writer with a measured passive checkpoint hook",
+        "sqlite": data["sqlite"],
+        "threshold": threshold,
+        "ordinary": describe(ordinary),
+        "includingCheckpoint": describe(with_checkpoint),
+        "checkpointOnly": describe(checkpoints),
+        "longestCall": longest,
+    }
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     dest = ROOT / "assess/evidence" / ("host-" + stamp.strftime("%Y%m%dT%H%M%S%fZ"))
@@ -193,6 +280,7 @@ def main():
     assert before == source()
     results = {}
     expected = [
+        "writer_profile",
         "expiry_boundary",
         "expiry_restart",
         "expiry_wait",
@@ -227,6 +315,15 @@ def main():
         if single or status:
             results[case] = int((single or status)[1] == "ok")
     diagnostics = {}
+    expected.extend(("writerClock", "writerWal"))
+    results.update(writerClock=0, writerWal=0)
+    writer = {}
+    try:
+        writer = writer_summary(json.loads((dest / "writer.json").read_text()))
+    except (ValueError, TypeError, KeyError, OSError) as error:
+        print("Writer readings unavailable", error)
+    else:
+        results.update(writerClock=1, writerWal=1)
     expected.extend(TIMING_CASES)
     results.update(dict.fromkeys(TIMING_CASES, 0))
     if trace.is_file():
@@ -261,6 +358,7 @@ def main():
         "verified": dt.datetime.now(dt.UTC).isoformat(),
         "host": platform.platform(),
         "class": "macOS synthetic control",
+        "writer": writer,
         "command": "python3.12 -B assess/host.py",
         "results": results,
         "exit": p.returncode,

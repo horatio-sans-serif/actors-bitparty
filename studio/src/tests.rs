@@ -1,4 +1,11 @@
 use super::*;
+#[path = "writer_profile.rs"]
+mod writer;
+
+#[test]
+fn writer_profile() -> Result<()> {
+    writer::run()
+}
 use host::{PHASES, hash};
 use std::{
     env, fs,

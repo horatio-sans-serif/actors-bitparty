@@ -304,6 +304,7 @@ version = "0.1.0"
 dependencies = [
  "bitparty",
  "ed25519-dalek",
+ "libc",
  "rusqlite",
  "serde",
  "serde_json",
