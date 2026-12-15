@@ -1,0 +1,1077 @@
+{
+  "active": {
+    "body": "{\"challenge\":\"dee4364a-85de-4da4-8c67-30b973576d6a\",\"epoch\":1,\"manifest\":\"3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33\",\"revision\":1,\"schema\":\"bandplan.stage/1\",\"sequence\":1,\"slot\":\"slot-glass\"}",
+    "manifest": "d345d979d6b09dadc412fa71112d5eefd09b60ad8ff0e326631f2b1a65a7fc15",
+    "publicKey": [
+      88,
+      227,
+      62,
+      10,
+      116,
+      65,
+      94,
+      74,
+      46,
+      246,
+      180,
+      15,
+      193,
+      131,
+      164,
+      92,
+      90,
+      198,
+      81,
+      21,
+      143,
+      123,
+      253,
+      107,
+      248,
+      133,
+      134,
+      163,
+      220,
+      161,
+      140,
+      234
+    ],
+    "signature": [
+      238,
+      138,
+      135,
+      81,
+      29,
+      158,
+      113,
+      221,
+      136,
+      8,
+      124,
+      181,
+      49,
+      130,
+      36,
+      249,
+      142,
+      254,
+      10,
+      158,
+      249,
+      253,
+      38,
+      196,
+      62,
+      49,
+      56,
+      253,
+      156,
+      8,
+      228,
+      81,
+      94,
+      215,
+      8,
+      39,
+      115,
+      147,
+      69,
+      25,
+      10,
+      169,
+      168,
+      111,
+      216,
+      52,
+      12,
+      253,
+      32,
+      184,
+      213,
+      123,
+      127,
+      127,
+      150,
+      123,
+      48,
+      228,
+      253,
+      154,
+      162,
+      175,
+      153,
+      15
+    ]
+  },
+  "after": {
+    "body": "{\"epoch\":1,\"inputs\":{\"format\":\"pcm24\",\"frames\":96,\"lines\":[{\"channel\":1,\"id\":\"brunch.guitar\",\"role\":\"Guitar\",\"source\":\"A\",\"strip\":1},{\"channel\":1,\"id\":\"brunch.vocal\",\"role\":\"Vocal\",\"source\":\"B\",\"strip\":2}],\"mixer\":\"desk\",\"profile\":\"brunch.synthetic/1\",\"rate\":48000},\"revision\":1,\"rows\":[{\"bpm\":104,\"chart\":{\"bpm\":104,\"chords\":{\"cedar.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Cedar Street\",\"words\":[{\"id\":\"cedar.w0\",\"text\":\"Open\"},{\"id\":\"cedar.w1\",\"text\":\"windows\"},{\"id\":\"cedar.w2\",\"text\":\"catch\"},{\"id\":\"cedar.w3\",\"text\":\"the\"},{\"id\":\"cedar.w4\",\"text\":\"rain\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-cedar\",\"pin\":\"67cc02c67dbb70fba29fb46178e324e557ea2af59edad4994bd7ec24230fd8cd\",\"song\":\"cedar\",\"vocal\":8},{\"bpm\":96,\"chart\":{\"bpm\":96,\"chords\":{\"glass.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Sea Glass\",\"words\":[{\"id\":\"glass.w0\",\"text\":\"Pale\"},{\"id\":\"glass.w1\",\"text\":\"morning\"},{\"id\":\"glass.w2\",\"text\":\"at\"},{\"id\":\"glass.w3\",\"text\":\"the\"},{\"id\":\"glass.w4\",\"text\":\"pier\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-glass\",\"pin\":\"28621711eb625167b48fde01f6d65c854907fa196cdc6a5bf5ac63d3ed360a59\",\"song\":\"glass\",\"vocal\":8}],\"schema\":\"bandplan.show/1\",\"scope\":\"brunch\",\"set\":\"Brunch\"}",
+    "manifest": "3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33",
+    "publicKey": [
+      88,
+      227,
+      62,
+      10,
+      116,
+      65,
+      94,
+      74,
+      46,
+      246,
+      180,
+      15,
+      193,
+      131,
+      164,
+      92,
+      90,
+      198,
+      81,
+      21,
+      143,
+      123,
+      253,
+      107,
+      248,
+      133,
+      134,
+      163,
+      220,
+      161,
+      140,
+      234
+    ],
+    "signature": [
+      56,
+      56,
+      99,
+      198,
+      110,
+      224,
+      143,
+      1,
+      163,
+      151,
+      239,
+      136,
+      178,
+      72,
+      19,
+      207,
+      176,
+      218,
+      235,
+      160,
+      252,
+      0,
+      167,
+      144,
+      231,
+      204,
+      91,
+      224,
+      59,
+      134,
+      49,
+      175,
+      82,
+      159,
+      10,
+      248,
+      35,
+      245,
+      62,
+      29,
+      2,
+      100,
+      134,
+      154,
+      80,
+      105,
+      70,
+      10,
+      78,
+      186,
+      54,
+      6,
+      50,
+      195,
+      49,
+      130,
+      230,
+      113,
+      56,
+      229,
+      250,
+      67,
+      221,
+      7
+    ]
+  },
+  "bundle": {
+    "body": "{\"epoch\":1,\"inputs\":{\"format\":\"pcm24\",\"frames\":96,\"lines\":[{\"channel\":1,\"id\":\"brunch.guitar\",\"role\":\"Guitar\",\"source\":\"A\",\"strip\":1},{\"channel\":1,\"id\":\"brunch.vocal\",\"role\":\"Vocal\",\"source\":\"B\",\"strip\":2}],\"mixer\":\"desk\",\"profile\":\"brunch.synthetic/1\",\"rate\":48000},\"revision\":1,\"rows\":[{\"bpm\":104,\"chart\":{\"bpm\":104,\"chords\":{\"cedar.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Cedar Street\",\"words\":[{\"id\":\"cedar.w0\",\"text\":\"Open\"},{\"id\":\"cedar.w1\",\"text\":\"windows\"},{\"id\":\"cedar.w2\",\"text\":\"catch\"},{\"id\":\"cedar.w3\",\"text\":\"the\"},{\"id\":\"cedar.w4\",\"text\":\"rain\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-cedar\",\"pin\":\"67cc02c67dbb70fba29fb46178e324e557ea2af59edad4994bd7ec24230fd8cd\",\"song\":\"cedar\",\"vocal\":8},{\"bpm\":96,\"chart\":{\"bpm\":96,\"chords\":{\"glass.w1\":\"G\"},\"key\":\"G\",\"revision\":1,\"title\":\"Sea Glass\",\"words\":[{\"id\":\"glass.w0\",\"text\":\"Pale\"},{\"id\":\"glass.w1\",\"text\":\"morning\"},{\"id\":\"glass.w2\",\"text\":\"at\"},{\"id\":\"glass.w3\",\"text\":\"the\"},{\"id\":\"glass.w4\",\"text\":\"pier\"}]},\"guitar\":15,\"guitarSource\":\"Gig default\",\"id\":\"slot-glass\",\"pin\":\"28621711eb625167b48fde01f6d65c854907fa196cdc6a5bf5ac63d3ed360a59\",\"song\":\"glass\",\"vocal\":8}],\"schema\":\"bandplan.show/1\",\"scope\":\"brunch\",\"set\":\"Brunch\"}",
+    "manifest": "3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33",
+    "publicKey": [
+      88,
+      227,
+      62,
+      10,
+      116,
+      65,
+      94,
+      74,
+      46,
+      246,
+      180,
+      15,
+      193,
+      131,
+      164,
+      92,
+      90,
+      198,
+      81,
+      21,
+      143,
+      123,
+      253,
+      107,
+      248,
+      133,
+      134,
+      163,
+      220,
+      161,
+      140,
+      234
+    ],
+    "signature": [
+      56,
+      56,
+      99,
+      198,
+      110,
+      224,
+      143,
+      1,
+      163,
+      151,
+      239,
+      136,
+      178,
+      72,
+      19,
+      207,
+      176,
+      218,
+      235,
+      160,
+      252,
+      0,
+      167,
+      144,
+      231,
+      204,
+      91,
+      224,
+      59,
+      134,
+      49,
+      175,
+      82,
+      159,
+      10,
+      248,
+      35,
+      245,
+      62,
+      29,
+      2,
+      100,
+      134,
+      154,
+      80,
+      105,
+      70,
+      10,
+      78,
+      186,
+      54,
+      6,
+      50,
+      195,
+      49,
+      130,
+      230,
+      113,
+      56,
+      229,
+      250,
+      67,
+      221,
+      7
+    ]
+  },
+  "denied": {
+    "history": "PermissionDenied",
+    "receipt": "PermissionDenied",
+    "state": "PermissionDenied"
+  },
+  "frames": [
+    {
+      "cursor": 15,
+      "digest": "0e1e0ebf4bfaeda0ea7a32e955aed1e8a887ef28ca9a556c21543b71e06ae4fe",
+      "revision": 1,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 20,
+      "digest": "1671851da546cceb35c72cdd673e635116a42021690d953570c7eb903eae99ae",
+      "revision": 2,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 25,
+      "digest": "e9d6ef3e0e079a89724202b185a00cb3be7cc65b2b0b2010828b3c5e79a910c5",
+      "revision": 3,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "9adac67c-6152-4f45-843c-616450f878ee",
+              "kind": "cue",
+              "order": 3,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Wait for a wave"
+            },
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 30,
+      "digest": "5eedd9fdd26470f78373c0537736ec22387bfe2e4959b385ba30d03fcca16910",
+      "revision": 4,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 1,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Check the back room"
+            },
+            {
+              "id": "9adac67c-6152-4f45-843c-616450f878ee",
+              "kind": "cue",
+              "order": 3,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Wait for a wave"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 35,
+      "digest": "e9d6ef3e0e079a89724202b185a00cb3be7cc65b2b0b2010828b3c5e79a910c5",
+      "revision": 5,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "9adac67c-6152-4f45-843c-616450f878ee",
+              "kind": "cue",
+              "order": 3,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Wait for a wave"
+            },
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 40,
+      "digest": "1671851da546cceb35c72cdd673e635116a42021690d953570c7eb903eae99ae",
+      "revision": 6,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 45,
+      "digest": "e9d6ef3e0e079a89724202b185a00cb3be7cc65b2b0b2010828b3c5e79a910c5",
+      "revision": 7,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "9adac67c-6152-4f45-843c-616450f878ee",
+              "kind": "cue",
+              "order": 3,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Wait for a wave"
+            },
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 50,
+      "digest": "1671851da546cceb35c72cdd673e635116a42021690d953570c7eb903eae99ae",
+      "revision": 8,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [
+            {
+              "id": "3aeb6a68-a673-4acf-8358-d159b97abc36",
+              "kind": "note",
+              "order": 5,
+              "scope": "owner",
+              "target": {
+                "id": "brunch",
+                "kind": "gig"
+              },
+              "text": "Reserve the back room"
+            }
+          ],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    },
+    {
+      "cursor": 55,
+      "digest": "0a109443ffafab9e37986596260fdebeba0b1c76bad517628e7575463d99bd23",
+      "revision": 9,
+      "state": {
+        "actual": {
+          "endMs": null,
+          "startMs": null
+        },
+        "directory": {
+          "annotations": [],
+          "history": [],
+          "people": {}
+        },
+        "id": "brunch",
+        "schedule": {
+          "durationMinutes": 90,
+          "endMs": 1812042000000,
+          "startMs": 1812036600000,
+          "venue": "harbor",
+          "zone": "America/New_York"
+        },
+        "title": "Brunch",
+        "venues": [
+          {
+            "contact": null,
+            "id": "harbor",
+            "name": "Harbor Hall",
+            "type": "Other",
+            "zone": "America/New_York"
+          },
+          {
+            "contact": null,
+            "id": "cedar",
+            "name": "Cedar Room",
+            "type": "Bar",
+            "zone": "America/Los_Angeles"
+          },
+          {
+            "contact": null,
+            "id": "garden",
+            "name": "Garden Court",
+            "type": "Backyard Party",
+            "zone": "Europe/London"
+          },
+          {
+            "contact": null,
+            "id": "patan",
+            "name": "Patan Loft",
+            "type": "Other",
+            "zone": "Asia/Kathmandu"
+          }
+        ]
+      }
+    }
+  ],
+  "selection": {
+    "body": "{\"challenge\":\"dee4364a-85de-4da4-8c67-30b973576d6a\",\"epoch\":1,\"manifest\":\"3babc1f6ee5004e71b45b0f9f0f3d79dc41146b8116d72c2ae31dc66543bfe33\",\"revision\":1,\"schema\":\"bandplan.stage/1\",\"sequence\":1,\"slot\":\"slot-glass\"}",
+    "manifest": "d345d979d6b09dadc412fa71112d5eefd09b60ad8ff0e326631f2b1a65a7fc15",
+    "publicKey": [
+      88,
+      227,
+      62,
+      10,
+      116,
+      65,
+      94,
+      74,
+      46,
+      246,
+      180,
+      15,
+      193,
+      131,
+      164,
+      92,
+      90,
+      198,
+      81,
+      21,
+      143,
+      123,
+      253,
+      107,
+      248,
+      133,
+      134,
+      163,
+      220,
+      161,
+      140,
+      234
+    ],
+    "signature": [
+      238,
+      138,
+      135,
+      81,
+      29,
+      158,
+      113,
+      221,
+      136,
+      8,
+      124,
+      181,
+      49,
+      130,
+      36,
+      249,
+      142,
+      254,
+      10,
+      158,
+      249,
+      253,
+      38,
+      196,
+      62,
+      49,
+      56,
+      253,
+      156,
+      8,
+      228,
+      81,
+      94,
+      215,
+      8,
+      39,
+      115,
+      147,
+      69,
+      25,
+      10,
+      169,
+      168,
+      111,
+      216,
+      52,
+      12,
+      253,
+      32,
+      184,
+      213,
+      123,
+      127,
+      127,
+      150,
+      123,
+      48,
+      228,
+      253,
+      154,
+      162,
+      175,
+      153,
+      15
+    ]
+  },
+  "trusted": [
+    88,
+    227,
+    62,
+    10,
+    116,
+    65,
+    94,
+    74,
+    46,
+    246,
+    180,
+    15,
+    193,
+    131,
+    164,
+    92,
+    90,
+    198,
+    81,
+    21,
+    143,
+    123,
+    253,
+    107,
+    248,
+    133,
+    134,
+    163,
+    220,
+    161,
+    140,
+    234
+  ]
+}

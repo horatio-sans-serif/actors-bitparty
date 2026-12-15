@@ -1,0 +1,43 @@
+•|I|' BRUNCH
+Guitar | Vocal
+Mixer
+Slot 2
+Review to rejoin
+Sea Glass
+Guitar
+Reverb 50%
+Gain • Occurrence
+Input -15.1 dBFS
+Vocal
+Reverb 8%
+Gain • Safe
+Mute • Safe
+Input -12.4 dBFS
+Mute • Occurrence
+After fader -15.1 dBFS
+After fader -24.4 dBFS
+Master muted
+Program test peak / silent Checked cue 104
+Test signal
+Both inputs
+Recovery drill
+Recall scene
+Studio /
+Slot 3 / Sea Glass /
+Guitar -18.0 dB muted
+96 BPM / Cue 105
+Local song
+2 • Sea Glass • 96 BPM
+Use locally
+Undo changes
+4 Silent rehearsal
+Cue 104 / r9
+96 BPM / G
+0.0 dB
+Mute
+-12.0 dB
+Mute
+Recorder test
+Apply levels
+Rejoin
+Leave Studio
