@@ -1,0 +1,593 @@
+{
+  "started": "2026-12-15T04:31:21.673538+00:00",
+  "class": "Mac Chromium, local Bitparty, synthetic fixtures",
+  "fingerprint": "5d4d53c2b7dc6329abfa44d126d9d209e496a0f7f7d79d35353348db5a12b9e0",
+  "ui": "8d3b3e511b21c8c8503e17c5921a2f05f8146b673cc2b523895fae7d1ab793dc",
+  "revision": "186cb2018da7523d7adf6fdbb6b8d9bba67a413d",
+  "results": {
+    "duplicate": 1,
+    "compareView": 1,
+    "pinned": 1,
+    "anchors": 1,
+    "shared": 1,
+    "proposal": 1,
+    "compareGuard": 1,
+    "breakDisplay": 1,
+    "recoverTests": 1,
+    "faultDisplay": 1,
+    "sceneEditor": 1,
+    "undoReview": 1,
+    "undoRace": 1,
+    "lostReply": 1,
+    "missingReply": 1,
+    "heldReply": 1
+  },
+  "observations": {
+    "duplicate": {
+      "order": [
+        "slot-cedar",
+        "ee2c66bc-42d6-4fbe-aae6-a658ee794599",
+        "slot-glass"
+      ],
+      "guitar": [
+        15,
+        50,
+        15
+      ],
+      "vocal": 8,
+      "applied_revision": 3,
+      "trace": [
+        {
+          "action": "SetReverb",
+          "clock": 8,
+          "cursor": 11,
+          "error": null,
+          "operation_id": "eb8312ef-2a21-4f05-8a34-9748566c67ce",
+          "revision": 2,
+          "step": "outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 9,
+          "cursor": 12,
+          "error": null,
+          "operation_id": "eb8312ef-2a21-4f05-8a34-9748566c67ce",
+          "revision": 2,
+          "step": "edge.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 10,
+          "cursor": 13,
+          "error": null,
+          "operation_id": "eb8312ef-2a21-4f05-8a34-9748566c67ce",
+          "revision": 2,
+          "step": "edge.outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 11,
+          "cursor": 14,
+          "error": null,
+          "operation_id": "eb8312ef-2a21-4f05-8a34-9748566c67ce",
+          "revision": 2,
+          "step": "target.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "after_hash": "46c15375fe4b8f5d5618adae57891d7eff258414bd7aa37aa140ab43ab9f96d8",
+          "before_hash": "2b735ae2c83590c96835542eccd832a22a00ff8f5a63c411582d39779427ce56",
+          "clock": 12,
+          "cursor": 15,
+          "error": null,
+          "input_hash": "575a0228d896f23adc38aa53b10836a0e8633dd0004791b19e5c6465a9c91416",
+          "operation_id": "eb8312ef-2a21-4f05-8a34-9748566c67ce",
+          "pin": "f571ac7d002b5032194c5caf5dc59dd5a69abb265814f74ad79765c63c3dba31",
+          "revision": 3,
+          "step": "committed"
+        }
+      ]
+    },
+    "compareView": {
+      "fields": [
+        [
+          "Revision",
+          "r2",
+          "r3"
+        ],
+        [
+          "Position",
+          "2",
+          "2"
+        ],
+        [
+          "Guitar reverb",
+          "15%",
+          "50%"
+        ],
+        [
+          "Vocal reverb",
+          "8%",
+          "8%"
+        ],
+        [
+          "Tempo",
+          "96 BPM",
+          "96 BPM"
+        ],
+        [
+          "Chart",
+          "1",
+          "1"
+        ]
+      ],
+      "live": 8,
+      "requests": 6,
+      "writes": 0
+    },
+    "pinned": {
+      "show": 7,
+      "manifest": "f70f84fb9b165c6506aa98e4f484d2e19ebe2fa4a21f1b7c71669bbe4c5bcb9b",
+      "sequence": 3,
+      "active_bpms": [
+        104,
+        92,
+        96
+      ],
+      "stale_applied": false
+    },
+    "anchors": {
+      "word": "glass.w1",
+      "chord": "G",
+      "orphan_detected": true,
+      "reattached": true
+    },
+    "shared": {
+      "roots": 2,
+      "nodes": 3,
+      "edges": 2,
+      "input": 5,
+      "published_result": 10,
+      "reduced_motion": true
+    },
+    "proposal": {
+      "dismissed": true,
+      "drift_rejected": true,
+      "persisted_opt_out": true,
+      "unknown_grant_rejected": true
+    },
+    "compareGuard": {
+      "before": 24,
+      "after": 25,
+      "invalid": 4,
+      "width": 375,
+      "writes": 0
+    },
+    "breakDisplay": {
+      "condition": "SetReverb=50",
+      "earlier": 15,
+      "after": 16,
+      "trace": [
+        {
+          "action": "SetReverb",
+          "clock": 64,
+          "cursor": 136,
+          "error": null,
+          "operation_id": "986ea1fd-ca13-480f-b31f-acbc1ae1d0e3",
+          "revision": 15,
+          "step": "outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 65,
+          "cursor": 137,
+          "error": null,
+          "operation_id": "986ea1fd-ca13-480f-b31f-acbc1ae1d0e3",
+          "revision": 15,
+          "step": "edge.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 66,
+          "cursor": 138,
+          "error": null,
+          "operation_id": "986ea1fd-ca13-480f-b31f-acbc1ae1d0e3",
+          "revision": 15,
+          "step": "edge.outbox"
+        },
+        {
+          "action": "SetReverb",
+          "clock": 67,
+          "cursor": 139,
+          "error": null,
+          "operation_id": "986ea1fd-ca13-480f-b31f-acbc1ae1d0e3",
+          "revision": 15,
+          "step": "target.inbox"
+        },
+        {
+          "action": "SetReverb",
+          "after_hash": "139dab8bf07f143f30bd3eabbff3b35fb42c7ddd890eff498d02948bbda172c2",
+          "before_hash": "c9f2fdbd131646ba9917f4167bff32ed5759b01b04d385563b998b5b8387b832",
+          "clock": 68,
+          "cursor": 140,
+          "error": null,
+          "input_hash": "a1e57e62c900c0d0e887efaaf74c23e829ce679c01c1b8991460747c24d971b6",
+          "operation_id": "986ea1fd-ca13-480f-b31f-acbc1ae1d0e3",
+          "pin": "898752e13d477200d2facdcc6ebab60a06122e3708691e41c759f96ec6601106",
+          "revision": 16,
+          "step": "committed"
+        }
+      ]
+    },
+    "recoverTests": {
+      "earlier": {
+        "actual": 50,
+        "command": {
+          "action": "SetReverb",
+          "authority_epoch": 1,
+          "exchange_id": "brunch.exchange",
+          "expected_revision": 3,
+          "graph_revision": 1,
+          "operation_id": "93b4d29e-d945-42f0-89bf-588f74bdc4e1",
+          "payload": {
+            "slot": "ee2c66bc-42d6-4fbe-aae6-a658ee794599",
+            "wet": 50
+          },
+          "schema_version": 1,
+          "scope_id": "brunch",
+          "target_actor_id": "set"
+        },
+        "effects": 0,
+        "elapsed_us": 669,
+        "environment": "local-sandbox",
+        "epoch": 1,
+        "expected": 50,
+        "graph": 1,
+        "input": "bcd9f223e28be8ad6e960580a2c46970594beac39282a844bb476cb31b01a5a8",
+        "operation": "93b4d29e-d945-42f0-89bf-588f74bdc4e1",
+        "output": "46c15375fe4b8f5d5618adae57891d7eff258414bd7aa37aa140ab43ab9f96d8",
+        "result": "pass",
+        "revision": 3,
+        "runtime": "0.1.0",
+        "schema": "goatwand.assertion/1",
+        "scope": "brunch",
+        "seed": 42,
+        "steps": [
+          "outbox",
+          "edge.inbox",
+          "edge.outbox",
+          "target.inbox",
+          "would commit"
+        ],
+        "subject": "2 \u00b7 Sea Glass",
+        "target": "set",
+        "tick": 12,
+        "verified": "2026-12-15T04:31:24.111Z"
+      },
+      "failed": {
+        "actual": 50,
+        "command": {
+          "action": "SetReverb",
+          "authority_epoch": 1,
+          "exchange_id": "brunch.exchange",
+          "expected_revision": 16,
+          "graph_revision": 1,
+          "operation_id": "50881344-1ae1-4437-a246-76feca6919d3",
+          "payload": {
+            "slot": "ee2c66bc-42d6-4fbe-aae6-a658ee794599",
+            "wet": 50
+          },
+          "schema_version": 1,
+          "scope_id": "brunch",
+          "target_actor_id": "set"
+        },
+        "effects": 0,
+        "elapsed_us": 790,
+        "environment": "local-sandbox",
+        "epoch": 1,
+        "expected": 49,
+        "graph": 1,
+        "input": "7d149d93c8dc9246dd25fd615f7942ca333dcb40781d385db55ebb8a4e8f0e81",
+        "operation": "50881344-1ae1-4437-a246-76feca6919d3",
+        "output": "139dab8bf07f143f30bd3eabbff3b35fb42c7ddd890eff498d02948bbda172c2",
+        "result": "fail",
+        "revision": 16,
+        "runtime": "0.1.0",
+        "schema": "goatwand.assertion/1",
+        "scope": "brunch",
+        "seed": 42,
+        "steps": [
+          "outbox",
+          "edge.inbox",
+          "edge.outbox",
+          "target.inbox",
+          "would commit"
+        ],
+        "subject": "2 \u00b7 Sea Glass",
+        "target": "set",
+        "tick": 68,
+        "verified": "2026-12-15T04:31:30.109Z"
+      },
+      "passed": {
+        "actual": 50,
+        "command": {
+          "action": "SetReverb",
+          "authority_epoch": 1,
+          "exchange_id": "brunch.exchange",
+          "expected_revision": 16,
+          "graph_revision": 1,
+          "operation_id": "6c964e00-50cb-4794-a24b-c8f45e2187e6",
+          "payload": {
+            "slot": "ee2c66bc-42d6-4fbe-aae6-a658ee794599",
+            "wet": 50
+          },
+          "schema_version": 1,
+          "scope_id": "brunch",
+          "target_actor_id": "set"
+        },
+        "effects": 0,
+        "elapsed_us": 824,
+        "environment": "local-sandbox",
+        "epoch": 1,
+        "expected": 50,
+        "graph": 1,
+        "input": "9d15bbcdcd1e11c0d65029e613a3093c85aa64f84091c7ebb65ffb23dc14d1b7",
+        "operation": "6c964e00-50cb-4794-a24b-c8f45e2187e6",
+        "output": "139dab8bf07f143f30bd3eabbff3b35fb42c7ddd890eff498d02948bbda172c2",
+        "result": "pass",
+        "revision": 16,
+        "runtime": "0.1.0",
+        "schema": "goatwand.assertion/1",
+        "scope": "brunch",
+        "seed": 42,
+        "steps": [
+          "outbox",
+          "edge.inbox",
+          "edge.outbox",
+          "target.inbox",
+          "would commit"
+        ],
+        "subject": "2 \u00b7 Sea Glass",
+        "target": "set",
+        "tick": 68,
+        "verified": "2026-12-15T04:31:30.394Z"
+      },
+      "revision": 16,
+      "newProfiles": 2
+    },
+    "faultDisplay": {
+      "original": 46,
+      "altered": 91,
+      "held": 50,
+      "reviewed": 47,
+      "quarantine": {
+        "count": 1,
+        "latest": [
+          {
+            "error": "PoisonedInput",
+            "operation_id": "b0e8e403-e56e-443e-977c-d63a7b74b71e",
+            "revision": 16
+          }
+        ]
+      }
+    },
+    "sceneEditor": {
+      "manifest": "d27d0f6522ec1dcc3c1d289fec7103bd4d512fd431ba81cfd6fb6846b03da7b1",
+      "copy": "51116f92-0aaa-465c-ac47-6a1efdf20b59",
+      "mix": {
+        "defaults": {
+          "brunch.guitar": {
+            "gainTenthsDb": -180,
+            "mute": true
+          }
+        },
+        "slots": {
+          "51116f92-0aaa-465c-ac47-6a1efdf20b59": {
+            "brunch.guitar": {
+              "gainTenthsDb": 0,
+              "mute": false
+            }
+          }
+        }
+      }
+    },
+    "undoReview": {
+      "original": "ee99e8d2-c088-4872-b6b5-a8220cfa12df",
+      "reversal": "cdc4c1c8-d2cd-495b-84f7-b8f70521e1d1",
+      "show": "d27d0f6522ec1dcc3c1d289fec7103bd4d512fd431ba81cfd6fb6846b03da7b1",
+      "slot": "51116f92-0aaa-465c-ac47-6a1efdf20b59",
+      "sequence": 2,
+      "guitar": [
+        50,
+        15
+      ],
+      "cancelled": true
+    },
+    "undoRace": {
+      "guitar": [
+        15,
+        31,
+        46
+      ],
+      "revision": 16,
+      "held": true,
+      "error": "VersionConflict"
+    },
+    "lostReply": {
+      "attempts": 1,
+      "restart": true,
+      "refresh404": true,
+      "wrongOutputHeld": true,
+      "receipt": {
+        "digest": "88a172154383440d3342dc12aded962d07724d503e07d41497436c80b1819a7a",
+        "error": null,
+        "input": "a78ec59a843708b75122ea4ce914db90cc79cf21135b217aec92811968b774f2",
+        "operation_id": "4ba99e5b-a52e-4014-a253-aefbac96b03c",
+        "phase": "committed",
+        "revision": 1,
+        "scope": "brunch",
+        "status": "committed",
+        "target": "set"
+      }
+    },
+    "missingReply": {
+      "sameRequest": true,
+      "operation": "9388759f-c5a1-49f8-8eb6-6cf5419be92f",
+      "staleRejected": true
+    },
+    "heldReply": {
+      "route404": true,
+      "wrongDigest": true,
+      "dropAfterRecheck": true,
+      "receipt": {
+        "digest": null,
+        "error": "VersionConflict",
+        "input": "cce457d0dc0294993c73e76a672df697729527506d4902f43064ef9c060e8198",
+        "operation_id": "f8e56199-7583-4d58-92c9-29dcb26ab54b",
+        "phase": "rejected",
+        "revision": 4,
+        "scope": "brunch",
+        "status": "rejected",
+        "target": "set"
+      },
+      "revision": 4
+    }
+  },
+  "completed": true,
+  "browser": "160.0.8195.19",
+  "cases": [
+    {
+      "id": "duplicate",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "pinned",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "anchors",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "shared",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "proposal",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "breakDisplay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "recoverTests",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "faultDisplay",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "sceneEditor",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "lostReply",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "missingReply",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "heldReply",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "compareView",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "compareGuard",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undoReview",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    },
+    {
+      "id": "undoRace",
+      "actual": 1,
+      "threshold": 1,
+      "result": "pass"
+    }
+  ],
+  "artifacts": [
+    "assess/evidence/ui-20261215T043121673538Z/publisher.json",
+    "assess/evidence/ui-20261215T043121673538Z/02-breakpoint.png",
+    "assess/evidence/ui-20261215T043121673538Z/25-room-comparison.png",
+    "assess/evidence/ui-20261215T043121673538Z/09-orphan.png",
+    "assess/evidence/ui-20261215T043121673538Z/12-mobile.png",
+    "assess/evidence/ui-20261215T043121673538Z/27-undo-review.png",
+    "assess/evidence/ui-20261215T043121673538Z/20-scene-offline.png",
+    "assess/evidence/ui-20261215T043121673538Z/13-condition.png",
+    "assess/evidence/ui-20261215T043121673538Z/29-undo-conflict.png",
+    "assess/evidence/ui-20261215T043121673538Z/18-override.png",
+    "assess/evidence/ui-20261215T043121673538Z/14-failure.png",
+    "assess/evidence/ui-20261215T043121673538Z/10-logic.png",
+    "assess/evidence/ui-20261215T043121673538Z/17-isolated.png",
+    "assess/evidence/ui-20261215T043121673538Z/26-mismatched-comparison.png",
+    "assess/evidence/ui-20261215T043121673538Z/11-home.png",
+    "assess/evidence/ui-20261215T043121673538Z/16-rejected.png",
+    "assess/evidence/ui-20261215T043121673538Z/08-mixer.png",
+    "assess/evidence/ui-20261215T043121673538Z/06-stale.png",
+    "assess/evidence/ui-20261215T043121673538Z/15-persisted.png",
+    "assess/evidence/ui-20261215T043121673538Z/28-undo-comparison.png",
+    "assess/evidence/ui-20261215T043121673538Z/23-wrong-receipt.png",
+    "assess/evidence/ui-20261215T043121673538Z/21-lost.png",
+    "assess/evidence/ui-20261215T043121673538Z/03-replay.png",
+    "assess/evidence/ui-20261215T043121673538Z/scene-publisher.json",
+    "assess/evidence/ui-20261215T043121673538Z/04-assertion.png",
+    "assess/evidence/ui-20261215T043121673538Z/01-start.png",
+    "assess/evidence/ui-20261215T043121673538Z/07-offline.png",
+    "assess/evidence/ui-20261215T043121673538Z/scene-show.json",
+    "assess/evidence/ui-20261215T043121673538Z/19-inherit.png",
+    "assess/evidence/ui-20261215T043121673538Z/24-edited-copy.png",
+    "assess/evidence/ui-20261215T043121673538Z/22-retry.png",
+    "assess/evidence/ui-20261215T043121673538Z/show.json",
+    "assess/evidence/ui-20261215T043121673538Z/05-mix.png"
+  ],
+  "digest": "4181cff252cd7ac193551be0616a566892b0f0e8422709c3111973f5914ad617",
+  "ended": "2026-12-15T04:31:37.241718+00:00"
+}
