@@ -57,7 +57,7 @@ import Vision
       let needsMeters =
         role == .mixer && player.active != nil && player.mode != .ended && drill == nil
         && recorder == nil
-      let deadline = ContinuousClock.now + .seconds(5)
+      let deadline = ContinuousClock.now + .seconds(recorder?.selection == .extended ? 60 : 5)
       var attempt = 0
       while true {
         attempt += 1
@@ -83,6 +83,7 @@ import Vision
           && (inputs.pending == nil || words.components(separatedBy: "Signal verified").count == 3)
           && (join == nil || effectReview != nil || words.contains("Effects verified"))
           && (recorder?.run == nil || words.contains("seconds verified"))
+          && (recorder?.probe == nil || words.contains("Space checked"))
           && (preview?.request == nil || words.contains("Effects ready"))
         if !loaded && ContinuousClock.now < deadline { continue }
         try png.write(to: dir.appendingPathComponent(name + ".png"))
@@ -127,14 +128,33 @@ import Vision
     try checkedDesk.advance(&player, signed: records[1], preview: .ready(checked))
     try capture("28-effect-applied", .mixer, desk: checkedDesk)
     var trial = RecorderTrial()
+    func allow(_ scenario: RecorderTrial.Scenario) throws {
+      trial.choose(scenario)
+      guard let probe = trial.probe else { throw Fault.sequence }
+      trial.inspected(RecorderTrial.inspect(scenario.required), id: probe)
+      guard trial.canRun else { throw Fault.budget }
+    }
     try capture("29-recorder", .mixer, desk: checkedDesk, recorder: trial)
-    trial.choose(.outage)
+    try allow(.outage)
     trial.start()
     try capture("30-complete", .mixer, desk: checkedDesk, recorder: trial)
-    trial.choose(.full)
+    try allow(.full)
     trial.start()
     checkedDesk.masterMuted = false
     try capture("31-gap", .mixer, desk: checkedDesk, recorder: trial)
+    trial.choose(.extended)
+    try capture("40-storage", .mixer, desk: checkedDesk, recorder: trial)
+    trial.rate = .slow
+    guard let probe = trial.probe else { throw Fault.sequence }
+    trial.inspected(
+      RecorderTrial.inspect(RecorderTrial.Scenario.extended.required) { 0 }, id: probe)
+    trial.start()
+    guard !trial.canRun, trial.run == nil else { throw Fault.budget }
+    try capture("41-space-held", .mixer, desk: checkedDesk, recorder: trial)
+    try allow(.extended)
+    trial.rate = .fast
+    trial.start()
+    try capture("42-restored", .mixer, desk: checkedDesk, recorder: trial)
     try capture("02-guitar", .guitar, preview: .testing(player.read(records[2]), UUID()))
     try capture("03-vocal", .vocal)
     try capture("04-mixer", .mixer)

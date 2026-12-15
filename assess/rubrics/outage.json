@@ -1,0 +1,66 @@
+{
+  "dimension": "outage",
+  "title": "Can the mixer predict and verify its sealed recording budget before an outage?",
+  "criteria": [
+    {
+      "id": "sealedCapacity",
+      "claim": "Calculate in whole five-second stereo segments including seal overhead. Match the indexed bytes, on-disk lengths and measured 20-minute pending queue exactly. No rounding up partial free segments.",
+      "metric": "proof.sealedCapacity",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+      "weight": 1
+    },
+    {
+      "id": "storageFloor",
+      "claim": "Before writing, check the smaller of two free-space readings against the full recording plus headroom. Recheck on start, preserve the reserve while filling, and reject stale, unknown or insufficient readings. A failed run cannot report success.",
+      "metric": "proof.storageFloor",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+      "weight": 1
+    },
+    {
+      "id": "drainEstimate",
+      "claim": "Project concurrent capture and recovery using the sealed bitrate. Refuse a drain time at or below that rate. Round the projected seconds up. Keep assumed transfer rates separate from observations.",
+      "metric": "proof.drainEstimate",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+      "weight": 1
+    },
+    {
+      "id": "longRecording",
+      "claim": "The generated 20-minute mixer run enqueues 240 sealed segments with no acknowledgements. Reopen the queue and confirm all 57,600,000 stereo frames with zero gaps and no remaining local audio objects.",
+      "metric": "proof.longRecording",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+      "weight": 1
+    },
+    {
+      "id": "storageScreen",
+      "claim": "The rendered Mac recorder displays the outage budget, selected rate, storage refusal, successful 20-minute recovery, watermarks and the separate five-second gap in the limited test.",
+      "metric": "proof.storageScreen",
+      "truth": {
+        "value": 1,
+        "tolerance": 0
+      },
+      "judge": "numeric",
+      "source": "Local-Codex SYSTEM-SPEC.md 7.3 and 10 B5. Fixed 48 kHz stereo PCM24 plus measured AES-GCM overhead. Local test policy keeps 20% or two segments of spare space, whichever is larger. Simulated receiver and generated audio only.",
+      "weight": 1
+    }
+  ]
+}

@@ -334,6 +334,68 @@ def recall(checks, app, dest):
     return {"saved": original, "reopened": restored, "guard": guard["values"]}
 
 
+def outage_metrics(cases):
+    # Independent integer calculation from the actual pending file lengths.
+    data = {case["case"]: case["values"] for case in cases}
+    sealed, floor = data["sealedCapacity"], data["storageFloor"]
+    measured = sealed["fileBytes"]
+    total = sum(measured)
+    spare = (total + 4) // 5
+    if (
+        measured != [5 * 48_000 * 2 * 3 + 28] * 240
+        or total != sealed["pendingBytes"]
+        or sealed["watermarks"] != ["Full", "Low", "Ready"]
+        or sealed["partialSlots"] != 0
+        or floor["spare"] != spare
+        or floor["required"] != total + spare
+        or not all(
+            floor[key] is True
+            for key in (
+                "bothReadings",
+                "lateIgnored",
+                "refusedAfterOne",
+                "refusedBeforeWrite",
+            )
+        )
+    ):
+        raise ValueError("Recording sizes or preflight disagree with the sealed format")
+    capture_bits = total * 8
+    rate = data["drainEstimate"]
+    if rate["bitsPerSecond"] != [
+        0,
+        1_000_000,
+        2_304_044,
+        2_304_045,
+        3_000_000,
+        5_000_000,
+    ]:
+        raise ValueError("Missing transfer boundary")
+    for speed, estimate in zip(rate["bitsPerSecond"], rate["seconds"], strict=True):
+        net = speed * 1200 - capture_bits
+        if net <= 0:
+            if estimate != -1:
+                raise ValueError("Backlog cannot shrink at this rate")
+        elif not (estimate - 1) * net < capture_bits * 1200 <= estimate * net:
+            raise ValueError("Wrong time to clear the backlog during capture")
+    final = data["longRecording"]
+    if (
+        final["frames"] != 1200 * 48_000
+        or final["distinctSegments"] != 240
+        or final["gaps"] != 0
+        or final["peak"] <= 0
+        or final["queued"] != [1200, 1195, 0]
+        or final["confirmed"] != [0, 5, 1200]
+    ):
+        raise ValueError("20-minute generated archive failed verification")
+    return {
+        "sealedBytes": total,
+        "plannedFreeBytes": total + spare,
+        "bitsPerSecond": capture_bits / 1200,
+        "assumedRates": rate,
+        "simulated": True,
+    }
+
+
 def main():
     stamp = dt.datetime.now(dt.UTC)
     uid = stamp.strftime("%Y%m%dT%H%M%S%fZ")
@@ -424,6 +486,10 @@ def main():
             "recorderQueue",
             "recorderLoss",
             "recorderMaster",
+            "storageFloor",
+            "drainEstimate",
+            "sealedCapacity",
+            "longRecording",
             "reverb",
             "archive",
             "finalRead",
@@ -441,6 +507,7 @@ def main():
             raise RuntimeError("Missing or unexpected measurements")
         if source() != report["fingerprint"] or native_source() != report["native"]:
             raise RuntimeError("Sources changed during verification")
+        report["outage"] = outage_metrics(cases)
         report["results"].update({case["case"]: 1 for case in cases})
         browser = next(
             p.parent
@@ -492,6 +559,7 @@ def main():
             rejoinDisplay=1,
             previewScreen=1,
             recorderScreen=1,
+            storageScreen=1,
             studioEffectDisplay=1,
             sceneDisplay=1,
             sceneReview=1,

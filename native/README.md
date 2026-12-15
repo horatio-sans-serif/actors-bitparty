@@ -44,9 +44,18 @@ The mixer runs a generated two-line test through the shared render code. No spea
 1. On an active song, open **Mixer**. Apply or undo any pending edits. Choose **Recorder test**.
 2. Select **Connection loss** and choose **Run test**. The test generates 15 seconds of stereo audio. During the outage it queues ten seconds. After the receiver catches up, the final row shows 15 seconds confirmed.
 3. Select **Full buffer** and choose **Run test**. Only five seconds fit. The second interval is lost. After reconnection the first and third intervals verify. The display reports ten seconds verified and the missing range from second five to second ten.
-4. Choose **Back to levels**. The master, applied levels, line mutes and clip hold stay in place.
+4. Select **20 min offline**. Choose an assumed upload speed. Read the space check and projected catch-up time before choosing **Run test**. The test queues 240 generated stereo segments, reopens the queue, then verifies the entire archive in a second local folder. The final row should show 1,200 seconds confirmed.
+5. Choose **Back to levels**. The master, applied levels, line mutes and clip hold stay in place.
 
 The readings are snapshots from a temporary local simulation. Queued means audio awaiting acknowledgement. Free means capacity in complete five-second segments. Confirmed means audio verified by the local receiver. A muted master records silence. The test uses generated inputs and never opens an audio route, contacts an uploader or retains the temporary recording after a normal return.
+
+### How much room does the 20-minute test need?
+
+Each five-second segment holds 240,000 stereo PCM24 frames plus a 12-byte nonce and a 16-byte tag. The encrypted audio files total 345,606,720 bytes. This test requires 414,728,064 bytes of free space. The extra 20% covers working space for the index and copies. Short tests keep at least two segments spare. This is a free-space check. The operating system does not reserve the bytes. Brunch checks twice before starting and again as it writes. If storage falls below the threshold, the test stops and clears its temporary files.
+
+**Full** means no further complete segment fits in the queue. **Low** means a nonempty queue has room for one more. Neither means a segment has been lost. A lost range appears separately. The simulated 20-minute outage fills the last slot before the receiver returns.
+
+The speed control projects a different situation in which recording continues after reconnection. Divide the queued bits by the assumed upload rate minus the sealed capture rate of 2,304,044.8 bits per second. At 5 Mb/s, catching up takes an estimated 17 minutes 6 seconds. At 1 Mb/s the queue keeps growing. The test itself stops generating audio after 20 simulated minutes and checks the files locally. It measures no network throughput or real outage time.
 
 ## Follow Studio in separate Mac windows
 
@@ -89,7 +98,7 @@ The Mac build uses the latest matching export from the recorded Chromium test. I
 
 The verifier honors DEVELOPER_DIR. It selects the Xcode installation on VAULT for its own child processes if present. It does not change the system developer directory. The command builds an unsigned arm64 iPad app under [the ignored build folder](../target/native-verify/DerivedData/Build/Products/Release-iphoneos). It never installs it. The source project uses [XcodeGen](project.yml). Each generated project and its log stay in a timestamped directory under `target/native-verify`.
 
-The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 39 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
+The Mac build uses a local ad hoc signature. No developer identity or publishing service is involved. The verifier launches that executable in an offscreen review mode and checks the rendered text in 42 images using Apple Vision on this Mac. Only the generated rehearsal screens enter that check. It does not capture the desktop. The Mac evidence cannot establish iPad behavior or the readability of the screen during a performance.
 
 [The sender review](desktop/SenderReview.swift) checks the actual child processes, faults, timeout and retry. [The independent reader](audit_senders.mjs) opens the generated blocks in Node, checks the headers and all 192 samples, and sends eight invalid requests. Run the reader alone with `node native/audit_senders.mjs target/Brunch.app/Contents/MacOS/Brunch`. Keys and packet contents stay in memory. The private pipes and single-use keys are only for this Mac test. They do not provide device enrollment or an audio transport for a show.
 

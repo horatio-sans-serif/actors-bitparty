@@ -20,6 +20,9 @@ enum Cut: Error { case beforeCommit, beforeAck }
 struct Spool {
   static let frames = 5 * 48000
   static let bytes = frames * 2 * 3
+  // Combined AES-GCM uses a 12-byte nonce and a 16-byte tag.
+  static let sealedBytes = bytes + 12 + 16
+  static let seconds = frames / MediaFixture.rate
   let local, sink: URL
   let gig: String
   let key: SymmetricKey
@@ -89,7 +92,7 @@ struct Spool {
     let orphan = local.appendingPathComponent(next)
     if fs.fileExists(atPath: orphan.path) {
       let sealed = try Data(contentsOf: orphan)
-      guard sealed.count == Self.bytes + 28 else { throw Fault.checksum }
+      guard sealed.count == Self.sealedBytes else { throw Fault.checksum }
       let pcm = try open(sealed, id: next)
       try record(sealed, pcm: pcm)
     }
@@ -126,7 +129,7 @@ struct Spool {
       throw Fault.sequence
     }
     let start = sequence * Self.frames
-    guard pendingBytes + pcm.count + 28 <= limit else {
+    guard pendingBytes <= limit - Self.sealedBytes else {
       try commit(
         entries + [
           Segment(
@@ -137,6 +140,7 @@ struct Spool {
       throw Fault.budget
     }
     let bytes = try seal(pcm, id: id)
+    guard bytes.count == Self.sealedBytes else { throw Fault.checksum }
     try bytes.write(to: local.appendingPathComponent(id), options: .atomic)
     #if SPOOL_CRASH_TESTS
       try spoolBoundary("save", sequence)

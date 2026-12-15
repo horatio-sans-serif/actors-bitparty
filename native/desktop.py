@@ -128,6 +128,9 @@ def review(run, work, app, dest, browser):
         ["29-recorder", "Mixer", "Following controller", "92"],
         ["30-complete", "Mixer", "Following controller", "92"],
         ["31-gap", "Mixer", "Following controller", "92"],
+        ["40-storage", "Mixer", "Following controller", "92"],
+        ["41-space-held", "Mixer", "Following controller", "92"],
+        ["42-restored", "Mixer", "Following controller", "92"],
         ["02-guitar", "Guitar", "Following controller", "92"],
         ["03-vocal", "Vocal", "Following controller", "92"],
         ["04-mixer", "Mixer", "Following controller", "92"],
@@ -162,7 +165,7 @@ def review(run, work, app, dest, browser):
         ["38-scene-rejoined", "Mixer", "Studio", "96"],
     ]:
         raise RuntimeError("Unexpected rehearsal screen")
-    expected = check_screens(shots, paired.exists())
+    expected = check_screens(shots, paired.exists(), storage=True)
     link = ROOT / "target/Brunch.app"
     if link.exists() and not link.is_symlink():
         raise FileExistsError(link)
@@ -183,7 +186,7 @@ def review(run, work, app, dest, browser):
     }
 
 
-def check_screens(shots, paired):
+def check_screens(shots, paired, *, storage=False):
     expected = {
         "01-start": [
             "Start soundcheck",
@@ -492,6 +495,36 @@ def check_screens(shots, paired):
         "Reverb 8%",
         "Rejoin",
     ]
+    if storage:
+        planning = [
+            *recorder,
+            "20 minutes of generated audio",
+            "Assumed upload",
+            "Sealed audio 345.61 MB",
+            "With reserve 414.73 MB",
+        ]
+        expected["40-storage"] = [
+            *planning,
+            "Space checked",
+            "Estimated catch-up 17 min 6 s",
+            "Nothing uploads",
+        ]
+        expected["41-space-held"] = [
+            *planning,
+            "Not enough space",
+            "Cannot catch up while recording",
+            "Check again",
+        ]
+        expected["42-restored"] = [
+            *recorder,
+            "20 minutes of generated audio",
+            "Archive complete",
+            "1,200 seconds verified",
+            "1,195 s",
+            "Low",
+            "Ready",
+            "dBFS",
+        ]
     for name, required in expected.items():
         # The recognizer can choose lookalike Cyrillic letters in A, B and BPM.
         words = (
@@ -500,6 +533,18 @@ def check_screens(shots, paired):
             .translate(str.maketrans("АВРМ", "ABPM"))
         )
         text = " ".join(words.split())
+        if name == "41-space-held" and (
+            "Space checked" in text or "Archive complete" in text
+        ):
+            raise ValueError(
+                "An unavailable volume cannot show a successful recorder check"
+            )
+        if name == "42-restored" and (
+            "Missing" in text or "Full" not in words.splitlines()
+        ):
+            raise ValueError(
+                "The archive must show a full queue during the outage and no gap"
+            )
         if name == "32-preset-held" and "Effects verified" in text:
             raise ValueError("Failed Studio effect marked as verified")
         if name == "33-preset-local" and "Checked cue" in text:

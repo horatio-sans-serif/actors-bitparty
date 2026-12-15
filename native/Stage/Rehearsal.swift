@@ -898,7 +898,11 @@ extension MixerPanel {
     VStack(alignment: .leading, spacing: 15) {
       HStack {
         Text("Recorder test").font(.title2.bold())
-        Text("15 seconds of generated audio").foregroundStyle(.secondary)
+        Text(
+          model.selection == .extended
+            ? "20 minutes of generated audio" : "15 seconds of generated audio"
+        )
+        .foregroundStyle(.secondary)
         Spacer()
         Text(desk.masterMuted ? "Master muted" : "Master active")
         Button("Back to levels") { recorder = nil }
@@ -915,9 +919,51 @@ extension MixerPanel {
         }
         Spacer()
         Button("Run test") { recorder?.start() }.buttonStyle(PrimaryAction())
-          .disabled(model.selection == nil || model.run != nil)
+          .disabled(!model.canRun)
       }
       Divider()
+      if let option = model.selection, model.report == nil && model.run == nil {
+        HStack {
+          Text(String(format: "Sealed audio   %.2f MB", Double(option.audioBytes) / 1_000_000))
+          Spacer()
+          Text(String(format: "With reserve   %.2f MB", Double(option.required) / 1_000_000))
+        }.monospacedDigit()
+        HStack(spacing: 16) {
+          Text("Assumed upload").foregroundStyle(.secondary)
+          Picker(
+            "Assumed upload", selection: Binding(get: { model.rate }, set: { recorder?.rate = $0 })
+          ) {
+            ForEach(RecorderTrial.Rate.allCases, id: \.self) { rate in
+              Text("\(rate.rawValue) Mb/s").tag(rate)
+            }
+          }.pickerStyle(.segmented).frame(maxWidth: 270).labelsHidden()
+          if let seconds = option.catchUpSeconds(bitsPerSecond: model.rate.rawValue * 1_000_000) {
+            Text("Estimated catch-up   \(seconds / 60) min \(seconds % 60) s")
+          } else {
+            Text("Cannot catch up while recording").foregroundStyle(.orange)
+          }
+        }
+        HStack {
+          switch model.space {
+          case .enough:
+            Text("Space checked").foregroundStyle(.mint)
+          case .short:
+            Text("Not enough space").foregroundStyle(.orange)
+          case .unknown:
+            Text("Free space unavailable").foregroundStyle(.orange)
+          case nil:
+            ProgressView("Checking space")
+          }
+          Spacer()
+          if model.space != nil && !model.canRun {
+            Button("Check again") { recorder?.choose(option) }
+          } else if option == .full {
+            Text("Only 5 seconds fit. Expect a gap.").foregroundStyle(.orange)
+          } else {
+            Text("Local test only. Nothing uploads.").foregroundStyle(.secondary)
+          }
+        }
+      }
       if let report = model.report {
         let labels = ["During outage", "Reconnected", "Final check"]
         Grid(alignment: .leading, horizontalSpacing: 42, verticalSpacing: 9) {
@@ -926,6 +972,7 @@ extension MixerPanel {
             Text("Queued")
             Text("Free")
             Text("Confirmed")
+            Text("Space")
           }.foregroundStyle(.secondary)
           ForEach(report.readings.indices, id: \.self) { i in
             let reading = report.readings[i]
@@ -934,6 +981,8 @@ extension MixerPanel {
               Text("\(reading.pending) s")
               Text("\(reading.free) s")
               Text("\(reading.confirmed) s")
+              Text(reading.watermark.rawValue)
+                .foregroundStyle(reading.watermark == .ready ? Color.mint : Color.orange)
             }
           }
         }.monospacedDigit()
@@ -950,23 +999,35 @@ extension MixerPanel {
           Text("\(report.validSeconds) seconds verified")
           Text("Peak " + level(report.peak)).foregroundStyle(.secondary)
         }
-      } else if model.failed {
+      } else if model.failed && model.space == .enough {
         Text("Could not verify the recording. Run the test again.").foregroundStyle(.orange)
       } else if model.run != nil {
         ProgressView("Checking local recording")
-      } else {
+      } else if model.selection == nil {
         Text("Choose a test. The temporary recording stays on this device.")
           .foregroundStyle(.secondary)
       }
+    }
+    .task(id: model.probe) {
+      guard let id = model.probe, let scenario = model.selection else { return }
+      let result = await Task.detached(priority: .utility) {
+        RecorderTrial.inspect(scenario.required)
+      }.value
+      guard !Task.isCancelled else { return }
+      recorder?.inspected(result, id: id)
     }
     .task(id: model.run) {
       guard let id = model.run, let scenario = model.selection else { return }
       let plan = request
       let job = Task.detached(priority: .utility) { try RecorderTrial.measure(scenario, plan) }
-      let result = try? await withTaskCancellationHandler(
-        operation: { try await job.value }, onCancel: { job.cancel() })
+      let result = await withTaskCancellationHandler(
+        operation: { await job.result }, onCancel: { job.cancel() })
       guard !Task.isCancelled else { return }
-      recorder?.finish(result, id: id)
+      switch result {
+      case .success(let report): recorder?.finish(report, id: id)
+      case .failure(let error):
+        recorder?.finish(nil, id: id, problem: error as? RecorderTrial.Space)
+      }
     }
   }
 }

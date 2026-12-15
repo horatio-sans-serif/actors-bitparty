@@ -36,7 +36,7 @@ struct FinalArchive {
           item.cipherDigest.isEmpty, item.pcmDigest.isEmpty
         else { throw Fault.gap }
       } else {
-        guard item.confirmed, item.bytes == Spool.bytes + 28,
+        guard item.confirmed, item.bytes == Spool.sealedBytes,
           item.cipherDigest.count == 64, item.pcmDigest.count == 64
         else { throw Fault.checksum }
       }
